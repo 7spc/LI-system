@@ -9,6 +9,9 @@
 **Decision authority:** Accepted ADRs override proposals; unresolved conflicts block implementation of affected workflows.  
 **Verified state at authoring:** Documentation exists; no Laravel/React application, migrations, APIs, tests, production deployment or clinical validation has been verified.
 
+## S0 security foundation prerequisite (proposed)
+Before tenant schema, identity implementation or clinical authorization, review `docs/security/SECURITY_FOUNDATION_S0.md`, `AUTHORIZATION_MATRIX.md`, `DATA_PROTECTION_STANDARD.md`, `SECURE_SDLC.md`, `INCIDENT_RESPONSE_PLAN.md`, `SECURITY_TEST_MATRIX.md`, and proposed ADR `docs/decisions/0002-tenant-isolation.md`. S0 decisions require accountable human approval. Low-risk M0 scaffolding can proceed while design decisions are resolved; affected features remain blocked. No S0 controls or tests are implemented merely by adding these documents.
+
 ## 0. How AI coding agents must use this blueprint
 
 1. Read `PROJECT_MAP.md`, `AGENTS.md`, `FEATURE_CHECKLIST.md`, the relevant numbered master requirements, accepted ADRs and this blueprint **before** writing code.
