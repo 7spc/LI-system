@@ -4,7 +4,7 @@
 > **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
 > **Version:** 1.0  
 > **Last verified:** 2026-11-05
-> **Verified against:** GitHub `7spc/LI-system`, branch `docs/evidence-based-scalability-security-v1` (pending merge; verify main after merge)
+> **Verified against:** GitHub `7spc/LI-system`, branch `docs/implementation-blueprint-v1` (pending merge; main must be rechecked after merge)
 > **State:** Planning/documentation only. No application implementation or tests have been verified.  
 > **Owner:** Repository maintainers; every contributing agent must keep this document current.
 
@@ -303,3 +303,15 @@ When an AI agent finishes a task, include this compact handoff in the PR/commit 
 
 ### Next steps and verification
 Review and merge the docs PR; obtain ADR approval; implement and independently test P0 patterns during application scaffolding. Configure required checks and branch protection; map-change CI only checks presence of edits, not correctness. No CI run has been verified for this branch.
+
+
+## 15. Implementation Blueprint V1.0 — 2026-11-05
+
+- **File:** `/IMPLEMENTATION_BLUEPRINT.md` — current on `docs/implementation-blueprint-v1` branch, not yet merged to `main`.
+- **Status:** Proposed engineering baseline, **not** implemented, tested, clinically validated or approved for production.
+- **Contents:** Proposed monorepo structure; module ownership and dependency boundaries; conceptual tenant-safe database constraints and migration order; draft API inventory and conventions; clinical state machines; security/queue/frontend/operations plans; M0–M7 milestones; test evidence and human approval gates.
+- **Milestone M0:** Not started. First tasks are approve critical ADRs/runtime versions, scaffold Laravel and React, configure synthetic local MySQL/Redis, add CI, and prove reproducible setup with actual tests.
+- **Milestones M1–M7:** Not started. All proposed `apps/`, `packages/` and `infrastructure/` paths remain **nonexistent** until created by future commits.
+- **Human blockers:** Clinical workflows, data residency, tenant FK and identifier design, session/mobile strategy, device/printer matrix, retention and release approvals.
+- **Evidence:** GitHub file commit only; no application builds, load tests, integration tests or security checks were run for this document change.
+- **Agent instruction:** Read `IMPLEMENTATION_BLUEPRINT.md` after `PROJECT_MAP.md` and `AGENTS.md`; update the map with real evidence alongside every milestone.
