@@ -1,0 +1,43 @@
+name: Project map integrity
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  project-map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify project map is updated with changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s PROJECT_MAP.md
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+            if [[ "$BASE" =~ ^0+$ ]]; then
+              echo "Initial push: map exists; no prior revision to compare."
+              exit 0
+            fi
+          fi
+          git diff --name-only "$BASE" "$HEAD" > /tmp/changed-files.txt
+          cat /tmp/changed-files.txt
+          if ! grep -Fxq 'PROJECT_MAP.md' /tmp/changed-files.txt; then
+            echo "::error::PROJECT_MAP.md must change with each change set. Document an exemption in a separate reviewed PR if needed."
+            exit 1
+          fi
+          if ! grep -q '^## 0\. Mandatory agent operating protocol' PROJECT_MAP.md; then
+            echo "::error::Mandatory agent protocol missing."
+            exit 1
+          fi
+          echo "Map update present. Human review still required for accuracy."
