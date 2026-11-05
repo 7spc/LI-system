@@ -16,3 +16,15 @@ Laravel/PHP, MySQL, Redis; React + TypeScript + Vite + Bootstrap; Tauri desktop 
 
 ## Working agreement
 Update `PROJECT_MAP.md` alongside each meaningful change, provide test evidence, and do not claim readiness without security, clinical, legal and operational review. The map CI verifies that a map change exists; reviewers must verify its correctness.
+
+
+## Scaling, reliability and security design (draft)
+- [Scalability strategy](docs/architecture/SCALABILITY_STRATEGY.md)
+- [Event processing](docs/architecture/EVENT_PROCESSING.md)
+- [Caching strategy](docs/architecture/CACHING_STRATEGY.md)
+- [Zero trust](docs/security/ZERO_TRUST_ARCHITECTURE.md)
+- [Observability](docs/operations/OBSERVABILITY.md)
+- [Performance test plan](docs/testing/PERFORMANCE_TEST_PLAN.md)
+- [ADR 0001: modular monolith first](docs/decisions/0001-modular-monolith-first.md)
+
+These are design proposals; no production capacity or clinical safety claims have been verified.
