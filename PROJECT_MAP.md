@@ -334,3 +334,11 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Coverage:** 17 testing categories and milestone-specific M0–M7 requirements. Repository-contract CI is defined, but application tests remain BLOCKED/NOT RUN until application code exists.
 - **Verification:** GitHub workflow status and runtime execution must be checked separately. No Laravel, React, database, clinical, security or load test execution is claimed by these files.
 - **Next:** Implement M0 application scaffolding and replace NOT RUN evidence with real commands, artifacts and commit SHAs. Configure required branch protection after CI is verified.
+
+
+## 18. Predevelopment validation — 2026-11-05
+- **Branch:** `engineering/preflight-database-validation`; pending review.
+- **New paths:** `docs/governance/PREDEVELOPMENT_DECISIONS.md`, `docs/decisions/0003-database-engine-comparison.md`, `tests/database/mysql_tenant_isolation.sql`, `tests/database/postgres_tenant_isolation.sql`, `scripts/test_database_isolation.sh`, `.github/workflows/database-isolation-prototype.yml`.
+- **Executable scope:** synthetic two-tenant MySQL composite-FK and PostgreSQL RLS adversarial prototype; GitHub Actions results pending. This does not prove complete application tenant isolation.
+- **Open gates:** accountable named reviewers, accepted ADRs, canonical repo layout, MFA/clinical authorization approvals, full P0 mapping, M0 application and M1 security vertical slice.
+- **Next:** inspect CI results; fix failures; request owner approvals; implement M0 once non-sensitive foundation decisions are resolved.
