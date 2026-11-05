@@ -24,3 +24,11 @@ Every P0 requirement needs explicit test IDs, expected outcome, clinical/securit
 | PERF-DB-01..02 | Representative tenant-scoped query plans, index and write trade-off benchmarks | P1 | NOT RUN |
 | PERF-UI-01..02 | Accessible skeletons, stale/error states, route splitting and virtualization | P1 | NOT RUN |
 | PERF-LOAD-01 | Peak concurrency, backpressure and noisy-tenant evidence | P1 | NOT RUN |
+
+
+| HARD-SEC-01..05 | MFA/session revocation, tenant IDOR, protected reports, clinical concurrency, supply chain | P0 | NOT RUN |
+| HARD-REL-01 | Encrypted backup restore and measured RTO/RPO | P0 | NOT RUN |
+| HARD-PERF-01..02 | Indexed queries, API latency/concurrency, noisy tenants | P1 | NOT RUN |
+| HARD-UI-01, HARD-REQ-01 | LCP/INP, skeleton/lazy UI, safe request management | P1 | NOT RUN |
+| HARD-OPS-01..02 | Worker fairness, outage behavior and PHI-safe observability | P1 | NOT RUN |
+| HARD-SCALE-01 | Evidence-gated replicas/partitioning/report projections | P2 | NOT RUN |

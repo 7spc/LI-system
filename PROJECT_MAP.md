@@ -349,3 +349,10 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **New:** `docs/architecture/PERFORMANCE_AND_REQUEST_MANAGEMENT.md` covering SQL indexing, query plans, pagination, skeleton/lazy loading, TanStack Query proposal, parallel requests, deduplication, cancellation, retries, scoped caching, clinical concurrency and performance tests.
 - **Updated:** `IMPLEMENTATION_BLUEPRINT.md`, `docs/quality/REQUIREMENT_TRACEABILITY.md`, `PROJECT_MAP.md`.
 - **Status:** Design and acceptance criteria only; application components and performance tests NOT RUN. Do not report installed libraries, completed UX or achieved SLOs.
+
+
+## 20. Security, performance and reliability hardening V2 — 2026-11-06
+- **Branch:** `docs/performance-security-hardening-v2` (PR pending).
+- **Added:** `docs/architecture/PERFORMANCE_SECURITY_HARDENING_V2.md` with P0/P1/P2 architecture controls, proposed measurable targets and HARD-* verification cases.
+- **Updated:** `IMPLEMENTATION_BLUEPRINT.md`, `docs/quality/REQUIREMENT_TRACEABILITY.md` and this map.
+- **Status:** Proposed design and acceptance contract, not implementation. No HARD-* application tests executed. Owner decisions and M0/M1 implementation remain outstanding.
