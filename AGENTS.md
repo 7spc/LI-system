@@ -134,3 +134,9 @@ Never say 'bug-free', '100% secure', 'fully tested' or 'production-ready' withou
 - Treat all paths in its proposed repository tree as **not yet created** until verified against the actual git tree.
 - Follow its dependency-ordered M0–M7 milestones and mandatory tenant/clinical invariants. Implement only approved contracts, record decisions that are still open, and avoid inventing clinical thresholds or legal policy.
 - Each milestone PR must contain relevant requirement IDs, actual file paths, tests/results, limitations, rollback impact, and an atomic `PROJECT_MAP.md` update.
+
+
+## 20. S0 security design gate
+- Read `docs/security/SECURITY_FOUNDATION_S0.md` and linked authorization, data-protection, secure-SDLC, incident-response and test-matrix documents before implementing authentication, tenancy, PHI, clinical approvals or report access.
+- ADR 0002 is **proposed**, not accepted. Resolve database tenant isolation, session/MFA, patient identity and clinical policy decisions with accountable reviewers before affected implementations.
+- Security tests are NOT RUN until actual commands, environments and outcomes are recorded. Security design documentation is not proof of protection.
