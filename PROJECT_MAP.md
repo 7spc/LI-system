@@ -4,7 +4,7 @@
 > **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
 > **Version:** 1.0  
 > **Last verified:** 2026-11-05
-> **Verified against:** GitHub `7spc/LI-system`, branch `docs/implementation-blueprint-v1` (pending merge; main must be rechecked after merge)
+> **Verified against:** GitHub `7spc/LI-system`, branch `docs/security-foundation-s0-v1` (pending merge; verify main after merge)
 > **State:** Planning/documentation only. No application implementation or tests have been verified.  
 > **Owner:** Repository maintainers; every contributing agent must keep this document current.
 
@@ -315,3 +315,13 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Human blockers:** Clinical workflows, data residency, tenant FK and identifier design, session/mobile strategy, device/printer matrix, retention and release approvals.
 - **Evidence:** GitHub file commit only; no application builds, load tests, integration tests or security checks were run for this document change.
 - **Agent instruction:** Read `IMPLEMENTATION_BLUEPRINT.md` after `PROJECT_MAP.md` and `AGENTS.md`; update the map with real evidence alongside every milestone.
+
+
+## 16. S0 Security Foundation V1 — 2026-11-05
+
+- **Status:** Proposed security design gate, pending human review and merge. **No application code or security tests implemented or executed.**
+- **New paths:** `docs/security/SECURITY_FOUNDATION_S0.md`, `AUTHORIZATION_MATRIX.md`, `DATA_PROTECTION_STANDARD.md`, `SECURE_SDLC.md`, `INCIDENT_RESPONSE_PLAN.md`, `SECURITY_TEST_MATRIX.md`, and `docs/decisions/0002-tenant-isolation.md`.
+- **Updated paths:** `IMPLEMENTATION_BLUEPRINT.md`, `AGENTS.md`, `PROJECT_MAP.md`, `README.md`.
+- **Open decisions:** Tenancy data boundary and composite FKs, MFA/session lifecycle, clinical authorization, PHI encryption/retention/residency, audit integrity, incident owners, CI enforcement and independent testing.
+- **Next:** Review S0 with engineering/security/clinical/privacy/operations owners; record approvals and blockers. Begin low-risk M0 scaffolding; do not implement blocked identity, patient schema or clinical access assumptions.
+- **Evidence:** GitHub documentation commits only. No CI execution, penetration test, clinical approval or production release evidence.
