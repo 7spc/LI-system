@@ -4,7 +4,7 @@
 > **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
 > **Version:** 1.0  
 > **Last verified:** 2026-11-05
-> **Verified against:** GitHub `7spc/LI-system`, branch `docs/security-foundation-s0-v1` (pending merge; verify main after merge)
+> **Verified against:** GitHub `7spc/LI-system`, branch `engineering/quality-gates-v1` (pending merge; verify main after merge)
 > **State:** Planning/documentation only. No application implementation or tests have been verified.  
 > **Owner:** Repository maintainers; every contributing agent must keep this document current.
 
@@ -325,3 +325,12 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Open decisions:** Tenancy data boundary and composite FKs, MFA/session lifecycle, clinical authorization, PHI encryption/retention/residency, audit integrity, incident owners, CI enforcement and independent testing.
 - **Next:** Review S0 with engineering/security/clinical/privacy/operations owners; record approvals and blockers. Begin low-risk M0 scaffolding; do not implement blocked identity, patient schema or clinical access assumptions.
 - **Evidence:** GitHub documentation commits only. No CI execution, penetration test, clinical approval or production release evidence.
+
+
+## 17. Quality foundation — 2026-11-05
+- **Branch:** `engineering/quality-gates-v1`; pending PR and merge.
+- **New executable checks:** `scripts/quality_gate.py`, `tests/test_quality_gate.py`, `.github/workflows/quality-foundation.yml`.
+- **New governance:** `docs/quality/TEST_STRATEGY.md`, `QUALITY_GATES.md`, `TEST_EVIDENCE.md`, `REQUIREMENT_TRACEABILITY.md`.
+- **Coverage:** 17 testing categories and milestone-specific M0–M7 requirements. Repository-contract CI is defined, but application tests remain BLOCKED/NOT RUN until application code exists.
+- **Verification:** GitHub workflow status and runtime execution must be checked separately. No Laravel, React, database, clinical, security or load test execution is claimed by these files.
+- **Next:** Implement M0 application scaffolding and replace NOT RUN evidence with real commands, artifacts and commit SHAs. Configure required branch protection after CI is verified.
