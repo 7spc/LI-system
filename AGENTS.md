@@ -116,3 +116,14 @@ Never say 'bug-free', '100% secure', 'fully tested' or 'production-ready' withou
 - Changes to CI, policies, auth, data isolation, secrets, or production infrastructure require CODEOWNERS review and protected environment approval.
 - Verify that required CI checks and branch protection are configured in the hosting platform; repository files alone cannot enforce them.
 - Any not-run check is reported as NOT VERIFIED, never PASSED.
+
+## 18. Evidence-driven concurrency and distributed-systems rules
+- Preserve authoritative transactional consistency for orders, specimen custody, clinical results, approvals and amendments. Asynchronous projections must never authorize final clinical actions.
+- Use transactional outbox and durable idempotent consumers for external side effects; at-least-once delivery is expected, not exactly-once guarantees. Record ordering, replay, DLQ and recovery semantics.
+- Enforce tenant and relationship-based authorization across API, workers, event payloads, cache keys, object storage and reporting. Treat analyzer and partner traffic as untrusted.
+- Bound queues, concurrency, retries, timeouts and database connections; isolate clinical-critical workers from bulk PDF and notification workloads.
+- Cache only approved non-authoritative data with explicit TTL/invalidation and tenant-safe scoping. Do not claim XFetch or any other cache method eliminates stampedes.
+- Instrument PHI-safe traces, metrics and logs, with cardinality and retention limits; measure p95/p99 and saturation before making scale claims.
+- Do not add Kafka, CDC, microservices, Go/Rust services, service mesh or active-active clinical writes solely for architectural fashion. Require benchmarks, failure tests, ownership and approved ADRs.
+- Never claim zero downtime, zero data loss, deterministic p99 latency or guaranteed security. Distinguish requirements, proposals, implemented behavior and independently verified evidence.
+- Read `docs/architecture/SCALABILITY_STRATEGY.md`, `EVENT_PROCESSING.md`, `CACHING_STRATEGY.md`, `docs/security/ZERO_TRUST_ARCHITECTURE.md` and `docs/testing/PERFORMANCE_TEST_PLAN.md` before relevant work. Update `PROJECT_MAP.md` with every meaningful change.
