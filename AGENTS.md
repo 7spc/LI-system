@@ -127,3 +127,10 @@ Never say 'bug-free', '100% secure', 'fully tested' or 'production-ready' withou
 - Do not add Kafka, CDC, microservices, Go/Rust services, service mesh or active-active clinical writes solely for architectural fashion. Require benchmarks, failure tests, ownership and approved ADRs.
 - Never claim zero downtime, zero data loss, deterministic p99 latency or guaranteed security. Distinguish requirements, proposals, implemented behavior and independently verified evidence.
 - Read `docs/architecture/SCALABILITY_STRATEGY.md`, `EVENT_PROCESSING.md`, `CACHING_STRATEGY.md`, `docs/security/ZERO_TRUST_ARCHITECTURE.md` and `docs/testing/PERFORMANCE_TEST_PLAN.md` before relevant work. Update `PROJECT_MAP.md` with every meaningful change.
+
+
+## 19. Implementation blueprint as execution guide
+- Read `IMPLEMENTATION_BLUEPRINT.md` before implementing new modules, migrations, API routes or deployment infrastructure. It is a proposed build plan; it does not override approved requirements, accepted ADRs or clinical/security release gates.
+- Treat all paths in its proposed repository tree as **not yet created** until verified against the actual git tree.
+- Follow its dependency-ordered M0–M7 milestones and mandatory tenant/clinical invariants. Implement only approved contracts, record decisions that are still open, and avoid inventing clinical thresholds or legal policy.
+- Each milestone PR must contain relevant requirement IDs, actual file paths, tests/results, limitations, rollback impact, and an atomic `PROJECT_MAP.md` update.
