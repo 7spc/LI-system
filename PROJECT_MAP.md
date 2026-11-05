@@ -1,0 +1,253 @@
+# LI-system — Living Project Map
+
+> **Canonical location:** `/PROJECT_MAP.md` (repository root)  
+> **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
+> **Version:** 1.0  
+> **Last verified:** 2026-11-05  
+> **Verified against:** GitHub `7spc/LI-system`, branch `docs/healthcare-foundation-v1`  
+> **State:** Planning/documentation only. No application implementation or tests have been verified.  
+> **Owner:** Repository maintainers; every contributing agent must keep this document current.
+
+## 0. Mandatory agent operating protocol
+
+**Read this map first** at the start of every task, then read `AGENTS.md`, `FEATURE_CHECKLIST.md`, and the relevant requirements. Treat this document as an index, **not** as proof that a feature works. Confirm the real files, git status, code, tests, and environment before modifying anything.
+
+**Update this map in the same commit/PR as every meaningful change**: a new or removed file/directory, module, API, database migration, feature status, bug fix, dependency, architectural decision, test, deployment configuration, or milestone. Do not defer updates until the end of a sprint. Even if only tests or documentation change, record the relevant evidence. If no map field changes, explicitly note `PROJECT_MAP.md reviewed — no changes required` in the commit/PR description.
+
+**Never invent progress.** `Done` requires implemented code, passing applicable automated tests, and review/acceptance evidence. `Production-ready` additionally requires security, clinical, operational, and deployment release gates. If evidence is missing, use `Unverified`, `Blocked`, or `In progress`.
+
+**Never write secrets, credentials, access tokens, patient identifiers, clinical data, or private operational URLs in this file.** Record configuration variable **names**, not values. This file is suitable for repository history.
+
+### Task-start checklist
+
+1. Read this file, `AGENTS.md`, `FEATURE_CHECKLIST.md`, and the applicable specification section.
+2. Inspect the actual repository tree, current branch, changed files, migrations, and relevant tests; correct stale map entries before relying on them.
+3. Identify impacted modules, interfaces, tenant boundaries, permissions, clinical safety concerns, and existing test coverage.
+4. Choose a small, reviewable scope and define acceptance criteria before implementation.
+5. Record any mismatch between this map and the repository in the task/PR.
+
+### Task-finish checklist — required before claiming completion
+
+1. Update affected feature status and link to concrete file paths, tests, and review evidence.
+2. Update the directory map, module registry, API/data registry, migrations, decisions, dependencies, and open risks **where changed**.
+3. Add a concise entry to the progress log with date, scope, evidence, and next action.
+4. Run relevant checks and report **actual** results, including failures or skipped checks; never imply CI passed if not run.
+5. Verify that new file paths exist, internal Markdown links resolve, no sensitive data is present, and status labels match evidence.
+6. Commit the map with the corresponding changes; keep `main` untouched until the changes are explicitly merged.
+
+## 1. Project identity and source of truth
+
+| Field | Current value |
+|---|---|
+| Project | LI-system / Healthcare Integrated System |
+| Repository | `7spc/LI-system` (private) |
+| Default branch | `main` |
+| Documentation work branch | `docs/healthcare-foundation-v1` |
+| Product model | Proposed multi-tenant SaaS for independent laboratories, each with branches |
+| First release | Laboratory Information System (LIS), with platform foundation and core operations |
+| Future domains | Clinic, pharmacy, prescriptions, broader patient services |
+| Primary language requirements | Arabic and English; RTL/LTR support |
+| Requirements authority | `docs/specifications/Healthcare_Platform_Master_Specification_V1.md` (draft, pending stakeholder approval) |
+| Engineering rules | `AGENTS.md` and `FEATURE_CHECKLIST.md` |
+| Legal authority | **None approved yet**; terms/policies are drafts requiring professional review |
+| Deployment environment | Not established |
+| Current overall status | **Planning / documentation — implementation not started** |
+
+**Source precedence:** Applicable law and approved clinical safety procedures > approved requirements and security controls > versioned architectural decisions > current code/API/database contracts > this map's descriptive summaries. Escalate conflicts; do not silently override higher-authority rules.
+
+## 2. Current repository map (verified on documentation branch)
+
+```text
+LI-system/
+├── README.md                                  # Minimal repository README
+├── AGENTS.md                                  # AI Engineering Constitution V4
+├── FEATURE_CHECKLIST.md                      # Mandatory change checklist
+├── PROJECT_MAP.md                            # This living project map (added by this change)
+└── docs/
+    ├── specifications/
+    │   └── Healthcare_Platform_Master_Specification_V1.md
+    ├── planning/
+    │   └── Healthcare_Platform_Implementation_Plan.md
+    ├── policies/
+    │   └── Healthcare_Platform_Policies.md
+    └── legal/
+        └── Healthcare_Platform_Terms_of_Use.md
+```
+
+**Important:** This is the branch layout, not necessarily the layout of `main`. As of the last verification, `main` had only `README.md`. The branch has not been merged. PDFs and the additional files inside the V4 governance ZIP are **not yet present** in the repository; do not claim otherwise.
+
+### Proposed application layout — NOT YET CREATED
+
+```text
+apps/
+  web/             # React + TypeScript + Vite + Bootstrap
+  desktop/         # Tauri staff desktop application
+  mobile/          # Capacitor patient application
+backend/           # Laravel modular monolith / API
+packages/          # Shared typed contracts and UI utilities, if needed
+infra/             # Deployment and infrastructure as code
+scripts/           # Validation and maintenance automation
+tests/             # Cross-module/end-to-end/security tests
+docs/
+  architecture/    # ADRs, interfaces, data model, diagrams
+  operations/      # Runbooks, backup/restore, incident response
+  validation/      # Clinical validation and release evidence
+```
+
+The proposed tree is **not an instruction to create empty folders**. Update it to match actual decisions and files as implementation begins. Avoid duplicate sources of truth.
+
+## 3. Architecture map
+
+| Layer | Planned technology | Status | Notes |
+|---|---|---|---|
+| Web UI | React, TypeScript, Vite, Bootstrap | Planned | Accessible, responsive, bilingual |
+| Staff desktop | Tauri | Planned | Printer, barcode, analyzer access subject to validation |
+| Patient mobile | Capacitor | Planned | Android/iOS release process not established |
+| Backend API | Laravel / PHP | Planned | Modular monolith, strict authorization |
+| Relational database | MySQL | Planned | Tenant isolation and clinical integrity controls |
+| Cache/queues | Redis | Planned | Not the sole source of durable clinical events |
+| File storage | Encrypted object storage | Planned | Reports, attachments, access controls |
+| Reliable events | Database transactional outbox | Planned | Retries, idempotency, reconciliation |
+| Monitoring | Logs, metrics, traces, alerting | Planned | Privacy-safe telemetry |
+| CI/CD | Automated quality/security/release gates | Planned | No successful pipeline evidenced |
+
+**Non-negotiable boundaries:** Tenant isolation for every data path; patient access based on authorization and relationship, not just user role; no unreviewed automatic clinical result release; immutable audit history for clinically significant events; no sensitive information in logs, notifications, or analytics.
+
+## 4. Module ownership and implementation registry
+
+Status vocabulary: `Not started`, `Planned`, `In progress`, `Blocked`, `Implemented — unverified`, `Verified`, `Released`, `Deferred`. Use `Verified` only with concrete passing evidence.
+
+| ID | Module | Scope | Planned code owner/path | Status | Evidence / next action |
+|---|---|---|---|---|---|
+| MOD-001 | Identity & access | Auth, MFA, RBAC, sessions, break-glass | `backend/` + apps | Not started | Design authorization model |
+| MOD-002 | Tenancy & branches | Organization isolation, staff/branch settings | `backend/` | Not started | Define tenant boundaries |
+| MOD-003 | Patient identity | Registration, duplicate detection, reconciliation | `backend/` | Not started | Define identifiers and merge controls |
+| MOD-004 | Test catalog | Tests, panels, units, reference intervals | `backend/` | Not started | Clinical review required |
+| MOD-005 | Orders & specimens | Orders, collection, barcodes, custody, rejection | `backend/` | Not started | Define state machine |
+| MOD-006 | Results & approval | Entry, validation, sign-off, amendments | `backend/` | Not started | Clinical safety approval required |
+| MOD-007 | QC & analyzers | QC, calibration, integration, result quarantine | `backend/` + desktop | Not started | Hardware/protocol matrix required |
+| MOD-008 | Critical result alerts | Escalation, acknowledgement, audit | `backend/` | Not started | Define clinical thresholds and escalation |
+| MOD-009 | Reporting & documents | PDF reports, revisions, controlled access | `backend/` + apps | Not started | Define bilingual report templates |
+| MOD-010 | Patient portal | History, sharing, report access | `apps/web/` / `apps/mobile/` | Not started | Consent and identity controls |
+| MOD-011 | Billing & cashiers | Pricing, invoices, refunds, reconciliation | `backend/` + web | Not started | Define financial audit controls |
+| MOD-012 | Inventory & equipment | Reagents, lots, expiry, maintenance | `backend/` + web | Not started | Define traceability |
+| MOD-013 | Notifications | SMS/email/push, preferences, privacy | `backend/` | Not started | Delivery and escalation separation |
+| MOD-014 | Analytics & dashboards | Operational, financial, quality KPIs | `backend/` + web | Not started | Tenant-safe aggregates |
+| MOD-015 | Platform operations | Deploy, backup, monitoring, recovery | `infra/` | Not started | Set RPO/RTO and restore drills |
+| MOD-016 | Future clinic/pharmacy | Clinics, dispensing, prescriptions | TBD | Deferred | Preserve extension contracts only |
+
+**Registry maintenance:** When a module is implemented, replace its planned path with its **real entry points**, domain owner, dependent modules, tables, API contract, relevant tests, and exact evidence link. Add a module-specific `README.md` when complexity warrants it. No status may be promoted on the basis of generated code alone.
+
+## 5. Milestone and progress tracker
+
+| Milestone | Exit criteria | Status | Evidence |
+|---|---|---|---|
+| M0 — Requirements baseline | Documents drafted and stakeholder gaps recorded | In progress | Master spec and planning docs on work branch |
+| M1 — Engineering foundation | Reproducible setup, auth, tenancy, CI, tests | Not started | None |
+| M2 — LIS workflow | Patient → order → specimen → result → approval → report | Not started | None |
+| M3 — Safety & device integration | QC, critical values, validated analyzer/printer workflows | Not started | None |
+| M4 — Business operations | Billing, cashier, inventory, dashboards | Not started | None |
+| M5 — Cross-platform clients | Desktop and mobile packaging and compatibility | Not started | None |
+| M6 — Production validation | Clinical UAT, security, load, backup restore, compliance review | Not started | None |
+| M7 — Controlled release | Signed builds, runbooks, monitoring, approval records | Not started | None |
+
+Do **not** calculate a fabricated percentage from milestone names. If reporting completion percentage, define the denominator (approved acceptance criteria), count only verified items, and link the evidence.
+
+## 6. File and interface index (maintain as code is added)
+
+| Kind | Canonical location | Owner | Status / purpose |
+|---|---|---|---|
+| Master requirements | `docs/specifications/Healthcare_Platform_Master_Specification_V1.md` | Product/clinical stakeholders | Draft |
+| Engineering rules | `AGENTS.md` | Engineering | Present on work branch |
+| Change checklist | `FEATURE_CHECKLIST.md` | Engineering | Present on work branch |
+| Implementation plan | `docs/planning/Healthcare_Platform_Implementation_Plan.md` | Engineering | Draft |
+| Policy framework | `docs/policies/Healthcare_Platform_Policies.md` | Security/privacy/clinical | Draft |
+| Terms of Use | `docs/legal/Healthcare_Platform_Terms_of_Use.md` | Legal | Draft; not approved |
+| API contract | TBD (`openapi/` or `docs/api/`) | Backend | Missing |
+| Database migrations | TBD | Backend | Missing |
+| Event contracts | TBD | Backend | Missing |
+| Shared types | TBD | Full stack | Missing |
+| Test suites | TBD | QA/engineering | Missing |
+| Deployment/runbooks | TBD | Operations | Missing |
+
+**Add a row** when introducing a new public interface, cross-module contract, migration directory, service entry point, or operationally critical file. For ordinary leaf files, prefer a module README plus a link from this index rather than listing every generated file.
+
+## 7. API, database, and event change ledger
+
+| ID | Type | Contract / schema | Path | Tenant/auth implications | Status |
+|---|---|---|---|---|---|
+| — | API | No API implemented | — | Authorization not implemented | Not started |
+| — | DB | No migrations implemented | — | Tenant constraints not implemented | Not started |
+| — | Event | No event contracts implemented | — | No outbox or consumers | Not started |
+
+For every future API/schema/event change, record: identifier and version, owning module, exact path, migration or compatibility strategy, access control, relevant tests, and rollout/backfill impact. Never mark destructive database changes complete without rollback/recovery evidence.
+
+## 8. Verification and release evidence
+
+| Verification area | Latest evidence | Status |
+|---|---|---|
+| Local setup/build | No application build exists | Not run |
+| Unit/integration tests | No test suite exists | Not run |
+| Cross-tenant authorization | No tests exist | Not run |
+| Clinical workflow validation | No signed clinical UAT | Not run |
+| Hardware interoperability | No device certification matrix | Not run |
+| Security scanning/pentest | No recorded results | Not run |
+| Load/scale tests | No measured workload | Not run |
+| Backup restoration | No restore drill | Not run |
+| CI/CD | No verified pipeline run | Not run |
+| Legal/privacy review | Drafts not approved | Pending |
+
+Record future evidence as a link to the relevant test file, CI run, artifact, or signed approval, including date, environment, commit SHA, pass/fail counts, and limitations. Never paste PHI or secret-bearing logs.
+
+## 9. Open decisions, risks, and blockers
+
+| ID | Decision / risk | Owner | Status | Required resolution |
+|---|---|---|---|---|
+| DEC-001 | Tenant-scoped versus global patient identity | Product/clinical/security | Open | Define identity linking and lawful sharing |
+| DEC-002 | Iraqi and other applicable regulatory obligations | Legal/clinical | Open | Jurisdiction-specific review |
+| DEC-003 | Supported analyzers, barcode scanners, and printers | Laboratory/engineering | Open | Inventory real models and protocols |
+| DEC-004 | Offline workflow and conflict resolution | Clinical/engineering | Open | Decide permitted offline actions |
+| DEC-005 | Hosting region, data residency, backup RPO/RTO | Operations/legal | Open | Document constraints and targets |
+| DEC-006 | Insurance and finance scope for first launch | Product/finance | Open | Approve V1 boundary |
+| DEC-007 | First pilot laboratory and clinical acceptance owners | Product/clinical | Open | Identify pilot and sign-off criteria |
+| RISK-001 | Inaccurate auto-release or analyzer results | Clinical/engineering | Open | QC gates, validation and human review |
+| RISK-002 | Cross-tenant or cross-patient disclosure | Security/engineering | Open | Explicit access model and negative tests |
+| RISK-003 | Documentation mistaken for working software | All contributors | Open | Enforce evidence-based status vocabulary |
+
+## 10. Progress log (append-only summary)
+
+Format: `YYYY-MM-DD | change | affected paths/modules | verification/evidence | next step`. Keep entries short and factual; detailed history belongs in Git commits and PRs. Do not rewrite history to hide setbacks; correct errors with a new entry.
+
+- **2026-11-05** | Initial requirements and governance documents added on `docs/healthcare-foundation-v1`; `main` unchanged | `AGENTS.md`, `FEATURE_CHECKLIST.md`, `docs/**` | Six GitHub file commits and PR #1 opened; no application tests performed | Review draft documentation and complete missing governance files.
+- **2026-11-05** | Added initial living project map on the same documentation branch | `PROJECT_MAP.md` | Repository branch tree inspected; map documents current versus proposed paths | Keep map synchronized with every future code, documentation, and verification change.
+
+## 11. Agent handoff template
+
+When an AI agent finishes a task, include this compact handoff in the PR/commit description or task report (not as an unsupported success claim):
+
+```markdown
+### Agent handoff
+- Goal / requirement IDs:
+- Branch and commit:
+- Changed files / modules:
+- API / DB / event contract changes:
+- Security, tenant, privacy, and clinical impact:
+- Checks actually run (command, result, environment):
+- Checks not run and why:
+- Known issues / risks:
+- PROJECT_MAP.md updates made:
+- Next smallest actionable task:
+```
+
+## 12. Map integrity rules
+
+- **One canonical map:** this root file. Module READMEs may provide detail, but must link here; avoid conflicting progress trackers.
+- **Update atomically:** feature code and corresponding map edits should land together, not in unrelated commits.
+- **Evidence before status:** implementation, verification, release, and clinical approval are separate states.
+- **Paths must exist:** distinguish `Current` from `Proposed` and verify renamed/deleted paths.
+- **Changes are traceable:** use requirement IDs, issue/PR references, commit SHAs, and test artifacts where available.
+- **No silent drift:** stale or uncertain information is marked `Unverified` with an owner and next check.
+- **No sensitive data:** never store secrets or personal health information in repository documentation.
+- **Review cadence:** check this map on every change and perform a full consistency audit before each release.
+
+**End of living map.**
