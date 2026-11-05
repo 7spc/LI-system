@@ -362,3 +362,7 @@ Owner decisions required:
 
 ## Performance and frontend request orchestration (M0 onward)
 Implement the reviewed specification in `docs/architecture/PERFORMANCE_AND_REQUEST_MANAGEMENT.md`: measured tenant-scoped SQL indexes and query budgets; cursor pagination; React route lazy loading, skeleton/error/stale states and large-list virtualization; proposed TanStack Query for concurrent independent reads, deduplication, debounced/cancelled search, scoped cache invalidation, bounded retries and request backpressure. Clinical writes must remain transactional, version-checked and idempotent. Acceptance tests PERF-REQ-01..07, PERF-DB-01..02, PERF-UI-01..02 and PERF-LOAD-01 are mandatory when the relevant modules exist. Current application status: NOT RUN.
+
+
+## Performance, security and reliability hardening V2
+`docs/architecture/PERFORMANCE_SECURITY_HARDENING_V2.md` is the proposed hardening contract: P0 tenant/clinical authorization, MFA/revocation, transaction safety, PHI protection, audit and restore; P1 measured indexing, request orchestration, frontend performance, worker isolation and observability; P2 evidence-triggered replicas, partitioning and analytics. Implement HARD-SEC-01..05, HARD-REL-01, HARD-PERF-01..02, HARD-UI-01, HARD-REQ-01, HARD-OPS-01..02 and HARD-SCALE-01 when applicable. Proposed SLOs are not achieved measurements; application tests NOT RUN.
