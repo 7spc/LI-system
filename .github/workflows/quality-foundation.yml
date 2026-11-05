@@ -1,0 +1,33 @@
+name: Quality foundation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  repository-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify repository quality contract
+        run: python scripts/quality_gate.py --strict
+      - name: Run quality contract unit tests
+        run: python -m unittest discover -s tests -p 'test_quality_gate.py' -v
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-foundation-${{ github.run_id }}
+          path: docs/quality/TEST_EVIDENCE.md
+          retention-days: 14

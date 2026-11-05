@@ -140,3 +140,9 @@ Never say 'bug-free', '100% secure', 'fully tested' or 'production-ready' withou
 - Read `docs/security/SECURITY_FOUNDATION_S0.md` and linked authorization, data-protection, secure-SDLC, incident-response and test-matrix documents before implementing authentication, tenancy, PHI, clinical approvals or report access.
 - ADR 0002 is **proposed**, not accepted. Resolve database tenant isolation, session/MFA, patient identity and clinical policy decisions with accountable reviewers before affected implementations.
 - Security tests are NOT RUN until actual commands, environments and outcomes are recorded. Security design documentation is not proof of protection.
+
+
+## 21. Continuous quality engineering
+- Read `docs/quality/TEST_STRATEGY.md`, `QUALITY_GATES.md`, `TEST_EVIDENCE.md` and `REQUIREMENT_TRACEABILITY.md` before coding.
+- Every feature needs positive, negative, boundary and regression tests plus relevant security/clinical/data-integrity tests. Include real execution commands, commit SHA, environment and artifacts.
+- `PASS` requires execution evidence; `NOT RUN` and `BLOCKED` are not PASS. Application tests are not available until apps exist. No P0 clinical feature can be declared release-ready without validated evidence.

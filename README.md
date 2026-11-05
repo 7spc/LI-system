@@ -37,3 +37,7 @@ These are design proposals; no production capacity or clinical safety claims hav
 
 ## S0 security foundation (proposed)
 Start with [S0 Security Foundation](docs/security/SECURITY_FOUNDATION_S0.md), [Authorization Matrix](docs/security/AUTHORIZATION_MATRIX.md), [Data Protection Standard](docs/security/DATA_PROTECTION_STANDARD.md), [Secure SDLC](docs/security/SECURE_SDLC.md), [Incident Response](docs/security/INCIDENT_RESPONSE_PLAN.md), [Security Test Matrix](docs/security/SECURITY_TEST_MATRIX.md) and [ADR 0002 — Tenant Isolation](docs/decisions/0002-tenant-isolation.md). All are drafts pending accountable approval; security controls and tests have **not** been implemented.
+
+
+## Quality engineering and testing
+See [Comprehensive Test Strategy](docs/quality/TEST_STRATEGY.md), [Mandatory Quality Gates](docs/quality/QUALITY_GATES.md), [Evidence Ledger](docs/quality/TEST_EVIDENCE.md) and [Requirement Traceability](docs/quality/REQUIREMENT_TRACEABILITY.md). Repository contract checker: `python scripts/quality_gate.py --strict`; unit checks: `python -m unittest discover -s tests -p 'test_quality_gate.py' -v`. These are **not** Laravel/React, clinical, security or load tests. Full application testing begins with M0 code.
