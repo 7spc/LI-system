@@ -33,3 +33,7 @@ These are design proposals; no production capacity or clinical safety claims hav
 ## Build execution
 - [Implementation Blueprint V1.0](IMPLEMENTATION_BLUEPRINT.md) — proposed repo layout, module ownership, conceptual database and API contracts, clinical state machines, security controls, M0–M7 build sequence and verification gates.
 - **Current state:** documentation only; no application has been implemented or verified. Begin with blueprint Milestone M0 after approvals.
+
+
+## S0 security foundation (proposed)
+Start with [S0 Security Foundation](docs/security/SECURITY_FOUNDATION_S0.md), [Authorization Matrix](docs/security/AUTHORIZATION_MATRIX.md), [Data Protection Standard](docs/security/DATA_PROTECTION_STANDARD.md), [Secure SDLC](docs/security/SECURE_SDLC.md), [Incident Response](docs/security/INCIDENT_RESPONSE_PLAN.md), [Security Test Matrix](docs/security/SECURITY_TEST_MATRIX.md) and [ADR 0002 — Tenant Isolation](docs/decisions/0002-tenant-isolation.md). All are drafts pending accountable approval; security controls and tests have **not** been implemented.
