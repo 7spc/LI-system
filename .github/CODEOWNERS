@@ -1,0 +1,7 @@
+# Replace with named maintainers/teams before enabling required code-owner reviews.
+* @7spc
+/.github/ @7spc
+/AGENTS.md @7spc
+/PROJECT_MAP.md @7spc
+/docs/legal/ @7spc
+/docs/security/ @7spc
