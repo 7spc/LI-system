@@ -28,3 +28,8 @@ Update `PROJECT_MAP.md` alongside each meaningful change, provide test evidence,
 - [ADR 0001: modular monolith first](docs/decisions/0001-modular-monolith-first.md)
 
 These are design proposals; no production capacity or clinical safety claims have been verified.
+
+
+## Build execution
+- [Implementation Blueprint V1.0](IMPLEMENTATION_BLUEPRINT.md) — proposed repo layout, module ownership, conceptual database and API contracts, clinical state machines, security controls, M0–M7 build sequence and verification gates.
+- **Current state:** documentation only; no application has been implemented or verified. Begin with blueprint Milestone M0 after approvals.
