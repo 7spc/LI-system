@@ -359,3 +359,6 @@ Owner decisions required:
 ---
 
 **End of Implementation Blueprint V1.0.** This is a build plan, not proof of implementation, regulatory compliance, capacity, or clinical safety.
+
+## Performance and frontend request orchestration (M0 onward)
+Implement the reviewed specification in `docs/architecture/PERFORMANCE_AND_REQUEST_MANAGEMENT.md`: measured tenant-scoped SQL indexes and query budgets; cursor pagination; React route lazy loading, skeleton/error/stale states and large-list virtualization; proposed TanStack Query for concurrent independent reads, deduplication, debounced/cancelled search, scoped cache invalidation, bounded retries and request backpressure. Clinical writes must remain transactional, version-checked and idempotent. Acceptance tests PERF-REQ-01..07, PERF-DB-01..02, PERF-UI-01..02 and PERF-LOAD-01 are mandatory when the relevant modules exist. Current application status: NOT RUN.
