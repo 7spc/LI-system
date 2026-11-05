@@ -1,1 +1,18 @@
-# LI-system
+# LI-system — Healthcare Integrated System
+
+Planning-stage, multi-tenant laboratory information system with a roadmap for broader healthcare services. **No application code or deployed product exists yet.**
+
+## Start here
+1. [Living project map](PROJECT_MAP.md) — current paths, progress, evidence and agent handoffs.
+2. [Engineering constitution](AGENTS.md) and [feature checklist](FEATURE_CHECKLIST.md).
+3. [Master specification](docs/specifications/Healthcare_Platform_Master_Specification_V1.md).
+4. [Implementation plan](docs/planning/Healthcare_Platform_Implementation_Plan.md) and [roadmap](docs/planning/ROADMAP.md).
+5. [Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [database](docs/architecture/DATABASE_DESIGN.md), [API contracts](docs/architecture/API_CONTRACTS.md), [ADRs](docs/decisions/README.md).
+6. [Security threat model](docs/security/THREAT_MODEL.md), [policies](docs/policies/Healthcare_Platform_Policies.md), [draft terms](docs/legal/Healthcare_Platform_Terms_of_Use.md).
+7. [Deployment](docs/operations/DEPLOYMENT.md) and [disaster recovery](docs/operations/DISASTER_RECOVERY.md).
+
+## Proposed technology
+Laravel/PHP, MySQL, Redis; React + TypeScript + Vite + Bootstrap; Tauri desktop and Capacitor mobile clients in later phases. These are architecture plans, not installed dependencies.
+
+## Working agreement
+Update `PROJECT_MAP.md` alongside each meaningful change, provide test evidence, and do not claim readiness without security, clinical, legal and operational review. The map CI verifies that a map change exists; reviewers must verify its correctness.

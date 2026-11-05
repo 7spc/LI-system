@@ -4,7 +4,7 @@
 > **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
 > **Version:** 1.0  
 > **Last verified:** 2026-11-05  
-> **Verified against:** GitHub `7spc/LI-system`, branch `docs/healthcare-foundation-v1`  
+> **Verified against:** GitHub `7spc/LI-system`, branch `chore/repository-foundation-and-map-ci` (pending review; main verified separately)  
 > **State:** Planning/documentation only. No application implementation or tests have been verified.  
 > **Owner:** Repository maintainers; every contributing agent must keep this document current.
 
@@ -251,3 +251,29 @@ When an AI agent finishes a task, include this compact handoff in the PR/commit 
 - **Review cadence:** check this map on every change and perform a full consistency audit before each release.
 
 **End of living map.**
+
+## 13. Repository foundation change log — 2026-11-05
+
+**Status:** Implemented on feature branch, pending review and merge. Not production validated.
+
+- Confirmed PR #1 merged into `main`, including original seven Markdown documents.
+- Added `.gitignore`, `.editorconfig`, `.gitattributes`, `.env.example`, `.github/CODEOWNERS`, and PR template.
+- Added `.github/workflows/project-map.yml` to require a changed `PROJECT_MAP.md` for every PR/push diff against `main`. **Limitation:** detects map edits, not factual accuracy; branch protection and required checks must be enabled separately by the repository owner. No workflow run verified yet.
+- Added proposed architecture, database, API, roadmap, ADR instructions, threat model, deployment and disaster recovery documentation. These are **drafts** and do not represent implemented systems.
+- Expanded root `README.md` to navigate the project.
+- **Application modules:** Not started. **Tests/builds/deployment:** Not run. **Clinical and legal approvals:** Pending.
+- **Next actions:** Review PR, configure branch protection and required status checks, validate workflow on GitHub Actions, approve architecture decisions, then scaffold Laravel/React.
+
+### Newly tracked paths (created on feature branch)
+
+| Path | State |
+|---|---|
+| `.github/workflows/project-map.yml` | Current on branch; CI not yet run |
+| `.github/CODEOWNERS` | Current on branch; protection not configured |
+| `.github/pull_request_template.md` | Current on branch |
+| `.gitignore`, `.editorconfig`, `.gitattributes`, `.env.example` | Current on branch |
+| `docs/architecture/{SYSTEM_ARCHITECTURE,DATABASE_DESIGN,API_CONTRACTS}.md` | Drafts on branch |
+| `docs/planning/ROADMAP.md` | Draft on branch |
+| `docs/decisions/README.md` | Instructions on branch |
+| `docs/security/THREAT_MODEL.md` | Draft on branch |
+| `docs/operations/{DEPLOYMENT,DISASTER_RECOVERY}.md` | Drafts on branch |
