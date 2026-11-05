@@ -342,3 +342,10 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Executable scope:** synthetic two-tenant MySQL composite-FK and PostgreSQL RLS adversarial prototype; GitHub Actions results pending. This does not prove complete application tenant isolation.
 - **Open gates:** accountable named reviewers, accepted ADRs, canonical repo layout, MFA/clinical authorization approvals, full P0 mapping, M0 application and M1 security vertical slice.
 - **Next:** inspect CI results; fix failures; request owner approvals; implement M0 once non-sensitive foundation decisions are resolved.
+
+
+## 19. Performance and request management specification — 2026-11-06
+- **Branch:** `docs/performance-request-management-v1`, pending PR.
+- **New:** `docs/architecture/PERFORMANCE_AND_REQUEST_MANAGEMENT.md` covering SQL indexing, query plans, pagination, skeleton/lazy loading, TanStack Query proposal, parallel requests, deduplication, cancellation, retries, scoped caching, clinical concurrency and performance tests.
+- **Updated:** `IMPLEMENTATION_BLUEPRINT.md`, `docs/quality/REQUIREMENT_TRACEABILITY.md`, `PROJECT_MAP.md`.
+- **Status:** Design and acceptance criteria only; application components and performance tests NOT RUN. Do not report installed libraries, completed UX or achieved SLOs.

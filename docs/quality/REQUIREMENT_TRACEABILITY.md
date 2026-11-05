@@ -18,3 +18,9 @@
 
 ## Traceability rule
 Every P0 requirement needs explicit test IDs, expected outcome, clinical/security reviewer where applicable and a linked executed artifact before clinical release. Expand family rows into individual requirement IDs as modules are implemented. The present table is a coverage plan, not a claim of verified requirements.
+
+
+| PERF-REQ-01..07 | Concurrent reads, dedup, search cancellation, tenant cache isolation, safe retries, idempotent writes and clinical conflicts | P0/P1 | NOT RUN |
+| PERF-DB-01..02 | Representative tenant-scoped query plans, index and write trade-off benchmarks | P1 | NOT RUN |
+| PERF-UI-01..02 | Accessible skeletons, stale/error states, route splitting and virtualization | P1 | NOT RUN |
+| PERF-LOAD-01 | Peak concurrency, backpressure and noisy-tenant evidence | P1 | NOT RUN |
