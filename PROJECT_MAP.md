@@ -3,8 +3,8 @@
 > **Canonical location:** `/PROJECT_MAP.md` (repository root)  
 > **Purpose:** A continuously maintained, evidence-based navigation and progress ledger for human developers and AI coding agents.  
 > **Version:** 1.0  
-> **Last verified:** 2026-11-05  
-> **Verified against:** GitHub `7spc/LI-system`, branch `chore/repository-foundation-and-map-ci` (pending review; main verified separately)  
+> **Last verified:** 2026-11-05
+> **Verified against:** GitHub `7spc/LI-system`, branch `docs/evidence-based-scalability-security-v1` (pending merge; verify main after merge)
 > **State:** Planning/documentation only. No application implementation or tests have been verified.  
 > **Owner:** Repository maintainers; every contributing agent must keep this document current.
 
@@ -277,3 +277,29 @@ When an AI agent finishes a task, include this compact handoff in the PR/commit 
 | `docs/decisions/README.md` | Instructions on branch |
 | `docs/security/THREAT_MODEL.md` | Draft on branch |
 | `docs/operations/{DEPLOYMENT,DISASTER_RECOVERY}.md` | Drafts on branch |
+
+
+## 14. Evidence-based scaling and security design update — 2026-11-05
+
+**Branch:** `docs/evidence-based-scalability-security-v1`; **status:** documentation proposals pending review. **No application code, load tests, security tests or production deployment performed.**
+
+### Decisions and priority
+- **P0 approved design direction (implementation not started):** authoritative MySQL clinical transactions; tenant/branch authorization on every boundary; transactional outbox; idempotent durable consumers; bounded retries and dead-letter handling; edge/application rate limits; PHI-safe audit and logs; isolation of queue workloads.
+- **P1 planned:** OpenTelemetry instrumentation, measured SLOs, cache stampede controls for permitted non-authoritative data, read projections/selective CQRS, performance and failure testing.
+- **P2 deferred pending evidence:** Kafka/Debezium/CDC, independent Go/Rust services, microservice-per-database, SPIFFE/SPIRE, Envoy service mesh, OPA sidecars and multi-region active-active clinical writes.
+- **Prohibited as unsupported claims:** zero data loss, zero downtime, deterministic latency, absolute memory safety or guaranteed cache stampede elimination.
+- **Clinical rule:** no eventually consistent read model may authorize or finalize a clinical result release, amendment or specimen custody action.
+
+### Added draft files
+| Path | Status |
+|---|---|
+| `docs/architecture/SCALABILITY_STRATEGY.md` | Proposed, not benchmarked |
+| `docs/architecture/EVENT_PROCESSING.md` | Proposed, not implemented |
+| `docs/architecture/CACHING_STRATEGY.md` | Proposed, not tested |
+| `docs/security/ZERO_TRUST_ARCHITECTURE.md` | Proposed, not audited |
+| `docs/operations/OBSERVABILITY.md` | Proposed, not deployed |
+| `docs/testing/PERFORMANCE_TEST_PLAN.md` | Proposed, not executed |
+| `docs/decisions/0001-modular-monolith-first.md` | Proposed ADR; owner approval required |
+
+### Next steps and verification
+Review and merge the docs PR; obtain ADR approval; implement and independently test P0 patterns during application scaffolding. Configure required checks and branch protection; map-change CI only checks presence of edits, not correctness. No CI run has been verified for this branch.
