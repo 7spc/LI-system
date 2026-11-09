@@ -25,3 +25,6 @@ Cross-tenant IDs, branch mismatch, revoked membership, tenant switch, patient ac
 
 ## Decisions pending
 Exact roles, separation-of-duties rules, ordering clinician access, patient proxy/guardian access, emergency access, support operator access, MFA step-up for high-risk actions, branch sharing and consent.
+
+## Platform provisioning and administration (proposed)
+Platform Super Admin is a separately provisioned platform-scoped role, not a tenant role. Only it (or an expressly delegated platform operator) creates organizations and assigns the first Organization Admin. Organization Admin manages only its tenant's staff, branches and enabled modules; by default, adding another Organization Admin requires platform approval. A standalone laboratory has the laboratory module only. Administrative authority never implies PHI access or clinical result approval. See [Platform Administration and Provisioning](../architecture/PLATFORM_ADMINISTRATION_AND_PROVISIONING.md). Negative tests must include tenant-admin organization creation, initial-admin forgery, invitation replay, role escalation, tenant/module bypass and platform-admin PHI denial.
