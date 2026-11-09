@@ -356,3 +356,6 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Added:** `docs/architecture/PERFORMANCE_SECURITY_HARDENING_V2.md` with P0/P1/P2 architecture controls, proposed measurable targets and HARD-* verification cases.
 - **Updated:** `IMPLEMENTATION_BLUEPRINT.md`, `docs/quality/REQUIREMENT_TRACEABILITY.md` and this map.
 - **Status:** Proposed design and acceptance contract, not implementation. No HARD-* application tests executed. Owner decisions and M0/M1 implementation remain outstanding.
+
+## 2026-11-09 — Platform administration specification (proposed)
+Added `docs/architecture/PLATFORM_ADMINISTRATION_AND_PROVISIONING.md` defining global identity, Super Admin provisioning, tenant-scoped Organization Admin, lab-only module entitlement, invitation lifecycle, proposed schema/API, revocation and negative test requirements. Linked from authorization matrix and implementation blueprint. **Status: documentation only; not implemented, tested, approved or released.** Next: S0 sign-offs, DB ADR, executable OpenAPI and IAM implementation/tests.
