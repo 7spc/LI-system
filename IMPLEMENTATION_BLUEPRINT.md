@@ -369,3 +369,6 @@ Implement the reviewed specification in `docs/architecture/PERFORMANCE_AND_REQUE
 
 ## Platform administration provisioning decision (proposed; not implemented)
 Use a global identity with independent organization memberships. Platform Super Admin creates standalone laboratories or multi-module organizations and invites their first Organization Admin; tenant administrators cannot create organizations or platform roles. Standalone labs enable only LIS modules; pharmacy/clinic remain deferred. Refer to [Platform Administration and Organization Provisioning](docs/architecture/PLATFORM_ADMINISTRATION_AND_PROVISIONING.md) and its approval gates and negative tests before IAM migrations or endpoints.
+
+### Canonical IAM V2 design contract
+Before writing identity/tenant migrations, use [IAM Foundation V2](docs/architecture/IAM_FOUNDATION_V2.md) as the canonical logical model: `users -> organization_memberships -> role_assignments -> roles -> role_permissions -> permissions`, with explicit branch/module scope. The earlier `memberships.role` table is a simplified illustrative inventory, **not** an approved implementation schema. All IAM contracts remain proposed pending S0/ADR approvals.
