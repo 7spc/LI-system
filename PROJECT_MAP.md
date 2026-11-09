@@ -359,3 +359,6 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 
 ## 2026-11-09 — Platform administration specification (proposed)
 Added `docs/architecture/PLATFORM_ADMINISTRATION_AND_PROVISIONING.md` defining global identity, Super Admin provisioning, tenant-scoped Organization Admin, lab-only module entitlement, invitation lifecycle, proposed schema/API, revocation and negative test requirements. Linked from authorization matrix and implementation blueprint. **Status: documentation only; not implemented, tested, approved or released.** Next: S0 sign-offs, DB ADR, executable OpenAPI and IAM implementation/tests.
+
+## 2026-11-09 — IAM Foundation V2 specification
+Added `docs/architecture/IAM_FOUNDATION_V2.md` as canonical proposed logical identity/membership/role schema and IAM policy contract; cross-linked from implementation blueprint, database design, API contracts and authorization matrix. Resolves **documentation conflict** between simplified `memberships.role` and normalized scoped `organization_memberships`/`role_assignments` design. Includes authentication lifecycle, session/MFA/recovery, platform/tenant permissions, versioned API candidates, state machines and IAM-001–IAM-016 acceptance tests. **Documentation only: no DDL, endpoints, test execution, S0 approval or production readiness.**
