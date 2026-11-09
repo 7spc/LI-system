@@ -21,3 +21,6 @@ Tenant and actor context, server-side authorization, pagination, validation erro
 
 ## External standards
 FHIR/HL7/ASTM integrations require separately approved mapping and conformance testing. See Master Specification.
+
+## IAM endpoint contract reference
+[**IAM Foundation V2**](IAM_FOUNDATION_V2.md) defines the proposed canonical versioned `/api/v1` authentication, organization provisioning, invitations, session and role APIs. Earlier unversioned examples are illustrative only. Executable OpenAPI 3.1 request/response schemas remain to be authored and validated.
