@@ -19,3 +19,6 @@ No migrations or database schema have been implemented. This is an entity invent
 
 ## Design gates
 Specify primary/foreign keys, unique indexes, tenancy constraints, transaction boundaries, retention, encryption, migration rollback and backup/restore testing before writing production migrations. Use minimum-necessary PHI in every table and log.
+
+## Canonical IAM schema reference
+[**IAM Foundation V2**](IAM_FOUNDATION_V2.md) defines the proposed normalized IAM logical schema, constraints and indexes. This supersedes the abbreviated identity entity inventory above for future implementation planning. No executable DDL or migrations exist; ADR 0002 and S0 approvals remain required.
