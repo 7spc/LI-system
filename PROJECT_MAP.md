@@ -383,3 +383,6 @@ Updated ADR 0003 to owner-selected PostgreSQL and ADR 0002 to PostgreSQL RLS/com
 
 ## 2026-11-12 — PostgreSQL executable isolation integration
 Added `tests/database/postgres_rls_integration.sql`, `.github/workflows/postgresql-rls-integration.yml`, and `docs/operations/POSTGRESQL_IMPLEMENTATION_STATUS.md`. Tests a synthetic non-owner role, FORCE RLS, transaction-local context, cross-tenant denial and composite FK. This is a disposable CI fixture, **not** production Laravel RLS, WAL/PITR, physical backups, deployed HA or verified recovery.
+
+## 2026-11-12 — PostgreSQL IAM RLS policy draft
+Added `backend/database/postgresql/001_iam_rls_policies.sql` and `docs/security/POSTGRESQL_RLS_RUNTIME_CONTRACT.md`. Policy script targets six organization-scoped IAM tables, requires transaction-local trusted tenant context, and does not implement runtime Laravel integration or protect global tables. **Not executed against actual IAM schema, not approved for PHI or production.**
