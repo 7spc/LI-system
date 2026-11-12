@@ -22,3 +22,6 @@ Specify primary/foreign keys, unique indexes, tenancy constraints, transaction b
 
 ## Canonical IAM schema reference
 [**IAM Foundation V2**](IAM_FOUNDATION_V2.md) defines the proposed normalized IAM logical schema, constraints and indexes. This supersedes the abbreviated identity entity inventory above for future implementation planning. No executable DDL or migrations exist; ADR 0002 and S0 approvals remain required.
+
+## Database engine decision (2026-11-12)
+PostgreSQL is the canonical relational engine selected by the product owner; see [ADR 0003](../decisions/0003-database-engine-comparison.md) and [ADR 0002](../decisions/0002-tenant-isolation.md). The existing Laravel IAM migration is an unexecuted draft and **does not enable PostgreSQL RLS**. Schema and policies require PostgreSQL integration tests and formal security/DBA/privacy review before clinical deployment.

@@ -8,3 +8,6 @@ No recovery objective is considered met until timed restoration exercises prove 
 
 ## V2 design
 The detailed proposed architecture, recovery procedures, failure-mode matrix and HA-001–HA-014 test plan are in [High Availability, Business Continuity & Disaster Recovery V2](HIGH_AVAILABILITY_BCP_DR_V2.md). This draft remains a historical summary; **no failover, backups or restoration have been implemented or verified**.
+
+## PostgreSQL correction
+Use PostgreSQL physical backups, WAL archive and PITR instead of any MySQL/binlog recovery design. See `POSTGRESQL_PITR_IMPLEMENTATION_PLAN.md`. No restore drills have been run.

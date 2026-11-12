@@ -6,7 +6,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Proposed MySQL IAM baseline. Requires Laravel application bootstrap and approved ADR 0002.
+ * Proposed PostgreSQL IAM schema baseline. Requires Laravel application bootstrap, PostgreSQL integration tests and approved tenant RLS design. This migration does not enable RLS; do not deploy with PHI until runtime roles, FORCE RLS and policies are implemented and tested.
  * No patient/clinical tables are created here.
  */
 return new class extends Migration {

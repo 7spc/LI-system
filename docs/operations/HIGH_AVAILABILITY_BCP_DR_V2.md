@@ -102,3 +102,6 @@ All exercises require actual logs, timings, screenshots/artifacts, independent r
 - **DR3 — HA:** multi-zone compute, single-writer DB failover/fencing, Redis/queue resilience and read-only degradation.
 - **DR4 — Exercises:** HA-001–HA-014, full-site restore, clinical approval and measured objectives before PHI go-live.
 No service-level promise is valid until tests demonstrate it. Design is intentionally provider-neutral; pricing and geographic selection require a separate evidence-based comparison.
+
+## Database engine supersession (2026-11-12)
+All earlier references to MySQL primary/standby, binlogs, GTID, or MySQL backups in this historical V2 blueprint are superseded by **PostgreSQL** primary/standby, streaming replication, physical base backups and WAL/PITR. See ADR 0003 and `POSTGRESQL_PITR_IMPLEMENTATION_PLAN.md`. Do not implement the superseded MySQL instructions.
