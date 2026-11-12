@@ -368,3 +368,6 @@ Added `backend/app/Domain/Iam/AuthorizationDecision.php`, `tests/iam/authorizati
 
 ## 2026-11-12 — Preliminary Laravel IAM schema draft
 Added `backend/database/migrations/2026_11_12_000001_create_iam_foundation_tables.php` (proposed IAM tables and composite tenant-aware references) and `backend/README.md` (explicit implementation limitations). **Status: incomplete and unverified.** No Laravel bootstrap, migration execution, Composer dependencies, credential/session/MFA services, platform bootstrap or production-grade authorization. S0/ADR 0002 approvals outstanding. Do not run against real data before review and database tests.
+
+## 2026-11-12 — High Availability, Business Continuity & Disaster Recovery V2
+Added `docs/architecture/HIGH_AVAILABILITY_BCP_DR_V2.md` (failure-domain architecture, recovery design and REL-001–REL-012 evidence gates) and `docs/operations/HIGH_AVAILABILITY_BCP_DR_V2.md` (operator runbooks, backup/PITR, monitoring, clinical-safe failover and HA-001–HA-014 drills). Updated `docs/operations/DISASTER_RECOVERY.md` and `docs/architecture/SYSTEM_ARCHITECTURE.md` cross-references. **Documentation only:** no infrastructure deployed, backups configured, recovery drills run or RTO/RPO demonstrated; S0 and legal/clinical approvals pending.

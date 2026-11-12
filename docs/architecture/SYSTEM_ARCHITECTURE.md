@@ -14,3 +14,6 @@ Use database transactions and a transactional outbox for external side effects; 
 
 ## Open decisions
 Deployment topology, isolation implementation, disaster-recovery region, supported analyzer protocols, key management, and clinical governance must be approved before production. See `docs/decisions/` and Master Specification.
+
+## High availability and continuity
+See [HA/BCP/DR V2 architecture](HIGH_AVAILABILITY_BCP_DR_V2.md) and the [operations runbook blueprint](../operations/HIGH_AVAILABILITY_BCP_DR_V2.md) for proposed redundant application instances, fenced single-writer database failover, durable queues, immutable backups and clinical-safe restoration. These are proposed designs, not deployed systems.
