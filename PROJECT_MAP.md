@@ -389,3 +389,6 @@ Added `backend/database/postgresql/001_iam_rls_policies.sql` and `docs/security/
 
 ## 2026-11-12 — Tenant transaction runtime prototype
 Added `backend/app/Domain/Iam/TenantTransaction.php`, `tests/iam/tenant_transaction_test.php`, `.github/workflows/tenant-transaction.yml`, and `docs/security/TENANT_TRANSACTION_IMPLEMENTATION.md`. Standalone PHP/PDO transaction-local PostgreSQL tenant context with fake-PDO tests only; no Laravel integration, live DB tests, real-schema RLS coverage or clinical deployment.
+
+## 2026-11-12 — Laravel PostgreSQL tenant adapter contract
+Added `backend/app/Domain/Iam/LaravelTenantTransaction.php`, `tests/iam/laravel_tenant_transaction_test.php`, `.github/workflows/laravel-tenant-adapter.yml` and `docs/security/LARAVEL_TENANT_CONTEXT_INTEGRATION.md`. Laravel connection adapter uses transaction-local parameterized PostgreSQL tenant context; contract tests use a fake Illuminate connection. **No Composer/Laravel bootstrap, live PostgreSQL test, or production authorization integration**; requires security review.

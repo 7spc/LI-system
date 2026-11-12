@@ -1,0 +1,19 @@
+name: Laravel tenant adapter contract
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP lint
+        run: |
+          php -l backend/app/Domain/Iam/LaravelTenantTransaction.php
+          php -l tests/iam/laravel_tenant_transaction_test.php
+      - name: Adapter contract tests (fake connection)
+        run: php tests/iam/laravel_tenant_transaction_test.php
