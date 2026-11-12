@@ -1,28 +1,20 @@
-# ADR 0002: Tenant isolation model and database integrity
-**Date:** 2026-11-05
-**Status:** Proposed — security/engineering/privacy approval required
-**Owner:** To assign
+# ADR 0002 — PostgreSQL tenant isolation model
+**Status:** PostgreSQL selected by product owner; detailed security/privacy approval pending. **Date updated:** 2026-11-12.
 
-## Context
-Independent laboratories must not see or link each other's patient records. MySQL lacks PostgreSQL-style native row-level security. ORM scopes alone can be bypassed by application defects; separate FKs without tenant matching permit incorrect cross-tenant references.
-
-## Options
-A. Shared MySQL database and schema with tenant-scoped application policies, explicit scoped repositories, composite tenant-aware foreign keys/unique keys and negative tests.
-B. Separate database per tenant with tenant-aware connection routing, migrations, backup, keys and operational lifecycle.
-C. Hybrid isolated databases for high-risk or regulated tenants, with shared control plane and strictly separated data planes.
-
-## Proposed decision (not approved)
-Start with A for operational simplicity, but require tenant-aware constraints on relational references wherever supported, fail-closed tenant context, explicit permission checks on every request and job, tenant-safe cache keys, scoped storage, and synthetic cross-tenant integration tests. Reconsider B/C if regulatory, contractual or measured isolation needs require stronger physical boundaries.
+## Decision
+Use a shared PostgreSQL cluster/schema initially with tenant-aware composite foreign keys, explicit application authorization and PostgreSQL RLS as an additional defense layer. Reconsider isolated database per tenant for regulatory or measured high-risk needs.
 
 ## Security invariants
-- Resolve tenant and branch from authenticated active membership; never trust client-supplied IDs as authorization.
-- Validate tenant context in background jobs, integrations, exports and report access; no implicit super-admin PHI access.
-- Prevent cross-tenant FK references using composite keys where feasible and explicit transaction checks where not; prove with database tests.
-- Partition tenant-owned cache and object-storage paths; protect audit and outbox event context.
-- Cross-tenant patient exchange must use a separate explicit, lawful grant model and must not bypass base isolation.
+1. Resolve organization from authenticated active membership, never from an untrusted header or request body.
+2. Set tenant context **transaction-locally** from trusted server-side state. The application role is not table owner, superuser or BYPASSRLS.
+3. Enable and FORCE RLS for every tenant-owned table, with policies that deny when tenant context is missing or invalid; test both reads and writes.
+4. Use composite (organization_id, id) uniqueness and composite foreign keys to prevent cross-tenant relationships.
+5. Apply authorization independently to APIs, background jobs, exports, storage, caches, report downloads and integrations.
+6. Revalidate role/session changes and clinical state; no implicit platform administrator PHI access.
+7. Separate migration/maintenance role from runtime role, with audited privileged access.
+8. Validate connection pooling, transaction reuse, queue worker tenant resets, restore procedures and RLS coverage automatically.
 
-## Open questions
-Cross-tenant clinical referrals; tenant data residency; tenant-level encryption; shared patient identifiers; backup and deletion boundaries; tenant migration/restore; large-tenant isolation and cost. No implementation until reviewers accept a concrete strategy and migration tests.
+## Risks and gates
+RLS can be bypassed by owners, superusers or BYPASSRLS roles. Incorrect pool reuse or session-level context may leak tenant state. A global control-plane table may need explicitly reviewed non-tenant policies. Cross-tenant clinical exchange needs a separate lawful sharing workflow.
 
-## Acceptance evidence
-Reviewed ADR, concrete MySQL DDL and negative integration tests, performance/isolation tradeoff, backup/restore test plan, legal/privacy review and signed owner decision. No clinical deployment implied.
+**Required before production:** security/DBA/privacy sign-off, executable PostgreSQL migrations, role/policy integration tests, negative IDOR and FK tests, benchmark, backup/PITR and restore evidence. Earlier MySQL-specific direction is superseded.
