@@ -380,3 +380,6 @@ Added `scripts/reliability/postgres_encrypted_backup.py`, `tests/reliability/tes
 
 ## 2026-11-12 — PostgreSQL canonical decision alignment
 Updated ADR 0003 to owner-selected PostgreSQL and ADR 0002 to PostgreSQL RLS/composite-FK tenancy; added `docs/operations/POSTGRESQL_PITR_IMPLEMENTATION_PLAN.md`; corrected IAM migration header and appended supersession notes to database, system architecture and HA/DR docs. This is documentation and a migration warning, **not** executable RLS, WAL archiving, PITR or production PostgreSQL integration evidence. Formal security/DBA/privacy approvals remain open.
+
+## 2026-11-12 — PostgreSQL executable isolation integration
+Added `tests/database/postgres_rls_integration.sql`, `.github/workflows/postgresql-rls-integration.yml`, and `docs/operations/POSTGRESQL_IMPLEMENTATION_STATUS.md`. Tests a synthetic non-owner role, FORCE RLS, transaction-local context, cross-tenant denial and composite FK. This is a disposable CI fixture, **not** production Laravel RLS, WAL/PITR, physical backups, deployed HA or verified recovery.
