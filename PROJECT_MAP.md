@@ -386,3 +386,6 @@ Added `tests/database/postgres_rls_integration.sql`, `.github/workflows/postgres
 
 ## 2026-11-12 — PostgreSQL IAM RLS policy draft
 Added `backend/database/postgresql/001_iam_rls_policies.sql` and `docs/security/POSTGRESQL_RLS_RUNTIME_CONTRACT.md`. Policy script targets six organization-scoped IAM tables, requires transaction-local trusted tenant context, and does not implement runtime Laravel integration or protect global tables. **Not executed against actual IAM schema, not approved for PHI or production.**
+
+## 2026-11-12 — Tenant transaction runtime prototype
+Added `backend/app/Domain/Iam/TenantTransaction.php`, `tests/iam/tenant_transaction_test.php`, `.github/workflows/tenant-transaction.yml`, and `docs/security/TENANT_TRANSACTION_IMPLEMENTATION.md`. Standalone PHP/PDO transaction-local PostgreSQL tenant context with fake-PDO tests only; no Laravel integration, live DB tests, real-schema RLS coverage or clinical deployment.
