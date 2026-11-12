@@ -17,3 +17,6 @@ Deployment topology, isolation implementation, disaster-recovery region, support
 
 ## High availability and continuity
 See [HA/BCP/DR V2 architecture](HIGH_AVAILABILITY_BCP_DR_V2.md) and the [operations runbook blueprint](../operations/HIGH_AVAILABILITY_BCP_DR_V2.md) for proposed redundant application instances, fenced single-writer database failover, durable queues, immutable backups and clinical-safe restoration. These are proposed designs, not deployed systems.
+
+## Database engine correction
+PostgreSQL supersedes any earlier MySQL baseline references in this architecture. PostgreSQL RLS, transaction-scoped tenant context, WAL/PITR and single-writer streaming replication are required design work, not deployed controls. See ADR 0002, ADR 0003 and `docs/operations/POSTGRESQL_PITR_IMPLEMENTATION_PLAN.md`.

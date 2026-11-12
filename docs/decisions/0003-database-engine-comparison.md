@@ -1,12 +1,17 @@
-# ADR 0003 — Database engine comparison and prototype
-**Status:** Proposed; not approved. **Date:** 2026-11-05.
-## Alternatives
-- **MySQL 8/InnoDB:** Mature Laravel support and composite tenant-aware FKs; no PostgreSQL-equivalent native RLS. Application authorization and repository query scope remain critical.
-- **PostgreSQL 16:** Mature Laravel support and native RLS for defense in depth; RLS requires careful connection role, per-transaction tenant context, ownership and pooling management. Bypass by superusers, table owners without FORCE RLS, or BYPASSRLS roles is a real risk.
-- **Database per tenant:** Stronger logical separation but expensive connection, schema migration, analytics and restore operations.
-## Executable comparison
-`tests/database/mysql_tenant_isolation.sql`, `tests/database/postgres_tenant_isolation.sql`, and `scripts/test_database_isolation.sh` run under `.github/workflows/database-isolation-prototype.yml` with synthetic two-tenant fixtures. They assert MySQL rejects a cross-tenant composite FK and PostgreSQL restricts a non-owner's reads/writes via RLS. These are narrow prototypes, not complete isolation proofs. Review actual GitHub CI results before marking PASS.
-## Proposed direction
-Prefer PostgreSQL if the engineering team can correctly maintain transaction-scoped tenant RLS and DB role separation; otherwise retain MySQL with explicit tenant FKs and defense in depth. Final selection requires owner sign-off, backup/restore, migration and load comparison plus operational experience.
-## Decision gate
-Security lead, DBA/engineering lead, privacy owner and operations owner must approve; document benchmark data, test SHA, remaining risks and migration plan. No approval is implied by this document.
+# ADR 0003 — PostgreSQL as LI-System database engine
+**Status:** Product owner selected PostgreSQL on 2026-11-12; security/DBA/privacy/operations implementation sign-off remains open. **Decision:** PostgreSQL is the canonical relational database for LI-System. MySQL is an evaluated alternative only, not a supported production target.
+
+## Rationale
+PostgreSQL supports Laravel, transactional consistency, composite tenant-aware keys, native row-level security (RLS), WAL-based point-in-time recovery and streaming replication. RLS is defense in depth, **not** a substitute for application authorization or tenant-safe FKs.
+
+## Required design
+- PostgreSQL 16+ compatible deployment, exact supported version pinned after provider review.
+- Every tenant-owned table includes organization_id with composite tenant-aware foreign keys where appropriate.
+- Dedicated non-owner application role without BYPASSRLS; FORCE ROW LEVEL SECURITY on tenant-owned tables where feasible; connection pooling and transaction-scoped tenant context reviewed.
+- Tenant context must be derived from authenticated membership on the server. SET LOCAL context within a transaction; no client-supplied tenant setting as authorization. Explicit deny when context absent.
+- Privileged migrations use separately controlled credentials. No general-purpose superuser or table owner for web requests.
+- PITR uses physical base backups and continuous WAL archive; pg_dump logical backups are supplementary and do not provide WAL PITR.
+- Restore and failover require integrity checks, single-writer fencing, audit and clinical sign-off.
+
+## Remaining approvals and evidence
+Security, DBA/engineering, privacy/legal and operations must approve RLS policy design, tenant context propagation, provider residency, benchmark results, backup/restore and rollback tests before PHI go-live. Existing MySQL isolation fixtures remain historical comparative tests; PostgreSQL tests become release-blocking. This ADR records the owner's database choice, **not** proof of production readiness.
