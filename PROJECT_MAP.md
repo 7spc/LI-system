@@ -377,3 +377,6 @@ Added `scripts/reliability/check_backup.py`, synthetic tests at `tests/reliabili
 
 ## 2026-11-12 — PostgreSQL encrypted logical backup prototype
 Added `scripts/reliability/postgres_encrypted_backup.py`, `tests/reliability/test_postgres_encrypted_backup.py`, and `docs/operations/POSTGRESQL_BACKUP_RUNBOOK.md`. MySQL-specific backup prototype removed from this branch. **Not deployed, restored, or integration tested**; no WAL archival, PITR, immutable offsite storage or proven RTO/RPO. PostgreSQL choice supplied by project owner; repository ADR 0003 still requires formal update and approval.
+
+## 2026-11-12 — PostgreSQL canonical decision alignment
+Updated ADR 0003 to owner-selected PostgreSQL and ADR 0002 to PostgreSQL RLS/composite-FK tenancy; added `docs/operations/POSTGRESQL_PITR_IMPLEMENTATION_PLAN.md`; corrected IAM migration header and appended supersession notes to database, system architecture and HA/DR docs. This is documentation and a migration warning, **not** executable RLS, WAL archiving, PITR or production PostgreSQL integration evidence. Formal security/DBA/privacy approvals remain open.
