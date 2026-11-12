@@ -356,3 +356,15 @@ Review and merge the docs PR; obtain ADR approval; implement and independently t
 - **Added:** `docs/architecture/PERFORMANCE_SECURITY_HARDENING_V2.md` with P0/P1/P2 architecture controls, proposed measurable targets and HARD-* verification cases.
 - **Updated:** `IMPLEMENTATION_BLUEPRINT.md`, `docs/quality/REQUIREMENT_TRACEABILITY.md` and this map.
 - **Status:** Proposed design and acceptance contract, not implementation. No HARD-* application tests executed. Owner decisions and M0/M1 implementation remain outstanding.
+
+## 2026-11-09 — Platform administration specification (proposed)
+Added `docs/architecture/PLATFORM_ADMINISTRATION_AND_PROVISIONING.md` defining global identity, Super Admin provisioning, tenant-scoped Organization Admin, lab-only module entitlement, invitation lifecycle, proposed schema/API, revocation and negative test requirements. Linked from authorization matrix and implementation blueprint. **Status: documentation only; not implemented, tested, approved or released.** Next: S0 sign-offs, DB ADR, executable OpenAPI and IAM implementation/tests.
+
+## 2026-11-09 — IAM Foundation V2 specification
+Added `docs/architecture/IAM_FOUNDATION_V2.md` as canonical proposed logical identity/membership/role schema and IAM policy contract; cross-linked from implementation blueprint, database design, API contracts and authorization matrix. Resolves **documentation conflict** between simplified `memberships.role` and normalized scoped `organization_memberships`/`role_assignments` design. Includes authentication lifecycle, session/MFA/recovery, platform/tenant permissions, versioned API candidates, state machines and IAM-001–IAM-016 acceptance tests. **Documentation only: no DDL, endpoints, test execution, S0 approval or production readiness.**
+
+## 2026-11-09 — IAM authorization prototype (not Laravel integration)
+Added `backend/app/Domain/Iam/AuthorizationDecision.php`, `tests/iam/authorization_decision_test.php`, and `.github/workflows/iam-policy-prototype.yml`. Prototype is a pure PHP policy decision helper with 13 proposed runnable scenarios and GitHub Actions syntax/test job. **Not a full authorization engine:** inputs must be obtained from verified server-side context; no Laravel app, authentication, MFA, database migrations, invitations or API routes are implemented. CI execution and test outcomes not yet verified; no production use until S0/ADR approval and integration/security tests.
+
+## 2026-11-12 — Preliminary Laravel IAM schema draft
+Added `backend/database/migrations/2026_11_12_000001_create_iam_foundation_tables.php` (proposed IAM tables and composite tenant-aware references) and `backend/README.md` (explicit implementation limitations). **Status: incomplete and unverified.** No Laravel bootstrap, migration execution, Composer dependencies, credential/session/MFA services, platform bootstrap or production-grade authorization. S0/ADR 0002 approvals outstanding. Do not run against real data before review and database tests.
