@@ -365,3 +365,6 @@ Added `docs/architecture/IAM_FOUNDATION_V2.md` as canonical proposed logical ide
 
 ## 2026-11-09 — IAM authorization prototype (not Laravel integration)
 Added `backend/app/Domain/Iam/AuthorizationDecision.php`, `tests/iam/authorization_decision_test.php`, and `.github/workflows/iam-policy-prototype.yml`. Prototype is a pure PHP policy decision helper with 13 proposed runnable scenarios and GitHub Actions syntax/test job. **Not a full authorization engine:** inputs must be obtained from verified server-side context; no Laravel app, authentication, MFA, database migrations, invitations or API routes are implemented. CI execution and test outcomes not yet verified; no production use until S0/ADR approval and integration/security tests.
+
+## 2026-11-12 — Preliminary Laravel IAM schema draft
+Added `backend/database/migrations/2026_11_12_000001_create_iam_foundation_tables.php` (proposed IAM tables and composite tenant-aware references) and `backend/README.md` (explicit implementation limitations). **Status: incomplete and unverified.** No Laravel bootstrap, migration execution, Composer dependencies, credential/session/MFA services, platform bootstrap or production-grade authorization. S0/ADR 0002 approvals outstanding. Do not run against real data before review and database tests.
