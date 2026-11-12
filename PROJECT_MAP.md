@@ -371,3 +371,6 @@ Added `backend/database/migrations/2026_11_12_000001_create_iam_foundation_table
 
 ## 2026-11-12 — High Availability, Business Continuity & Disaster Recovery V2
 Added `docs/architecture/HIGH_AVAILABILITY_BCP_DR_V2.md` (failure-domain architecture, recovery design and REL-001–REL-012 evidence gates) and `docs/operations/HIGH_AVAILABILITY_BCP_DR_V2.md` (operator runbooks, backup/PITR, monitoring, clinical-safe failover and HA-001–HA-014 drills). Updated `docs/operations/DISASTER_RECOVERY.md` and `docs/architecture/SYSTEM_ARCHITECTURE.md` cross-references. **Documentation only:** no infrastructure deployed, backups configured, recovery drills run or RTO/RPO demonstrated; S0 and legal/clinical approvals pending.
+
+## 2026-11-12 — Reliability foundation V1 executable tooling
+Added `scripts/reliability/check_backup.py`, synthetic tests at `tests/reliability/test_backup_check.py`, `.github/workflows/reliability-foundation.yml` and `docs/operations/RELIABILITY_IMPLEMENTATION_V1.md`. Checks local backup artifact SHA-256/freshness only; **not** actual backup creation, verified restoration, deployed HA, failover, encryption or RTO/RPO proof. No PHI used. S0/ADR approvals and provider decisions remain open.
