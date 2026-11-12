@@ -1,0 +1,32 @@
+name: Laravel bootstrap smoke
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/laravel-bootstrap.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, pdo_pgsql, bcmath, fileinfo, openssl, tokenizer
+          tools: composer:v2
+      - name: Composer schema validation
+        working-directory: backend
+        run: composer validate --no-check-publish --no-check-all
+      - name: Install framework (bootstrap CI only; lockfile pending)
+        working-directory: backend
+        run: composer update --no-interaction --prefer-dist --no-progress
+      - name: Artisan bootstrap
+        working-directory: backend
+        run: |
+          php artisan --version
+          php artisan route:list --path=api
