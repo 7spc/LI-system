@@ -14,11 +14,14 @@ function assertTrue(bool $value, string $message): void
 
 function expectSqlState(PDO $db, string $sql, array $params, string $expectedState): void
 {
+    $db->exec('SAVEPOINT expected_rejection');
     try {
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
         throw new RuntimeException('Expected SQLSTATE ' . $expectedState . ' but statement succeeded');
     } catch (PDOException $e) {
+        $db->exec('ROLLBACK TO SAVEPOINT expected_rejection');
+        $db->exec('RELEASE SAVEPOINT expected_rejection');
         assertTrue($e->getCode() === $expectedState, 'Expected SQLSTATE ' . $expectedState . ', got ' . $e->getCode());
     }
 }
