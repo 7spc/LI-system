@@ -1,0 +1,19 @@
+name: PostgreSQL tenant transaction unit checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tenant-transaction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: |
+          php -l backend/app/Domain/Iam/TenantTransaction.php
+          php -l tests/iam/tenant_transaction_test.php
+      - name: Unit scenarios (fake PDO; no DB)
+        run: php tests/iam/tenant_transaction_test.php
