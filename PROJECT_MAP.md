@@ -374,3 +374,6 @@ Added `docs/architecture/HIGH_AVAILABILITY_BCP_DR_V2.md` (failure-domain archite
 
 ## 2026-11-12 — Reliability foundation V1 executable tooling
 Added `scripts/reliability/check_backup.py`, synthetic tests at `tests/reliability/test_backup_check.py`, `.github/workflows/reliability-foundation.yml` and `docs/operations/RELIABILITY_IMPLEMENTATION_V1.md`. Checks local backup artifact SHA-256/freshness only; **not** actual backup creation, verified restoration, deployed HA, failover, encryption or RTO/RPO proof. No PHI used. S0/ADR approvals and provider decisions remain open.
+
+## 2026-11-12 — PostgreSQL encrypted logical backup prototype
+Added `scripts/reliability/postgres_encrypted_backup.py`, `tests/reliability/test_postgres_encrypted_backup.py`, and `docs/operations/POSTGRESQL_BACKUP_RUNBOOK.md`. MySQL-specific backup prototype removed from this branch. **Not deployed, restored, or integration tested**; no WAL archival, PITR, immutable offsite storage or proven RTO/RPO. PostgreSQL choice supplied by project owner; repository ADR 0003 still requires formal update and approval.
