@@ -1,0 +1,41 @@
+name: PostgreSQL live tenant transaction integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  live-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: synthetic_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client and PHP PostgreSQL driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client php-pgsql
+          php -m | grep -i pdo_pgsql
+      - name: Create disposable RLS schema
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGPASSWORD: synthetic_ci_only
+          PGDATABASE: postgres
+        run: psql -v ON_ERROR_STOP=1 -f tests/database/live_tenant_setup.sql
+      - name: Run live PostgreSQL transaction and RLS checks
+        env:
+          LI_TEST_PG_DSN: pgsql:host=127.0.0.1;port=5432;dbname=postgres
+          LI_TEST_PG_USER: li_ci_runtime
+          LI_TEST_PG_PASSWORD: synthetic_ci_only
+        run: php tests/database/live_tenant_transaction_test.php
