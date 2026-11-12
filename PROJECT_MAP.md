@@ -392,3 +392,9 @@ Added `backend/app/Domain/Iam/TenantTransaction.php`, `tests/iam/tenant_transact
 
 ## 2026-11-12 — Laravel PostgreSQL tenant adapter contract
 Added `backend/app/Domain/Iam/LaravelTenantTransaction.php`, `tests/iam/laravel_tenant_transaction_test.php`, `.github/workflows/laravel-tenant-adapter.yml` and `docs/security/LARAVEL_TENANT_CONTEXT_INTEGRATION.md`. Laravel connection adapter uses transaction-local parameterized PostgreSQL tenant context; contract tests use a fake Illuminate connection. **No Composer/Laravel bootstrap, live PostgreSQL test, or production authorization integration**; requires security review.
+
+## 2026-11-12 — Live PostgreSQL PDO/RLS integration CI
+Added `tests/database/live_tenant_setup.sql`, `tests/database/live_tenant_transaction_test.php`, `.github/workflows/postgresql-live-tenant.yml`, and `docs/quality/POSTGRESQL_LIVE_INTEGRATION_SCOPE.md`. Tests synthetic RLS and transaction-local context against PostgreSQL 16 with real PDO connection. **Not** Laravel bootstrap, real IAM migrations, clinical PHI or backup/PITR/failover testing; review CI before marking passed.
+
+## 2026-11-12 — Live PostgreSQL tenant isolation CI fixture
+Added `tests/database/live_tenant_setup.sql`, `tests/database/live_tenant_transaction_test.php`, `.github/workflows/postgresql-live-tenant.yml`, and `docs/quality/POSTGRESQL_LIVE_INTEGRATION_SCOPE.md`. Tests real PostgreSQL 16 PDO transaction-local context, non-owner RLS, cross-tenant write rejection, composite FKs, and connection reuse using synthetic data. Not Laravel bootstrap, actual IAM schema, physical backup/PITR or production HA. Check CI evidence before declaring success.
