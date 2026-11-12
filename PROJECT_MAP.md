@@ -374,3 +374,6 @@ Added `docs/architecture/HIGH_AVAILABILITY_BCP_DR_V2.md` (failure-domain archite
 
 ## 2026-11-12 — Reliability foundation V1 executable tooling
 Added `scripts/reliability/check_backup.py`, synthetic tests at `tests/reliability/test_backup_check.py`, `.github/workflows/reliability-foundation.yml` and `docs/operations/RELIABILITY_IMPLEMENTATION_V1.md`. Checks local backup artifact SHA-256/freshness only; **not** actual backup creation, verified restoration, deployed HA, failover, encryption or RTO/RPO proof. No PHI used. S0/ADR approvals and provider decisions remain open.
+
+## 2026-11-12 — Encrypted MySQL logical backup prototype
+Added `scripts/reliability/mysql_encrypted_backup.py`, `tests/reliability/test_mysql_encrypted_backup.py` and `docs/operations/MYSQL_ENCRYPTED_BACKUP_RUNBOOK.md`. Streams `mysqldump` into `age` encryption and writes SHA-256 manifest only on successful subprocess completion; tests validate configuration. **Not deployed or integration-tested**; no binlog archiving/PITR, immutable offsite storage, decryption/restore drill, or measured RPO/RTO. This work builds on PR #12 and awaits security/operations review.
