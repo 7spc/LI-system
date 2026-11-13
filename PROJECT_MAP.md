@@ -414,7 +414,14 @@ Added `backend/composer.json`, `backend/artisan`, `backend/bootstrap/`, `backend
 - Added `website/README.md` (deployment, security, skeleton-loading policy) and `.github/workflows/website-static.yml` (basic static assertions). Actual browser accessibility, mobile UI, CDN integrity and deployment validation remain outstanding.
 - The page is marketing-only; no PHI, authentication or clinical data routes are exposed.
 
-## 2026-11-13 — GitHub Pages trial preview deployment
+## 2026-11-13 — GitHub Pages trial preview deployment (cancelled; historical)
 - Added `.github/workflows/website-pages.yml`: publishes the static `website/` directory via GitHub Pages on `main` changes or manual workflow dispatch, with least-privilege Pages and OIDC permissions.
 - Preview address expected after GitHub Pages is enabled: `https://7spc.github.io/LI-system/` (not verified live). Repository Pages source must be configured to **GitHub Actions**; publication may require owner authorization or repository visibility eligibility.
 - Do not treat a marketing preview as a secure clinical production deployment. No patient data, credentials or private endpoints belong on Pages.
+
+## 2026-11-13 — Cancel repository website hosting automation
+- Owner requested cancellation of GitHub Pages and Cloudflare deployment because the website is hosted elsewhere.
+- Removed `.github/workflows/website-pages.yml`; closed unmerged Cloudflare preview PR #26. No Cloudflare workflow exists on main.
+- Preserved every file under `website/` and `.github/workflows/website-static.yml` without modification. Website validation continues; deployment to the external host is managed separately.
+- Verification: compare website tree and static-check workflow blob hashes against the parent revision; inspect the change set for only deployment-workflow removal and this map update. No backend or database behavior changes.
+- Rollback: revert this change and explicitly reauthorize hosting setup before restoring deployment automation. Historical failed Pages runs remain in Actions history.
