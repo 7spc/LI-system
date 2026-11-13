@@ -1,0 +1,37 @@
+name: Deploy public website to Cloudflare Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/website-cloudflare-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-pages-public-website
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: website-preview
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify public site contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s website/index.html
+          test -s website/styles.css
+          test -s website/app.js
+          grep -q 'lang="ar" dir="rtl"' website/index.html
+          ! grep -R -E -i '(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|password[[:space:]]*=[[:space:]]*[^[:space:]]+)' website/
+      - name: Deploy static website only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN GitHub Actions secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID GitHub Actions secret}"
+          npx --yes wrangler@3 pages deploy website --project-name=li-system-preview --branch=main
