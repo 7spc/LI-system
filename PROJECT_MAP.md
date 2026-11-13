@@ -407,3 +407,9 @@ Added `backend/composer.json`, `backend/artisan`, `backend/bootstrap/`, `backend
 - Added `backend/docs/IAM_INTEGRATION_STATUS.md` documenting integration contract and remaining security blockers.
 - Added `.github/workflows/iam-gate-syntax.yml` for PHP syntax validation.
 - Status: initial authorization component only; **not** integrated with real authentication, production PostgreSQL roles, clinical audit logs or full live IAM migration tests. Do not deploy with PHI.
+
+## 2026-11-13 — Arabic public LI-System identity website
+- Added `website/index.html`, `website/styles.css`, `website/app.js`: static Arabic RTL Bootstrap 5.3 landing page with accessible mobile navigation, responsive layout, illustrative dashboard, feature/workflow/security sections and Windows/iOS/Android release cards.
+- Download buttons remain **disabled** until signed Windows packages and verified official iOS/Android store listings exist. No invented links or app release claims.
+- Added `website/README.md` (deployment, security, skeleton-loading policy) and `.github/workflows/website-static.yml` (basic static assertions). Actual browser accessibility, mobile UI, CDN integrity and deployment validation remain outstanding.
+- The page is marketing-only; no PHI, authentication or clinical data routes are exposed.
