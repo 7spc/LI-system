@@ -28,5 +28,7 @@ jobs:
       - name: Artisan bootstrap
         working-directory: backend
         run: |
+          # Generate a temporary CI-only key; do not commit or print it.
+          export APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')"
           php artisan --version
           php artisan route:list --path=api
