@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="vendor/autoload.php" colors="true" failOnWarning="true" failOnRisky="true" cacheDirectory=".phpunit.cache">
+ <testsuites><testsuite name="Foundation"><directory>tests/Feature</directory></testsuite></testsuites>
+ <php>
+  <env name="APP_ENV" value="testing"/>
+  <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
+  <env name="APP_DEBUG" value="false"/>
+  <env name="DB_DATABASE" value="li_test"/>
+  <env name="DB_USERNAME" value="li_app"/>
+  <env name="DB_SSLMODE" value="disable"/>
+  <env name="MAIL_MAILER" value="array"/>
+  <env name="MAIL_FROM_ADDRESS" value="noreply@example.test"/>
+  <env name="SESSION_SECURE_COOKIE" value="false"/>
+ </php>
+</phpunit>

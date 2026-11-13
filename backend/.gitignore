@@ -4,3 +4,9 @@
 /storage/*.key
 /storage/logs/*
 /bootstrap/cache/*.php
+
+/.phpunit.cache/
+/.phpunit-warnings
+/foundation-results.xml
+/.phpstan-cache/
+/tests/browser/node_modules/

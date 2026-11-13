@@ -3,7 +3,7 @@
 Scope: entire repository. All coding agents and human contributors must follow these rules. More specific module instructions may strengthen, never weaken, these requirements. This document does not override platform safety policies or authorized human instructions.
 
 ## 0. Mission and truthfulness
-Build a secure, maintainable, modular PHP/MySQL/JavaScript/Bootstrap system. Planning targets: 10M registered users, 100K active concurrent users, 10 TB logical data. These are targets, NOT verified capacity. Never promise zero defects, complete vulnerability detection, or production readiness without evidence. Report unknowns, skipped checks, and residual risks.
+Build a secure, maintainable, modular PHP/PostgreSQL/JavaScript/Bootstrap system. Planning targets: 10M registered users, 100K active concurrent users, 10 TB logical data. These are targets, NOT verified capacity. Never promise zero defects, complete vulnerability detection, or production readiness without evidence. Report unknowns, skipped checks, and residual risks.
 
 ## 1. Priority order
 1. User safety, security, privacy, data integrity and legal requirements.
@@ -55,9 +55,9 @@ Before editing: read repository README, architecture decisions, applicable modul
 - Never store secrets in code or logs. Encrypt sensitive data in transit and at rest, control keys via KMS and rotate with tested procedures.
 - Restrict uploads, SSRF egress, CORS, redirects, file access, and administrative operations. Log security events without sensitive payloads.
 
-## 8. MySQL and data integrity
+## 8. PostgreSQL and data integrity
 - Every schema change uses versioned migrations with review, production-like testing, and expand-migrate-contract for zero/low-downtime compatibility. Destructive contract phase requires separate approval and proven backups.
-- Use InnoDB, constraints, appropriate indexes, bounded queries, prepared statements and explicit transaction scopes. Analyze hot queries with EXPLAIN ANALYZE and real-sized data.
+- Use PostgreSQL, tenant-aware constraints, appropriate indexes, bounded queries, prepared statements and explicit transaction scopes. Analyze hot queries with EXPLAIN ANALYZE and real-sized data.
 - No N+1 queries, SELECT * on hot paths, deep OFFSET on unbounded data, or unbounded bulk loads without justification.
 - Plan tenant partition/shard routing explicitly; never assume 10 TB means sharding is mandatory. Define consistency, read-after-write, replication lag, data retention, deletion, backup and restoration semantics.
 - Design concurrency-safe writes, idempotency keys, unique constraints, deadlock retry policy and transactional outbox when needed. Do not rely on exactly-once message delivery.

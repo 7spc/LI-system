@@ -32,3 +32,15 @@ Every P0 requirement needs explicit test IDs, expected outcome, clinical/securit
 | HARD-UI-01, HARD-REQ-01 | LCP/INP, skeleton/lazy UI, safe request management | P1 | NOT RUN |
 | HARD-OPS-01..02 | Worker fairness, outage behavior and PHI-safe observability | P1 | NOT RUN |
 | HARD-SCALE-01 | Evidence-gated replicas/partitioning/report projections | P2 | NOT RUN |
+
+## 2026-11-13 implemented foundation mapping (supersedes identity-only planning rows)
+| Requirement | Implemented executable evidence | Scope |
+|---|---|---|
+| IAM-001..003 | `backend/tests/Feature/FoundationTest.php` platform/tenant provisioning, MFA, escalation cases | Non-clinical initial-admin and staff policy |
+| IAM-004..007 | Cross-tenant API, branch/module, composite-role-FK, recipient/replay/expiry/revocation tests | Actual PostgreSQL IAM schema and runtime role |
+| IAM-008..011 | CSRF, throttling, password-reset replay, MFA recovery/replay, session status/version and concurrent reset/login tests | Laravel HTTP integration |
+| IAM-013..015 | No platform implicit tenant grant; append-only audit and audit-failure tests; admin-removal denial | No clinical or break-glass endpoint |
+| SEC-T15 partial | `scripts/reliability/pitr_drill.py` | Disposable physical backup/WAL/PITR/RLS drill, production recovery unverified |
+| PLT / reproducibility | Committed Composer lock, `application-foundation.yml`, PHPStan | App bootstrap and dependency checks |
+
+Patient links, clinical workflows, production infrastructure, broad load/security assessments and human release approvals remain NOT RUN or BLOCKED as recorded in TEST_EVIDENCE.md.

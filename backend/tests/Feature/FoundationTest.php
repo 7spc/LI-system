@@ -1,0 +1,473 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Services\Mfa;
+use App\Services\Provisioning;
+use App\Services\TenantAccess;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use LiSystem\Domain\Iam\LaravelTenantTransaction;
+use PragmaRX\Google2FA\Google2FA;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+final class FoundationTest extends TestCase
+{
+    private const PASSWORD = 'Synthetic!Password123';
+
+    public function createApplication()
+    {
+        $app = require __DIR__.'/../../bootstrap/app.php';
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $owner = config('database.connections.pgsql');
+        $owner['username'] = getenv('TEST_OWNER_USERNAME') ?: 'postgres';
+        $owner['password'] = getenv('TEST_OWNER_PASSWORD') ?: '';
+        config(['database.connections.owner' => $owner]);
+        Cache::flush();
+    }
+
+    private function user(bool $platform = false): User
+    {
+        $u = new User;
+        $u->setConnection('owner');
+        $u->email = Str::lower(Str::random(16)).'@example.test';
+        $u->password = Hash::make(self::PASSWORD);
+        $u->status = 'active';
+        $u->security_version = 1;
+        $u->email_verified_at = now();
+        $u->mfa_secret = Crypt::encryptString((new Google2FA)->generateSecretKey(32));
+        $u->mfa_confirmed_at = now();
+        $u->save();
+        if ($platform) {
+            DB::connection('owner')->table('platform_role_assignments')->insert(['id' => (string) Str::ulid(), 'user_id' => $u->id, 'role_key' => 'super_admin', 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        return User::findOrFail($u->id);
+    }
+
+    private function signIn(User $u, bool $mfa = true): void
+    {
+        $this->actingAs($u)->withSession(['_token' => 'synthetic-csrf-token', 'security_version' => (int) $u->security_version, 'authenticated_at' => time(), 'mfa_verified' => $mfa, 'step_up_at' => time()]);
+    }
+
+    private function sendPost(string $uri, array $data = []): TestResponse
+    {
+        return $this->withSession(['_token' => 'synthetic-csrf-token'])->postJson('/api/v1/'.$uri, $data, ['X-CSRF-TOKEN' => 'synthetic-csrf-token']);
+    }
+
+    private function provision(User $platform, User $admin): array
+    {
+        $org = app(Provisioning::class)->create($platform, (string) Str::uuid(), 'Synthetic lab', $admin->email);
+        $out = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->first();
+        $payload = json_decode(Crypt::decryptString($out->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
+        $member = app(Provisioning::class)->accept($admin, $org, $payload['token']);
+
+        return [$org, $member];
+    }
+
+    public function test_runtime_is_non_owner_and_cannot_grant_platform_roles(): void
+    {
+        $r = DB::selectOne('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user');
+        $this->assertFalse($r->rolsuper);
+        $this->assertFalse($r->rolbypassrls);
+        $this->assertNotEquals(DB::selectOne('SELECT current_user AS name')->name, DB::selectOne("SELECT tableowner FROM pg_tables WHERE tablename='users' AND schemaname='public'")->tableowner);
+        $this->expectException(QueryException::class);
+        DB::table('platform_role_assignments')->insert(['id' => (string) Str::ulid(), 'user_id' => (string) Str::ulid(), 'role_key' => 'super_admin']);
+    }
+
+    public function test_csrf_is_enforced_even_in_tests(): void
+    {
+        $this->postJson('/api/v1/auth/login', ['email' => 'x@example.test', 'password' => 'anything'])->assertStatus(419);
+    }
+
+    public function test_login_rotates_session_requires_mfa_and_hides_secrets(): void
+    {
+        $u = $this->user();
+        $this->withSession(['_token' => 'synthetic-csrf-token']);
+        $old = session()->getId();
+        $this->sendPost('auth/login', ['email' => $u->email, 'password' => self::PASSWORD])->assertOk()->assertJson(['mfa_required' => true]);
+        $this->assertNotSame($old, session()->getId());
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonMissingPath('password')->assertJsonMissingPath('mfa_secret');
+        $this->sendPost('platform/organizations', ['name' => 'test', 'email' => $u->email, 'request_key' => (string) Str::uuid()])->assertForbidden();
+    }
+
+    public function test_unknown_and_wrong_password_are_generic_and_throttled(): void
+    {
+        $u = $this->user();
+        $a = $this->sendPost('auth/login', ['email' => $u->email, 'password' => 'wrong']);
+        $b = $this->sendPost('auth/login', ['email' => 'absent@example.test', 'password' => 'wrong']);
+        $a->assertStatus(422);
+        $this->assertSame($a->json('message'), $b->json('message'));
+        for ($i = 0; $i < 4; $i++) {
+            $this->sendPost('auth/login', ['email' => $u->email, 'password' => 'wrong'])->assertStatus(422);
+        }
+        $this->sendPost('auth/login', ['email' => $u->email, 'password' => 'wrong'])->assertStatus(429);
+    }
+
+    public function test_mfa_enrollment_confirmation_and_recovery_are_one_time(): void
+    {
+        $u = $this->user();
+        $u->mfa_confirmed_at = null;
+        $u->mfa_secret = null;
+        $u->save();
+        $this->signIn($u, false);
+        $secret = $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertOk()->json('secret');
+        $code = (new Google2FA)->getCurrentOtp($secret);
+        $codes = $this->sendPost('auth/mfa/confirm', ['code' => $code])->assertOk()->json('recovery_codes');
+        $this->assertCount(8, $codes);
+        $fresh = $u->fresh();
+        $this->assertNotContains($codes[0], $fresh->recovery_codes);
+        $this->assertFalse(app(Mfa::class)->verify($fresh, $code));
+        $this->assertTrue(app(Mfa::class)->verify($fresh, $codes[0]));
+        $this->assertFalse(app(Mfa::class)->verify($fresh, $codes[0]));
+    }
+
+    public function test_mfa_challenge_blocks_invalid_and_replayed_totp(): void
+    {
+        $u = $this->user();
+        $this->signIn($u, false);
+        $this->sendPost('auth/mfa/challenge', ['code' => 'wrong'])->assertStatus(422);
+        $code = (new Google2FA)->getCurrentOtp(Crypt::decryptString($u->mfa_secret));
+        $this->sendPost('auth/mfa/challenge', ['code' => $code])->assertNoContent();
+        $this->sendPost('auth/mfa/challenge', ['code' => $code])->assertStatus(422);
+    }
+
+    public function test_revocation_status_and_absolute_expiration_fail_closed(): void
+    {
+        $u = $this->user();
+        $this->signIn($u);
+        $this->withSession(['security_version' => 0]);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->signIn($u);
+        $this->withSession(['authenticated_at' => time() - 30000]);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $u->status = 'suspended';
+        $this->signIn($u);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_password_reset_is_single_use_and_revokes_sessions(): void
+    {
+        $u = $this->user();
+        $token = Password::createToken($u);
+        $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
+        $this->sendPost('auth/reset-password', $d)->assertNoContent();
+        $this->assertSame(2, (int) $u->fresh()->security_version);
+        $this->assertTrue(Hash::check($d['password'], $u->fresh()->password));
+        $this->sendPost('auth/reset-password', $d)->assertStatus(422);
+    }
+
+    public function test_platform_provisioning_is_idempotent_and_tenant_user_is_denied(): void
+    {
+        $platform = $this->user(true);
+        $admin = $this->user();
+        $this->signIn($platform);
+        $d = ['name' => 'Lab', 'email' => $admin->email, 'request_key' => (string) Str::uuid()];
+        $org = $this->sendPost('platform/organizations', $d)->assertCreated()->json('organization_id');
+        $this->sendPost('platform/organizations', $d)->assertCreated()->assertJson(['organization_id' => $org]);
+        $this->sendPost('platform/organizations', array_replace($d, ['name' => 'changed']))->assertStatus(409);
+        $this->signIn($admin);
+        $this->sendPost('platform/organizations', array_replace($d, ['request_key' => (string) Str::uuid()]))->assertForbidden();
+    }
+
+    public function test_cross_tenant_api_and_platform_implicit_access_are_denied(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        $b = $this->user();
+        [$oa] = $this->provision($p, $a);
+        [$ob] = $this->provision($p, $b);
+        $this->signIn($a);
+        $this->getJson('/api/v1/organizations/'.$oa)->assertOk();
+        $this->getJson('/api/v1/organizations/'.$ob)->assertForbidden();
+        $this->signIn($p);
+        $this->getJson('/api/v1/organizations/'.$oa)->assertForbidden();
+        $this->assertSame(0, DB::table('organization_memberships')->count());
+    }
+
+    public function test_invitation_recipient_replay_and_admin_escalation(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        $b = $this->user();
+        [$org] = $this->provision($p, $a);
+        $this->signIn($a);
+        $this->sendPost('organizations/'.$org.'/invitations', ['email' => $b->email, 'role' => 'organization_admin'])->assertStatus(422);
+        $this->sendPost('organizations/'.$org.'/invitations', ['email' => $b->email, 'role' => 'staff'])->assertCreated();
+        $row = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->orderByDesc('id')->first();
+        $token = json_decode(Crypt::decryptString($row->encrypted_payload), true)['token'];
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertStatus(422);
+        $this->signIn($b);
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertCreated();
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertStatus(422);
+    }
+
+    public function test_role_foreign_key_prevents_cross_tenant_assignment(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        $b = $this->user();
+        [$oa,$ma] = $this->provision($p, $a);
+        [$ob] = $this->provision($p, $b);
+        $role = DB::connection('owner')->table('roles')->where('organization_id', $ob)->first();
+        $this->expectException(QueryException::class);
+        (new LaravelTenantTransaction(DB::connection()))->run($oa, fn () => DB::table('role_assignments')->insert(['id' => (string) Str::ulid(), 'organization_id' => $oa, 'membership_id' => $ma, 'role_id' => $role->id, 'granted_by_user_id' => $p->id]));
+    }
+
+    public function test_audit_is_append_only_and_runtime_cannot_read_it(): void
+    {
+        $this->expectException(QueryException::class);
+        DB::table('audit_events')->get();
+    }
+
+    public function test_owner_cannot_modify_audit_without_explicit_ddl(): void
+    {
+        $this->expectException(QueryException::class);
+        DB::connection('owner')->statement('DELETE FROM audit_events');
+    }
+
+    public function test_tenant_context_is_cleaned_up_after_exception(): void
+    {
+        try {
+            (new LaravelTenantTransaction(DB::connection()))->run((string) Str::ulid(), function () {
+                throw new \RuntimeException('synthetic');
+            });
+        } catch (\RuntimeException) {
+        }
+        $this->assertContains(DB::selectOne("SELECT current_setting('li.organization_id',true) AS tenant")->tenant, [null, '']);
+    }
+
+    public function test_audit_failure_never_grants_login_or_mfa(): void
+    {
+        $u = $this->user();
+        DB::connection('owner')->statement('REVOKE INSERT ON audit_events FROM li_app');
+        try {
+            $this->sendPost('auth/login', ['email' => $u->email, 'password' => self::PASSWORD])->assertStatus(500);
+            $this->assertGuest();
+            $this->signIn($u, false);
+            $code = (new Google2FA)->getCurrentOtp(Crypt::decryptString($u->mfa_secret));
+            $this->sendPost('auth/mfa/challenge', ['code' => $code])->assertStatus(500);
+            $this->assertFalse(session()->get('mfa_verified'));
+            $this->assertSame(0, (int) $u->fresh()->mfa_last_step);
+        } finally {
+            DB::connection('owner')->statement('GRANT INSERT ON audit_events TO li_app');
+        }
+    }
+
+    public function test_recovery_requests_are_uniform_encrypted_and_asynchronous(): void
+    {
+        $u = $this->user();
+        DB::table('recovery_requests')->delete();
+        $a = $this->sendPost('auth/forgot-password', ['email' => $u->email])->assertStatus(202);
+        $b = $this->sendPost('auth/forgot-password', ['email' => 'unknown@example.test'])->assertStatus(202);
+        $this->assertSame($a->json(), $b->json());
+        $this->assertSame(2, DB::table('recovery_requests')->count());
+        $this->assertStringNotContainsString($u->email, DB::table('recovery_requests')->first()->encrypted_email);
+        $this->artisan('identity:deliver-recovery')->assertSuccessful();
+        $this->assertSame(0, DB::table('recovery_requests')->count());
+    }
+
+    public function test_invitation_registration_cannot_activate_without_mfa(): void
+    {
+        $p = $this->user(true);
+        $email = Str::lower(Str::random(14)).'@example.test';
+        $org = app(Provisioning::class)->create($p, (string) Str::uuid(), 'New lab', $email);
+        $out = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->first();
+        $token = json_decode(Crypt::decryptString($out->encrypted_payload), true)['token'];
+        $this->sendPost('invitations/register', ['organization_id' => $org, 'email' => $email, 'token' => $token, 'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD])->assertCreated();
+        $this->sendPost('auth/login', ['email' => $email, 'password' => self::PASSWORD])->assertOk();
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertForbidden();
+        $secret = $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertOk()->json('secret');
+        $this->sendPost('auth/mfa/confirm', ['code' => (new Google2FA)->getCurrentOtp($secret)])->assertOk();
+        // HTTP tests reuse the application; a real request reloads the user via its guard.
+        Auth::forgetGuards();
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertCreated();
+        $this->getJson('/api/v1/organizations/'.$org)->assertOk();
+    }
+
+    public function test_suspended_member_and_disabled_module_are_denied_immediately(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        [$org,$member] = $this->provision($p, $a);
+        $this->signIn($a);
+        $this->getJson('/api/v1/organizations/'.$org)->assertOk();
+        DB::connection('owner')->table('organization_modules')->where('organization_id', $org)->update(['status' => 'disabled']);
+        $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
+        DB::connection('owner')->table('organization_modules')->where('organization_id', $org)->update(['status' => 'enabled']);
+        DB::connection('owner')->table('organization_memberships')->where('id', $member)->update(['status' => 'suspended']);
+        $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
+    }
+
+    public function test_branch_restriction_cannot_authorize_organization_wide_access(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        [$org,$member] = $this->provision($p, $a);
+        $branch = (string) Str::ulid();
+        DB::connection('owner')->table('branches')->insert(['id' => $branch, 'organization_id' => $org, 'name' => 'Branch']);
+        DB::connection('owner')->table('role_assignments')->where('membership_id', $member)->update(['branch_id' => $branch]);
+        $this->signIn($a);
+        $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
+    }
+
+    public function test_expired_and_revoked_invites_are_rejected(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        $org = app(Provisioning::class)->create($p, (string) Str::uuid(), 'lab', $a->email);
+        $out = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->first();
+        $token = json_decode(Crypt::decryptString($out->encrypted_payload), true)['token'];
+        DB::connection('owner')->table('organization_invitations')->where('organization_id', $org)->update(['expires_at' => now()->subMinute()]);
+        $this->signIn($a);
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertStatus(422);
+        DB::connection('owner')->table('organization_invitations')->where('organization_id', $org)->update(['expires_at' => now()->addHour(), 'revoked_at' => now()]);
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertStatus(422);
+    }
+
+    public function test_last_admin_removal_is_denied_and_staff_revocation_takes_effect(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        $b = $this->user();
+        [$org,$admin] = $this->provision($p, $a);
+        $this->signIn($a);
+        $this->deleteJson('/api/v1/organizations/'.$org.'/memberships/'.$admin, [], ['X-CSRF-TOKEN' => 'synthetic-csrf-token'])->assertForbidden();
+        $this->sendPost('organizations/'.$org.'/invitations', ['email' => $b->email, 'role' => 'staff'])->assertCreated();
+        $out = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->orderByDesc('id')->first();
+        $token = json_decode(Crypt::decryptString($out->encrypted_payload), true)['token'];
+        $member = app(Provisioning::class)->accept($b, $org, $token);
+        $this->deleteJson('/api/v1/organizations/'.$org.'/memberships/'.$member, [], ['X-CSRF-TOKEN' => 'synthetic-csrf-token'])->assertNoContent();
+        $this->signIn($b);
+        $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
+    }
+
+    public function test_stale_mfa_and_mass_assignment_cannot_provision(): void
+    {
+        $p = $this->user(true);
+        $this->signIn($p);
+        $this->withSession(['step_up_at' => time() - 400]);
+        $d = ['name' => 'lab', 'email' => 'admin@example.test', 'request_key' => (string) Str::uuid()];
+        $this->sendPost('platform/organizations', $d)->assertForbidden();
+        $this->withSession(['step_up_at' => time()]);
+        $this->sendPost('platform/organizations', $d + ['modules' => ['pharmacy'], 'role' => 'super_admin'])->assertStatus(422);
+    }
+
+    public function test_session_revoke_all_invalidates_current_and_other_sessions(): void
+    {
+        $u = $this->user();
+        $this->signIn($u);
+        $this->sendPost('auth/sessions/revoke-all', ['password' => self::PASSWORD])->assertNoContent();
+        $this->assertSame(2, (int) $u->fresh()->security_version);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_password_reset_wins_against_a_waiting_login_rehash(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $owner->beginTransaction();
+        $owner->table('users')->where('id', $u->id)->lockForUpdate()->first();
+        $environment = array_merge(getenv(), ['APP_ENV' => 'testing', 'APP_KEY' => 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', 'DB_DATABASE' => config('database.connections.pgsql.database'), 'DB_USERNAME' => 'li_app', 'DB_PASSWORD' => config('database.connections.pgsql.password'), 'DB_SSLMODE' => 'disable']);
+        $pipes = [];
+        $process = proc_open([PHP_BINARY, __DIR__.'/../Support/login_worker.php'], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
+        $this->assertIsResource($process);
+        fwrite($pipes[0], json_encode(['email' => $u->email, 'password' => self::PASSWORD], JSON_THROW_ON_ERROR));
+        fclose($pipes[0]);
+        try {
+            $deadline = microtime(true) + 1.5;
+            $waiting = false;
+            while (microtime(true) < $deadline) {
+                $owner->select('SELECT pg_stat_clear_snapshot()');
+                $waiting = (bool) $owner->selectOne("SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE usename='li_app' AND wait_event_type='Lock' AND query LIKE '%users%') AS waiting")->waiting;
+                if ($waiting) {
+                    break;
+                }
+                usleep(10000);
+            }
+            $this->assertTrue($waiting, 'Login must serialize with password reset using a real row lock.');
+            $newHash = Hash::make('Replaced!SyntheticPassword123');
+            $owner->table('users')->where('id', $u->id)->update(['password' => $newHash, 'security_version' => 2]);
+            $owner->commit();
+            $this->assertSame('422', stream_get_contents($pipes[1]));
+            $this->assertSame($newHash, $u->fresh()->password);
+        } finally {
+            if ($owner->transactionLevel()) {
+                $owner->rollBack();
+            }
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            proc_close($process);
+        }
+    }
+
+    public function test_production_rejects_insecure_runtime_configuration(): void
+    {
+        $this->app->instance('env', 'production');
+        $this->getJson('/api/v1/auth/csrf')->assertStatus(503);
+    }
+
+    public function test_logout_invalidates_session_even_when_audit_fails(): void
+    {
+        $u = $this->user();
+        $this->signIn($u);
+        DB::connection('owner')->statement('REVOKE INSERT ON audit_events FROM li_app');
+        try {
+            $this->sendPost('auth/logout')->assertStatus(500);
+            $this->assertGuest();
+            $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        } finally {
+            DB::connection('owner')->statement('GRANT INSERT ON audit_events TO li_app');
+        }
+    }
+
+    public function test_privileged_service_rechecks_stale_identity_inside_transaction(): void
+    {
+        $p = $this->user(true);
+        $a = $this->user();
+        [$org] = $this->provision($p, $a);
+        DB::connection('owner')->table('users')->where('id', $a->id)->increment('security_version');
+        try {
+            app(TenantAccess::class)->run($a, $org, 'staff.invite', fn () => $this->fail('Stale actor reached mutation callback'));
+            $this->fail('Stale actor was authorized');
+        } catch (HttpException $e) {
+            $this->assertSame(401, $e->getStatusCode());
+        }
+        DB::connection('owner')->table('users')->where('id', $p->id)->increment('security_version');
+        try {
+            app(Provisioning::class)->create($p, (string) Str::uuid(), 'denied', $a->email);
+            $this->fail('Stale platform actor was authorized');
+        } catch (HttpException $e) {
+            $this->assertSame(401, $e->getStatusCode());
+        }
+    }
+
+    public function test_account_pages_are_rtl_local_assets_and_not_cacheable(): void
+    {
+        foreach (['/identity', '/invitation', '/reset-password'] as $path) {
+            $response = $this->get($path)->assertOk();
+            $response->assertSee('lang="ar" dir="rtl"', false)->assertSee('/identity/account.js', false);
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $this->assertStringContainsString("frame-ancestors 'none'",$response->headers->get('Content-Security-Policy'));
+        }
+    }
+}

@@ -1,0 +1,96 @@
+name: Application foundation
+on:
+  pull_request:
+    paths: ['backend/**', 'scripts/database/**', 'scripts/reliability/pitr_drill.py', '.github/workflows/application-foundation.yml']
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  identity-postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: li_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d li_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: li_test
+      DB_SSLMODE: disable
+      DB_PASSWORD: synthetic-ci-only
+      TEST_OWNER_USERNAME: postgres
+      TEST_OWNER_PASSWORD: synthetic-ci-only
+      PGPASSWORD: synthetic-ci-only
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_pgsql, curl, fileinfo
+          tools: composer:v2
+      - run: composer validate --strict --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer audit --locked
+      - run: vendor/bin/phpstan analyse --no-progress
+      - name: Syntax checks
+        run: find app config routes database tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Migrate real schema as separate owner
+        env:
+          DB_USERNAME: postgres
+        run: php artisan migrate --force
+      - name: Create restricted runtime role
+        run: |
+          psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -c "CREATE ROLE li_app LOGIN PASSWORD 'synthetic-ci-only' NOSUPERUSER NOBYPASSRLS;"
+          psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -f ../scripts/database/grant_runtime.sql
+      - name: HTTP, identity, authorization and real-schema RLS regressions
+        env:
+          DB_USERNAME: li_app
+        run: vendor/bin/phpunit --log-junit foundation-results.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked browser test tooling
+        run: |
+          npm ci --prefix tests/browser
+          cd tests/browser && npx playwright install --with-deps chromium
+      - name: Real browser identity workflow and responsive widths
+        env:
+          DB_USERNAME: postgres
+          SESSION_SECURE_COOKIE: 'false'
+          BROWSER_SEED_PATH: /tmp/li-browser-seed.json
+          BROWSER_SCREENSHOT_PATH: /tmp/li-identity-mobile.png
+        run: |
+          php tests/Support/browser_seed.php > "$BROWSER_SEED_PATH"
+          DB_USERNAME=li_app php -S 127.0.0.1:58080 -t public tests/Support/router.php >/tmp/li-test-server.log 2>&1 &
+          node tests/browser/identity.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-test-results
+          path: backend/foundation-results.xml
+          retention-days: 14
+  physical-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL binaries for disposable drill
+        run: sudo apt-get update && sudo apt-get install -y postgresql
+      - name: Physical backup, WAL replay and tenant policy restoration
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          python3 scripts/reliability/pitr_drill.py

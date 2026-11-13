@@ -1,0 +1,32 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FoundationController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
+    Route::get('auth/csrf', [AuthController::class, 'csrf']);
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:recovery');
+    Route::post('auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:recovery');
+    Route::post('invitations/register', [FoundationController::class, 'registerInvite'])->middleware('throttle:recovery');
+    Route::middleware('identity')->group(function (): void {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::get('auth/me', [AuthController::class, 'me']);
+        Route::post('auth/mfa/enroll', [AuthController::class, 'enroll'])->middleware('throttle:mfa');
+        Route::post('auth/mfa/confirm', [AuthController::class, 'confirmEnrollment'])->middleware('throttle:mfa');
+        Route::post('auth/mfa/challenge', [AuthController::class, 'challenge'])->middleware('throttle:mfa');
+        Route::post('auth/sessions/revoke-all', [AuthController::class, 'revokeAll'])->middleware('throttle:mfa');
+        Route::middleware('mfa')->group(function (): void {
+            Route::post('platform/organizations', [FoundationController::class, 'create']);
+            Route::post('invitations/accept', [FoundationController::class, 'accept']);
+            Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
+            Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
+            Route::delete('organizations/{organization}/memberships/{membership}', [FoundationController::class, 'revoke']);
+        });
+    });
+});
+
+Route::view('/identity', 'identity');
+Route::view('/invitation', 'identity');
+Route::view('/reset-password', 'identity');

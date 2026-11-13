@@ -1,3 +1,5 @@
+> Current update (2026-11-13): actual Laravel IAM migrations/RLS and a disposable physical backup/WAL/PITR drill now exist. See [foundation runbook](../../backend/docs/FOUNDATION.md) and [test evidence](../quality/TEST_EVIDENCE.md). Production backup, failover and recovery remain unconfigured/unverified. The original planning record follows.
+
 # PostgreSQL integration status
 
 **Delivered:** PostgreSQL 16 disposable-CI integration fixture checking a non-owner runtime role, FORCE RLS, missing tenant context, scoped visibility, cross-tenant insert denial, tenant-aware composite foreign key rejection and SET LOCAL transaction cleanup. No PHI used.
