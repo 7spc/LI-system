@@ -1,0 +1,32 @@
+name: Arabic website static checks
+on:
+  pull_request:
+    paths:
+      - 'website/**'
+      - '.github/workflows/website-static.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Arabic RTL and safe download placeholders
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html=Path('website/index.html').read_text()
+          css=Path('website/styles.css').read_text()
+          js=Path('website/app.js').read_text()
+          assert '<html lang="ar" dir="rtl">' in html
+          assert 'bootstrap.rtl.min.css' in html
+          assert 'name="viewport"' in html
+          assert html.count('disabled aria-label=') == 3
+          assert not re.search(r'<form\b',html,re.I)
+          assert 'prefers-reduced-motion' in css
+          assert 'aria-expanded' in js
+          print('Arabic RTL, responsive, accessibility and release-placeholder checks passed')
+          PY
