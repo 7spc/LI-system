@@ -1,0 +1,19 @@
+name: IAM permission gate syntax
+on:
+  pull_request:
+    paths:
+      - 'backend/app/Domain/Iam/OrganizationPermissionGate.php'
+      - '.github/workflows/iam-gate-syntax.yml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: php -l backend/app/Domain/Iam/OrganizationPermissionGate.php

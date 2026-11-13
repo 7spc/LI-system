@@ -401,3 +401,9 @@ Added `tests/database/live_tenant_setup.sql`, `tests/database/live_tenant_transa
 
 ## 2026-11-12 — Laravel PostgreSQL API scaffold
 Added `backend/composer.json`, `backend/artisan`, `backend/bootstrap/`, `backend/routes/`, `backend/public/index.php`, `backend/.env.example`, a service provider, bootstrap smoke CI and `backend/README_LARAVEL_BOOTSTRAP.md`. Framework installation/boot, Composer lockfile, real PostgreSQL migrations, RLS authorization and PHI workflows remain unverified or incomplete. Do not deploy with clinical data.
+
+## 2026-11-13 — IAM authorization gate (PR #23)
+- Added `backend/app/Domain/Iam/OrganizationPermissionGate.php` with fail-closed, transaction-scoped permission evaluation for active organization membership, organization status, roles, permissions, branch access and enabled modules.
+- Added `backend/docs/IAM_INTEGRATION_STATUS.md` documenting integration contract and remaining security blockers.
+- Added `.github/workflows/iam-gate-syntax.yml` for PHP syntax validation.
+- Status: initial authorization component only; **not** integrated with real authentication, production PostgreSQL roles, clinical audit logs or full live IAM migration tests. Do not deploy with PHI.
