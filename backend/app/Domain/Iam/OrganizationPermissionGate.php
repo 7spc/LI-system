@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Domain\Iam;
@@ -59,12 +60,12 @@ SELECT EXISTS (
     AND p.key = ?
     AND (ra.module_key IS NULL OR ra.module_key = ?)
     AND (ra.branch_id IS NULL OR ra.branch_id = ?)
-    AND (? IS NULL OR EXISTS (
+    AND (CAST(? AS text) IS NULL OR EXISTS (
         SELECT 1 FROM organization_modules om
         WHERE om.organization_id = m.organization_id
           AND om.module_key = ? AND om.status = 'enabled'
     ))
-    AND (? IS NULL OR EXISTS (
+    AND (CAST(? AS text) IS NULL OR EXISTS (
         SELECT 1 FROM branches b
         JOIN membership_branch_access mba
           ON mba.organization_id = b.organization_id
@@ -79,6 +80,7 @@ SQL;
             $actorUserId, $organizationId, $permission,
             $moduleKey, $branchId, $moduleKey, $moduleKey, $branchId, $branchId,
         ]);
+
         return $result !== null && in_array($result->allowed ?? false, [true, 1, '1', 't'], true);
     }
 }

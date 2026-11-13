@@ -1,3 +1,5 @@
+> Current update (2026-11-13): actual Laravel IAM migrations/RLS and a disposable physical backup/WAL/PITR drill now exist. See [foundation runbook](../../backend/docs/FOUNDATION.md) and [test evidence](../quality/TEST_EVIDENCE.md). Production backup, failover and recovery remain unconfigured/unverified. The original planning record follows.
+
 # PostgreSQL physical backup, WAL and PITR implementation contract
 **Status:** Not implemented. Complements encrypted pg_dump prototype; do not mistake logical dump for PITR.
 

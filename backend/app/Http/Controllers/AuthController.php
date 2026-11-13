@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Services\Audit;
+use App\Services\Mfa;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+use PragmaRX\Google2FA\Google2FA;
+
+final class AuthController
+{
+    public function csrf(Request $r): mixed
+    {
+        return response()->json(['csrf_token' => $r->session()->token()]);
+    }
+
+    public function login(Request $r): mixed
+    {
+        $data = $r->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:1024', 'remember' => 'prohibited']);
+        $user = DB::transaction(function () use ($data): ?User {
+            $user = User::where('email', strtolower($data['email']))->lockForUpdate()->first();
+            $dummy = '$argon2id$v=19$m=65536,t=4,p=1$U2FsdFNhbHRTYWx0U2FsdA$Y1ZYkDgT/q5M9lvO6INzQpZrpzbbsTKDwZk7MLz1jQQ';
+            $valid = Hash::check($data['password'], $user->password ?? $dummy);
+            if (! $valid || ! $user || $user->status !== 'active') {
+                Audit::record('identity.login_failed');
+
+                return null;
+            }
+            if (Hash::needsRehash($user->password)) {
+                $user->password = Hash::make($data['password']);
+                $user->save();
+            }
+            Audit::record('identity.password_verified', $user->id);
+
+            return $user;
+        });
+        abort_unless($user !== null, 422, 'Invalid credentials.');
+        Auth::login($user, false);
+        $r->session()->regenerate();
+        $r->session()->put(['security_version' => (int) $user->security_version, 'authenticated_at' => time(), 'mfa_verified' => false]);
+
+        return response()->json(['mfa_required' => true, 'mfa_enrolled' => (bool) $user->mfa_confirmed_at]);
+    }
+
+    public function logout(Request $r): mixed
+    {
+        try {
+            Audit::record('identity.logout', $r->user()?->id);
+        } finally {
+            Auth::logout();
+            $r->session()->invalidate();
+            $r->session()->regenerateToken();
+        }
+
+        return response()->noContent();
+    }
+
+    public function me(Request $r): mixed
+    {
+        return response()->json(['id' => $r->user()->id, 'email' => $r->user()->email, 'mfa_verified' => $r->session()->get('mfa_verified', false)]);
+    }
+
+    public function enroll(Request $r): mixed
+    {
+        $r->validate(['password' => 'required|string|max:1024']);
+        abort_unless(Hash::check($r->string('password')->toString(), $r->user()->password), 422, 'Invalid credentials.');
+        $secret = (new Google2FA)->generateSecretKey(32);
+        DB::transaction(function () use ($r, $secret): void {
+            $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->status === 'active' && (int) $user->security_version === (int) $r->session()->get('security_version'), 401);
+            abort_if($user->mfa_confirmed_at !== null, 409, 'MFA already enrolled.');
+            $user->mfa_pending_secret = Crypt::encryptString($secret);
+            $user->save();
+        });
+        $r->session()->put('mfa_enrollment_at', time());
+
+        return response()->json(['secret' => $secret, 'uri' => 'otpauth://totp/'.rawurlencode('LI-System:'.$r->user()->email).'?secret='.$secret.'&issuer=LI-System&digits=6&period=30']);
+    }
+
+    public function confirmEnrollment(Request $r): mixed
+    {
+        $r->validate(['code' => 'required|digits:6']);
+        abort_if(time() - (int) $r->session()->get('mfa_enrollment_at', 0) > 300, 403, 'Restart enrollment.');
+        $codes = DB::transaction(function () use ($r): array {
+            $u = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($u->status === 'active' && (int) $u->security_version === (int) $r->session()->get('security_version'), 401);
+            abort_if($u->mfa_confirmed_at || ! $u->mfa_pending_secret, 409, 'Enrollment unavailable.');
+            $step = (new Google2FA)->verifyKeyNewer(Crypt::decryptString($u->mfa_pending_secret), (string) $r->input('code'), 0, 1);
+            abort_if($step === false, 422, 'Invalid MFA code.');
+            $codes = array_map(fn () => bin2hex(random_bytes(16)), range(1, 8));
+            $u->mfa_secret = $u->mfa_pending_secret;
+            $u->mfa_pending_secret = null;
+            $u->mfa_last_step = $step;
+            $u->mfa_confirmed_at = now();
+            $u->recovery_codes = array_map(fn ($c) => hash('sha256', $c), $codes);
+            $u->save();
+            Audit::record('identity.mfa_enrolled', $u->id);
+
+            return $codes;
+        });
+        $r->session()->regenerate();
+        $r->session()->put(['mfa_verified' => true, 'step_up_at' => time()]);
+        $r->session()->forget('mfa_enrollment_at');
+
+        return response()->json(['recovery_codes' => $codes]);
+    }
+
+    public function challenge(Request $r, Mfa $mfa): mixed
+    {
+        $r->validate(['code' => 'required|string|max:64']);
+        abort_unless($mfa->verify($r->user(), $r->string('code')->toString()), 422, 'Invalid MFA code.');
+        $r->session()->regenerate();
+        $r->session()->put(['mfa_verified' => true, 'step_up_at' => time()]);
+
+        return response()->noContent();
+    }
+
+    public function revokeAll(Request $r): mixed
+    {
+        $r->validate(['password' => 'required|string|max:1024']);
+        abort_unless(Hash::check($r->string('password')->toString(), $r->user()->password), 422, 'Invalid credentials.');
+        DB::transaction(function () use ($r): void {
+            User::whereKey($r->user()->id)->increment('security_version');
+            DB::table('sessions')->where('user_id', $r->user()->id)->delete();
+            Audit::record('identity.sessions_revoked', $r->user()->id);
+        });
+
+        return $this->logout($r);
+    }
+
+    public function forgot(Request $r): mixed
+    {
+        $data = $r->validate(['email' => 'required|email|max:254']);
+        DB::table('recovery_requests')->insert(['id' => (string) Str::ulid(), 'encrypted_email' => Crypt::encryptString(strtolower($data['email'])), 'available_at' => now(), 'created_at' => now()]);
+
+        return response()->json(['message' => 'If the account is eligible, a recovery email will be sent.'], 202);
+    }
+
+    public function reset(Request $r): mixed
+    {
+        $data = $r->validate(['email' => 'required|email|max:254', 'token' => 'required|string|max:256', 'password' => ['required', 'confirmed', 'max:1024', PasswordRule::min(12)->letters()->mixedCase()->numbers()->symbols()]]);
+        $data['email'] = strtolower($data['email']);
+        $status = DB::transaction(function () use ($data): string {
+            // Serialize resets for this identity so a token cannot be consumed twice concurrently.
+            User::where('email', $data['email'])->lockForUpdate()->first();
+
+            return Password::reset($data, function (User $u, string $password): void {
+                $u->password = Hash::make($password);
+                $u->security_version++;
+                $u->remember_token = Str::random(60);
+                $u->save();
+                DB::table('sessions')->where('user_id', $u->id)->delete();
+                Audit::record('identity.password_reset', $u->id);
+            });
+        });
+        abort_unless($status === Password::PASSWORD_RESET, 422, 'Recovery request is invalid or expired.');
+
+        return response()->noContent();
+    }
+}

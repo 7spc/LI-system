@@ -5,11 +5,15 @@
   "require": {
     "php": "^8.3",
     "laravel/framework": "^12.0",
-    "laravel/tinker": "^2.10"
+    "laravel/tinker": "^2.10",
+    "pragmarx/google2fa": "^9.0"
   },
   "require-dev": {
-    "phpunit/phpunit": "^11.5",
-    "nunomaduro/collision": "^8.6"
+    "larastan/larastan": "^3.0",
+    "laravel/pint": "^1.0",
+    "mockery/mockery": "^1.6",
+    "nunomaduro/collision": "^8.6",
+    "phpunit/phpunit": "^11.5"
   },
   "autoload": {
     "psr-4": {
@@ -28,8 +32,17 @@
   },
   "config": {
     "sort-packages": true,
-    "optimize-autoloader": true
+    "optimize-autoloader": true,
+    "platform": {
+      "php": "8.3.0"
+    }
   },
-  "minimum_stability": "stable",
-  "prefer_stable": true
+  "prefer_stable": true,
+  "license": "proprietary",
+  "minimum-stability": "stable",
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  }
 }

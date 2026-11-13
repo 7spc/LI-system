@@ -22,9 +22,9 @@ jobs:
       - name: Composer schema validation
         working-directory: backend
         run: composer validate --no-check-publish --no-check-all
-      - name: Install framework (bootstrap CI only; lockfile pending)
+      - name: Install locked dependencies
         working-directory: backend
-        run: composer update --no-interaction --prefer-dist --no-progress
+        run: composer install --no-interaction --prefer-dist --no-progress
       - name: Artisan bootstrap
         working-directory: backend
         run: |

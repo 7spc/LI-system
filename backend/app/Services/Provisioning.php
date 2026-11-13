@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Domain\Iam\OrganizationPermissionGate;
+use App\Models\User;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LiSystem\Domain\Iam\LaravelTenantTransaction;
+
+final class Provisioning
+{
+    public function isPlatform(User $actor): bool
+    {
+        return $actor->status === 'active' && DB::table('platform_role_assignments')->where('user_id', $actor->id)->where('role_key', 'super_admin')->whereNull('revoked_at')->exists();
+    }
+
+    public function create(User $actor, string $requestKey, string $name, string $email): string
+    {
+        return DB::transaction(function () use ($actor, $requestKey, $name, $email): string {
+            IdentityLock::check($actor);
+            abort_unless($this->isPlatform($actor), 403);
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?,0))', [$actor->id.':'.$requestKey]);
+            $hash = hash('sha256', json_encode([$name, $email], JSON_THROW_ON_ERROR));
+            $prior = DB::table('provisioning_requests')->where('actor_id', $actor->id)->where('request_key', $requestKey)->first();
+            if ($prior) {
+                abort_unless(hash_equals($prior->payload_hash, $hash), 409, 'Idempotency key already used.');
+
+                return $prior->organization_id;
+            }
+            $org = (string) Str::ulid();
+            DB::select("SELECT set_config('li.organization_id',?,true)", [$org]);
+            DB::table('organizations')->insert(['id' => $org, 'type' => 'laboratory', 'display_name' => $name, 'status' => 'pending_activation', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('organization_modules')->insert(['organization_id' => $org, 'module_key' => 'laboratory', 'status' => 'enabled', 'created_at' => now(), 'updated_at' => now()]);
+            foreach (['organization_admin' => ['organization.read', 'staff.invite', 'staff.revoke'], 'staff' => ['organization.read']] as $key => $permissions) {
+                $role = (string) Str::ulid();
+                DB::table('roles')->insert(['id' => $role, 'organization_id' => $org, 'key' => $key, 'delegable' => $key === 'staff', 'created_at' => now(), 'updated_at' => now()]);
+                foreach ($permissions as $permission) {
+                    DB::table('role_permissions')->insert(['role_id' => $role, 'permission_key' => $permission]);
+                }
+            }
+            $this->invite($actor, $org, $email, 'organization_admin');
+            DB::table('provisioning_requests')->insert(['actor_id' => $actor->id, 'request_key' => $requestKey, 'payload_hash' => $hash, 'organization_id' => $org]);
+            Audit::record('organization.provisioned', $actor->id, $org, $org);
+
+            return $org;
+        });
+    }
+
+    public function invite(User $actor, string $org, string $email, string $role): string
+    {
+        IdentityLock::check($actor);
+        $organization = DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
+        abort_unless($organization !== null, 404);
+        if ($role === 'organization_admin') {
+            abort_unless($this->isPlatform($actor), 403);
+        } else {
+            abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($actor->id, $org, 'staff.invite', 'laboratory'), 403);
+        }
+        $selected = DB::table('roles')->where('organization_id', $org)->where('key', $role)->first();
+        abort_unless($selected && ($role === 'organization_admin' || $selected->delegable), 403);
+        $recipient = hash('sha256', strtolower($email));
+        DB::table('organization_invitations')->where('organization_id', $org)->where('recipient_hash', $recipient)->whereNull('consumed_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
+        $id = (string) Str::ulid();
+        $token = bin2hex(random_bytes(32));
+        DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('notification_outbox')->insert(['id' => (string) Str::ulid(), 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        Audit::record('invitation.created', $actor->id, $org, $id);
+
+        return $id;
+    }
+
+    public function invitation(string $org, string $token, string $email): object
+    {
+        DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
+        $invite = DB::table('organization_invitations')->where('organization_id', $org)->where('token_hash', hash('sha256', $token))->lockForUpdate()->first();
+        abort_unless($invite && ! $invite->consumed_at && ! $invite->revoked_at && now()->lt($invite->expires_at) && hash_equals($invite->recipient_hash, hash('sha256', strtolower($email))), 422, 'Invalid invitation.');
+        $inviter = User::find($invite->invited_by_user_id);
+        abort_unless($inviter && $inviter->status === 'active', 422, 'Invalid invitation.');
+        if ($invite->role_key === 'organization_admin') {
+            abort_unless($this->isPlatform($inviter), 422, 'Invalid invitation.');
+        } else {
+            abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($inviter->id, $org, 'staff.invite', 'laboratory'), 422, 'Invalid invitation.');
+        }
+        $organization = DB::table('organizations')->where('id', $org)->first();
+        abort_unless(in_array($organization?->status, ['active', 'pending_activation'], true), 422, 'Invalid invitation.');
+
+        return $invite;
+    }
+
+    public function accept(User $actor, string $org, string $token): string
+    {
+        return (new LaravelTenantTransaction(DB::connection()))->run($org, function () use ($actor, $org, $token): string {
+            IdentityLock::check($actor);
+            $invite = $this->invitation($org, $token, $actor->email);
+            $role = DB::table('roles')->where('organization_id', $org)->where('key', $invite->role_key)->first();
+            abort_unless($role && ($role->key === 'organization_admin' || $role->delegable), 403);
+            abort_if(DB::table('organization_memberships')->where('organization_id', $org)->where('user_id', $actor->id)->exists(), 409, 'Membership already exists.');
+            $member = (string) Str::ulid();
+            DB::table('organization_memberships')->insert(['id' => $member, 'organization_id' => $org, 'user_id' => $actor->id, 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('role_assignments')->insert(['id' => (string) Str::ulid(), 'organization_id' => $org, 'membership_id' => $member, 'role_id' => $role->id, 'module_key' => 'laboratory', 'granted_by_user_id' => $invite->invited_by_user_id, 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('organization_invitations')->where('id', $invite->id)->update(['consumed_at' => now(), 'updated_at' => now()]);
+            if ($role->key === 'organization_admin') {
+                DB::table('organizations')->where('id', $org)->where('status', 'pending_activation')->update(['status' => 'active', 'updated_at' => now()]);
+            }
+            Audit::record('invitation.accepted', $actor->id, $org, $member);
+
+            return $member;
+        });
+    }
+}

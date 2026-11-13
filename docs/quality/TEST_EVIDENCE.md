@@ -1,17 +1,29 @@
-# Verification evidence ledger
-**Initial state (2026-11-05):** Application test execution NOT RUN. This ledger is a template plus honest scope declaration.
+# Foundation verification evidence — 2026-11-13
 
-## Evidence schema (one row per suite / commit)
-| ID | Requirement | commit SHA | environment | command | result | artifact | reviewer / issue |
-|---|---|---|---|---|---|---|---|
-| QF-001 | Repository quality contract | pending PR commit | local / GitHub Actions pending | python scripts/quality_gate.py --strict | NOT RUN until executed | CI run URL pending | maintainer |
-| QF-002 | Repository contract unit tests | pending PR commit | local / GitHub Actions pending | python -m unittest discover -s tests -p 'test_quality_gate.py' -v | NOT RUN until executed | CI run URL pending | maintainer |
-| APP-001 | Laravel application tests | N/A | application absent | N/A | BLOCKED | N/A | engineering |
-| WEB-001 | React application tests | N/A | application absent | N/A | BLOCKED | N/A | engineering |
-| SEC-001 | Real cross-tenant adversarial tests | N/A | tenancy not implemented | N/A | BLOCKED | N/A | security |
-| CLIN-001 | Clinical result validation tests | N/A | clinical modules absent | N/A | BLOCKED | N/A | clinical |
-| PERF-001 | Load/soak tests | N/A | deployable app absent | N/A | BLOCKED | N/A | operations |
-| DR-001 | Backup and restore drill | N/A | environment absent | N/A | BLOCKED | N/A | operations |
+Scope: working branch implementing identity/tenant foundation, starting from main `529cf3f3d19182f00a9a724d3bd2944d38bfa1c7`. The PR commit SHA and GitHub Actions artifacts identify the remotely tested revision. Local environment: Debian 13, PHP 8.4.27, PostgreSQL 17.11, Composer 2.11.2; lockfile resolves for PHP 8.3. CI targets PHP 8.3/PostgreSQL 16 as a second environment. Synthetic data only.
 
-## Rules
-Never report simulated output as actual execution. Store exact command, exit code, dependency/runtime versions, dataset/fixture identity, commit SHA, environment, test artifact link and reviewer. Do not place secrets or patient data in evidence.
+| Check / command | Local result | Evidence / limits |
+|---|---|---|
+| `composer install` | PASS | Installed from committed dependency lockfile; bootstrap succeeds |
+| `php artisan migrate --force` with isolated owner credentials | PASS | Both actual IAM migrations on a disposable PostgreSQL database |
+| `psql -f scripts/database/grant_runtime.sql` | PASS | Runtime cannot own/bypass RLS, grant platform roles, or read/mutate audit |
+| `vendor/bin/phpunit` | PASS, 29 tests / 117 assertions | HTTP, actual schema, CSRF, login, MFA/recovery replay, reset, enumeration response, session revocation, invitation lifecycle, IDOR, role FK, audit-outage fail-safe behavior, concurrency and restricted role tests; final CI artifact is authoritative |
+| `vendor/bin/phpstan analyse` | PASS | Larastan/PHPStan level 5, app paths, no suppression baseline |
+| `composer validate --strict --no-check-publish` | PASS | Manifest/lock schema |
+| `composer audit --locked` | PASS | No reported vulnerability advisories at execution; not proof of absence of vulnerabilities |
+| `python scripts/reliability/pitr_drill.py` | PASS | Physical base backup, archived WAL, named recovery point, excluded post-target writes, preserved RLS. Tiny local synthetic recovery 0.242 seconds, total 1.233 seconds; **not production RTO/RPO** |
+| `python scripts/quality_gate.py --strict` | PASS | Repository documentation contract only |
+| `python -m unittest discover -s tests -p 'test_quality_gate.py' -v` | PASS: 3 tests | Existing contract regressions |
+| `python -m unittest discover -s tests/reliability -v` | PASS: 11 tests | Existing backup manifest/config regressions |
+| `php tests/iam/authorization_decision_test.php` | PASS: 13 cases | Existing policy prototype, not application evidence |
+| `php tests/iam/tenant_transaction_test.php` / `laravel_tenant_transaction_test.php` | PASS | Existing transaction contract scenarios |
+| `node --check backend/public/identity/account.js` | PASS | Syntax only |
+| Real Chromium account flow/responsive test | BLOCKED locally | Workspace disallows Chromium Unix sockets; headless-shell download failed. Executable Playwright test and CI step added; do not claim browser PASS without its Actions result |
+| Production SMTP/TLS, worker supervision, offsite encrypted backup and fenced failover | NOT RUN / BLOCKED | No selected production environment credentials available |
+| External secret scan, broad SAST/DAST, performance/load/soak, clinical validation | NOT RUN | PHPStan/dependency audit and targeted regressions do not substitute for these |
+
+## Independent review and fixes
+A separate read-only security reviewer checked auth/session/MFA, provisioning, RLS grants and account client. Findings fixed: concurrent login rehash versus password reset; session grants preceding failed audit; synchronous recovery enumeration; unsupported example cache store; stale actor authorization during revocation; logout on audit failure. Final targeted source re-review found no new blocking issue in those fixes. This is not a complete penetration test or production certification.
+
+## Release constraints
+No production changes, PHI, real emails, billing changes, or repository visibility changes were performed. The migration is forward-only; deployment needs compatible rollback and tested backups. CODEOWNERS and hosting-plan restrictions remain owner-managed release gates. Preserve this distinction when reporting completion.

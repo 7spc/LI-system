@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Domain\Iam;
@@ -10,8 +11,8 @@ namespace App\Domain\Iam;
 final class AuthorizationDecision
 {
     /**
-     * @param array<string,mixed> $actor Verified server-side actor context.
-     * @param array<string,mixed> $resource Verified server-side resource context.
+     * @param  array<string,mixed>  $actor  Verified server-side actor context.
+     * @param  array<string,mixed>  $resource  Verified server-side resource context.
      */
     public static function allows(array $actor, array $resource, string $permission): bool
     {
@@ -27,23 +28,23 @@ final class AuthorizationDecision
 
         if (($actor['membership_active'] ?? false) !== true
             || ($actor['organization_active'] ?? false) !== true
-            || !is_string($actor['tenant_id'] ?? null)
-            || ($actor['tenant_id'] ?? '') === ''
-            || !hash_equals((string) $actor['tenant_id'], (string) ($resource['tenant_id'] ?? ''))) {
+            || ! is_string($actor['tenant_id'] ?? null)
+            || $actor['tenant_id'] === ''
+            || ! hash_equals((string) $actor['tenant_id'], (string) ($resource['tenant_id'] ?? ''))) {
             return false;
         }
 
         if (isset($resource['branch_id'])
-            && !in_array($resource['branch_id'], $actor['authorized_branches'] ?? [], true)) {
+            && ! in_array($resource['branch_id'], $actor['authorized_branches'] ?? [], true)) {
             return false;
         }
 
         if (isset($resource['module'])
-            && !in_array($resource['module'], $actor['enabled_modules'] ?? [], true)) {
+            && ! in_array($resource['module'], $actor['enabled_modules'] ?? [], true)) {
             return false;
         }
 
-        if (!in_array($permission, $actor['permissions'] ?? [], true)) {
+        if (! in_array($permission, $actor['permissions'] ?? [], true)) {
             return false;
         }
 
