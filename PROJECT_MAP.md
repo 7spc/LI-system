@@ -418,3 +418,8 @@ Added `backend/composer.json`, `backend/artisan`, `backend/bootstrap/`, `backend
 - Added `.github/workflows/website-pages.yml`: publishes the static `website/` directory via GitHub Pages on `main` changes or manual workflow dispatch, with least-privilege Pages and OIDC permissions.
 - Preview address expected after GitHub Pages is enabled: `https://7spc.github.io/LI-system/` (not verified live). Repository Pages source must be configured to **GitHub Actions**; publication may require owner authorization or repository visibility eligibility.
 - Do not treat a marketing preview as a secure clinical production deployment. No patient data, credentials or private endpoints belong on Pages.
+
+## 2026-11-13 — Cloudflare Pages preview from private repository
+- Added `.github/workflows/website-cloudflare-pages.yml` to deploy ONLY `website/` to a Cloudflare Pages project named `li-system-preview` via GitHub Actions after owner-provided `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- Added `website/_headers` for static security headers and `website/CLOUDFLARE_DEPLOY.md` with account setup and verification requirements.
+- Status: deployment **not yet authorized or verified live**; no Cloudflare account access or secrets supplied. Do not claim a public URL until deployment succeeds. GitHub Pages workflow remains an alternative pending removal/disablement.
