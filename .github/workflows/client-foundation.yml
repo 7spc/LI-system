@@ -30,6 +30,7 @@ jobs:
       - run: npm run check:structure
       - run: npm test
       - run: npm run test:api-client
+      - run: npm run test:native-auth
   web-builds:
     runs-on: ubuntu-latest
     steps:

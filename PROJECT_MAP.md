@@ -51,3 +51,8 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Added a browser-only, same-origin API client for the existing CSRF, identity and logout endpoints; it retains server-managed cookie sessions and does not implement native login.
 - Added browser client unit tests and CI integration. The separate native identity security gate documents OAuth/OIDC PKCE, secure storage, server-side token validation, MFA and revocation requirements.
 - Pending: selected OIDC provider, native token endpoints/validation, client integration, full OpenAPI schemas and cross-platform security integration tests. Do not enable clinical use based on these changes.
+
+## 8. OIDC PKCE reference utilities (proposed PR #31)
+- Added a Node-side testable PKCE S256 authorization transaction reference and unit tests; wired the suite into client CI.
+- This is **not** a native React Native/Tauri adapter or Laravel token verifier. No issuer/provider selected, no secure native credential storage, and no native login enabled.
+- See docs/security/OIDC_PROVIDER_INTEGRATION.md for explicit fail-closed integration and device-testing requirements.

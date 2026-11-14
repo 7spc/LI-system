@@ -6,7 +6,8 @@
   "scripts": {
     "check:structure": "node scripts/check-client-foundation.mjs",
     "test": "node --test tests/client-foundation.test.mjs",
-    "test:api-client": "npm test --workspace @li/api-client"
+    "test:api-client": "npm test --workspace @li/api-client",
+    "test:native-auth": "npm test --workspace @li/native-auth"
   },
   "workspaces": [
     "apps/*",
