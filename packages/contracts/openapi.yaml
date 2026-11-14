@@ -50,5 +50,5 @@ components:
     browserSession:
       type: apiKey
       in: cookie
-      name: li_system_session
-      description: Illustrative browser session scheme; verify actual cookie name in deployed config. CSRF protection applies to state-changing requests.
+      name: li_session
+      description: Laravel browser session cookie configured in backend/config/session.php; CSRF protection applies to state-changing requests. CSRF protection applies to state-changing requests.
