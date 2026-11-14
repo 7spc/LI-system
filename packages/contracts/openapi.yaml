@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: LI SYSTEM Foundation API
+  version: 0.1.0
+  description: |
+    Initial descriptive contract for existing browser-session endpoints.
+    Native OAuth/OIDC authentication is NOT implemented. This is not a complete API specification.
+servers:
+  - url: /api/v1
+paths:
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Read the authenticated user
+      security:
+        - browserSession: []
+      responses:
+        '200':
+          description: Authenticated identity; response schema pending verification
+        '401':
+          description: Not authenticated
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Invalidate browser session (CSRF required)
+      security:
+        - browserSession: []
+      responses:
+        '200':
+          description: Session invalidated
+        '401':
+          description: Not authenticated
+  /platform/organizations:
+    post:
+      operationId: createOrganization
+      summary: Provision organization; requires platform Super Admin and recent MFA
+      security:
+        - browserSession: []
+      responses:
+        '201':
+          description: Organization provisioned; response schema pending verification
+        '401':
+          description: Not authenticated
+        '403':
+          description: Forbidden
+        '409':
+          description: Idempotency key conflict
+components:
+  securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: li_session
+      description: Laravel browser session cookie configured in backend/config/session.php; CSRF protection applies to state-changing requests. CSRF protection applies to state-changing requests.

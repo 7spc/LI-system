@@ -1,6 +1,6 @@
 # LI-system — Living Project Map
 
-Last updated: 2026-11-13. Current implementation: non-clinical Laravel/PostgreSQL identity and tenant foundation; validation evidence below. No production deployment or clinical certification.
+Last updated: 2026-11-14. Current implementation: non-clinical Laravel/PostgreSQL identity and tenant foundation; validation evidence below. No production deployment or clinical certification.
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
@@ -35,3 +35,14 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - PR #23 added an initial permission gate. Real PostgreSQL testing in the foundation change exposed and fixed untyped nullable SQL parameters in that gate.
 - PR #24 added the Arabic marketing website. PR #27 removed GitHub Pages deployment and closed Cloudflare PR #26 at owner request; website files/static validation remain unchanged.
 - 2026-11-13: implemented the identity/tenant application foundation, locked dependencies, actual IAM schema isolation, account UI, asynchronous recovery/invitation delivery, audit failure handling, and independent security review fixes. Review caught login/reset rehash race, audit-before-session ordering, recovery email enumeration, stale identity authorization during concurrent revocation, and logout audit-outage handling; regression tests cover these fixes. No production configuration was modified.
+
+## 5. Cross-platform direction (decision only)
+- [ADR 0002](docs/decisions/0002-cross-platform-api-first.md) and [target architecture](docs/architecture/CROSS_PLATFORM_TARGET.md) define web-only Super Admin, web/mobile/desktop organization roles, React Native Android/iOS, Tauri desktop, shared Laravel API and PostgreSQL.
+- This is documentation and migration planning only: no new client application, native authentication, OpenAPI implementation or clinical workflow is claimed.
+- Historical MySQL/Capacitor proposals are superseded for future work; preserve existing browser session/CSRF security until a reviewed native identity flow is delivered.
+
+## 6. Client scaffold progress (2026-11-14, PR #29)
+- Added isolated React web Super Admin and portal starter screens, Expo React Native mobile starter, and Tauri desktop starter. These are non-clinical shells only.
+- Added preliminary OpenAPI 3.1 documentation, workspace placeholders, basic Node structure tests and a client foundation GitHub workflow.
+- Pending: reproducible dependency lockfiles, full client builds, signed Tauri/mobile release verification, API request/response schema reconciliation, native OAuth/OIDC PKCE implementation, role-specific dashboards, end-to-end security tests and clinical workflows.
+- CI checks were queued at authoring time; do not mark PASS until verified. No deployment or merge is implied.
