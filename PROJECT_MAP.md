@@ -56,3 +56,8 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Added a Node-side testable PKCE S256 authorization transaction reference and unit tests; wired the suite into client CI.
 - This is **not** a native React Native/Tauri adapter or Laravel token verifier. No issuer/provider selected, no secure native credential storage, and no native login enabled.
 - See docs/security/OIDC_PROVIDER_INTEGRATION.md for explicit fail-closed integration and device-testing requirements.
+
+## 9. Keycloak native identity decision (ADR 0003)
+- Adopt dedicated self-hosted Keycloak OIDC for future React Native and Tauri sign-in; preserve existing Laravel browser session/CSRF/MFA and Super Admin web boundaries.
+- Architecture and deployment checklist only. Keycloak is not deployed, realm clients are not configured, Laravel JWT verification and native secure-storage adapters are not implemented.
+- Implementation gates and threat tests: docs/decisions/0003-keycloak-native-identity.md and infra/keycloak/README.md.
