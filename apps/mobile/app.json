@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "LI SYSTEM",
+    "slug": "li-system",
+    "scheme": "lisystem",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.lisystem.app"
+    }
+  }
+}
