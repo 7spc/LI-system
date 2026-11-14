@@ -1,0 +1,17 @@
+{
+  "name": "li-system-clients",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Cross-platform client workspace; no clinical features",
+  "scripts": {
+    "check:structure": "node scripts/check-client-foundation.mjs",
+    "test": "node --test tests/client-foundation.test.mjs"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
