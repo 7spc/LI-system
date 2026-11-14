@@ -1,0 +1,26 @@
+{
+  "productName": "LI SYSTEM",
+  "version": "0.0.1",
+  "identifier": "com.lisystem.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev -- --host 127.0.0.1 --port 1420",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "LI SYSTEM",
+        "width": 1100,
+        "height": 760
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https:; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
