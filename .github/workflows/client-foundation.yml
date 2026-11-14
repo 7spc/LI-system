@@ -29,6 +29,7 @@ jobs:
           node-version: '22'
       - run: npm run check:structure
       - run: npm test
+      - run: npm run test:api-client
   web-builds:
     runs-on: ubuntu-latest
     steps:

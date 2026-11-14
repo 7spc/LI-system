@@ -5,7 +5,8 @@
   "description": "Cross-platform client workspace; no clinical features",
   "scripts": {
     "check:structure": "node scripts/check-client-foundation.mjs",
-    "test": "node --test tests/client-foundation.test.mjs"
+    "test": "node --test tests/client-foundation.test.mjs",
+    "test:api-client": "npm test --workspace @li/api-client"
   },
   "workspaces": [
     "apps/*",

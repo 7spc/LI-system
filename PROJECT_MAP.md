@@ -46,3 +46,8 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Added preliminary OpenAPI 3.1 documentation, workspace placeholders, basic Node structure tests and a client foundation GitHub workflow.
 - Pending: reproducible dependency lockfiles, full client builds, signed Tauri/mobile release verification, API request/response schema reconciliation, native OAuth/OIDC PKCE implementation, role-specific dashboards, end-to-end security tests and clinical workflows.
 - CI checks were queued at authoring time; do not mark PASS until verified. No deployment or merge is implied.
+
+## 7. Browser API client security increment (PR #30)
+- Added a browser-only, same-origin API client for the existing CSRF, identity and logout endpoints; it retains server-managed cookie sessions and does not implement native login.
+- Added browser client unit tests and CI integration. The separate native identity security gate documents OAuth/OIDC PKCE, secure storage, server-side token validation, MFA and revocation requirements.
+- Pending: selected OIDC provider, native token endpoints/validation, client integration, full OpenAPI schemas and cross-platform security integration tests. Do not enable clinical use based on these changes.
