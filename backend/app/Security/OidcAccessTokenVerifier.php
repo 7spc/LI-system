@@ -80,7 +80,7 @@ final class OidcAccessTokenVerifier
 
     private function decodeBase64(string $part): string
     {
-        if (!is_string($part) || !preg_match('/^[A-Za-z0-9_-]+$/D', $part)) {
+        if (!preg_match('/^[A-Za-z0-9_-]+$/D', $part)) {
             throw new DomainException('Invalid base64url');
         }
         $decoded = base64_decode(strtr($part, '-_', '+/'), true);
