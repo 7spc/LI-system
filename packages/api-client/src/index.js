@@ -8,8 +8,8 @@ export class ApiError extends Error {
 }
 export function createBrowserApi({ baseUrl = '', fetchImpl = globalThis.fetch } = {}) {
   if (typeof fetchImpl !== 'function') throw new TypeError('fetch implementation required');
-  if (baseUrl && !/^https:\/\//.test(baseUrl) && !baseUrl.startsWith('/')) {
-    throw new TypeError('Only HTTPS or same-origin relative API origins are supported');
+  if (baseUrl && !baseUrl.startsWith('/')) {
+    throw new TypeError('Only same-origin relative API paths are supported');
   }
   const base = baseUrl.replace(/\/$/, '');
   async function request(path, { method = 'GET', body, headers = {} } = {}) {
