@@ -66,3 +66,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Added staging-only Compose template for Keycloak and isolated PostgreSQL identity database, secret variable template, and deployment checklist.
 - No public ports, actual secrets, running environment, configured realm, Laravel token verification or native sign-in. Image versions must be pinned and ingress/TLS configured before staging use.
 - Production deployment, native authentication and clinical access remain blocked on security validation.
+
+## 11. OIDC discovery metadata validation (proposed PR #34)
+- Added a provider metadata validator for exact HTTPS issuer, secure endpoints, Authorization Code and PKCE S256 support, with rejection tests.
+- This is not token verification, token exchange, a platform-native PKCE adapter or a live authentication flow. No Laravel authorization behavior changes.
