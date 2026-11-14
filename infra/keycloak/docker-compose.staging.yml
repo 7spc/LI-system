@@ -1,0 +1,39 @@
+# Staging-only Keycloak service. Never expose this configuration as production.
+# Requires external HTTPS reverse proxy, secrets manager and persistent database.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_VERSION:?Set pinned supported Keycloak version}
+    command: ["start", "--http-enabled=true", "--hostname=${KEYCLOAK_HOSTNAME:?Set external HTTPS issuer URL}", "--proxy-headers=xforwarded"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set staging database password}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?Set admin username}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set admin password}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    networks: [identity]
+    restart: unless-stopped
+  identity-db:
+    image: postgres:${KEYCLOAK_POSTGRES_VERSION:?Set supported pinned PostgreSQL version}
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set staging database password}
+    volumes: [keycloak-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [identity]
+    restart: unless-stopped
+networks:
+  identity:
+    internal: true
+volumes:
+  keycloak-db:

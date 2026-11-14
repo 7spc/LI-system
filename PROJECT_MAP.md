@@ -61,3 +61,8 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Adopt dedicated self-hosted Keycloak OIDC for future React Native and Tauri sign-in; preserve existing Laravel browser session/CSRF/MFA and Super Admin web boundaries.
 - Architecture and deployment checklist only. Keycloak is not deployed, realm clients are not configured, Laravel JWT verification and native secure-storage adapters are not implemented.
 - Implementation gates and threat tests: docs/decisions/0003-keycloak-native-identity.md and infra/keycloak/README.md.
+
+## 10. Keycloak staging configuration (proposed PR #33)
+- Added staging-only Compose template for Keycloak and isolated PostgreSQL identity database, secret variable template, and deployment checklist.
+- No public ports, actual secrets, running environment, configured realm, Laravel token verification or native sign-in. Image versions must be pinned and ingress/TLS configured before staging use.
+- Production deployment, native authentication and clinical access remain blocked on security validation.
