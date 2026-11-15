@@ -82,3 +82,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - OIDC adversarial regression branch adds negative claim tests for empty subject, incorrect audience and issuer, future issued/not-before timestamps, and malformed expiry. No API token authentication is enabled.
 
 - Added inactive `KeycloakTrustPolicy` for configured HTTPS realm, API audience, and same-realm JWKS path validation, with CI negative tests. This is configuration validation only; audited JOSE verification, DNS/egress SSRF controls, identity mapping, and tenant-aware bearer authorization remain prerequisites.
+
+## 13. Keycloak realm path hardening (review pending)
+- Reject encoded, traversal, trailing-slash and ambiguous realm paths in the inactive Keycloak trust policy; retain explicitly prefixed realm deployments.
+- Add negative smoke tests. No native bearer middleware, identity mapping, clinical access or production deployment is enabled. CI/review results must be verified before merge.
