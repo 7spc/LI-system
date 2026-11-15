@@ -20,7 +20,7 @@ final class KeycloakTrustPolicy
     ) {
         // An empty list is intentionally allowed at configuration time but
         // disables native token resolution until reviewed client IDs are set.
-        if (count($nativeClientIds) > 8 || count($nativeClientIds) !== count(array_unique($nativeClientIds, SORT_REGULAR))) {
+        if (count($nativeClientIds) > 8) {
             throw new DomainException('Invalid Keycloak native client allowlist');
         }
         foreach ($nativeClientIds as $clientId) {
@@ -28,6 +28,9 @@ final class KeycloakTrustPolicy
                 || !preg_match('/^[A-Za-z0-9._-]+$/D', $clientId)) {
                 throw new DomainException('Invalid Keycloak native client allowlist');
             }
+        }
+        if (count($nativeClientIds) !== count(array_unique($nativeClientIds, SORT_STRING))) {
+            throw new DomainException('Duplicate Keycloak native client IDs');
         }
         $issuerParts = parse_url($issuer);
         $jwksParts = parse_url($jwksUrl);
