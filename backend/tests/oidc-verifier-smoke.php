@@ -47,4 +47,18 @@ foreach ([
     } catch (DomainException $expected) {
     }
 }
+// Reject oversized or misuse-marked RSA JWKs before OpenSSL processing.
+foreach ([
+    ['keys' => array_fill(0, 33, $jwks['keys'][0])],
+    ['keys' => [[...$jwks['keys'][0], 'key_ops' => ['sign']]]],
+    ['keys' => [[...$jwks['keys'][0], 'n' => b64(str_repeat('A', 1025))]]],
+    ['keys' => [[...$jwks['keys'][0], 'e' => b64("\x02")]]],
+    ['keys' => [[...$jwks['keys'][0], 'e' => b64("\x01")]]],
+] as $untrustedKeys) {
+    try {
+        $verifier->verify($valid, $untrustedKeys, $issuer, $audience, $now);
+        throw new RuntimeException('Untrusted RSA key accepted');
+    } catch (DomainException $expected) {
+    }
+}
 echo "OIDC verifier signature/claims smoke: PASS\n";
