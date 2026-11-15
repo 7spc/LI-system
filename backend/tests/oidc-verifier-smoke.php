@@ -65,10 +65,47 @@ foreach ([
     } catch (DomainException $expected) {
     }
 }
+// Validly signed hostile JOSE headers still must fail before any key selection.
+$signHeader = static function (array $unsafeHeader) use ($claims, $key): string {
+    $head = b64(json_encode($unsafeHeader, JSON_THROW_ON_ERROR));
+    $body = b64(json_encode($claims, JSON_THROW_ON_ERROR));
+    $input = $head.'.'.$body;
+    if (!openssl_sign($input, $signature, $key, OPENSSL_ALGO_SHA256)) {
+        throw new RuntimeException('Header fixture signing failed');
+    }
+    return $input.'.'.b64($signature);
+};
+foreach ([
+    ['alg' => 'none', 'kid' => 'test'],
+    ['alg' => 'HS256', 'kid' => 'test'],
+    ['alg' => 'RS256', 'kid' => 'test', 'jku' => 'https://attacker.example/keys'],
+    ['alg' => 'RS256', 'kid' => 'test', 'crit' => ['unknown-extension']],
+    ['alg' => 'RS256', 'kid' => 'test', 'typ' => 'id+jwt'],
+    ['alg' => 'RS256', 'kid' => 'nonexistent'],
+] as $unsafeHeader) {
+    try {
+        $verifier->verify($signHeader($unsafeHeader), $jwks, $issuer, $audience, $now);
+        throw new RuntimeException('Untrusted signed JOSE header accepted');
+    } catch (DomainException $expected) {
+    }
+}
+foreach ([
+    ['keys' => [$jwks['keys'][0], $jwks['keys'][0]]],
+    ['keys' => [[...$jwks['keys'][0], 'd' => 'private-key-must-never-be-used']]],
+    ['keys' => [[...$jwks['keys'][0], 'e' => b64("\x00\x03")]]],
+    ['keys' => [[...$jwks['keys'][0], 'n' => b64("\x00".$details['rsa']['n'])]]],
+] as $unsafeJwks) {
+    try {
+        $verifier->verify($valid, $unsafeJwks, $issuer, $audience, $now);
+        throw new RuntimeException('Unsafe RSA JWKS accepted');
+    } catch (DomainException $expected) {
+    }
+}
+
 // Malformed JSON must fail with the verifier's DomainException contract.
 $malformedHeader = b64('{');
 $malformedPayload = b64('{');
-foreach ([$malformedHeader.'.'.$valid, $header.'.'.$malformedPayload.'.'.explode('.', $valid)[2]] as $malformed) {
+foreach ([$malformedHeader.'.'.explode('.', $valid)[1].'.'.explode('.', $valid)[2], $header.'.'.$malformedPayload.'.'.explode('.', $valid)[2]] as $malformed) {
     try {
         $verifier->verify($malformed, $jwks, $issuer, $audience, $now);
         throw new RuntimeException('Malformed JSON accepted');
