@@ -36,6 +36,12 @@ Administrative roles grant no clinical access. Initial roles are deliberately li
 - Audit writes contain event identifiers/opaque actor and target IDs, no credentials. Runtime has INSERT-only audit access; update/delete/truncate trigger rejects mutations. This is append-only at the application role, **not** external immutable/WORM audit storage or proof against the database owner.
 - CSRF remains enabled in tests and production. Account pages use local assets and CSP; no PHI is exposed.
 
+
+## Inactive Keycloak native identity mapping (review pending)
+The `oidc_subject_links` table links an exact trusted issuer and opaque Keycloak `sub` to an **already provisioned** local user. It is owner-managed; the restricted `li_app` role receives **SELECT only**. Duplicate issuer/subject or issuer/user mappings are rejected by unique constraints. Links carry a local `security_version` snapshot and explicit revocation timestamp. The `OidcLocalIdentityResolver` prototype retrieves JWKS only from server-configured HTTPS Keycloak trust policy, verifies the access-token signature/issuer/audience before lookup, then requires an unrevoked link, active local user and matching security version. Native identity resolution explicitly denies platform Super Admin accounts. JWT email, tenant IDs, roles and permissions are never used as authorization grants.
+
+**Not activated:** no bearer middleware, API endpoint, mobile login or automatic link/user provisioning is enabled. A privileged, audited subject-link enrollment/relink/revocation workflow and Keycloak identity-proofing policy must be approved before issuing links. The existing custom verifier must be replaced by an audited JOSE implementation, with JWKS caching/key rotation and network egress protection, prior to production enablement. The resolver's short transaction only protects the lookup; subsequent privileged tenant operations must revalidate identity and link revocation within their authorization transaction as part of final integration. Never grant table INSERT/UPDATE/DELETE to the runtime role. These tests use synthetic users and offline-generated RSA fixtures.
+
 ## Validation
 `composer validate --strict --no-check-publish`, `composer audit --locked`, `vendor/bin/phpstan analyse`, `vendor/bin/phpunit`.
 
