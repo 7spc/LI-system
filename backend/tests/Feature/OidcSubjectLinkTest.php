@@ -188,12 +188,12 @@ final class OidcSubjectLinkTest extends TestCase
         $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->first();
 
         $this->assertSame($user->id, $this->resolve($this->token('keycloak-'.$user->id))->id);
-        $this->actingAs($user)->withSession([
-            '_token' => 'synthetic-csrf-token',
-            'security_version' => 1,
-            'authenticated_at' => time(),
-            'mfa_verified' => false,
-        ]);
+        // Use a real Laravel login rather than a test-only authenticated guard.
+        $this->withSession(['_token' => 'synthetic-csrf-token']);
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'Synthetic!Password123',
+        ], ['X-CSRF-TOKEN' => 'synthetic-csrf-token'])->assertOk();
         $this->getJson('/api/v1/auth/me')->assertOk();
 
         $service = app(OidcSubjectLinkRevocation::class);
