@@ -35,8 +35,15 @@ final class KeycloakTrustPolicy
         if (!hash_equals(strtolower($issuerParts['host']), strtolower($jwksParts['host']))) {
             throw new DomainException('JWKS host must match the configured issuer host');
         }
-        $issuerPath = rtrim($issuerParts['path'] ?? '', '/');
-        if (!str_contains($issuerPath, '/realms/') || !str_ends_with($jwksParts['path'] ?? '', '/protocol/openid-connect/certs')
+        $issuerPath = $issuerParts['path'] ?? '';
+        // Reject ambiguous path encodings and realm traversal before constructing trust.
+        // Keycloak may be hosted under a fixed prefix (for example /auth), but
+        // the final path must identify exactly one literal realm segment.
+        if (strlen($issuerPath) > 1024
+            || !preg_match('~^/(?:[A-Za-z0-9._~-]+/)*realms/[A-Za-z0-9._~-]+$~D', $issuerPath)
+            || str_contains($issuerPath, '/./') || str_contains($issuerPath, '/../')
+            || str_contains($issuerPath, '//')
+            || preg_match('~(?:^|/)(?:\\.|\\.\\.)(?:/|$)~D', $issuerPath)
             || $jwksParts['path'] !== $issuerPath.'/protocol/openid-connect/certs') {
             throw new DomainException('JWKS path must belong to the configured realm');
         }
