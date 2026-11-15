@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   identity-postgresql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -86,7 +86,7 @@ jobs:
           path: backend/foundation-results.xml
           retention-days: 14
   physical-recovery:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
