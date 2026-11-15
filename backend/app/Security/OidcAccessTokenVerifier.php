@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Security;
 
 use DomainException;
+use JsonException;
 
 /**
  * Strict RS256 access-token verifier using pre-fetched trusted issuer JWKS.
@@ -64,7 +65,9 @@ final class OidcAccessTokenVerifier
             || !is_string($claims['sub'] ?? null) || $claims['sub'] === ''
             || !is_int($claims['exp'] ?? null) || $claims['exp'] <= $now
             || !is_int($claims['iat'] ?? null) || $claims['iat'] > $now + 60
-            || (isset($claims['nbf']) && (!is_int($claims['nbf']) || $claims['nbf'] > $now + 60))) {
+            || $claims['iat'] > $claims['exp'] || $claims['exp'] - $claims['iat'] > 3600
+            || $claims['iat'] < $now - 3600
+            || (isset($claims['nbf']) && (!is_int($claims['nbf']) || $claims['nbf'] > $now + 60 || $claims['nbf'] > $claims['exp']))) {
             throw new DomainException('Invalid token claims');
         }
         return $claims;
@@ -72,7 +75,11 @@ final class OidcAccessTokenVerifier
 
     private function decodeJson(string $part): array
     {
-        $decoded = json_decode($this->decodeBase64($part), true, 16, JSON_THROW_ON_ERROR);
+        try {
+            $decoded = json_decode($this->decodeBase64($part), true, 16, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new DomainException('Invalid token JSON', 0, $exception);
+        }
         if (!is_array($decoded) || array_is_list($decoded)) {
             throw new DomainException('Invalid JSON object');
         }
