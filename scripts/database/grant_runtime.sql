@@ -5,7 +5,7 @@ REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO li_app;
 GRANT SELECT, INSERT, UPDATE ON users TO li_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, cache, cache_locks, password_reset_tokens TO li_app;
-GRANT SELECT ON platform_role_assignments, permissions TO li_app;
+GRANT SELECT ON platform_role_assignments, permissions, oidc_subject_links TO li_app;
 GRANT SELECT, INSERT, UPDATE ON organizations, organization_modules, organization_memberships,
  branches, membership_branch_access, roles, role_permissions, role_assignments,
  organization_invitations, notification_outbox, provisioning_requests TO li_app;
