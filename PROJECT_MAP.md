@@ -98,3 +98,9 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 16. Inactive OIDC token time/JSON hardening (review pending)
 - Prototype RS256 verifier now rejects tokens with lifetime over 3600 seconds, issued-at more than 3600 seconds old, issued-at after expiry, and not-before after expiry. Malformed JWT JSON fails closed with a DomainException; negative smoke tests cover these cases.
 - These are provisional token-lifetime policy limits; review against configured Keycloak token TTL before activation. No bearer middleware, identity mapping, tenant authorization or native routes are enabled. Replace custom JOSE implementation with an audited library before production.
+
+## 17. Inactive Keycloak OIDC subject-to-local-user mapping (review pending)
+- Adds owner-controlled global `oidc_subject_links` table, unique issuer+subject and issuer+user, local security-version binding and revocation timestamp. Runtime `li_app` may SELECT, but cannot INSERT/UPDATE/DELETE the link mappings.
+- `OidcLocalIdentityResolver` checks server-trusted JWKS and signature/issuer/audience, then resolves only active local users with unrevoked links and matching security versions. Platform Super Admin accounts cannot use this native identity path; token-supplied roles, tenant IDs and emails grant no access.
+- Real PostgreSQL regression tests cover positive resolution, no automatic provisioning, revocation, suspended users, stale security versions, issuer/audience mismatches, native Super Admin denial and restricted role write attempts.
+- This is an **inactive prototype**. There is no native bearer middleware, API route or tenant access grant. Owner-controlled link enrollment, audited JOSE, JWKS cache/egress, token lifecycle and per-operation revocation-safe tenant authorization are required before activation.
