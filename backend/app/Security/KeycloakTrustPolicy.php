@@ -16,7 +16,22 @@ final class KeycloakTrustPolicy
         public readonly string $issuer,
         public readonly string $audience,
         public readonly string $jwksUrl,
+        public readonly array $nativeClientIds = [],
     ) {
+        // An empty list is intentionally allowed at configuration time but
+        // disables native token resolution until reviewed client IDs are set.
+        if (count($nativeClientIds) > 8) {
+            throw new DomainException('Invalid Keycloak native client allowlist');
+        }
+        foreach ($nativeClientIds as $clientId) {
+            if (!is_string($clientId) || strlen($clientId) > 128
+                || !preg_match('/^[A-Za-z0-9._-]+$/D', $clientId)) {
+                throw new DomainException('Invalid Keycloak native client allowlist');
+            }
+        }
+        if (count($nativeClientIds) !== count(array_unique($nativeClientIds, SORT_STRING))) {
+            throw new DomainException('Duplicate Keycloak native client IDs');
+        }
         $issuerParts = parse_url($issuer);
         $jwksParts = parse_url($jwksUrl);
         foreach ([$issuerParts, $jwksParts] as $parts) {
@@ -55,6 +70,8 @@ final class KeycloakTrustPolicy
             (string) getenv('LI_KEYCLOAK_ISSUER'),
             (string) getenv('LI_KEYCLOAK_API_AUDIENCE'),
             (string) getenv('LI_KEYCLOAK_JWKS_URL'),
+            (string) getenv('LI_KEYCLOAK_NATIVE_CLIENT_IDS') === '' ? []
+                : explode(',', (string) getenv('LI_KEYCLOAK_NATIVE_CLIENT_IDS')),
         );
     }
 }

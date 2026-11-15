@@ -47,6 +47,9 @@ The `oidc_subject_links` table links an exact trusted issuer and opaque Keycloak
 
 New tests verify actual signed tokens for the target subject, revoked and suspended identities, stale versions, platform-admin prohibition, owner revocation, audit, idempotency, session invalidation, and database denial of runtime mapping writes. **Link revocation does not make native bearer authentication operational.** Identity mapping enrollment, verified proof of Keycloak account control, authenticated approvals, dual review, independent JOSE integration review, JWKS egress and caching, and revocation-safe tenant authorization remain gates before production activation. Existing sessions are revalidated on subsequent requests; do not treat the disconnected prototype resolver's result as a long-lived permission grant.
 
+## Inactive native access-token client binding (review pending)
+`KeycloakNativeTokenProfile` requires a signed Keycloak access-token claim `typ=Bearer`, a bounded nonempty `jti`, a signed `azp` exactly matching a separately reviewed public Android/iOS/desktop client ID, and matching optional `client_id` when present. Configure `LI_KEYCLOAK_NATIVE_CLIENT_IDS` as a comma-delimited list of exact IDs alongside the HTTPS issuer, JWKS URL and API audience; blank is the safe default and refuses all native identity resolution before any JWKS fetch. This checks the token's origin/client only; local roles, permissions, tenant membership, MFA and PostgreSQL RLS are still separate mandatory checks. The actual client identities and Keycloak access-token profile have not been deployed or tested against a live realm, and no native bearer API route is exposed.
+
 ## Validation
 `composer validate --strict --no-check-publish`, `composer audit --locked`, `vendor/bin/phpstan analyse`, `vendor/bin/phpunit`.
 

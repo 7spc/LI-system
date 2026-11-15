@@ -70,6 +70,7 @@ final class OidcSubjectLinkTest extends TestCase
         $payload = self::base64url(json_encode(array_replace([
             'iss' => self::ISSUER, 'aud' => self::AUDIENCE, 'sub' => $subject,
             'iat' => time(), 'exp' => time() + 120,
+            'typ' => 'Bearer', 'azp' => 'li-android', 'jti' => 'synthetic-keycloak-test',
         ], $overrides), JSON_THROW_ON_ERROR));
         $input = $header.'.'.$payload;
         if (!openssl_sign($input, $signature, $this->privateKey, OPENSSL_ALGO_SHA256)) {
@@ -111,7 +112,7 @@ final class OidcSubjectLinkTest extends TestCase
     private function resolve(string $token): User
     {
         return app(OidcLocalIdentityResolver::class)->resolve(
-            $token, new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS), time(),
+            $token, new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS, ['li-android', 'li-ios', 'li-desktop']), time(),
         );
     }
 
@@ -170,6 +171,13 @@ final class OidcSubjectLinkTest extends TestCase
         foreach ([
             ['iss' => 'https://attacker.example/realms/li'],
             ['aud' => 'other-api'],
+            ['azp' => 'unapproved-native-client'],
+            ['azp' => null],
+            ['typ' => 'ID'],
+            ['typ' => 'Refresh'],
+            ['typ' => null],
+            ['jti' => null],
+            ['client_id' => 'another-client'],
         ] as $invalidClaims) {
             try {
                 $this->resolve($this->token('keycloak-'.$user->id, $invalidClaims));
@@ -266,6 +274,32 @@ final class OidcSubjectLinkTest extends TestCase
         $this->link($user);
         $this->expectException(QueryException::class);
         DB::table('oidc_subject_links')->where('user_id', $user->id)->update(['revoked_at' => now()]);
+    }
+
+    public function test_client_allowlist_must_be_configured_before_any_jwks_fetch(): void
+    {
+        $user = $this->user();
+        $this->link($user);
+        try {
+            app(OidcLocalIdentityResolver::class)->resolve(
+                $this->token('keycloak-'.$user->id),
+                new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS),
+                time(),
+            );
+            $this->fail('Unconfigured native client allowlist was accepted');
+        } catch (DomainException $expected) {
+            $this->assertNotEmpty($expected->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_second_approved_native_client_is_accepted(): void
+    {
+        $user = $this->user();
+        $this->link($user);
+        $token = $this->token('keycloak-'.$user->id, ['azp' => 'li-ios']);
+        $this->assertSame($user->id, $this->resolve($token)->id);
     }
 
     public function test_runtime_role_cannot_insert_oidc_subject_mapping(): void
