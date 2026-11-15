@@ -27,6 +27,15 @@ final class OidcLocalIdentityResolver
 
     public function resolve(string $token, KeycloakTrustPolicy $policy, int $now): User
     {
+        return $this->resolveBinding($token, $policy, $now)->user;
+    }
+
+    /**
+     * Return a verified, pre-linked identity with its exact issuer, subject,
+     * and link ID. This is not a reusable authorization grant.
+     */
+    public function resolveBinding(string $token, KeycloakTrustPolicy $policy, int $now): VerifiedNativeIdentity
+    {
         if ($policy->nativeClientIds === []) {
             throw new DomainException('Keycloak native clients are not configured');
         }
@@ -46,7 +55,7 @@ final class OidcLocalIdentityResolver
             throw new DomainException('Unlinked or inactive OIDC identity');
         }
 
-        return DB::transaction(static function () use ($policy, $subject): User {
+        return DB::transaction(static function () use ($policy, $subject): VerifiedNativeIdentity {
             $link = DB::table('oidc_subject_links')
                 ->where('issuer', $policy->issuer)
                 ->where('subject', $subject)
@@ -73,7 +82,7 @@ final class OidcLocalIdentityResolver
                 throw new DomainException('Unlinked or inactive OIDC identity');
             }
 
-            return $user;
+            return new VerifiedNativeIdentity($user, $policy->issuer, $subject, (string) $link->id);
         });
     }
 }
