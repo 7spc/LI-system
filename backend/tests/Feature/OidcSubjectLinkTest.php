@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Security\KeycloakTrustPolicy;
 use App\Security\OidcLocalIdentityResolver;
 use App\Security\OidcSubjectLinkRevocation;
+use App\Services\IdentityLock;
 use App\Services\NativeTenantAccess;
 use App\Services\Provisioning;
 use DomainException;
@@ -473,6 +474,35 @@ final class OidcSubjectLinkTest extends TestCase
         }
         $tenant = DB::selectOne("SELECT current_setting('li.organization_id', true) AS organization_id");
         $this->assertContains($tenant->organization_id, [null, '']);
+    }
+
+    public function test_shared_identity_lock_serializes_with_owner_revocation_exclusive_lock(): void
+    {
+        $actor = $this->user();
+        $runtime = DB::connection();
+        $owner = DB::connection('owner');
+
+        $runtime->beginTransaction();
+        try {
+            IdentityLock::check($actor); // Existing tenant authorization lock.
+            $owner->beginTransaction();
+            try {
+                // This independent PostgreSQL connection cannot take the
+                // revocation service's exclusive user lock until the active
+                // authorized operation finishes. Keep the test bounded.
+                $owner->statement("SET LOCAL lock_timeout = '250ms'");
+                try {
+                    $owner->table('users')->where('id', $actor->id)->lockForUpdate()->first();
+                    $this->fail('Revocation lock unexpectedly bypassed active authorization');
+                } catch (QueryException $blocked) {
+                    $this->assertStringContainsString('lock timeout', strtolower($blocked->getMessage()));
+                }
+            } finally {
+                $owner->rollBack();
+            }
+        } finally {
+            $runtime->rollBack();
+        }
     }
 
     public function test_runtime_role_cannot_insert_oidc_subject_mapping(): void
