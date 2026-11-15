@@ -47,13 +47,9 @@ final class OidcAccessTokenVerifier
         if (strlen($n) < 256 || strlen($e) < 1 || strlen($e) > 4) {
             throw new DomainException('Invalid RSA key');
         }
-        $rsa = "\x30".$this->derLength(strlen($n) + strlen($e) + strlen($this->derLength(strlen($n))) + strlen($this->derLength(strlen($e))) + 4)
-            ."\x02".$this->derLength(strlen($n) + (ord($n[0]) >= 128 ? 1 : 0)).(ord($n[0]) >= 128 ? "\x00" : '').$n
-            ."\x02".$this->derLength(strlen($e) + (ord($e[0]) >= 128 ? 1 : 0)).(ord($e[0]) >= 128 ? "\x00" : '').$e;
-        // Construct SPKI from RSA public key DER.
+        $rsa = $this->derSequence($this->derInteger($n).$this->derInteger($e));
         $algorithm = hex2bin('300d06092a864886f70d0101010500');
-        $spki = "\x30".$this->derLength(strlen($algorithm) + strlen($rsa) + strlen($this->derLength(strlen($rsa))) + 3)
-            .$algorithm."\x03".$this->derLength(strlen($rsa) + 1)."\x00".$rsa;
+        $spki = $this->derSequence($algorithm."\\x03".$this->derLength(strlen($rsa) + 1)."\\x00".$rsa);
         $publicKey = openssl_pkey_get_public("-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($spki), 64, "\n")."-----END PUBLIC KEY-----\n");
         if ($publicKey === false || openssl_verify($head.'.'.$body, $this->decodeBase64($signature), $publicKey, OPENSSL_ALGO_SHA256) !== 1) {
             throw new DomainException('Invalid token signature');
@@ -88,6 +84,23 @@ final class OidcAccessTokenVerifier
             throw new DomainException('Noncanonical base64url');
         }
         return $decoded;
+    }
+
+    private function derInteger(string $value): string
+    {
+        $value = ltrim($value, "\\x00");
+        if ($value === '') {
+            throw new DomainException('Invalid RSA integer');
+        }
+        if (ord($value[0]) >= 128) {
+            $value = "\\x00".$value;
+        }
+        return "\\x02".$this->derLength(strlen($value)).$value;
+    }
+
+    private function derSequence(string $content): string
+    {
+        return "\\x30".$this->derLength(strlen($content)).$content;
     }
 
     private function derLength(int $length): string
