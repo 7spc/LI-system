@@ -38,6 +38,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install database clients
-        run: sudo apt-get update && sudo apt-get install -y mysql-client postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends default-mysql-client postgresql-client
       - name: Run comparative tenant isolation tests
         run: bash scripts/test_database_isolation.sh
