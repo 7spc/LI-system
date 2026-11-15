@@ -31,4 +31,20 @@ foreach ([
     try { $verifier->verify(...$case); throw new RuntimeException('Invalid token accepted'); }
     catch (DomainException $expected) {}
 }
+
+// Adversarial claim checks: reject tokens that cannot be trusted for identity.
+foreach ([
+    ['sub' => ''],
+    ['aud' => 'other-client'],
+    ['iat' => $now + 3600],
+    ['nbf' => $now + 3600],
+    ['exp' => 'never'],
+    ['iss' => 'https://other-issuer.example'],
+] as $override) {
+    try {
+        $verifier->verify($sign([...$claims, ...$override]), $jwks, $issuer, $audience, $now);
+        throw new RuntimeException('Invalid identity claims accepted: '.implode(',', array_keys($override)));
+    } catch (DomainException $expected) {
+    }
+}
 echo "OIDC verifier signature/claims smoke: PASS\n";
