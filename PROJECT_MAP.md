@@ -78,3 +78,5 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - PR #35 follow-up: fixed RSA SPKI DER construction and added generated-key positive/negative signature and claim tests in application CI; no production bearer endpoints enabled. Await independent security review and CI.
 
 - Added unactivated fixed-HTTPS JWKS fetch boundary; see security gate for SSRF, caching, audited JOSE, and deployment prerequisites.
+
+- OIDC adversarial regression branch adds negative claim tests for empty subject, incorrect audience and issuer, future issued/not-before timestamps, and malformed expiry. No API token authentication is enabled.
