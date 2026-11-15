@@ -8,8 +8,15 @@ $audience = 'li-api';
 $jwks = $issuer.'/protocol/openid-connect/certs';
 $policy = new KeycloakTrustPolicy($issuer, $audience, $jwks);
 if ($policy->jwksUrl !== $jwks) throw new RuntimeException('Valid realm rejected');
+$prefixedIssuer = 'https://identity.example.test/auth/realms/li';
+new KeycloakTrustPolicy($prefixedIssuer, $audience, $prefixedIssuer.'/protocol/openid-connect/certs');
 foreach ([
     ['http://identity.example.test/realms/li', $audience, $jwks],
+    ['https://identity.example.test/realms/../li', $audience, 'https://identity.example.test/realms/../li/protocol/openid-connect/certs'],
+    ['https://identity.example.test/realms/%6ci', $audience, 'https://identity.example.test/realms/%6ci/protocol/openid-connect/certs'],
+    ['https://identity.example.test/realms/li/', $audience, 'https://identity.example.test/realms/li/protocol/openid-connect/certs'],
+    ['https://identity.example.test/realms/li//', $audience, 'https://identity.example.test/realms/li///protocol/openid-connect/certs'],
+    ['https://identity.example.test/realms/li/other', $audience, 'https://identity.example.test/realms/li/other/protocol/openid-connect/certs'],
     [$issuer, '', $jwks],
     [$issuer, $audience, 'https://attacker.example/realms/li/protocol/openid-connect/certs'],
     [$issuer, $audience, 'https://identity.example.test/realms/other/protocol/openid-connect/certs'],
