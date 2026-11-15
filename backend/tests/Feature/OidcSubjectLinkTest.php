@@ -81,7 +81,7 @@ final class OidcSubjectLinkTest extends TestCase
     {
         $ownerUser = new User;
         $ownerUser->setConnection('owner');
-        $ownerUser->email = Str::random(18).'@example.test';
+        $ownerUser->email = Str::lower(Str::random(18)).'@example.test';
         $ownerUser->password = Hash::make('Synthetic!Password123');
         $ownerUser->status = 'active';
         $ownerUser->security_version = 1;
