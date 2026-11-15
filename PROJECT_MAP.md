@@ -90,3 +90,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 14. Inactive OIDC RSA JWK bounds (review pending)
 - Prototype verifier now limits trusted JWKS to 32 keys, RSA modulus to 2048–8192 bits, rejects invalid/even/trivial exponents and signing-only key operations; negative tests added.
 - No token middleware or bearer endpoint activated. This is not a substitute for an audited JOSE library, provider binding, tenant mapping, DNS/egress restrictions, or independent security review.
+
+## 15. Native Authorization header transport boundary (review pending)
+- Added an inactive strict bearer-header parser and CI negative tests for malformed syntax, CRLF, duplicate credentials, invalid JWT segment counts, and oversized inputs.
+- No bearer routes, identity mapping or tenant authorization are activated. Audited JOSE integration and full authentication E2E tests remain blocked.
