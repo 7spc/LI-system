@@ -7,12 +7,14 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Security\KeycloakTrustPolicy;
 use App\Security\OidcLocalIdentityResolver;
+use App\Security\OidcSubjectLinkRevocation;
 use DomainException;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -133,7 +135,7 @@ final class OidcSubjectLinkTest extends TestCase
         $this->link($user);
         DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->update(['revoked_at' => now()]);
         $this->expectException(DomainException::class);
-        $this->resolve($this->token('keycloak-user'));
+        $this->resolve($this->token('keycloak-'.$user->id));
     }
 
     public function test_disabled_local_user_and_rotated_security_version_are_denied(): void
@@ -142,7 +144,7 @@ final class OidcSubjectLinkTest extends TestCase
         $this->link($user);
         DB::connection('owner')->table('users')->where('id', $user->id)->update(['status' => 'suspended']);
         try {
-            $this->resolve($this->token('keycloak-user'));
+            $this->resolve($this->token('keycloak-'.$user->id));
             $this->fail('Suspended user accepted');
         } catch (DomainException $expected) {
             $this->assertNotEmpty($expected->getMessage());
@@ -150,7 +152,7 @@ final class OidcSubjectLinkTest extends TestCase
 
         DB::connection('owner')->table('users')->where('id', $user->id)->update(['status' => 'active', 'security_version' => 2]);
         $this->expectException(DomainException::class);
-        $this->resolve($this->token('keycloak-user'));
+        $this->resolve($this->token('keycloak-'.$user->id));
     }
 
     public function test_native_identity_never_resolves_platform_super_admin(): void
@@ -158,7 +160,7 @@ final class OidcSubjectLinkTest extends TestCase
         $user = $this->user(true);
         $this->link($user);
         $this->expectException(DomainException::class);
-        $this->resolve($this->token('keycloak-user'));
+        $this->resolve($this->token('keycloak-'.$user->id));
     }
 
     public function test_token_must_match_trusted_issuer_and_audience(): void
@@ -170,12 +172,100 @@ final class OidcSubjectLinkTest extends TestCase
             ['aud' => 'other-api'],
         ] as $invalidClaims) {
             try {
-                $this->resolve($this->token('keycloak-user', $invalidClaims));
+                $this->resolve($this->token('keycloak-'.$user->id, $invalidClaims));
                 $this->fail('Untrusted token accepted');
             } catch (DomainException $expected) {
                 $this->assertNotEmpty($expected->getMessage());
             }
         }
+    }
+
+    public function test_owner_revocation_invalidates_local_user_sessions_and_writes_audit(): void
+    {
+        $user = $this->user();
+        $operator = $this->user(true);
+        $this->link($user);
+        $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->first();
+
+        $this->assertSame($user->id, $this->resolve($this->token('keycloak-'.$user->id))->id);
+        // Use a real Laravel login rather than a test-only authenticated guard.
+        $this->withSession(['_token' => 'synthetic-csrf-token']);
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'Synthetic!Password123',
+        ], ['X-CSRF-TOKEN' => 'synthetic-csrf-token'])->assertOk();
+        $this->getJson('/api/v1/auth/me')->assertOk();
+
+        $service = app(OidcSubjectLinkRevocation::class);
+        $this->assertTrue($service->revoke($link->id, $operator));
+        $this->assertFalse($service->revoke($link->id, $operator));
+        $this->assertSame(2, (int) $user->fresh()->security_version);
+        $this->assertNotNull(DB::connection('owner')->table('oidc_subject_links')->where('id', $link->id)->value('revoked_at'));
+        $this->assertSame(1, DB::connection('owner')->table('audit_events')
+            ->where('event', 'oidc.subject_unlinked')
+            ->where('actor_id', $operator->id)
+            ->where('target_id', $user->id)->count());
+
+        // The actual next HTTP request reloads the current identity guard.
+        Auth::forgetGuards();
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+
+        $this->expectException(DomainException::class);
+        $this->resolve($this->token('keycloak-'.$user->id));
+    }
+
+    public function test_tenant_user_cannot_revoke_an_oidc_subject_link(): void
+    {
+        $user = $this->user();
+        $tenantUser = $this->user();
+        $this->link($user);
+        $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->first();
+
+        try {
+            app(OidcSubjectLinkRevocation::class)->revoke($link->id, $tenantUser);
+            $this->fail('Non-platform operator revoked OIDC link');
+        } catch (DomainException $expected) {
+            $this->assertSame(1, (int) $user->fresh()->security_version);
+            $this->assertNull(DB::connection('owner')->table('oidc_subject_links')->where('id', $link->id)->value('revoked_at'));
+            $this->assertSame($user->id, $this->resolve($this->token('keycloak-'.$user->id))->id);
+        }
+    }
+
+    public function test_stale_super_admin_identity_cannot_revoke_an_oidc_link(): void
+    {
+        $user = $this->user();
+        $operator = $this->user(true);
+        $this->link($user);
+        $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->first();
+        DB::connection('owner')->table('users')->where('id', $operator->id)->update(['security_version' => 2]);
+
+        $this->expectException(DomainException::class);
+        app(OidcSubjectLinkRevocation::class)->revoke($link->id, $operator);
+    }
+
+    public function test_subject_link_uniqueness_blocks_rebinding_other_users(): void
+    {
+        $user = $this->user();
+        $other = $this->user();
+        $this->link($user);
+        $this->expectException(QueryException::class);
+        DB::connection('owner')->table('oidc_subject_links')->insert([
+            'id' => (string) Str::ulid(),
+            'issuer' => self::ISSUER,
+            'subject' => 'keycloak-'.$user->id,
+            'user_id' => $other->id,
+            'security_version' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    public function test_runtime_role_cannot_change_existing_oidc_link(): void
+    {
+        $user = $this->user();
+        $this->link($user);
+        $this->expectException(QueryException::class);
+        DB::table('oidc_subject_links')->where('user_id', $user->id)->update(['revoked_at' => now()]);
     }
 
     public function test_runtime_role_cannot_insert_oidc_subject_mapping(): void
