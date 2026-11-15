@@ -44,7 +44,6 @@ final class OidcLocalIdentityResolver
                 ->where('issuer', $policy->issuer)
                 ->where('subject', $subject)
                 ->whereNull('revoked_at')
-                ->sharedLock()
                 ->first();
 
             if ($link === null) {
