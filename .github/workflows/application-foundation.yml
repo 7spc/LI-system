@@ -48,6 +48,8 @@ jobs:
       - run: vendor/bin/phpstan analyse --no-progress
       - name: OIDC verifier generated-key signature and negative tests
         run: php tests/oidc-verifier-smoke.php
+      - name: Keycloak realm trust policy negative tests
+        run: php tests/keycloak-trust-policy-smoke.php
       - name: Syntax checks
         run: find app config routes database tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Migrate real schema as separate owner
