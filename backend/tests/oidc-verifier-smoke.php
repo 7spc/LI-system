@@ -40,6 +40,10 @@ foreach ([
     ['nbf' => $now + 3600],
     ['exp' => 'never'],
     ['iss' => 'https://other-issuer.example'],
+    ['exp' => $now + 7200],
+    ['iat' => $now - 7200],
+    ['iat' => $now + 120, 'exp' => $now + 60],
+    ['nbf' => $now + 100, 'exp' => $now + 70],
 ] as $override) {
     try {
         $verifier->verify($sign([...$claims, ...$override]), $jwks, $issuer, $audience, $now);
@@ -58,6 +62,16 @@ foreach ([
     try {
         $verifier->verify($valid, $untrustedKeys, $issuer, $audience, $now);
         throw new RuntimeException('Untrusted RSA key accepted');
+    } catch (DomainException $expected) {
+    }
+}
+// Malformed JSON must fail with the verifier's DomainException contract.
+$malformedHeader = b64('{');
+$malformedPayload = b64('{');
+foreach ([$malformedHeader.'.'.$valid, $header.'.'.$malformedPayload.'.'.explode('.', $valid)[2]] as $malformed) {
+    try {
+        $verifier->verify($malformed, $jwks, $issuer, $audience, $now);
+        throw new RuntimeException('Malformed JSON accepted');
     } catch (DomainException $expected) {
     }
 }
