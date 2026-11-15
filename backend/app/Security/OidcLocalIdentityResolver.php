@@ -21,11 +21,16 @@ final class OidcLocalIdentityResolver
     public function __construct(
         private readonly TrustedOidcJwks $jwks,
         private readonly OidcAccessTokenVerifier $verifier,
+        private readonly KeycloakNativeTokenProfile $profile,
     ) {
     }
 
     public function resolve(string $token, KeycloakTrustPolicy $policy, int $now): User
     {
+        if ($policy->nativeClientIds === []) {
+            throw new DomainException('Keycloak native clients are not configured');
+        }
+
         $claims = $this->verifier->verify(
             $token,
             $this->jwks->fetch($policy->jwksUrl),
@@ -33,6 +38,8 @@ final class OidcLocalIdentityResolver
             $policy->audience,
             $now,
         );
+
+        $this->profile->assertAllowed($claims, $policy);
 
         $subject = $claims['sub'];
         if (!is_string($subject) || strlen($subject) > 255) {
