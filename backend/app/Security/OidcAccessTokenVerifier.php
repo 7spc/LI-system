@@ -34,9 +34,13 @@ final class OidcAccessTokenVerifier
             throw new DomainException('Missing key identifier');
         }
 
-        $matching = array_values(array_filter($jwks['keys'] ?? [], static fn ($key): bool =>
+        if (!is_array($jwks['keys'] ?? null) || count($jwks['keys']) > 32) {
+            throw new DomainException('Invalid trusted key set');
+        }
+        $matching = array_values(array_filter($jwks['keys'], static fn ($key): bool =>
             is_array($key) && ($key['kid'] ?? null) === $kid && ($key['kty'] ?? null) === 'RSA'
             && ($key['use'] ?? 'sig') === 'sig' && ($key['alg'] ?? 'RS256') === 'RS256'
+            && (!isset($key['key_ops']) || $key['key_ops'] === ['verify'])
         ));
         if (count($matching) !== 1) {
             throw new DomainException('Untrusted signing key');
@@ -44,7 +48,8 @@ final class OidcAccessTokenVerifier
         $key = $matching[0];
         $n = $this->decodeBase64($key['n'] ?? '');
         $e = $this->decodeBase64($key['e'] ?? '');
-        if (strlen($n) < 256 || strlen($e) < 1 || strlen($e) > 4) {
+        if (strlen($n) < 256 || strlen($n) > 1024 || strlen($e) < 1 || strlen($e) > 4
+            || (ord($e[strlen($e) - 1]) & 1) === 0 || $e === "\x01") {
             throw new DomainException('Invalid RSA key');
         }
         $rsa = $this->derSequence($this->derInteger($n).$this->derInteger($e));
