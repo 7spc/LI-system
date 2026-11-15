@@ -29,4 +29,22 @@ foreach ([
     } catch (DomainException $expected) {
     }
 }
+$approved = new KeycloakTrustPolicy($issuer, $audience, $jwks, ['li-android', 'li-ios']);
+if ($approved->nativeClientIds !== ['li-android', 'li-ios']) {
+    throw new RuntimeException('Trusted native client allowlist rejected');
+}
+foreach ([
+    ['li-android', 'li-android'],
+    ['li-android', ''],
+    ['li-android', 'bad client'],
+    [123],
+    [str_repeat('x', 129)],
+    array_fill(0, 9, 'different-client'),
+] as $invalidClients) {
+    try {
+        new KeycloakTrustPolicy($issuer, $audience, $jwks, $invalidClients);
+        throw new RuntimeException('Untrusted native client configuration accepted');
+    } catch (DomainException $expected) {
+    }
+}
 echo "Keycloak trust policy: PASS\n";
