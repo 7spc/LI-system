@@ -86,3 +86,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 13. Keycloak realm path hardening (review pending)
 - Reject encoded, traversal, trailing-slash and ambiguous realm paths in the inactive Keycloak trust policy; retain explicitly prefixed realm deployments.
 - Add negative smoke tests. No native bearer middleware, identity mapping, clinical access or production deployment is enabled. CI/review results must be verified before merge.
+
+## 14. Inactive OIDC RSA JWK bounds (review pending)
+- Prototype verifier now limits trusted JWKS to 32 keys, RSA modulus to 2048–8192 bits, rejects invalid/even/trivial exponents and signing-only key operations; negative tests added.
+- No token middleware or bearer endpoint activated. This is not a substitute for an audited JOSE library, provider binding, tenant mapping, DNS/egress restrictions, or independent security review.
