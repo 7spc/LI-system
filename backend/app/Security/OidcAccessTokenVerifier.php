@@ -49,7 +49,7 @@ final class OidcAccessTokenVerifier
         }
         $rsa = $this->derSequence($this->derInteger($n).$this->derInteger($e));
         $algorithm = hex2bin('300d06092a864886f70d0101010500');
-        $spki = $this->derSequence($algorithm."\\x03".$this->derLength(strlen($rsa) + 1)."\\x00".$rsa);
+        $spki = $this->derSequence($algorithm."\x03".$this->derLength(strlen($rsa) + 1)."\x00".$rsa);
         $publicKey = openssl_pkey_get_public("-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($spki), 64, "\n")."-----END PUBLIC KEY-----\n");
         if ($publicKey === false || openssl_verify($head.'.'.$body, $this->decodeBase64($signature), $publicKey, OPENSSL_ALGO_SHA256) !== 1) {
             throw new DomainException('Invalid token signature');
@@ -88,19 +88,19 @@ final class OidcAccessTokenVerifier
 
     private function derInteger(string $value): string
     {
-        $value = ltrim($value, "\\x00");
+        $value = ltrim($value, "\x00");
         if ($value === '') {
             throw new DomainException('Invalid RSA integer');
         }
         if (ord($value[0]) >= 128) {
-            $value = "\\x00".$value;
+            $value = "\x00".$value;
         }
-        return "\\x02".$this->derLength(strlen($value)).$value;
+        return "\x02".$this->derLength(strlen($value)).$value;
     }
 
     private function derSequence(string $content): string
     {
-        return "\\x30".$this->derLength(strlen($content)).$content;
+        return "\x30".$this->derLength(strlen($content)).$content;
     }
 
     private function derLength(int $length): string
