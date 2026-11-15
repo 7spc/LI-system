@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   identity-postgresql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -46,6 +46,8 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --no-progress
       - run: composer audit --locked
       - run: vendor/bin/phpstan analyse --no-progress
+      - name: OIDC verifier generated-key signature and negative tests
+        run: php tests/oidc-verifier-smoke.php
       - name: Syntax checks
         run: find app config routes database tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Migrate real schema as separate owner
@@ -84,7 +86,7 @@ jobs:
           path: backend/foundation-results.xml
           retention-days: 14
   physical-recovery:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

@@ -70,3 +70,11 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 11. OIDC discovery metadata validation (proposed PR #34)
 - Added a provider metadata validator for exact HTTPS issuer, secure endpoints, Authorization Code and PKCE S256 support, with rejection tests.
 - This is not token verification, token exchange, a platform-native PKCE adapter or a live authentication flow. No Laravel authorization behavior changes.
+
+## 12. Laravel OIDC verifier prototype (proposed PR #35)
+- Added isolated RS256/JWKS signature and claim verification prototype under backend/app/Security. No bearer route/middleware is enabled.
+- This prototype requires cryptographic test vectors, security review and provider integration before use. See docs/security/LARAVEL_OIDC_TOKEN_GATE.md. Native login and deployment remain incomplete.
+
+- PR #35 follow-up: fixed RSA SPKI DER construction and added generated-key positive/negative signature and claim tests in application CI; no production bearer endpoints enabled. Await independent security review and CI.
+
+- Added unactivated fixed-HTTPS JWKS fetch boundary; see security gate for SSRF, caching, audited JOSE, and deployment prerequisites.
