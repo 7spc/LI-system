@@ -40,7 +40,7 @@ final class KeycloakTrustPolicy
         // Keycloak may be hosted under a fixed prefix (for example /auth), but
         // the final path must identify exactly one literal realm segment.
         if (strlen($issuerPath) > 1024
-            || !preg_match('~^/(?:[A-Za-z0-9._~-]+/)*realms/[A-Za-z0-9._~-]+$~D', $issuerPath)
+            || !preg_match('~^/(?:[A-Za-z0-9._-]+/)*realms/[A-Za-z0-9._-]+$~D', $issuerPath)
             || str_contains($issuerPath, '/./') || str_contains($issuerPath, '/../')
             || str_contains($issuerPath, '//')
             || preg_match('~(?:^|/)(?:\\.|\\.\\.)(?:/|$)~D', $issuerPath)
