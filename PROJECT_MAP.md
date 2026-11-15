@@ -94,3 +94,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 15. Native Authorization header transport boundary (review pending)
 - Added an inactive strict bearer-header parser and CI negative tests for malformed syntax, CRLF, duplicate credentials, invalid JWT segment counts, and oversized inputs.
 - No bearer routes, identity mapping or tenant authorization are activated. Audited JOSE integration and full authentication E2E tests remain blocked.
+
+## 16. Inactive OIDC token time/JSON hardening (review pending)
+- Prototype RS256 verifier now rejects tokens with lifetime over 3600 seconds, issued-at more than 3600 seconds old, issued-at after expiry, and not-before after expiry. Malformed JWT JSON fails closed with a DomainException; negative smoke tests cover these cases.
+- These are provisional token-lifetime policy limits; review against configured Keycloak token TTL before activation. No bearer middleware, identity mapping, tenant authorization or native routes are enabled. Replace custom JOSE implementation with an audited library before production.
