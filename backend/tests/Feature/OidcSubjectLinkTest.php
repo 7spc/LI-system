@@ -97,10 +97,10 @@ final class OidcSubjectLinkTest extends TestCase
         return User::findOrFail($ownerUser->id);
     }
 
-    private function link(User $user, string $subject = 'keycloak-user'): void
+    private function link(User $user): void
     {
         DB::connection('owner')->table('oidc_subject_links')->insert([
-            'id' => (string) Str::ulid(), 'issuer' => self::ISSUER, 'subject' => $subject,
+            'id' => (string) Str::ulid(), 'issuer' => self::ISSUER, 'subject' => 'keycloak-'.$user->id,
             'user_id' => $user->id, 'security_version' => $user->security_version,
             'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -117,7 +117,7 @@ final class OidcSubjectLinkTest extends TestCase
     {
         $user = $this->user();
         $this->link($user);
-        $resolved = $this->resolve($this->token('keycloak-user', [
+        $resolved = $this->resolve($this->token('keycloak-'.$user->id, [
             'roles' => ['super_admin'], 'tenant_id' => 'attacker-supplied',
         ]));
         $this->assertSame($user->id, $resolved->id);
