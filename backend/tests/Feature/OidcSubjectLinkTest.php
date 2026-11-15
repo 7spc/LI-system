@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Security\KeycloakTrustPolicy;
 use App\Security\OidcLocalIdentityResolver;
 use App\Security\OidcSubjectLinkRevocation;
+use App\Services\NativeTenantAccess;
+use App\Services\Provisioning;
 use DomainException;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
@@ -15,9 +17,11 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class OidcSubjectLinkTest extends TestCase
 {
@@ -113,6 +117,41 @@ final class OidcSubjectLinkTest extends TestCase
     {
         return app(OidcLocalIdentityResolver::class)->resolve(
             $token, new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS, ['li-android', 'li-ios', 'li-desktop']), time(),
+        );
+    }
+
+    /**
+     * Use the existing real provisioning path instead of inserting tenant
+     * permissions directly. All identities are synthetic CI fixtures.
+     */
+    private function provision(User $platform, User $admin): string
+    {
+        $organization = app(Provisioning::class)->create(
+            $platform,
+            (string) Str::uuid(),
+            'Synthetic native lab',
+            $admin->email,
+        );
+        $out = DB::connection('owner')->table('notification_outbox')
+            ->where('organization_id', $organization)->first();
+        if ($out === null) {
+            throw new RuntimeException('Synthetic provision did not create an invitation');
+        }
+        $payload = json_decode(Crypt::decryptString($out->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
+        app(Provisioning::class)->accept($admin, $organization, $payload['token']);
+
+        return $organization;
+    }
+
+    private function nativeRead(User $user, string $organization, array $claims = []): string
+    {
+        return app(NativeTenantAccess::class)->run(
+            $this->token('keycloak-'.$user->id, $claims),
+            new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS, ['li-android', 'li-ios', 'li-desktop']),
+            time(),
+            $organization,
+            'organization.read',
+            static fn ($db): ?string => $db->table('organizations')->where('id', $organization)->value('id'),
         );
     }
 
@@ -300,6 +339,140 @@ final class OidcSubjectLinkTest extends TestCase
         $this->link($user);
         $token = $this->token('keycloak-'.$user->id, ['azp' => 'li-ios']);
         $this->assertSame($user->id, $this->resolve($token)->id);
+    }
+
+
+    public function test_native_tenant_operation_reads_only_its_authorized_organization(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $otherActor = $this->user();
+        $own = $this->provision($operator, $actor);
+        $foreign = $this->provision($operator, $otherActor);
+        $this->link($actor);
+
+        $this->assertSame($own, $this->nativeRead($actor, $own, [
+            'roles' => ['super_admin', 'organization_admin'],
+            'tenant_id' => $foreign,
+            'organization_id' => $foreign,
+            'permissions' => ['patient.read'],
+        ]));
+        try {
+            $this->nativeRead($actor, $foreign, ['tenant_id' => $foreign]);
+            $this->fail('Native token bypassed cross-tenant authorization');
+        } catch (HttpException $denied) {
+            $this->assertSame(403, $denied->getStatusCode());
+        }
+    }
+
+    public function test_native_tenant_cannot_use_token_roles_to_get_unassigned_permission(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $organization = $this->provision($operator, $actor);
+        $this->link($actor);
+        $executed = false;
+
+        try {
+            app(NativeTenantAccess::class)->run(
+                $this->token('keycloak-'.$actor->id, [
+                    'roles' => ['super_admin'],
+                    'permissions' => ['patient.read'],
+                ]),
+                new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS, ['li-android']),
+                time(),
+                $organization,
+                'patient.read',
+                function () use (&$executed): void {
+                    $executed = true;
+                },
+            );
+            $this->fail('Native token claim granted a missing local permission');
+        } catch (HttpException $denied) {
+            $this->assertSame(403, $denied->getStatusCode());
+            $this->assertFalse($executed);
+        }
+    }
+
+    public function test_native_tenant_denies_disabled_module_and_suspended_membership(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $organization = $this->provision($operator, $actor);
+        $this->link($actor);
+        $this->assertSame($organization, $this->nativeRead($actor, $organization));
+
+        DB::connection('owner')->table('organization_modules')
+            ->where('organization_id', $organization)->update(['status' => 'disabled']);
+        try {
+            $this->nativeRead($actor, $organization);
+            $this->fail('Disabled module granted native tenant access');
+        } catch (HttpException $denied) {
+            $this->assertSame(403, $denied->getStatusCode());
+        }
+        DB::connection('owner')->table('organization_modules')
+            ->where('organization_id', $organization)->update(['status' => 'enabled']);
+        DB::connection('owner')->table('organization_memberships')
+            ->where('organization_id', $organization)
+            ->where('user_id', $actor->id)->update(['status' => 'suspended']);
+        try {
+            $this->nativeRead($actor, $organization);
+            $this->fail('Suspended membership granted native tenant access');
+        } catch (HttpException $denied) {
+            $this->assertSame(403, $denied->getStatusCode());
+        }
+    }
+
+    public function test_native_tenant_revocation_invalidates_access_without_callback_execution(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $organization = $this->provision($operator, $actor);
+        $this->link($actor);
+        $this->assertSame($organization, $this->nativeRead($actor, $organization));
+        $link = DB::connection('owner')->table('oidc_subject_links')
+            ->where('user_id', $actor->id)->first();
+        $this->assertTrue(app(OidcSubjectLinkRevocation::class)->revoke($link->id, $operator));
+
+        $executed = false;
+        try {
+            app(NativeTenantAccess::class)->run(
+                $this->token('keycloak-'.$actor->id),
+                new KeycloakTrustPolicy(self::ISSUER, self::AUDIENCE, self::JWKS, ['li-android']),
+                time(),
+                $organization,
+                'organization.read',
+                function () use (&$executed): void {
+                    $executed = true;
+                },
+            );
+            $this->fail('Revoked OIDC link granted native tenant access');
+        } catch (DomainException $denied) {
+            $this->assertFalse($executed);
+            $this->assertSame(2, (int) $actor->fresh()->security_version);
+        }
+    }
+
+    public function test_native_tenant_rejects_new_platform_role_and_does_not_leak_tenant_context(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $organization = $this->provision($operator, $actor);
+        $this->link($actor);
+        $this->assertSame($organization, $this->nativeRead($actor, $organization));
+
+        DB::connection('owner')->table('platform_role_assignments')->insert([
+            'id' => (string) Str::ulid(), 'user_id' => $actor->id,
+            'role_key' => 'super_admin', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        try {
+            $this->nativeRead($actor, $organization);
+            $this->fail('Platform Super Admin accepted on native identity path');
+        } catch (DomainException $denied) {
+            $this->assertNotEmpty($denied->getMessage());
+        }
+        $tenant = DB::selectOne("SELECT current_setting('li.organization_id', true) AS organization_id");
+        $this->assertContains($tenant->organization_id, [null, '']);
     }
 
     public function test_runtime_role_cannot_insert_oidc_subject_mapping(): void
