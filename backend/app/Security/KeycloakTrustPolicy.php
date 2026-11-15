@@ -37,7 +37,7 @@ final class KeycloakTrustPolicy
         }
         $issuerPath = rtrim($issuerParts['path'] ?? '', '/');
         if (!str_contains($issuerPath, '/realms/') || !str_ends_with($jwksParts['path'] ?? '', '/protocol/openid-connect/certs')
-            || ($jwksParts['path'] ?? '') !== $issuerPath.'/protocol/openid-connect/certs') {
+            || $jwksParts['path'] !== $issuerPath.'/protocol/openid-connect/certs') {
             throw new DomainException('JWKS path must belong to the configured realm');
         }
     }
