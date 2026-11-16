@@ -156,6 +156,119 @@ final class OidcSubjectLinkTest extends TestCase
         );
     }
 
+    private function enableNativeReadApi(): void
+    {
+        config([
+            'foundation.native_api_enabled' => true,
+            'foundation.native_required_mfa_acr' => 'urn:li:mfa',
+            'foundation.native_keycloak_issuer' => self::ISSUER,
+            'foundation.native_keycloak_audience' => self::AUDIENCE,
+            'foundation.native_keycloak_jwks_url' => self::JWKS,
+            'foundation.native_keycloak_clients' => 'li-android,li-ios,li-desktop',
+        ]);
+    }
+
+    private function mfaToken(User $user, array $claims = []): string
+    {
+        return $this->token('keycloak-'.$user->id, array_replace([
+            'acr' => 'urn:li:mfa',
+            'amr' => ['pwd', 'otp'],
+        ], $claims));
+    }
+
+    public function test_native_http_endpoint_is_off_by_default_and_requires_mfa_configuration(): void
+    {
+        $platform = $this->user(true);
+        $actor = $this->user();
+        $org = $this->provision($platform, $actor);
+        $this->link($actor);
+        $this->getJson('/api/v1/native/organizations/'.$org, [
+            'Authorization' => 'Bearer '.$this->mfaToken($actor),
+        ])->assertNotFound();
+
+        config(['foundation.native_api_enabled' => true]);
+        $this->getJson('/api/v1/native/organizations/'.$org, [
+            'Authorization' => 'Bearer '.$this->mfaToken($actor),
+        ])->assertStatus(503);
+        Http::assertNothingSent();
+    }
+
+    public function test_native_http_requires_signed_mfa_and_disallows_cookie_only_login(): void
+    {
+        $platform = $this->user(true);
+        $actor = $this->user();
+        $org = $this->provision($platform, $actor);
+        $this->link($actor);
+        $this->enableNativeReadApi();
+
+        // A valid session is not an Authorization bearer credential.
+        $this->actingAs($actor)->withSession([
+            'security_version' => 1,
+            'authenticated_at' => time(),
+            'mfa_verified' => true,
+        ]);
+        $this->getJson('/api/v1/native/organizations/'.$org)->assertUnauthorized();
+
+        foreach ([
+            $this->token('keycloak-'.$actor->id), // no signed MFA claims
+            $this->mfaToken($actor, ['amr' => ['pwd']]),
+            $this->mfaToken($actor, ['acr' => '0']),
+            $this->mfaToken($actor, ['acr' => 'urn:li:other']),
+            $this->mfaToken($actor, ['azp' => 'unapproved-client']),
+        ] as $notAllowed) {
+            $this->getJson('/api/v1/native/organizations/'.$org, [
+                'Authorization' => 'Bearer '.$notAllowed,
+            ])->assertUnauthorized();
+        }
+    }
+
+    public function test_native_http_allows_only_current_tenant_metadata_after_mfa(): void
+    {
+        $platform = $this->user(true);
+        $actor = $this->user();
+        $other = $this->user();
+        $own = $this->provision($platform, $actor);
+        $foreign = $this->provision($platform, $other);
+        $this->link($actor);
+        $this->enableNativeReadApi();
+
+        $token = $this->mfaToken($actor, [
+            'roles' => ['super_admin'],
+            'tenant_id' => $foreign,
+            'permissions' => ['patient.read'],
+        ]);
+        $this->getJson('/api/v1/native/organizations/'.$own, [
+            'Authorization' => 'Bearer '.$token,
+        ])->assertOk()->assertJson([
+            'id' => $own,
+            'type' => 'laboratory',
+            'status' => 'active',
+        ])->assertHeader('Cache-Control', 'no-store, private');
+
+        $this->getJson('/api/v1/native/organizations/'.$foreign, [
+            'Authorization' => 'Bearer '.$token,
+        ])->assertForbidden();
+
+        $this->getJson('/api/v1/native/organizations/'.$own, [
+            'Authorization' => 'Bearer malformed.jwt.token',
+        ])->assertUnauthorized();
+    }
+
+    public function test_native_http_revocation_and_suspension_deny_immediately(): void
+    {
+        $platform = $this->user(true);
+        $actor = $this->user();
+        $org = $this->provision($platform, $actor);
+        $this->link($actor);
+        $this->enableNativeReadApi();
+
+        $headers = ['Authorization' => 'Bearer '.$this->mfaToken($actor)];
+        $this->getJson('/api/v1/native/organizations/'.$org, $headers)->assertOk();
+        $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $actor->id)->first();
+        app(OidcSubjectLinkRevocation::class)->revoke($link->id, $platform);
+        $this->getJson('/api/v1/native/organizations/'.$org, $headers)->assertUnauthorized();
+    }
+
     public function test_verified_token_resolves_only_prelinked_local_user(): void
     {
         $user = $this->user();
