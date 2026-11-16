@@ -1,3 +1,18 @@
 <?php
 
-return ['absolute_session_seconds' => 28800, 'step_up_seconds' => 300, 'frontend_url' => env('FRONTEND_URL', env('APP_URL'))];
+declare(strict_types=1);
+
+return [
+    'absolute_session_seconds' => 28800,
+    'step_up_seconds' => 300,
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL')),
+
+    // Native API remains off until the realm, clients, assurance and network
+    // gates are reviewed on real staging infrastructure. Config-cache safe.
+    'native_api_enabled' => env('LI_NATIVE_API_ENABLED', false),
+    'native_required_mfa_acr' => env('LI_KEYCLOAK_REQUIRED_MFA_ACR', ''),
+    'native_keycloak_issuer' => env('LI_KEYCLOAK_ISSUER', ''),
+    'native_keycloak_audience' => env('LI_KEYCLOAK_API_AUDIENCE', ''),
+    'native_keycloak_jwks_url' => env('LI_KEYCLOAK_JWKS_URL', ''),
+    'native_keycloak_clients' => env('LI_KEYCLOAK_NATIVE_CLIENT_IDS', ''),
+];
