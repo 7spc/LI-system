@@ -32,6 +32,19 @@ final class KeycloakNativeTokenProfile
             throw new DomainException('Untrusted Keycloak access token profile');
         }
 
+        // The public native HTTP API requires an explicit, independently
+        // configured Keycloak assurance level. A matching signed ACR AND
+        // authenticator method are required; arbitrary token roles/claims
+        // cannot replace proof of a completed MFA ceremony.
+        if ($trust->requiredMfaAcr !== '') {
+            $amr = $verifiedClaims['amr'] ?? null;
+            if (($verifiedClaims['acr'] ?? null) !== $trust->requiredMfaAcr
+                || !is_array($amr)
+                || !(in_array('otp', $amr, true) || in_array('webauthn', $amr, true))) {
+                throw new DomainException('Required Keycloak MFA assurance missing');
+            }
+        }
+
         // The payload's roles, resource_access, realm_access, email, scope,
         // tenant and organization claims NEVER grant local permissions.
     }

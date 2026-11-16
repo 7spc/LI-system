@@ -1,6 +1,6 @@
 # Native authentication implementation gate
 
-Status: **design requirements only; NOT implemented**.
+Status: **partially implemented, disabled by default**. Native HTTP metadata read path has token, client, MFA and tenant gates; native login clients and production deployment remain unfinished.
 
 Current browser identity endpoints live in backend/routes/web.php and use session cookies and CSRF. Do not reuse those browser credentials in React Native or Tauri. Do not add a static mobile token, embedded client secret, localStorage token, or disable CSRF.
 
@@ -13,4 +13,4 @@ Before enabling native sign-in:
 6. Test cross-tenant IDOR, stolen/expired/replayed tokens, PKCE downgrade, redirect manipulation, privilege escalation, CSRF and revocation.
 7. Add contract tests and production deployment review before any patient data.
 
-A React Native starter and Tauri shell are not evidence of native authentication.
+A React Native starter and Tauri shell are not evidence of native authentication. The disabled native organization-metadata HTTP route is likewise not evidence of a complete production sign-in or clinical authorization. Keep `LI_NATIVE_API_ENABLED=false` until all live Keycloak, client PKCE, JWKS egress/cache, device lifecycle, secure storage and independent release requirements have been verified.

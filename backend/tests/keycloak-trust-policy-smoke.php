@@ -47,4 +47,15 @@ foreach ([
     } catch (DomainException $expected) {
     }
 }
+$assured = new KeycloakTrustPolicy($issuer, $audience, $jwks, ['li-android'], 'urn:li:mfa');
+if ($assured->requiredMfaAcr !== 'urn:li:mfa') {
+    throw new RuntimeException('Keycloak MFA policy rejected');
+}
+foreach (['0', '1', 'bad acr', str_repeat('a', 129)] as $unsafeAcr) {
+    try {
+        new KeycloakTrustPolicy($issuer, $audience, $jwks, ['li-android'], $unsafeAcr);
+        throw new RuntimeException('Unsafe MFA trust policy accepted');
+    } catch (DomainException $expected) {
+    }
+}
 echo "Keycloak trust policy: PASS\n";
