@@ -17,6 +17,7 @@ final class KeycloakTrustPolicy
         public readonly string $audience,
         public readonly string $jwksUrl,
         public readonly array $nativeClientIds = [],
+        public readonly string $requiredMfaAcr = '',
     ) {
         // An empty list is intentionally allowed at configuration time but
         // disables native token resolution until reviewed client IDs are set.
@@ -31,6 +32,11 @@ final class KeycloakTrustPolicy
         }
         if (count($nativeClientIds) !== count(array_unique($nativeClientIds, SORT_STRING))) {
             throw new DomainException('Duplicate Keycloak native client IDs');
+        }
+        if (strlen($requiredMfaAcr) > 128 || ($requiredMfaAcr !== '' &&
+            (!preg_match('/^[A-Za-z0-9:._-]+$/D', $requiredMfaAcr)
+                || in_array($requiredMfaAcr, ['0', '1'], true)))) {
+            throw new DomainException('Invalid Keycloak MFA assurance policy');
         }
         $issuerParts = parse_url($issuer);
         $jwksParts = parse_url($jwksUrl);
