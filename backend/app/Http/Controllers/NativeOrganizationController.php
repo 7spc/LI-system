@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Security\BearerAuthorizationHeader;
 use App\Security\KeycloakTrustPolicy;
+use App\Security\TrustedOidcJwks;
 use App\Services\NativeTenantAccess;
 use DomainException;
 use Illuminate\Database\Connection;
@@ -44,6 +45,9 @@ final class NativeOrganizationController
             abort(503, 'Native identity configuration is not ready.');
         }
         abort_unless($policy->nativeClientIds !== [], 503, 'Native identity configuration is not ready.');
+        $pinned = config('foundation.native_jwks_pinned_ip');
+        abort_unless(is_string($pinned) && TrustedOidcJwks::isPublicIpv4($pinned)
+            && extension_loaded('curl'), 503, 'Native identity network configuration is not ready.');
 
         try {
             // Explicit header only; Laravel's browser session guard is ignored.

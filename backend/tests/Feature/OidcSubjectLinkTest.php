@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -43,6 +44,7 @@ final class OidcSubjectLinkTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Cache::flush();
         $owner = config('database.connections.pgsql');
         $owner['username'] = getenv('TEST_OWNER_USERNAME') ?: 'postgres';
         $owner['password'] = getenv('TEST_OWNER_PASSWORD') ?: '';
@@ -165,6 +167,7 @@ final class OidcSubjectLinkTest extends TestCase
             'foundation.native_keycloak_audience' => self::AUDIENCE,
             'foundation.native_keycloak_jwks_url' => self::JWKS,
             'foundation.native_keycloak_clients' => 'li-android,li-ios,li-desktop',
+            'foundation.native_jwks_pinned_ip' => '8.8.8.8',
         ]);
     }
 
@@ -248,10 +251,29 @@ final class OidcSubjectLinkTest extends TestCase
         $this->getJson('/api/v1/native/organizations/'.$foreign, [
             'Authorization' => 'Bearer '.$token,
         ])->assertForbidden();
+        // One trusted 60-second cache entry is shared across token checks.
+        Http::assertSentCount(1);
 
         $this->getJson('/api/v1/native/organizations/'.$own, [
             'Authorization' => 'Bearer malformed.jwt.token',
         ])->assertUnauthorized();
+    }
+
+    public function test_native_http_rejects_unpinned_or_private_key_server_ip_without_network(): void
+    {
+        $operator = $this->user(true);
+        $actor = $this->user();
+        $org = $this->provision($operator, $actor);
+        $this->link($actor);
+        $this->enableNativeReadApi();
+
+        foreach (['', '127.0.0.1', '169.254.169.254', '10.0.0.1', '192.168.1.10', 'not-an-ip'] as $untrusted) {
+            config(['foundation.native_jwks_pinned_ip' => $untrusted]);
+            $this->getJson('/api/v1/native/organizations/'.$org, [
+                'Authorization' => 'Bearer '.$this->mfaToken($actor),
+            ])->assertStatus(503);
+        }
+        Http::assertNothingSent();
     }
 
     public function test_native_http_revocation_and_suspension_deny_immediately(): void
