@@ -14,5 +14,6 @@ return [
     'native_keycloak_issuer' => env('LI_KEYCLOAK_ISSUER', ''),
     'native_keycloak_audience' => env('LI_KEYCLOAK_API_AUDIENCE', ''),
     'native_keycloak_jwks_url' => env('LI_KEYCLOAK_JWKS_URL', ''),
+    'native_jwks_pinned_ip' => env('LI_KEYCLOAK_JWKS_PINNED_IPV4', ''),
     'native_keycloak_clients' => env('LI_KEYCLOAK_NATIVE_CLIENT_IDS', ''),
 ];
