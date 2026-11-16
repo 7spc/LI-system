@@ -3,7 +3,7 @@ import { validateOidcDiscovery } from './discovery.js';
 /**
  * Portable native OAuth authorization-code + PKCE state machine.
  *
- * No Node crypto/Buffer, browser token storage, embedded WebView, or client
+ * No Node-only cryptography, browser token storage, embedded WebView, or client
  * secret. Each platform MUST inject audited CSPRNG/SHA-256, OS secure storage,
  * TLS fetch, and a system-browser callback adapter. Native apps are not
  * wired to these adapters yet.
