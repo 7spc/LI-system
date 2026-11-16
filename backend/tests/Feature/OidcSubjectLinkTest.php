@@ -276,6 +276,26 @@ final class OidcSubjectLinkTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_native_jwks_stream_limit_rejects_oversized_untrusted_body(): void
+    {
+        $this->enableNativeReadApi();
+        Http::fake([self::JWKS => Http::response(str_repeat('X', 70000), 200)]);
+
+        $this->expectException(DomainException::class);
+        app(\App\Security\TrustedOidcJwks::class)->fetch(self::JWKS);
+    }
+
+    public function test_native_jwks_refuses_redirects_to_untrusted_hosts(): void
+    {
+        $this->enableNativeReadApi();
+        Http::fake([
+            self::JWKS => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest/meta-data/']),
+        ]);
+
+        $this->expectException(DomainException::class);
+        app(\App\Security\TrustedOidcJwks::class)->fetch(self::JWKS);
+    }
+
     public function test_native_http_revocation_and_suspension_deny_immediately(): void
     {
         $platform = $this->user(true);
