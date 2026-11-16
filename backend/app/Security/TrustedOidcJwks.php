@@ -109,6 +109,11 @@ final class TrustedOidcJwks
             // Stream no more than the 64 KiB budget plus one byte. Avoid an
             // unbounded response->body() allocation on a malicious server.
             $stream = $response->toPsrResponse()->getBody();
+            if ($stream->isSeekable()) {
+                // Synthetic PSR responses may already be positioned at EOF.
+                // Real non-seekable HTTP streams remain read from their start.
+                $stream->rewind();
+            }
             $body = '';
             while (!$stream->eof() && strlen($body) <= self::MAX_BYTES) {
                 $chunk = $stream->read(min(8192, self::MAX_BYTES + 1 - strlen($body)));
