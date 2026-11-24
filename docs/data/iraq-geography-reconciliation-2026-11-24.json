@@ -13,6 +13,10 @@
     {
       "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
       "blob_sha": "28b3aa0d5a2b9b4b8ca0419a87e0c50bbf9392e0"
+    },
+    {
+      "path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+      "blob_sha": "3eda2446b01758864d56da2af6e32799acf89d83"
     }
   ],
   "definitions": {
@@ -44,7 +48,28 @@
     "known_change_references_matched": 15,
     "statistical_2024_historical_rows_corroborated": 184,
     "statistical_2024_additional_rows": 2,
-    "statistical_2024_governorates_corroborated": 9
+    "statistical_2024_governorates_corroborated": 9,
+    "statistical_2024_historical_rows_reviewed": 435,
+    "statistical_2024_governorate_tables_reviewed": 18,
+    "statistical_2024_remaining_batch_observations": {
+      "named_row_and_group_correspondence": 204,
+      "identity_review": 2,
+      "not_listed_as_group": 1,
+      "different_parent": 2,
+      "label_conflict": 2,
+      "alias_review": 5,
+      "classification_parent_ambiguous": 2,
+      "different_group_ambiguous": 2,
+      "group_ambiguous": 5,
+      "classification_conflict": 11,
+      "promoted_not_listed_as_child": 1,
+      "later_change": 3,
+      "duplicate_label_review": 1,
+      "bilingual_label_conflict": 2,
+      "not_listed_in_detail": 6,
+      "parent_ambiguous": 2
+    },
+    "statistical_2024_remaining_batch_additional_or_reclassified_source_rows": 13
   },
   "historical_rows": [
     {
@@ -2706,7 +2731,20 @@
       "name_en": "Al-Basrah",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3501",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3502",
@@ -2717,7 +2755,20 @@
       "name_en": "Abu Al-Khaseeb",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3502",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35022",
@@ -2728,7 +2779,20 @@
       "name_en": "Al-Seba",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3502",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3503",
@@ -2743,7 +2807,20 @@
         "governorate": "LI-IQ-BASRA",
         "kind": "district"
       },
-      "note": "Ministry 2024 annual achievements report item 26 explicitly names Al-Zubair as Al-Khor parent; current district code not asserted."
+      "note": "Ministry 2024 annual achievements report item 26 explicitly names Al-Zubair as Al-Khor parent; current district code not asserted.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3503",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35032",
@@ -2763,7 +2840,20 @@
         "seed_code": "LI-IQ-BASRA-SAFWAN",
         "source_url": "https://mop.gov.iq/archives/18487"
       },
-      "note": "Existing internal district seeded; historical subdistrict must not be imported as active duplicate."
+      "note": "Existing internal district seeded; historical subdistrict must not be imported as active duplicate.",
+      "statistical_2024_evidence": {
+        "status": "promoted_not_listed_as_child",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": null,
+        "review_note": "Safwan listed as separate district centre on page 22; Ministry promotion previously seeded."
+      }
     },
     {
       "historical_key": "subdistrict:35033",
@@ -2774,7 +2864,20 @@
       "name_en": "Um Qasr",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3503",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3504",
@@ -2785,7 +2888,20 @@
       "name_en": "Al-Qurna",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3504",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35045",
@@ -2796,7 +2912,20 @@
       "name_en": "Al-Thagar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3504",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3505",
@@ -2807,7 +2936,20 @@
       "name_en": "Al-Faw",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3506",
@@ -2818,7 +2960,20 @@
       "name_en": "Shat Al-Arab",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35063",
@@ -2829,7 +2984,20 @@
       "name_en": "Al-Nashwa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3507",
@@ -2840,7 +3008,20 @@
       "name_en": "Al-Midaina",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3507",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35072",
@@ -2860,7 +3041,20 @@
         "seed_code": "LI-IQ-BASRA-IZZ_AL_DIN_SALIM",
         "source_url": "https://mop.gov.iq/archives/31571"
       },
-      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
+      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime.",
+      "statistical_2024_evidence": {
+        "status": "later_change",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3507",
+        "review_note": "2024 still child; 2025 promotion already recorded."
+      }
     },
     {
       "historical_key": "district:3508",
@@ -2871,7 +3065,20 @@
       "name_en": "Al-Hartha",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3508",
+        "review_note": "English says subdistrict, Arabic says district centre."
+      }
     },
     {
       "historical_key": "district:3509",
@@ -2882,7 +3089,20 @@
       "name_en": "Al-Dair",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35092",
@@ -2893,7 +3113,20 @@
       "name_en": "Al-Shafe",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:35093",
@@ -2904,7 +3137,20 @@
       "name_en": "Al-Mustafa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3510",
@@ -2915,7 +3161,20 @@
       "name_en": "Al-Sadiq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          21,
+          22
+        ],
+        "visual_page_indexes": [
+          21
+        ],
+        "observed_group_historical_reference": "3510",
+        "review_note": "English administrative-unit label Al-Zubair differs from Arabic centre Al-Sadiq."
+      }
     },
     {
       "historical_key": "district:1101",
@@ -2926,7 +3185,17 @@
       "name_en": "Duhouk",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11012",
@@ -2937,7 +3206,17 @@
       "name_en": "Zawita",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11013",
@@ -2948,7 +3227,17 @@
       "name_en": "Mangishk",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1102",
@@ -2959,7 +3248,17 @@
       "name_en": "Sumail",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11023",
@@ -2970,7 +3269,17 @@
       "name_en": "Bateel",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "identity_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1102",
+        "review_note": "2024 prints Ahnki (خاينك), not Batel; no mapping inferred."
+      }
     },
     {
       "historical_key": "district:1103",
@@ -2981,7 +3290,17 @@
       "name_en": "Zakho",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11032",
@@ -2992,7 +3311,17 @@
       "name_en": "Rezgarie",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11033",
@@ -3003,7 +3332,17 @@
       "name_en": "Darkar (Al-Syndi)",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11034",
@@ -3014,7 +3353,17 @@
       "name_en": "Batifa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "duplicate_label_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1103",
+        "review_note": "Batifa appears under Zakho and as a separate group; no automatic identity merge."
+      }
     },
     {
       "historical_key": "district:1104",
@@ -3025,7 +3374,17 @@
       "name_en": "Al-Amadiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11042",
@@ -3036,7 +3395,17 @@
       "name_en": "Sarsank",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11043",
@@ -3047,7 +3416,17 @@
       "name_en": "Kani Masi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11044",
@@ -3058,7 +3437,17 @@
       "name_en": "Deera Luk",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11045",
@@ -3069,7 +3458,17 @@
       "name_en": "Damanki",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11046",
@@ -3080,7 +3479,17 @@
       "name_en": "Bamerni",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1105",
@@ -3091,7 +3500,17 @@
       "name_en": "Al-Sheqan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1105",
+        "review_note": "No centre printed; Sheikh group includes Kalge in 2024."
+      }
     },
     {
       "historical_key": "subdistrict:11052",
@@ -3102,7 +3521,17 @@
       "name_en": "Qasruk",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11053",
@@ -3113,7 +3542,17 @@
       "name_en": "Atreesh",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11054",
@@ -3124,7 +3563,17 @@
       "name_en": "Bauthri",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1106",
@@ -3135,7 +3584,17 @@
       "name_en": "Akry (Aqra)",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1106",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11062",
@@ -3146,7 +3605,17 @@
       "name_en": "Dinarta",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1106",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11063",
@@ -3157,7 +3626,17 @@
       "name_en": "Begeel",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1106",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11064",
@@ -3168,7 +3647,17 @@
       "name_en": "Kurdsein",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1106",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1107",
@@ -3179,7 +3668,17 @@
       "name_en": "Buradrash",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1107",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11072",
@@ -3190,7 +3689,17 @@
       "name_en": "Darto",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1107",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:11073",
@@ -3201,7 +3710,17 @@
       "name_en": "Rovia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "bilingual_label_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1107",
+        "review_note": "English Kardseen vs Arabic Rovia; historical Rovia candidate only."
+      }
     },
     {
       "historical_key": "subdistrict:11074",
@@ -3212,7 +3731,17 @@
       "name_en": "Kaliq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "different_parent",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          22
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1105",
+        "review_note": "Kalge printed under Sheikh, not Bardarash."
+      }
     },
     {
       "historical_key": "district:1401",
@@ -3223,7 +3752,20 @@
       "name_en": "Kirkuk",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14012",
@@ -3234,7 +3776,20 @@
       "name_en": "Yaychi (Al-Multaqa)",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Kirkuk map and historical label changes require semantic review."
+      "note": "Kirkuk map and historical label changes require semantic review.",
+      "statistical_2024_evidence": {
+        "status": "label_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "2024 prints يايجي separately, not الملتقى; historical code-to-name requires independent review."
+      }
     },
     {
       "historical_key": "subdistrict:14013",
@@ -3245,7 +3800,20 @@
       "name_en": "Altoon Kubri",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Kirkuk map and historical label changes require semantic review."
+      "note": "Kirkuk map and historical label changes require semantic review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14014",
@@ -3256,7 +3824,20 @@
       "name_en": "Mula Abdullah",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Kirkuk map and historical label changes require semantic review."
+      "note": "Kirkuk map and historical label changes require semantic review.",
+      "statistical_2024_evidence": {
+        "status": "label_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "2024 prints الملتقى (ملا عبد الله); historical label only ملا عبد الله."
+      }
     },
     {
       "historical_key": "subdistrict:14016",
@@ -3267,7 +3848,20 @@
       "name_en": "Taza Khormato",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14017",
@@ -3278,7 +3872,20 @@
       "name_en": "Lilan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14018",
@@ -3289,7 +3896,20 @@
       "name_en": "Shwan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Kirkuk map and historical label changes require semantic review."
+      "note": "Kirkuk map and historical label changes require semantic review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14019",
@@ -3300,7 +3920,20 @@
       "name_en": "Qura Hanjeer",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Kirkuk map and historical label changes require semantic review."
+      "note": "Kirkuk map and historical label changes require semantic review.",
+      "statistical_2024_evidence": {
+        "status": "alias_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1401",
+        "review_note": "Qara Hanjeer (Al-Rabeea) printed; verify current name and code."
+      }
     },
     {
       "historical_key": "district:1402",
@@ -3311,7 +3944,20 @@
       "name_en": "Al-Hawiga",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1402",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14022",
@@ -3322,7 +3968,20 @@
       "name_en": "Al-Abbasi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1402",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14023",
@@ -3333,7 +3992,20 @@
       "name_en": "Al-Riyadh",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1402",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14024",
@@ -3344,7 +4016,20 @@
       "name_en": "Al-Zab",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1402",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1403",
@@ -3355,7 +4040,20 @@
       "name_en": "Daquq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1403",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14032",
@@ -3366,7 +4064,20 @@
       "name_en": "Al-Rashad",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1403",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1404",
@@ -3377,7 +4088,20 @@
       "name_en": "Dibis",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1404",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:14042",
@@ -3388,7 +4112,20 @@
       "name_en": "Sarkran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "alias_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          10,
+          11
+        ],
+        "visual_page_indexes": [
+          10
+        ],
+        "observed_group_historical_reference": "1404",
+        "review_note": "Sarkran (Al-kds) alternative label; parsed page 11."
+      }
     },
     {
       "historical_key": "district:1201",
@@ -3399,7 +4136,21 @@
       "name_en": "Mosul",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12012",
@@ -3410,7 +4161,21 @@
       "name_en": "Bashiqa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12013",
@@ -3421,7 +4186,21 @@
       "name_en": "Al-Shoura",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12014",
@@ -3432,7 +4211,21 @@
       "name_en": "Hammam Al-Alil",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12015",
@@ -3443,7 +4236,21 @@
       "name_en": "Al-Qayarra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12016",
@@ -3454,7 +4261,21 @@
       "name_en": "Al-Mahalabia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1201",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1203",
@@ -3465,7 +4286,21 @@
       "name_en": "Al-Hamdaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1203",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12033",
@@ -3476,7 +4311,21 @@
       "name_en": "Namroud",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1203",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12034",
@@ -3487,7 +4336,21 @@
       "name_en": "Bartilla",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1203",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1204",
@@ -3498,7 +4361,21 @@
       "name_en": "Tilkaif",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1204",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12042",
@@ -3509,7 +4386,21 @@
       "name_en": "Wana",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1204",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12043",
@@ -3520,7 +4411,21 @@
       "name_en": "Alkoush",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1204",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1205",
@@ -3531,7 +4436,21 @@
       "name_en": "Sinjar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1205",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12052",
@@ -3542,7 +4461,21 @@
       "name_en": "Al-Shamal",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1205",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12053",
@@ -3553,7 +4486,21 @@
       "name_en": "Al-Qairawan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1205",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1206",
@@ -3564,7 +4511,21 @@
       "name_en": "Telafar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1206",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12062",
@@ -3575,7 +4536,21 @@
       "name_en": "Zummar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1206",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12063",
@@ -3586,7 +4561,21 @@
       "name_en": "Rabia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1206",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12064",
@@ -3597,7 +4586,21 @@
       "name_en": "Al-Ayadiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1206",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1207",
@@ -3608,7 +4611,21 @@
       "name_en": "Al-Shikhan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1207",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12072",
@@ -3619,7 +4636,21 @@
       "name_en": "Zelgan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1207",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1208",
@@ -3630,7 +4661,21 @@
       "name_en": "Al-Hatra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1208",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12082",
@@ -3641,7 +4686,21 @@
       "name_en": "Al-Tal",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1208",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1209",
@@ -3652,7 +4711,21 @@
       "name_en": "Al-Baaj",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1209",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12092",
@@ -3663,7 +4736,21 @@
       "name_en": "Al-Qahtanya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1209",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1211",
@@ -3674,7 +4761,21 @@
       "name_en": "Makhmour",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1211",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12112",
@@ -3685,7 +4786,21 @@
       "name_en": "Al-Kuwair",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1211",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12113",
@@ -3696,7 +4811,21 @@
       "name_en": "KanDeenawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "identity_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1211",
+        "review_note": "2024 prints Dibaga (ديبكة), not historical Kandeenawa; no alias assumed."
+      }
     },
     {
       "historical_key": "subdistrict:12114",
@@ -3707,7 +4836,21 @@
       "name_en": "Qarach",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1211",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:12115",
@@ -3718,7 +4861,21 @@
       "name_en": "Mulla Kara",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1211",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1212",
@@ -3729,7 +4886,21 @@
       "name_en": "Smail",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "not_listed_as_group",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": null,
+        "review_note": "Sumail group not printed in 2024 detail; aggregate still reports ten districts."
+      }
     },
     {
       "historical_key": "subdistrict:12121",
@@ -3740,7 +4911,21 @@
       "name_en": "Fayda",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "different_parent",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          9,
+          10
+        ],
+        "visual_page_indexes": [
+          9,
+          10
+        ],
+        "observed_group_historical_reference": "1204",
+        "review_note": "Fayda printed under Tilkaif; no current legal transfer inferred."
+      }
     },
     {
       "historical_key": "district:1301",
@@ -3751,7 +4936,22 @@
       "name_en": "Al-Sulaimaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1301",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13012",
@@ -3762,7 +4962,22 @@
       "name_en": "Bakra Jo",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1301",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13013",
@@ -3773,7 +4988,22 @@
       "name_en": "Bazian",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1301",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13014",
@@ -3784,7 +5014,22 @@
       "name_en": "Tanjerow",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1301",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1302",
@@ -3795,7 +5040,22 @@
       "name_en": "Kara Daq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1302",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13022",
@@ -3806,7 +5066,22 @@
       "name_en": "Ciya Citan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1302",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1303",
@@ -3817,7 +5092,22 @@
       "name_en": "Sharazoor",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1303",
+        "review_note": "Sharazoor group printed with Halabja Taza subdistrict, not district centre."
+      }
     },
     {
       "historical_key": "subdistrict:13032",
@@ -3828,7 +5118,22 @@
       "name_en": "Warmawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1303",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1304",
@@ -3839,7 +5144,22 @@
       "name_en": "Sead Sadiq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1304",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13042",
@@ -3850,7 +5170,22 @@
       "name_en": "Serjook",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1304",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1305",
@@ -3870,7 +5205,22 @@
         "seed_code": "LI-IQ-HALABJA-CENTRAL",
         "source_url": "https://mop.gov.iq/archives/12510"
       },
-      "note": "Preserve old statistical reference; do not import second district under Sulaymaniyah."
+      "note": "Preserve old statistical reference; do not import second district under Sulaymaniyah.",
+      "statistical_2024_evidence": {
+        "status": "later_change",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1305",
+        "review_note": "2024 statistical grouping precedes governorate creation; Halabja seed separate."
+      }
     },
     {
       "historical_key": "subdistrict:13052",
@@ -3890,7 +5240,22 @@
         "seed_code": "LI-IQ-HALABJA-SIRWAN",
         "source_url": "https://mop.gov.iq/archives/12510"
       },
-      "note": "Current code not published."
+      "note": "Current code not published.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1305",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13053",
@@ -3910,7 +5275,22 @@
         "seed_code": "LI-IQ-HALABJA-KHURMAL",
         "source_url": "https://mop.gov.iq/archives/12510"
       },
-      "note": "Current code not published."
+      "note": "Current code not published.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1305",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13054",
@@ -3930,7 +5310,22 @@
         "seed_code": "LI-IQ-HALABJA-BIYARA",
         "source_url": "https://mop.gov.iq/archives/12510"
       },
-      "note": "Current code not published."
+      "note": "Current code not published.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1305",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1306",
@@ -3941,7 +5336,22 @@
       "name_en": "Panjwin",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1306",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13062",
@@ -3952,7 +5362,22 @@
       "name_en": "Karmak",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1306",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13063",
@@ -3963,7 +5388,22 @@
       "name_en": "Talbareez",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1306",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1307",
@@ -3974,7 +5414,22 @@
       "name_en": "Sharbazeere",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "No centre printed."
+      }
     },
     {
       "historical_key": "subdistrict:13071",
@@ -3985,7 +5440,22 @@
       "name_en": "Jurata",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13072",
@@ -3996,7 +5466,22 @@
       "name_en": "Ceyouteel",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13073",
@@ -4007,7 +5492,22 @@
       "name_en": "Cetaq",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13074",
@@ -4018,7 +5518,22 @@
       "name_en": "Zellan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13075",
@@ -4029,7 +5544,22 @@
       "name_en": "Kabellyon",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1307",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1308",
@@ -4040,7 +5570,22 @@
       "name_en": "Maut",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "bilingual_label_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1308",
+        "review_note": "English Maut centre, Arabic Zellan subdistrict."
+      }
     },
     {
       "historical_key": "district:1309",
@@ -4051,7 +5596,22 @@
       "name_en": "Beshdar",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Kalladza district and Beshdar subdistrict printed under Beshdar group."
+      }
     },
     {
       "historical_key": "subdistrict:13091",
@@ -4062,7 +5622,22 @@
       "name_en": "Kalladza",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "English Kalladza district, Arabic subdistrict."
+      }
     },
     {
       "historical_key": "subdistrict:13092",
@@ -4073,7 +5648,22 @@
       "name_en": "Hero",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13093",
@@ -4084,7 +5674,22 @@
       "name_en": "Helsho",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13094",
@@ -4095,7 +5700,22 @@
       "name_en": "Tharaw",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13095",
@@ -4106,7 +5726,22 @@
       "name_en": "Nawdasht",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13096",
@@ -4117,7 +5752,22 @@
       "name_en": "Esyawi",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1309",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1310",
@@ -4128,7 +5778,22 @@
       "name_en": "Rania",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1310",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13102",
@@ -4139,7 +5804,22 @@
       "name_en": "Juwar Qurna",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1310",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13103",
@@ -4150,7 +5830,22 @@
       "name_en": "Hachi Awe",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1310",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13104",
@@ -4161,7 +5856,22 @@
       "name_en": "Bitwana",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1310",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13105",
@@ -4172,7 +5882,22 @@
       "name_en": "Ceraka Bakan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1310",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1311",
@@ -4183,7 +5908,22 @@
       "name_en": "Dokan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13112",
@@ -4194,7 +5934,22 @@
       "name_en": "Sourdash",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13113",
@@ -4205,7 +5960,22 @@
       "name_en": "Beera Maqroun",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13114",
@@ -4216,7 +5986,22 @@
       "name_en": "Khalla Kan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13115",
@@ -4227,7 +6012,22 @@
       "name_en": "Khadran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13116",
@@ -4238,7 +6038,22 @@
       "name_en": "Benkard",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1311",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1312",
@@ -4249,7 +6064,22 @@
       "name_en": "Derbendikhan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1312",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13122",
@@ -4260,7 +6090,22 @@
       "name_en": "Bawkhousheen",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1312",
+        "review_note": "Bawkhousheen labelled district centre in 2024."
+      }
     },
     {
       "historical_key": "district:1313",
@@ -4271,7 +6116,22 @@
       "name_en": "Kalar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1313",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13132",
@@ -4282,7 +6142,22 @@
       "name_en": "Rizgary",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1313",
+        "review_note": "Razkari printed as part of Kalar centre label; no independent Rizgary child row."
+      }
     },
     {
       "historical_key": "subdistrict:13133",
@@ -4293,7 +6168,22 @@
       "name_en": "Bebaz",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1313",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13134",
@@ -4304,7 +6194,22 @@
       "name_en": "Sheeq Ta Weel",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1313",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1314",
@@ -4315,7 +6220,22 @@
       "name_en": "Kifri",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1314",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13142",
@@ -4326,7 +6246,22 @@
       "name_en": "Awa Cepi",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1314",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13143",
@@ -4337,7 +6272,22 @@
       "name_en": "Cerakoulla",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1314",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13144",
@@ -4348,7 +6298,22 @@
       "name_en": "Nojwal",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Overlapping historical statistical geography; current parent needs confirmation."
+      "note": "Overlapping historical statistical geography; current parent needs confirmation.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1314",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13145",
@@ -4368,7 +6333,22 @@
         "seed_code": "LI-IQ-DIYALA-KOKS",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity. Migration 000006 prepared; not deployed."
+      "note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity. Migration 000006 prepared; not deployed.",
+      "statistical_2024_evidence": {
+        "status": "later_change",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1314",
+        "review_note": "Koks still printed under Kifri in 2024; later Ministry transfer to Qara Tapa recorded."
+      }
     },
     {
       "historical_key": "district:1315",
@@ -4379,7 +6359,22 @@
       "name_en": "Chamchamal",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13152",
@@ -4390,7 +6385,22 @@
       "name_en": "Shorush",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13153",
@@ -4401,7 +6411,22 @@
       "name_en": "Cenkaw",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13154",
@@ -4412,7 +6437,22 @@
       "name_en": "Ta kya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13155",
@@ -4423,7 +6463,22 @@
       "name_en": "Agjalare",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13156",
@@ -4434,7 +6489,22 @@
       "name_en": "Kadr karam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13157",
@@ -4445,7 +6515,22 @@
       "name_en": "Tak ya gebari",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1315",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1316",
@@ -4456,7 +6541,22 @@
       "name_en": "Khanakeen",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1316",
+        "review_note": "Khanakeen historical group without centre; adjacent Bazyan/Haji Awa group labels and unassigned Kourato row."
+      }
     },
     {
       "historical_key": "subdistrict:13161",
@@ -4467,7 +6567,22 @@
       "name_en": "Meedan",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1316",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:13162",
@@ -4487,7 +6602,22 @@
         "seed_code": "LI-IQ-HALABJA-BAMU",
         "source_url": "https://mop.gov.iq/archives/12510"
       },
-      "note": "Historical Khanakeen grouping differs from approved Halabja map."
+      "note": "Historical Khanakeen grouping differs from approved Halabja map.",
+      "statistical_2024_evidence": {
+        "status": "parent_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": "1316",
+        "review_note": "Bamo printed under Khanakeen; possible Bama row also under Halabja in parsed page 24; separate Ministry Halabja mapping remains."
+      }
     },
     {
       "historical_key": "subdistrict:13163",
@@ -4498,7 +6628,22 @@
       "name_en": "Kourato",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "parent_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          24,
+          25,
+          26
+        ],
+        "visual_page_indexes": [
+          25,
+          26
+        ],
+        "observed_group_historical_reference": null,
+        "review_note": "Kourato printed after Bazyan and Haji Awa group labels; no unambiguous parent."
+      }
     },
     {
       "historical_key": "district:1501",
@@ -4509,7 +6654,18 @@
       "name_en": "Erbil",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1501",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15012",
@@ -4520,7 +6676,18 @@
       "name_en": "Beharka",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1501",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15013",
@@ -4531,7 +6698,18 @@
       "name_en": "Aynkawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "subdistrict:15014",
@@ -4542,7 +6720,18 @@
       "name_en": "Shmamiq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1501",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1502",
@@ -4553,7 +6742,18 @@
       "name_en": "Dashti Hawlere/Benselawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "alias_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1502",
+        "review_note": "Benselawa printed as group; historical alternative label retained."
+      }
     },
     {
       "historical_key": "subdistrict:15022",
@@ -4564,7 +6764,18 @@
       "name_en": "Darato",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1502",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15023",
@@ -4575,7 +6786,18 @@
       "name_en": "Qushtaba",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1502",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15024",
@@ -4586,7 +6808,18 @@
       "name_en": "Kasnazan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1502",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1503",
@@ -4597,7 +6830,18 @@
       "name_en": "Sowran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1503",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15032",
@@ -4608,7 +6852,18 @@
       "name_en": "Khlephan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "subdistrict:15033",
@@ -4619,7 +6874,18 @@
       "name_en": "Dayana",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1503",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15034",
@@ -4630,7 +6896,18 @@
       "name_en": "Seda Kan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "district:1504",
@@ -4641,7 +6918,18 @@
       "name_en": "Shaqlawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1504",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15042",
@@ -4652,7 +6940,18 @@
       "name_en": "Salah Al-Deen",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "subdistrict:15043",
@@ -4663,7 +6962,18 @@
       "name_en": "Hareer",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "subdistrict:15044",
@@ -4674,7 +6984,18 @@
       "name_en": "Hiran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1504",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15045",
@@ -4685,7 +7006,18 @@
       "name_en": "Basyrma",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "not_listed_in_detail",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+      }
     },
     {
       "historical_key": "subdistrict:15046",
@@ -4696,7 +7028,18 @@
       "name_en": "Balisan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1504",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1505",
@@ -4707,7 +7050,18 @@
       "name_en": "Chouman",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15052",
@@ -4718,7 +7072,18 @@
       "name_en": "Hachi Uomeran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15053",
@@ -4729,7 +7094,18 @@
       "name_en": "Cemellan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15054",
@@ -4740,7 +7116,18 @@
       "name_en": "Kalalla",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15055",
@@ -4751,7 +7138,18 @@
       "name_en": "Kasiri",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1505",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1506",
@@ -4762,7 +7160,18 @@
       "name_en": "Koisanjaq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15062",
@@ -4773,7 +7182,18 @@
       "name_en": "Taq taq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15063",
@@ -4784,7 +7204,18 @@
       "name_en": "Showrash",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15064",
@@ -4795,7 +7226,18 @@
       "name_en": "Nashti",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15065",
@@ -4806,7 +7248,18 @@
       "name_en": "Cektan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15066",
@@ -4817,7 +7270,18 @@
       "name_en": "Cekerdkan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1506",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1508",
@@ -4828,7 +7292,18 @@
       "name_en": "Merka Sour",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15082",
@@ -4839,7 +7314,18 @@
       "name_en": "Barzan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15083",
@@ -4850,7 +7336,18 @@
       "name_en": "Beeran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15084",
@@ -4861,7 +7358,18 @@
       "name_en": "Sheerwan Mezen",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15085",
@@ -4872,7 +7380,18 @@
       "name_en": "Mezni",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15086",
@@ -4883,7 +7402,18 @@
       "name_en": "Koratwo",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1508",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1509",
@@ -4894,7 +7424,18 @@
       "name_en": "Khabat",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15092",
@@ -4905,7 +7446,18 @@
       "name_en": "Dara Shaqran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15093",
@@ -4916,7 +7468,18 @@
       "name_en": "Khabat/Razkari",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15094",
@@ -4927,7 +7490,18 @@
       "name_en": "Kwarakozak",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1509",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:1510",
@@ -4938,7 +7512,18 @@
       "name_en": "Rawandooz",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1510",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:15102",
@@ -4949,7 +7534,18 @@
       "name_en": "Warati",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          23,
+          24
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "1510",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2101",
@@ -4960,7 +7556,17 @@
       "name_en": "Baquba",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21012",
@@ -4971,7 +7577,17 @@
       "name_en": "Kanan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21013",
@@ -4982,7 +7598,17 @@
       "name_en": "Beni Saad",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21014",
@@ -4993,7 +7619,17 @@
       "name_en": "Buhriz",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21015",
@@ -5004,7 +7640,17 @@
       "name_en": "Al-Abbara",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "alias_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Al-Abbara includes alternate label in Arabic."
+      }
     },
     {
       "historical_key": "subdistrict:21016",
@@ -5015,7 +7661,17 @@
       "name_en": "Mohamad Sakran",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2102",
@@ -5030,7 +7686,17 @@
         "governorate": "LI-IQ-DIYALA",
         "kind": "district"
       },
-      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21022",
@@ -5041,7 +7707,17 @@
       "name_en": "Abi Seda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21023",
@@ -5052,7 +7728,17 @@
       "name_en": "Al-Wajihia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2103",
@@ -5063,7 +7749,17 @@
       "name_en": "Al-Khalis",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21033",
@@ -5074,7 +7770,17 @@
       "name_en": "Hibhib",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21034",
@@ -5085,7 +7791,17 @@
       "name_en": "Al-Sad Al-Adhim",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21035",
@@ -5096,7 +7812,17 @@
       "name_en": "Al-Salam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21036",
@@ -5107,7 +7833,17 @@
       "name_en": "Jadeedat Alshatt",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21037",
@@ -5118,7 +7854,17 @@
       "name_en": "Jizany Aljaol",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2103",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2104",
@@ -5129,7 +7875,17 @@
       "name_en": "Khanaqin",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21044",
@@ -5149,7 +7905,17 @@
         "seed_code": "LI-IQ-DIYALA-JALAWLA",
         "source_url": "https://mop.gov.iq/archives/36762"
       },
-      "note": "Existing internal district seeded; prevent historical duplicate."
+      "note": "Existing internal district seeded; prevent historical duplicate.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21045",
@@ -5169,7 +7935,17 @@
         "seed_code": "LI-IQ-DIYALA-SAADIYA",
         "source_url": "https://mop.gov.iq/archives/36762"
       },
-      "note": "Explicit parent change and new code; existing internal row seeded."
+      "note": "Explicit parent change and new code; existing internal row seeded.",
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2105",
@@ -5180,7 +7956,17 @@
       "name_en": "Baladrooz",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:21052",
@@ -5200,7 +7986,17 @@
         "seed_code": "LI-IQ-DIYALA-MANDALI",
         "source_url": "https://mop.gov.iq/archives/10184"
       },
-      "note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code. Migration 000006 prepared; not deployed."
+      "note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code. Migration 000006 prepared; not deployed.",
+      "statistical_2024_evidence": {
+        "status": "classification_parent_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Mendili still printed as subdistrict in 2024 detail despite separate district label and official promotion; retain Ministry decision."
+      }
     },
     {
       "historical_key": "subdistrict:21053",
@@ -5211,7 +8007,17 @@
       "name_en": "Qazania",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Mandali promotion requires checking Qazaniya parent; no inferred transfer."
+      "note": "Mandali promotion requires checking Qazaniya parent; no inferred transfer.",
+      "statistical_2024_evidence": {
+        "status": "classification_parent_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Qazania appears next to Mendili but layout has intervening totals; do not infer parent."
+      }
     },
     {
       "historical_key": "subdistrict:21055",
@@ -5231,7 +8037,17 @@
         "seed_code": "LI-IQ-DIYALA-QARA_TAPA",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Four-digit district code explicitly announced. Migration 000006 prepared; not deployed."
+      "note": "Four-digit district code explicitly announced. Migration 000006 prepared; not deployed.",
+      "statistical_2024_evidence": {
+        "status": "different_group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Qarataba printed in Mandhy group; prior code prefix 2105; later Ministry promotion recorded."
+      }
     },
     {
       "historical_key": "subdistrict:21056",
@@ -5251,7 +8067,17 @@
         "seed_code": "LI-IQ-DIYALA-JABBARA",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
+      "note": "Explicit current parent and code. Migration 000006 prepared; not deployed.",
+      "statistical_2024_evidence": {
+        "status": "different_group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Jabbara printed with Qarataba; later explicit Qara Tapa transfer supersedes."
+      }
     },
     {
       "historical_key": "district:2106",
@@ -5262,7 +8088,17 @@
       "name_en": "Kifri",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review."
+      "note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+      "statistical_2024_evidence": {
+        "status": "group_ambiguous",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": null,
+        "review_note": "Kifri printed separately in table extraction without an explicit centre; aggregate district count cannot resolve grouping."
+      }
     },
     {
       "historical_key": "district:2107",
@@ -5273,7 +8109,17 @@
       "name_en": "Al-Mansuriya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          11
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "2107",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2501",
@@ -6078,7 +8924,20 @@
       "name_en": "Al-Najaf",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2801",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28012",
@@ -6089,7 +8948,20 @@
       "name_en": "Al-Haydariya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2801",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28013",
@@ -6100,7 +8972,20 @@
       "name_en": "Al-Shabaka",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2801",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28014",
@@ -6111,7 +8996,20 @@
       "name_en": "Al-Radawea",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2801",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28015",
@@ -6122,7 +9020,20 @@
       "name_en": "Al-Noor",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2801",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2802",
@@ -6133,7 +9044,20 @@
       "name_en": "Al-Kufa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2802",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28022",
@@ -6144,7 +9068,20 @@
       "name_en": "Al-Abbassiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2802",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28023",
@@ -6155,7 +9092,20 @@
       "name_en": "Al-Huriya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2802",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2803",
@@ -6166,7 +9116,20 @@
       "name_en": "Al-Manathera",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2803",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28032",
@@ -6177,7 +9140,20 @@
       "name_en": "Al-Heera",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2803",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:2804",
@@ -6188,7 +9164,20 @@
       "name_en": "Al-Mishkhab",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2804",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:28042",
@@ -6199,7 +9188,20 @@
       "name_en": "Al-Qadisiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          17,
+          18
+        ],
+        "visual_page_indexes": [
+          17
+        ],
+        "observed_group_historical_reference": "2804",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3101",
@@ -6210,7 +9212,17 @@
       "name_en": "Al-Diwaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3101",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3102",
@@ -6221,7 +9233,17 @@
       "name_en": "Afaq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:31022",
@@ -6232,7 +9254,17 @@
       "name_en": "Nafar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3102",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3104",
@@ -6243,7 +9275,17 @@
       "name_en": "Al-Shamiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:31044",
@@ -6254,7 +9296,17 @@
       "name_en": "Al-Salahiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3104",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3105",
@@ -6265,7 +9317,17 @@
       "name_en": "Al-Hamza",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "subdistrict:31052",
@@ -6276,7 +9338,17 @@
       "name_en": "Al-basameea",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3105",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3106",
@@ -6287,7 +9359,17 @@
       "name_en": "Ghammas",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "alias_review",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3106",
+        "review_note": "Centre printed Ghammas (Al-Khornaq)."
+      }
     },
     {
       "historical_key": "district:3107",
@@ -6298,7 +9380,17 @@
       "name_en": "Al-Bdair",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3107",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3108",
@@ -6309,7 +9401,17 @@
       "name_en": "Aqed (Al-Daghara)",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3108",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3109",
@@ -6320,7 +9422,17 @@
       "name_en": "Al-Saniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "named_row_and_group_correspondence",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3109",
+        "review_note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+      }
     },
     {
       "historical_key": "district:3110",
@@ -6331,7 +9443,17 @@
       "name_en": "Sumer",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3110",
+        "review_note": "English says subdistrict; Arabic says district centre and district column has named group."
+      }
     },
     {
       "historical_key": "district:3111",
@@ -6342,7 +9464,17 @@
       "name_en": "Al-Mihanawiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3111",
+        "review_note": "English says subdistrict; Arabic says district centre and district column has named group."
+      }
     },
     {
       "historical_key": "district:3112",
@@ -6353,7 +9485,17 @@
       "name_en": "Al-Shafeia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3112",
+        "review_note": "English says subdistrict; Arabic says district centre and district column has named group."
+      }
     },
     {
       "historical_key": "district:3113",
@@ -6364,7 +9506,17 @@
       "name_en": "Al-Shinafiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3113",
+        "review_note": "English says subdistrict; Arabic says district centre and district column has named group."
+      }
     },
     {
       "historical_key": "district:3114",
@@ -6375,7 +9527,17 @@
       "name_en": "Al-Sadeer",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "classification_conflict",
+        "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
+        "pdf_page_indexes": [
+          18
+        ],
+        "visual_page_indexes": [],
+        "observed_group_historical_reference": "3114",
+        "review_note": "English says subdistrict; Arabic says district centre and district column has named group."
+      }
     },
     {
       "historical_key": "district:3201",
