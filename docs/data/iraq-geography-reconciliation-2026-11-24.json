@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "637a96a389dc61fc90b6d16b31dec057e47aab24"
+      "blob_sha": "e4284a22cba4d01dbc5b8e1b98fbdb8b34706a08"
     }
   ],
   "definitions": {
@@ -17,21 +17,23 @@
     "historical_only_current_unverified": "No matching change in this limited register; absence of evidence is not proof of current status.",
     "changed_not_seeded": "Explicit Ministry change matched to historical identity; runtime import not yet prepared.",
     "blocked_semantic_review": "Historical grouping, labels, current parent or legal identity requires review.",
-    "seed_prepared_official_code_collision": "District identity is documented and internal seed prepared; disputed official code remains unassigned and blocked for any official-code mapping."
+    "seed_prepared_official_code_collision": "District identity is documented and internal seed prepared; disputed official code remains unassigned and blocked for any official-code mapping.",
+    "seed_prepared_official_code_unverified": "Identity and parent supported by official published evidence; internal seed prepared, official code not verified."
   },
   "summary": {
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 374,
+      "historical_only_current_unverified": 372,
       "blocked_semantic_review": 40,
-      "existing_seed_parent_match": 6,
+      "existing_seed_parent_match": 8,
       "seed_prepared_official_code_collision": 2,
       "changed_seed_prepared": 13
     },
     "change_status_counts": {
-      "seed_prepared": 22,
-      "needs_parent_or_semantic_review": 7,
+      "seed_prepared": 23,
+      "seed_prepared_official_code_unverified": 1,
+      "needs_parent_or_semantic_review": 6,
       "seed_prepared_official_code_collision": 2,
       "seed_prepared_parent_identity_review": 2
     },
@@ -298,9 +300,13 @@
       "unit_code": "23011",
       "name_ar": "الرصافة",
       "name_en": "Al-Risafa",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-BAGHDAD-RISAFA",
+        "governorate": "LI-IQ-BAGHDAD",
+        "kind": "district"
+      },
+      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted."
     },
     {
       "historical_key": "subdistrict:23012",
@@ -342,9 +348,13 @@
       "unit_code": "23021",
       "name_ar": "الأعظمية",
       "name_en": "Al-Adhamiya",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-BAGHDAD-ADHAMIYA",
+        "governorate": "LI-IQ-BAGHDAD",
+        "kind": "district"
+      },
+      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted."
     },
     {
       "historical_key": "subdistrict:23023",
@@ -5100,10 +5110,10 @@
       "change": "map_approval",
       "parent_name_ar": "الأعظمية",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
+      "seed_code": "LI-IQ-BAGHDAD-RABEE",
+      "status": "seed_prepared_official_code_unverified",
       "source_url": "https://mop.gov.iq/archives/24606",
-      "parent_evidence_status": "ministry_map_approval_explicit_parent_final_directory_pending"
+      "parent_evidence_status": "ministry_map_approval_and_official_2024_statistical_table"
     },
     {
       "id": "kirkuk-qara",
@@ -5411,6 +5421,18 @@
       "seed_code": "LI-IQ-KARBALA-KHAIRAT",
       "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/37453"
+    },
+    {
+      "id": "zaafaraniya",
+      "name_ar": "الزعفرانية",
+      "governorate": "LI-IQ-BAGHDAD",
+      "announced_code": "23015",
+      "change": "subdistrict_created",
+      "parent_name_ar": "الرصافة",
+      "historical_unit_codes": [],
+      "seed_code": "LI-IQ-BAGHDAD-ZAAFARANIYA",
+      "status": "seed_prepared",
+      "source_url": "https://ninanews.com/website/News/Details?Key=1026064"
     }
   ],
   "import_gate": {
