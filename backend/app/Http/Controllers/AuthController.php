@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Mfa;
@@ -26,12 +27,24 @@ final class AuthController
 
     public function login(Request $r): mixed
     {
-        $data = $r->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:1024', 'remember' => 'prohibited']);
-        $user = DB::transaction(function () use ($data): ?User {
+        return $this->authenticate($r, WebLoginRealm::enabled() ? WebLoginRealm::ORGANIZATION : null);
+    }
+
+    public function platformLogin(Request $r): mixed
+    {
+        abort_unless(WebLoginRealm::enabled(), 404);
+
+        return $this->authenticate($r, WebLoginRealm::PLATFORM);
+    }
+
+    private function authenticate(Request $r, ?string $realm): mixed
+    {
+        $data = $r->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:1024', 'remember' => 'prohibited', 'realm' => 'prohibited', 'role' => 'prohibited', 'platform_role' => 'prohibited']);
+        $user = DB::transaction(function () use ($data, $realm): ?User {
             $user = User::where('email', strtolower($data['email']))->lockForUpdate()->first();
             $dummy = '$argon2id$v=19$m=65536,t=4,p=1$U2FsdFNhbHRTYWx0U2FsdA$Y1ZYkDgT/q5M9lvO6INzQpZrpzbbsTKDwZk7MLz1jQQ';
             $valid = Hash::check($data['password'], $user->password ?? $dummy);
-            if (! $valid || ! $user || $user->status !== 'active') {
+            if (! $valid || ! $user || $user->status !== 'active' || ($realm !== null && ! WebLoginRealm::allows($user, $realm))) {
                 Audit::record('identity.login_failed');
 
                 return null;
@@ -45,9 +58,15 @@ final class AuthController
             return $user;
         });
         abort_unless($user !== null, 422, 'Invalid credentials.');
+        // Clear previous realm and MFA assurance before a successful account switch.
+        $r->session()->invalidate();
         Auth::login($user, false);
         $r->session()->regenerate();
         $r->session()->put(['security_version' => (int) $user->security_version, 'authenticated_at' => time(), 'mfa_verified' => false]);
+
+        if ($realm !== null) {
+            $r->session()->put('web_login_realm', $realm);
+        }
 
         return response()->json(['mfa_required' => true, 'mfa_enrolled' => (bool) $user->mfa_confirmed_at]);
     }
