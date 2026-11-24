@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "38caf5a342c2ffbe23f2ed476f92a86e66ecc253"
+      "blob_sha": "4b96d5c6e55ad3d996d7358eb22de4068254fa40"
     }
   ],
   "definitions": {
@@ -22,19 +22,17 @@
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 377,
+      "historical_only_current_unverified": 376,
       "blocked_semantic_review": 40,
-      "existing_seed_parent_match": 4,
+      "existing_seed_parent_match": 5,
       "blocked_announced_code_collision": 2,
-      "changed_seed_prepared": 8,
-      "changed_not_seeded": 4
+      "changed_seed_prepared": 12
     },
     "change_status_counts": {
-      "seed_prepared": 15,
+      "seed_prepared": 20,
       "needs_parent_or_semantic_review": 8,
       "blocked_announced_code_collision": 2,
-      "seed_prepared_parent_identity_review": 2,
-      "documented_change_not_seeded": 5
+      "seed_prepared_parent_identity_review": 2
     },
     "known_change_references_matched": 14
   },
@@ -1277,9 +1275,13 @@
       "unit_code": "33091",
       "name_ar": "قلعة سكر",
       "name_en": "Qalat Siker",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-DHI_QAR-QALAT_SIKAR",
+        "governorate": "LI-IQ-DHI_QAR",
+        "kind": "district"
+      },
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
     },
     {
       "historical_key": "district:3310",
@@ -3036,7 +3038,7 @@
       "unit_code": "13145",
       "name_ar": "كوكس",
       "name_en": "Kokass",
-      "status": "changed_not_seeded",
+      "status": "changed_seed_prepared",
       "target": {
         "change_id": "koks",
         "governorate": "LI-IQ-DIYALA",
@@ -3044,10 +3046,10 @@
         "name_ar": "كوكس",
         "announced_code": "21093",
         "parent_name_ar": "قره تبه",
-        "seed_code": null,
+        "seed_code": "LI-IQ-DIYALA-KOKS",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity."
+      "note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity. Migration 000006 prepared; not deployed."
     },
     {
       "historical_key": "district:1315",
@@ -3868,7 +3870,7 @@
       "unit_code": "21052",
       "name_ar": "مندلي",
       "name_en": "Mendili",
-      "status": "changed_not_seeded",
+      "status": "changed_seed_prepared",
       "target": {
         "change_id": "mandali",
         "governorate": "LI-IQ-DIYALA",
@@ -3876,10 +3878,10 @@
         "name_ar": "مندلي",
         "announced_code": "21082",
         "parent_name_ar": null,
-        "seed_code": null,
+        "seed_code": "LI-IQ-DIYALA-MANDALI",
         "source_url": "https://mop.gov.iq/archives/10184"
       },
-      "note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code."
+      "note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code. Migration 000006 prepared; not deployed."
     },
     {
       "historical_key": "subdistrict:21053",
@@ -3899,7 +3901,7 @@
       "unit_code": "21055",
       "name_ar": "قرة تبة",
       "name_en": "Qarataba",
-      "status": "changed_not_seeded",
+      "status": "changed_seed_prepared",
       "target": {
         "change_id": "qaratapa",
         "governorate": "LI-IQ-DIYALA",
@@ -3907,10 +3909,10 @@
         "name_ar": "قره تبه",
         "announced_code": "2109",
         "parent_name_ar": null,
-        "seed_code": null,
+        "seed_code": "LI-IQ-DIYALA-QARA_TAPA",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Four-digit district code explicitly announced."
+      "note": "Four-digit district code explicitly announced. Migration 000006 prepared; not deployed."
     },
     {
       "historical_key": "subdistrict:21056",
@@ -3919,7 +3921,7 @@
       "unit_code": "21056",
       "name_ar": "جبارة",
       "name_en": "Jabbara",
-      "status": "changed_not_seeded",
+      "status": "changed_seed_prepared",
       "target": {
         "change_id": "jabbara",
         "governorate": "LI-IQ-DIYALA",
@@ -3927,10 +3929,10 @@
         "name_ar": "جبارة",
         "announced_code": "21092",
         "parent_name_ar": "قره تبه",
-        "seed_code": null,
+        "seed_code": "LI-IQ-DIYALA-JABBARA",
         "source_url": "https://mop.gov.iq/archives/31879"
       },
-      "note": "Explicit current parent and code."
+      "note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
     },
     {
       "historical_key": "district:2106",
@@ -5322,8 +5324,8 @@
       "historical_unit_codes": [
         "21052"
       ],
-      "seed_code": null,
-      "status": "documented_change_not_seeded",
+      "seed_code": "LI-IQ-DIYALA-MANDALI",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/10184"
     },
     {
@@ -5336,8 +5338,8 @@
       "historical_unit_codes": [
         "21055"
       ],
-      "seed_code": null,
-      "status": "documented_change_not_seeded",
+      "seed_code": "LI-IQ-DIYALA-QARA_TAPA",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/31879"
     },
     {
@@ -5350,8 +5352,8 @@
       "historical_unit_codes": [
         "21056"
       ],
-      "seed_code": null,
-      "status": "documented_change_not_seeded",
+      "seed_code": "LI-IQ-DIYALA-JABBARA",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/31879"
     },
     {
@@ -5364,8 +5366,8 @@
       "historical_unit_codes": [
         "13145"
       ],
-      "seed_code": null,
-      "status": "documented_change_not_seeded",
+      "seed_code": "LI-IQ-DIYALA-KOKS",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/31879"
     },
     {
@@ -5376,8 +5378,8 @@
       "change": "subdistrict_created",
       "parent_name_ar": "قلعة سكر",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "documented_change_not_seeded",
+      "seed_code": "LI-IQ-DHI_QAR-SALIHIYA",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/33156"
     }
   ],
