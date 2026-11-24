@@ -73,6 +73,35 @@ final class GeographyTest extends TestCase
         $this->assertSame(1, DB::table('districts')->where('code', 'LI-IQ-BASRA-SAFWAN')->count());
     }
 
+    public function test_verified_additions_preserve_new_ur_identity_and_parent(): void
+    {
+        $expected = [
+            'LI-IQ-DIYALA-SENSEL' => ['سنسل', 'LI-IQ-DIYALA-MUQDADIYA', 'LI-IQ-DIYALA', '21024', '33188'],
+            'LI-IQ-DHI_QAR-ERIDU' => ['أريدو', 'LI-IQ-DHI_QAR-NASIRIYA', 'LI-IQ-DHI_QAR', '33017', '40664'],
+            'LI-IQ-DHI_QAR-NEW_DHI_QAR' => ['ذي قار الجديدة', 'LI-IQ-DHI_QAR-NASIRIYA', 'LI-IQ-DHI_QAR', '33018', '40664'],
+            'LI-IQ-DHI_QAR-UR' => ['أور الجديدة', 'LI-IQ-DHI_QAR-NASIRIYA', 'LI-IQ-DHI_QAR', '33019', '40664'],
+        ];
+        $rows = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')
+            ->whereIn('s.code', array_keys($expected))
+            ->get(['s.id', 's.code', 's.name_ar', 's.source_ref', 'd.code as district_code', 'g.code as governorate_code']);
+        $this->assertCount(4, $rows);
+        $this->assertCount(4, $rows->pluck('code')->unique());
+        $rows = $rows->keyBy('code');
+        foreach ($expected as $code => [$name, $district, $governorate, $official, $article]) {
+            $row = $rows[$code];
+            $this->assertSame($name, $row->name_ar);
+            $this->assertSame($district, $row->district_code);
+            $this->assertSame($governorate, $row->governorate_code);
+            $this->assertStringContainsString('https://mop.gov.iq/archives/'.$article, $row->source_ref);
+            $this->assertStringEndsWith($official, $row->source_ref);
+        }
+        $this->assertSame('01KB0000000000000000000213', $rows['LI-IQ-DHI_QAR-UR']->id);
+        $this->assertStringNotContainsString('33016', $rows['LI-IQ-DHI_QAR-UR']->source_ref);
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
