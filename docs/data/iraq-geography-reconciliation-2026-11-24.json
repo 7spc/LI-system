@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "4b96d5c6e55ad3d996d7358eb22de4068254fa40"
+      "blob_sha": "3efc32db899e22b36525921698db1a53fbe21b67"
     }
   ],
   "definitions": {
@@ -16,22 +16,23 @@
     "seed_prepared": "Migration code on draft PR, not a deployed database or verified current directory.",
     "historical_only_current_unverified": "No matching change in this limited register; absence of evidence is not proof of current status.",
     "changed_not_seeded": "Explicit Ministry change matched to historical identity; runtime import not yet prepared.",
-    "blocked_semantic_review": "Historical grouping, labels, current parent or legal identity requires review."
+    "blocked_semantic_review": "Historical grouping, labels, current parent or legal identity requires review.",
+    "seed_prepared_official_code_collision": "District identity is documented and internal seed prepared; disputed official code remains unassigned and blocked for any official-code mapping."
   },
   "summary": {
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 376,
+      "historical_only_current_unverified": 375,
       "blocked_semantic_review": 40,
-      "existing_seed_parent_match": 5,
-      "blocked_announced_code_collision": 2,
+      "existing_seed_parent_match": 6,
+      "seed_prepared_official_code_collision": 2,
       "changed_seed_prepared": 12
     },
     "change_status_counts": {
-      "seed_prepared": 20,
-      "needs_parent_or_semantic_review": 8,
-      "blocked_announced_code_collision": 2,
+      "seed_prepared": 21,
+      "needs_parent_or_semantic_review": 7,
+      "seed_prepared_official_code_collision": 2,
       "seed_prepared_parent_identity_review": 2
     },
     "known_change_references_matched": 14
@@ -822,7 +823,7 @@
       "unit_code": "24054",
       "name_ar": "الإسكندرية",
       "name_en": "Al-Iskandaria",
-      "status": "blocked_announced_code_collision",
+      "status": "seed_prepared_official_code_collision",
       "target": {
         "change_id": "iskandariya",
         "governorate": "LI-IQ-BABYLON",
@@ -830,10 +831,10 @@
         "name_ar": "الإسكندرية",
         "announced_code": "35121",
         "parent_name_ar": null,
-        "seed_code": null,
+        "seed_code": "LI-IQ-BABYLON-ISKANDARIYA",
         "source_url": "https://mop.gov.iq/archives/31571"
       },
-      "note": "Published code conflicts with Basra and Babylon prefix. No inferred replacement."
+      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
     },
     {
       "historical_key": "subdistrict:24055",
@@ -1422,9 +1423,13 @@
       "unit_code": "35031",
       "name_ar": "الزبير",
       "name_en": "Al-Zubair",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-BASRA-ZUBAIR",
+        "governorate": "LI-IQ-BASRA",
+        "kind": "district"
+      },
+      "note": "Ministry 2024 annual achievements report item 26 explicitly names Al-Zubair as Al-Khor parent; current district code not asserted."
     },
     {
       "historical_key": "subdistrict:35032",
@@ -1530,7 +1535,7 @@
       "unit_code": "35072",
       "name_ar": "عز الدين سليم",
       "name_en": "Iz-Eldeen Salim",
-      "status": "blocked_announced_code_collision",
+      "status": "seed_prepared_official_code_collision",
       "target": {
         "change_id": "izz-al-din",
         "governorate": "LI-IQ-BASRA",
@@ -1538,10 +1543,10 @@
         "name_ar": "عز الدين سليم",
         "announced_code": "35121",
         "parent_name_ar": null,
-        "seed_code": null,
+        "seed_code": "LI-IQ-BASRA-IZZ_AL_DIN_SALIM",
         "source_url": "https://mop.gov.iq/archives/31571"
       },
-      "note": "Announcement repeats code for Babylon promotion; Basra prefix consistent, verify directory."
+      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
     },
     {
       "historical_key": "district:3508",
@@ -5074,8 +5079,8 @@
       "change": "subdistrict_created",
       "parent_name_ar": "الزبير",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
+      "seed_code": "LI-IQ-BASRA-KHOR",
+      "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/18487"
     },
     {
@@ -5160,8 +5165,8 @@
       "historical_unit_codes": [
         "35072"
       ],
-      "seed_code": null,
-      "status": "blocked_announced_code_collision",
+      "seed_code": "LI-IQ-BASRA-IZZ_AL_DIN_SALIM",
+      "status": "seed_prepared_official_code_collision",
       "source_url": "https://mop.gov.iq/archives/31571"
     },
     {
@@ -5174,8 +5179,8 @@
       "historical_unit_codes": [
         "24054"
       ],
-      "seed_code": null,
-      "status": "blocked_announced_code_collision",
+      "seed_code": "LI-IQ-BABYLON-ISKANDARIYA",
+      "status": "seed_prepared_official_code_collision",
       "source_url": "https://mop.gov.iq/archives/31571"
     },
     {
