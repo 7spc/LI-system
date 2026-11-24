@@ -158,6 +158,43 @@ final class GeographyTest extends TestCase
             ->where('g.country_id', 'IQ')->where('s.name_ar', 'كوكس')->count());
     }
 
+    public function test_confirmed_identities_do_not_assign_disputed_official_code(): void
+    {
+        $expected = [
+            'LI-IQ-BASRA-IZZ_AL_DIN_SALIM' => ['01KB0000000000000000000224', 'عز الدين سليم', 'LI-IQ-BASRA'],
+            'LI-IQ-BABYLON-ISKANDARIYA' => ['01KB0000000000000000000225', 'الإسكندرية', 'LI-IQ-BABYLON'],
+        ];
+        $rows = DB::table('districts as d')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('d.code', array_keys($expected))
+            ->get(['d.id', 'd.code', 'd.name_ar', 'd.source_ref', 'g.code as governorate_code']);
+        $this->assertCount(2, $rows);
+        $this->assertCount(2, $rows->pluck('code')->unique());
+        foreach ($rows as $row) {
+            [$id, $name, $governorate] = $expected[$row->code];
+            $this->assertSame($id, $row->id);
+            $this->assertSame($name, $row->name_ar);
+            $this->assertSame($governorate, $row->governorate_code);
+            $this->assertStringContainsString('https://mop.gov.iq/archives/31571', $row->source_ref);
+            $this->assertStringContainsString('official code unresolved', $row->source_ref);
+            $this->assertStringNotContainsString('35121', $row->source_ref);
+        }
+
+        $khor = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->where('s.code', 'LI-IQ-BASRA-KHOR')
+            ->get(['s.id', 's.name_ar', 's.source_ref', 'd.code as district_code', 'g.code as governorate_code']);
+        $this->assertCount(1, $khor);
+        $row = $khor->first();
+        $this->assertSame('01KB0000000000000000000227', $row->id);
+        $this->assertSame('الخور', $row->name_ar);
+        $this->assertSame('LI-IQ-BASRA-ZUBAIR', $row->district_code);
+        $this->assertSame('LI-IQ-BASRA', $row->governorate_code);
+        $this->assertStringEndsWith('35034', $row->source_ref);
+        $this->assertStringContainsString('https://mop.gov.iq/archives/18487', $row->source_ref);
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
