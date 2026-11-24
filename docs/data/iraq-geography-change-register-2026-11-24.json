@@ -241,7 +241,7 @@
       "parent_name_ar": "المقدادية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/33188",
-      "review_note": "Explicit parent and code."
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
     },
     {
       "id": "tunis",
@@ -309,7 +309,7 @@
     },
     {
       "id": "raranjiya",
-      "publication_date": null,
+      "publication_date": "2026-05-21",
       "governorate": "LI-IQ-BABYLON",
       "name_ar": "الرارنجية",
       "change": "subdistrict_created",
@@ -317,7 +317,7 @@
       "parent_name_ar": "النخيلة",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/37601",
-      "review_note": "Source confirms parent and order, no code; exact publication date not extracted. Kifl/Nukhayla mapping unresolved."
+      "review_note": "Explicit parent; no code announced. Kifl/Nukhayla identity unresolved."
     },
     {
       "id": "eridu",
@@ -329,7 +329,7 @@
       "parent_name_ar": "الناصرية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/40664",
-      "review_note": "Explicit parent/code; not yet seeded."
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
     },
     {
       "id": "new-dhi-qar",
@@ -341,7 +341,7 @@
       "parent_name_ar": "الناصرية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/40664",
-      "review_note": "Explicit parent/code; not yet seeded."
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
     },
     {
       "id": "new-ur",
@@ -353,13 +353,81 @@
       "parent_name_ar": "الناصرية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/40664",
-      "review_note": "Existing seed LI-IQ-DHI_QAR-UR incorrectly labeled أور; historical أور 33016 separately exists. Correct seed label without assuming replacement."
+      "review_note": "Migration 000005 corrects seed label, preserves ID; historical 33016 remains separately recorded."
+    },
+    {
+      "id": "mandali",
+      "publication_date": "2023-03-12",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "مندلي",
+      "change": "district_promotion",
+      "announced_code": "21082",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "21052"
+      ],
+      "source_url": "https://mop.gov.iq/archives/10184",
+      "review_note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code."
+    },
+    {
+      "id": "qaratapa",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "قره تبه",
+      "change": "district_promotion",
+      "announced_code": "2109",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "21055"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Four-digit district code explicitly announced."
+    },
+    {
+      "id": "jabbara",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "جبارة",
+      "change": "subdistrict_transfer",
+      "announced_code": "21092",
+      "parent_name_ar": "قره تبه",
+      "historical_unit_codes": [
+        "21056"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Explicit current parent and code."
+    },
+    {
+      "id": "koks",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "كوكس",
+      "change": "subdistrict_transfer",
+      "announced_code": "21093",
+      "parent_name_ar": "قره تبه",
+      "historical_unit_codes": [
+        "13145"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity."
+    },
+    {
+      "id": "salihiya-qatat-sikar",
+      "publication_date": "2025-09-01",
+      "governorate": "LI-IQ-DHI_QAR",
+      "name_ar": "الصالحية",
+      "change": "subdistrict_created",
+      "announced_code": "33092",
+      "parent_name_ar": "قلعة سكر",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/33156",
+      "review_note": "Explicit current parent and code."
     }
   ],
   "validation": {
-    "record_count": 27,
-    "unique_record_ids": 27,
-    "known_historical_references": 10,
+    "record_count": 32,
+    "unique_record_ids": 32,
+    "known_historical_references": 14,
     "announced_code_collisions": [
       {
         "code": "35121",
@@ -378,7 +446,7 @@
     "National current directory absent; no completeness claim.",
     "No automatic runtime application, deletion, reparenting, or code substitution.",
     "Current Kifl/Nukhayla identity and source discrepancy unresolved.",
-    "Existing seed 33019 name must be corrected to distinguish 33016; current directory and independent review needed.",
+    "Migration 000005 prepares 33019 label correction; independent review pending. Historical 33016 status still unverified.",
     "Historical Baghdad total discrepancy and Kifri/overlapping boundary cases unresolved.",
     "Source publication date and effective date differ; no unverified effective dates assigned."
   ]
