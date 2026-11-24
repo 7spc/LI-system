@@ -48,6 +48,31 @@ final class GeographyTest extends TestCase
         );
     }
 
+    public function test_ministry_updates_have_expected_parent_and_source(): void
+    {
+        $rows = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->whereIn('s.code', ['LI-IQ-DIYALA-SAADIYA', 'LI-IQ-BAGHDAD-SAMA_TARMIYA',
+                'LI-IQ-BABYLON-TUNIS', 'LI-IQ-BABYLON-BORSIPPA', 'LI-IQ-BABYLON-RARANJIYA', 'LI-IQ-DHI_QAR-UR'])
+            ->get(['s.code', 's.source_ref', 'd.code as district_code', 'g.code as governorate_code'])
+            ->keyBy('code');
+        $this->assertCount(6, $rows);
+        foreach ([
+            'LI-IQ-DIYALA-SAADIYA' => 'LI-IQ-DIYALA-JALAWLA',
+            'LI-IQ-BAGHDAD-SAMA_TARMIYA' => 'LI-IQ-BAGHDAD-TARMIYA',
+            'LI-IQ-BABYLON-TUNIS' => 'LI-IQ-BABYLON-MAHAWIL',
+            'LI-IQ-BABYLON-BORSIPPA' => 'LI-IQ-BABYLON-KIFL',
+            'LI-IQ-BABYLON-RARANJIYA' => 'LI-IQ-BABYLON-NUKHAYLA',
+            'LI-IQ-DHI_QAR-UR' => 'LI-IQ-DHI_QAR-NASIRIYA',
+        ] as $child => $parent) {
+            $this->assertSame($parent, $rows[$child]->district_code);
+            $this->assertStringStartsWith($rows[$child]->governorate_code.'-', $parent);
+            $this->assertStringContainsString('https://mop.gov.iq/archives/', $rows[$child]->source_ref);
+        }
+        $this->assertSame(1, DB::table('districts')->where('code', 'LI-IQ-BASRA-SAFWAN')->count());
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
