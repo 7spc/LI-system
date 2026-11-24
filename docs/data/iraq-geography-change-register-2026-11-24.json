@@ -291,7 +291,11 @@
       "parent_name_ar": "الكفل",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/36741",
-      "review_note": "Historical 2408 label combines Kifl/Nukhayla; verify separate current district identities."
+      "review_note": "2019 Ministry statement and 2026 Babylon governor statement identify Nukhayla (Kifl) as one district. Unreleased draft migration 000004 corrected to share district ID 0207; child IDs retained. Announced child code 24082 retained.",
+      "additional_sources": [
+        "https://ninanews.com/website/News/Details?key=1278786",
+        "https://www.alsumaria.tv/news/localnews/314125/"
+      ]
     },
     {
       "id": "jalawla",
@@ -343,7 +347,11 @@
       "parent_name_ar": "النخيلة",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/37601",
-      "review_note": "Explicit parent; no code announced. Kifl/Nukhayla identity unresolved."
+      "review_note": "2019 Ministry statement and 2026 Babylon governor statement identify Nukhayla (Kifl) as one district. Unreleased draft migration 000004 corrected to share district ID 0207; child IDs retained. Official child code still unverified.",
+      "additional_sources": [
+        "https://ninanews.com/website/News/Details?key=1278786",
+        "https://www.alsumaria.tv/news/localnews/314125/"
+      ]
     },
     {
       "id": "eridu",
@@ -501,7 +509,6 @@
   "blocking_issues": [
     "National current directory absent; no completeness claim.",
     "No automatic runtime application, deletion, reparenting, or code substitution.",
-    "Current Kifl/Nukhayla identity and source discrepancy unresolved.",
     "Migration 000005 prepares 33019 label correction; independent review pending. Historical 33016 status still unverified.",
     "Historical Baghdad total discrepancy and Kifri/overlapping boundary cases unresolved.",
     "Source publication date and effective date differ; no unverified effective dates assigned."
