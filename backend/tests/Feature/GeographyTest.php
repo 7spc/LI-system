@@ -256,6 +256,35 @@ final class GeographyTest extends TestCase
         }
     }
 
+    public function test_kirkuk_corroborated_units_are_distinct_and_share_explicit_parent(): void
+    {
+        $expected = [
+            'LI-IQ-KIRKUK-QARA_HANJEER' => 'قره هنجير (الربيع)',
+            'LI-IQ-KIRKUK-SHWAN' => 'شوان',
+            'LI-IQ-KIRKUK-MULTAQA' => 'الملتقى (ملا عبد الله)',
+            'LI-IQ-KIRKUK-YAYCHI' => 'يايجي',
+            'LI-IQ-KIRKUK-ALTUN_KUPRI' => 'التون كوبري',
+        ];
+        $rows = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('s.code', array_keys($expected))
+            ->get(['s.id', 's.code', 's.name_ar', 's.source_ref', 'd.id as district_id',
+                'd.code as district_code', 'g.code as governorate_code']);
+        $this->assertCount(5, $rows);
+        $this->assertCount(5, $rows->pluck('id')->unique());
+        $this->assertCount(5, $rows->pluck('code')->unique());
+        foreach ($rows as $row) {
+            $this->assertSame($expected[$row->code], $row->name_ar);
+            $this->assertSame('01KB0000000000000000000233', $row->district_id);
+            $this->assertSame('LI-IQ-KIRKUK-CENTRAL', $row->district_code);
+            $this->assertSame('LI-IQ-KIRKUK', $row->governorate_code);
+            $this->assertStringContainsString('https://mop.gov.iq/archives/24606', $row->source_ref);
+            $this->assertStringContainsString('https://cosit.gov.iq/documents/AAS2024/01.pdf', $row->source_ref);
+            $this->assertStringEndsWith('official code unverified', $row->source_ref);
+        }
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
