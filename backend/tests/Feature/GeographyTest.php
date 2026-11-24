@@ -20,6 +20,18 @@ final class GeographyTest extends TestCase
         return $app;
     }
 
+    public function test_iraq_governorate_catalog_has_stable_unique_entries(): void
+    {
+        $rows = DB::table('governorates')->where('country_id', 'IQ')->get();
+        $this->assertCount(19, $rows);
+        $this->assertCount(19, $rows->pluck('code')->unique());
+        $this->assertSame('العراق', DB::table('countries')->where('id', 'IQ')->value('name_ar'));
+        $halabja = $rows->firstWhere('code', 'LI-IQ-HALABJA');
+        $this->assertNotNull($halabja);
+        $this->assertSame('حلبجة', $halabja->name_ar);
+        $this->assertStringContainsString('Law 7/2025', $halabja->source_ref);
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
