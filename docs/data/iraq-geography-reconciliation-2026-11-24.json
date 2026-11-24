@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "e4284a22cba4d01dbc5b8e1b98fbdb8b34706a08"
+      "blob_sha": "87159825d64d9d6ce40e4d875af49ea2b71d3b20"
     },
     {
       "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -33,17 +33,16 @@
     "historical_unit_codes": 429,
     "historical_status_counts": {
       "historical_only_current_unverified": 372,
-      "blocked_semantic_review": 40,
-      "existing_seed_parent_match": 8,
+      "blocked_semantic_review": 39,
+      "existing_seed_parent_match": 9,
       "seed_prepared_official_code_collision": 2,
       "changed_seed_prepared": 13
     },
     "change_status_counts": {
-      "seed_prepared": 23,
-      "seed_prepared_official_code_unverified": 1,
+      "seed_prepared": 24,
+      "seed_prepared_official_code_unverified": 2,
       "needs_parent_or_semantic_review": 6,
-      "seed_prepared_official_code_collision": 2,
-      "seed_prepared_parent_identity_review": 2
+      "seed_prepared_official_code_collision": 2
     },
     "known_change_references_matched": 15,
     "statistical_2024_historical_rows_corroborated": 184,
@@ -1775,9 +1774,14 @@
       "unit_code": "24081",
       "name_ar": "النخيلة (الكفل)",
       "name_en": "Al-Kifl (Al-Nukhayla)",
-      "status": "blocked_semantic_review",
-      "target": null,
-      "note": "Historical Kifl/Nukhayla alias must not map automatically to either separately seeded district.",
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-BABYLON-KIFL",
+        "governorate": "LI-IQ-BABYLON",
+        "kind": "district",
+        "source_url": "https://ninanews.com/website/News/Details?key=1278786"
+      },
+      "note": "Historical 2408 group reconciled to one district Nukhayla (Kifl); retain historical code separately, no current official district code asserted.",
       "statistical_2024_evidence": {
         "status": "hierarchy_visually_corroborated_not_current_legal_verification",
         "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -10400,8 +10404,10 @@
       "parent_name_ar": "الكفل",
       "historical_unit_codes": [],
       "seed_code": "LI-IQ-BABYLON-BORSIPPA",
-      "status": "seed_prepared_parent_identity_review",
-      "source_url": "https://mop.gov.iq/archives/36741"
+      "status": "seed_prepared",
+      "source_url": "https://mop.gov.iq/archives/36741",
+      "parent_evidence_status": "same_district_nukhayla_kifl_corroborated_by_2019_ministry_and_2026_governor",
+      "canonical_parent_seed_code": "LI-IQ-BABYLON-KIFL"
     },
     {
       "id": "jalawla",
@@ -10452,8 +10458,10 @@
       "parent_name_ar": "النخيلة",
       "historical_unit_codes": [],
       "seed_code": "LI-IQ-BABYLON-RARANJIYA",
-      "status": "seed_prepared_parent_identity_review",
-      "source_url": "https://mop.gov.iq/archives/37601"
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/37601",
+      "parent_evidence_status": "same_district_nukhayla_kifl_corroborated_by_2019_ministry_and_2026_governor",
+      "canonical_parent_seed_code": "LI-IQ-BABYLON-KIFL"
     },
     {
       "id": "eridu",
