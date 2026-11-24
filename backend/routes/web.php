@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
+use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
     Route::get('auth/csrf', [AuthController::class, 'csrf']);
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('platform/auth/login', [AuthController::class, 'platformLogin'])->middleware('throttle:login');
     Route::post('auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:recovery');
     Route::post('auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:recovery');
     Route::post('invitations/register', [FoundationController::class, 'registerInvite'])->middleware('throttle:recovery');
@@ -18,11 +20,13 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
         Route::post('auth/mfa/challenge', [AuthController::class, 'challenge'])->middleware('throttle:mfa');
         Route::post('auth/sessions/revoke-all', [AuthController::class, 'revokeAll'])->middleware('throttle:mfa');
         Route::middleware('mfa')->group(function (): void {
-            Route::post('platform/organizations', [FoundationController::class, 'create']);
-            Route::post('invitations/accept', [FoundationController::class, 'accept']);
-            Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
-            Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
-            Route::delete('organizations/{organization}/memberships/{membership}', [FoundationController::class, 'revoke']);
+            Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
+            Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
+                Route::post('invitations/accept', [FoundationController::class, 'accept']);
+                Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
+                Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
+                Route::delete('organizations/{organization}/memberships/{membership}', [FoundationController::class, 'revoke']);
+            });
         });
     });
 });
