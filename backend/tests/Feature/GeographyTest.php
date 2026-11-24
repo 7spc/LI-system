@@ -214,6 +214,30 @@ final class GeographyTest extends TestCase
             ->where('g.code', 'LI-IQ-KARBALA')->where('s.name_ar', 'الخيرات')->count());
     }
 
+    public function test_baghdad_corroborated_units_have_explicit_parents_and_provenance(): void
+    {
+        $expected = [
+            'LI-IQ-BAGHDAD-ZAAFARANIYA' => ['01KB0000000000000000000230', 'الزعفرانية', 'LI-IQ-BAGHDAD-RISAFA', '23015'],
+            'LI-IQ-BAGHDAD-RABEE' => ['01KB0000000000000000000232', 'الربيع', 'LI-IQ-BAGHDAD-ADHAMIYA', 'official code unverified'],
+        ];
+        $rows = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('s.code', array_keys($expected))
+            ->get(['s.id', 's.code', 's.name_ar', 's.source_ref', 'd.code as district_code', 'g.code as governorate_code']);
+        $this->assertCount(2, $rows);
+        $this->assertCount(2, $rows->pluck('code')->unique());
+        foreach ($rows as $row) {
+            [$id, $name, $parent, $evidence] = $expected[$row->code];
+            $this->assertSame($id, $row->id);
+            $this->assertSame($name, $row->name_ar);
+            $this->assertSame($parent, $row->district_code);
+            $this->assertSame('LI-IQ-BAGHDAD', $row->governorate_code);
+            $this->assertStringContainsString('https://cosit.gov.iq/documents/AAS2024/01.pdf', $row->source_ref);
+            $this->assertStringEndsWith($evidence, $row->source_ref);
+        }
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
