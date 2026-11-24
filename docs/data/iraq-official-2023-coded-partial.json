@@ -4,7 +4,8 @@
   "source_year": 2023,
   "notes": [
     "Statistical codes transcribed from visually checked official tables, not current legal directory. Names inherited from 2022 transcription with selected label corrections; independently verify bilingual spelling. District code is the governorate plus district component of the published code, not a separate official five-digit district centre code.",
-    "Baghdad detailed code tables contain 36 units, same as 2022 detailed table; published aggregate of 37 remains unresolved. No manufactured row. Anbar 22121 is listed with a district-centre label in the 2023 table despite the local suffix 2; preserve code verbatim."
+    "Baghdad detailed code tables contain 36 units, same as 2022 detailed table; published aggregate of 37 remains unresolved. No manufactured row. Anbar 22121 is listed with a district-centre label in the 2023 table despite the local suffix 2; preserve code verbatim.",
+    "Additional visually checked code tables for Duhok, Kirkuk, Babylon, Wasit, Dhi Qar and Basra; inherited labels are review candidates, not exact certified transcriptions. Duhok Sheikh district centre is not listed; centre=null. Safwan remains a subdistrict in this historical 2023 table; newer Ministry promotion is separately recorded. Babylon Al-Kifl/Nukhayla naming requires legal reconciliation."
   ],
   "governorates": [
     {
@@ -468,6 +469,962 @@
               "code": "23152",
               "name_ar": "الراشدية الجديدة",
               "name_en": "Al-Rashdia Al-Jedeeda"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-BABYLON",
+      "statistical_code": "24",
+      "pdf_page_indexes": [
+        52
+      ],
+      "districts": [
+        {
+          "district_code": "2401",
+          "name_ar": "الحلة",
+          "name_en": "Al-Hilla",
+          "centre": {
+            "code": "24011",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24013",
+              "name_ar": "أبي غرق",
+              "name_en": "Abi Gharaq"
+            }
+          ]
+        },
+        {
+          "district_code": "2402",
+          "name_ar": "المحاويل",
+          "name_en": "Al-Mahawil",
+          "centre": {
+            "code": "24021",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24023",
+              "name_ar": "الإمام",
+              "name_en": "Al-Emam"
+            },
+            {
+              "code": "24024",
+              "name_ar": "النيل",
+              "name_en": "Al-Nile"
+            }
+          ]
+        },
+        {
+          "district_code": "2403",
+          "name_ar": "الهاشمية",
+          "name_en": "Al-Hashimiya",
+          "centre": {
+            "code": "24031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24033",
+              "name_ar": "المدحتية",
+              "name_en": "Al-Madhatiya"
+            },
+            {
+              "code": "24034",
+              "name_ar": "الشوملي",
+              "name_en": "Al-Shomaly"
+            }
+          ]
+        },
+        {
+          "district_code": "2405",
+          "name_ar": "المسيب",
+          "name_en": "Al-Mussayab",
+          "centre": {
+            "code": "24051",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24052",
+              "name_ar": "سدة الهندية",
+              "name_en": "Saddat Al-Hindia"
+            },
+            {
+              "code": "24053",
+              "name_ar": "جرف الصخر",
+              "name_en": "Jurf Al-Sakhar"
+            },
+            {
+              "code": "24054",
+              "name_ar": "الإسكندرية",
+              "name_en": "Al-Iskandaria"
+            },
+            {
+              "code": "24055",
+              "name_ar": "سوراء",
+              "name_en": "Sawra'a"
+            }
+          ]
+        },
+        {
+          "district_code": "2406",
+          "name_ar": "كوثى",
+          "name_en": "Kutha",
+          "centre": {
+            "code": "24061",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24062",
+              "name_ar": "الباقر",
+              "name_en": "Al-Baqir"
+            }
+          ]
+        },
+        {
+          "district_code": "2407",
+          "name_ar": "القاسم",
+          "name_en": "Al-Qasim",
+          "centre": {
+            "code": "24071",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "24073",
+              "name_ar": "الطليعة",
+              "name_en": "Al-Taleea"
+            },
+            {
+              "code": "24072",
+              "name_ar": "الإبراهيمية",
+              "name_en": "Al-Ibrahimiah"
+            }
+          ]
+        },
+        {
+          "district_code": "2408",
+          "name_ar": "النخيلة (الكفل)",
+          "name_en": "Al-Kifl (Al-Nukhayla)",
+          "centre": {
+            "code": "24081",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-WASIT",
+      "statistical_code": "26",
+      "pdf_page_indexes": [
+        60
+      ],
+      "districts": [
+        {
+          "district_code": "2601",
+          "name_ar": "الكوت",
+          "name_en": "Al-Kut",
+          "centre": {
+            "code": "26011",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "26012",
+              "name_ar": "واسط",
+              "name_en": "Wasit"
+            },
+            {
+              "code": "26014",
+              "name_ar": "شيخ سعد",
+              "name_en": "Shaekh Saad"
+            },
+            {
+              "code": "26013",
+              "name_ar": "واسط القديمة",
+              "name_en": "Wasit Al-Qadima"
+            }
+          ]
+        },
+        {
+          "district_code": "2602",
+          "name_ar": "النعمانية",
+          "name_en": "Al-Noamaniya",
+          "centre": {
+            "code": "26021",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "2603",
+          "name_ar": "الحي",
+          "name_en": "Al-Hai",
+          "centre": {
+            "code": "26031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "26033",
+              "name_ar": "البشائر",
+              "name_en": "Al-Bashaer"
+            }
+          ]
+        },
+        {
+          "district_code": "2604",
+          "name_ar": "بدرة",
+          "name_en": "Badra",
+          "centre": {
+            "code": "26041",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "26043",
+              "name_ar": "جصان",
+              "name_en": "Jassan"
+            },
+            {
+              "code": "26044",
+              "name_ar": "زرباطية",
+              "name_en": "Zerbattiya"
+            }
+          ]
+        },
+        {
+          "district_code": "2605",
+          "name_ar": "الصويرة",
+          "name_en": "Al-Suwaira",
+          "centre": {
+            "code": "26051",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "26054",
+              "name_ar": "الشحيمية",
+              "name_en": "Al-Shehamiya"
+            }
+          ]
+        },
+        {
+          "district_code": "2606",
+          "name_ar": "العزيزية",
+          "name_en": "Al-Aziziya",
+          "centre": {
+            "code": "26061",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "26062",
+              "name_ar": "تاج الدين (الحفرية)",
+              "name_en": "Taj Al-Deen"
+            },
+            {
+              "code": "26063",
+              "name_ar": "الدبوني",
+              "name_en": "Al-Duboni"
+            },
+            {
+              "code": "26064",
+              "name_ar": "سيد الشهداء",
+              "name_en": "Saied Al-Shouhda"
+            }
+          ]
+        },
+        {
+          "district_code": "2607",
+          "name_ar": "الأحرار",
+          "name_en": "Al-Ahrar",
+          "centre": {
+            "code": "26071",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "2608",
+          "name_ar": "الزبيدية",
+          "name_en": "Al-Zubaidiya",
+          "centre": {
+            "code": "26081",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "2609",
+          "name_ar": "الموفقية",
+          "name_en": "Al-Mowafaqiya",
+          "centre": {
+            "code": "26091",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-DHI_QAR",
+      "statistical_code": "33",
+      "pdf_page_indexes": [
+        83
+      ],
+      "districts": [
+        {
+          "district_code": "3301",
+          "name_ar": "الناصرية",
+          "name_en": "Al-Nasiriya",
+          "centre": {
+            "code": "33011",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33016",
+              "name_ar": "أور",
+              "name_en": "Ur"
+            }
+          ]
+        },
+        {
+          "district_code": "3302",
+          "name_ar": "الرفاعي",
+          "name_en": "Al-Rifaai",
+          "centre": {
+            "code": "33021",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3303",
+          "name_ar": "سوق الشيوخ",
+          "name_en": "Suq Al-Shoyokh",
+          "centre": {
+            "code": "33031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33032",
+              "name_ar": "عكيكة",
+              "name_en": "Akaika"
+            },
+            {
+              "code": "33034",
+              "name_ar": "الفضلية",
+              "name_en": "Al-Fadhliya"
+            }
+          ]
+        },
+        {
+          "district_code": "3304",
+          "name_ar": "الجبايش",
+          "name_en": "Al-Chibayish",
+          "centre": {
+            "code": "33041",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33042",
+              "name_ar": "الحمار",
+              "name_en": "Al-Hammar"
+            }
+          ]
+        },
+        {
+          "district_code": "3305",
+          "name_ar": "الشطرة",
+          "name_en": "Al-Shatra",
+          "centre": {
+            "code": "33051",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33052",
+              "name_ar": "أمارجي",
+              "name_en": "Amachi"
+            }
+          ]
+        },
+        {
+          "district_code": "3306",
+          "name_ar": "سيد دخيل",
+          "name_en": "Said Dekhil",
+          "centre": {
+            "code": "33061",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3307",
+          "name_ar": "الدواية",
+          "name_en": "Al-Dawaya",
+          "centre": {
+            "code": "33071",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3308",
+          "name_ar": "الإصلاح",
+          "name_en": "Al-Islah",
+          "centre": {
+            "code": "33081",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3309",
+          "name_ar": "قلعة سكر",
+          "name_en": "Qalat Siker",
+          "centre": {
+            "code": "33091",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3310",
+          "name_ar": "الفهود",
+          "name_en": "Al-Fuhood",
+          "centre": {
+            "code": "33101",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3311",
+          "name_ar": "الغراف",
+          "name_en": "Al-Gharraf",
+          "centre": {
+            "code": "33111",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33112",
+              "name_ar": "البو سعد",
+              "name_en": "Al-Bosaad"
+            }
+          ]
+        },
+        {
+          "district_code": "3312",
+          "name_ar": "النصر",
+          "name_en": "Al-Nasr",
+          "centre": {
+            "code": "33121",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3313",
+          "name_ar": "الفجر",
+          "name_en": "Al-Fajer",
+          "centre": {
+            "code": "33131",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33132",
+              "name_ar": "ميسلون",
+              "name_en": "Maysaloon"
+            }
+          ]
+        },
+        {
+          "district_code": "3314",
+          "name_ar": "البطحاء",
+          "name_en": "Al-Battha'a",
+          "centre": {
+            "code": "33141",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3315",
+          "name_ar": "كرمة بني سعيد",
+          "name_en": "Garmat Beni Said",
+          "centre": {
+            "code": "33151",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "33152",
+              "name_ar": "الطار",
+              "name_en": "Al-Ttar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-BASRA",
+      "statistical_code": "35",
+      "pdf_page_indexes": [
+        93
+      ],
+      "districts": [
+        {
+          "district_code": "3501",
+          "name_ar": "البصرة",
+          "name_en": "Al-Basrah",
+          "centre": {
+            "code": "35011",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3502",
+          "name_ar": "أبو الخصيب",
+          "name_en": "Abu Al-Khaseeb",
+          "centre": {
+            "code": "35021",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35022",
+              "name_ar": "السيبة",
+              "name_en": "Al-Seba"
+            }
+          ]
+        },
+        {
+          "district_code": "3503",
+          "name_ar": "الزبير",
+          "name_en": "Al-Zubair",
+          "centre": {
+            "code": "35031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35032",
+              "name_ar": "سفوان",
+              "name_en": "Safwan"
+            },
+            {
+              "code": "35033",
+              "name_ar": "أم قصر",
+              "name_en": "Um Qasr"
+            }
+          ]
+        },
+        {
+          "district_code": "3504",
+          "name_ar": "القرنة",
+          "name_en": "Al-Qurna",
+          "centre": {
+            "code": "35041",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35045",
+              "name_ar": "الثغر",
+              "name_en": "Al-Thagar"
+            }
+          ]
+        },
+        {
+          "district_code": "3505",
+          "name_ar": "الفاو",
+          "name_en": "Al-Faw",
+          "centre": {
+            "code": "35051",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3506",
+          "name_ar": "شط العرب",
+          "name_en": "Shat Al-Arab",
+          "centre": {
+            "code": "35061",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35063",
+              "name_ar": "النشوة",
+              "name_en": "Al-Nashwa"
+            }
+          ]
+        },
+        {
+          "district_code": "3507",
+          "name_ar": "المدينة",
+          "name_en": "Al-Midaina",
+          "centre": {
+            "code": "35071",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35072",
+              "name_ar": "عز الدين سليم",
+              "name_en": "Iz-Eldeen Salim"
+            }
+          ]
+        },
+        {
+          "district_code": "3508",
+          "name_ar": "الهارثة",
+          "name_en": "Al-Hartha",
+          "centre": {
+            "code": "35081",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        },
+        {
+          "district_code": "3509",
+          "name_ar": "الدير",
+          "name_en": "Al-Dair",
+          "centre": {
+            "code": "35091",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "35092",
+              "name_ar": "الشافي",
+              "name_en": "Al-Shafe"
+            },
+            {
+              "code": "35093",
+              "name_ar": "المصطفى (الزوين)",
+              "name_en": "Al-Mustafa"
+            }
+          ]
+        },
+        {
+          "district_code": "3510",
+          "name_ar": "الصادق",
+          "name_en": "Al-Sadiq",
+          "centre": {
+            "code": "35101",
+            "classification": "district_centre"
+          },
+          "subdistricts": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-DUHOK",
+      "statistical_code": "11",
+      "pdf_page_indexes": [
+        13
+      ],
+      "districts": [
+        {
+          "district_code": "1101",
+          "name_ar": "دهوك",
+          "name_en": "Duhouk",
+          "centre": {
+            "code": "11011",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11012",
+              "name_ar": "زاويتة",
+              "name_en": "Zawita"
+            },
+            {
+              "code": "11013",
+              "name_ar": "مانكيشك",
+              "name_en": "Mangishk"
+            }
+          ]
+        },
+        {
+          "district_code": "1102",
+          "name_ar": "سميل",
+          "name_en": "Sumail",
+          "centre": {
+            "code": "11021",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11023",
+              "name_ar": "باتيل",
+              "name_en": "Bateel"
+            }
+          ]
+        },
+        {
+          "district_code": "1103",
+          "name_ar": "زاخو",
+          "name_en": "Zakho",
+          "centre": {
+            "code": "11031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11032",
+              "name_ar": "رزكاري",
+              "name_en": "Rezgarie"
+            },
+            {
+              "code": "11033",
+              "name_ar": "دركار (السندي)",
+              "name_en": "Darkar (Al-Syndi)"
+            },
+            {
+              "code": "11034",
+              "name_ar": "باتيفا",
+              "name_en": "Batifa"
+            }
+          ]
+        },
+        {
+          "district_code": "1104",
+          "name_ar": "العمادية",
+          "name_en": "Al-Amadiya",
+          "centre": {
+            "code": "11041",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11042",
+              "name_ar": "سرسنك",
+              "name_en": "Sarsank"
+            },
+            {
+              "code": "11043",
+              "name_ar": "كاني ماسي",
+              "name_en": "Kani Masi"
+            },
+            {
+              "code": "11044",
+              "name_ar": "ديرة لوك",
+              "name_en": "Deera Luk"
+            },
+            {
+              "code": "11045",
+              "name_ar": "ضمانكي",
+              "name_en": "Damanki"
+            },
+            {
+              "code": "11046",
+              "name_ar": "بامرني",
+              "name_en": "Bamerni"
+            }
+          ]
+        },
+        {
+          "district_code": "1105",
+          "name_ar": "الشيخان",
+          "name_en": "Al-Sheqan",
+          "centre": null,
+          "subdistricts": [
+            {
+              "code": "11052",
+              "name_ar": "قسروك",
+              "name_en": "Qasruk"
+            },
+            {
+              "code": "11053",
+              "name_ar": "أتريش",
+              "name_en": "Atreesh"
+            },
+            {
+              "code": "11054",
+              "name_ar": "باعذري",
+              "name_en": "Bauthri"
+            }
+          ]
+        },
+        {
+          "district_code": "1106",
+          "name_ar": "ئاكرى (عقرة)",
+          "name_en": "Akry (Aqra)",
+          "centre": {
+            "code": "11061",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11062",
+              "name_ar": "دينارتة",
+              "name_en": "Dinarta"
+            },
+            {
+              "code": "11063",
+              "name_ar": "بجيل",
+              "name_en": "Begeel"
+            },
+            {
+              "code": "11064",
+              "name_ar": "كردسين",
+              "name_en": "Kurdsein"
+            }
+          ]
+        },
+        {
+          "district_code": "1107",
+          "name_ar": "بردرش",
+          "name_en": "Buradrash",
+          "centre": {
+            "code": "11071",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "11072",
+              "name_ar": "دارتو",
+              "name_en": "Darto"
+            },
+            {
+              "code": "11073",
+              "name_ar": "روفيا",
+              "name_en": "Rovia"
+            },
+            {
+              "code": "11074",
+              "name_ar": "كلك",
+              "name_en": "Kaliq"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-KIRKUK",
+      "statistical_code": "14",
+      "pdf_page_indexes": [
+        26
+      ],
+      "districts": [
+        {
+          "district_code": "1401",
+          "name_ar": "كركوك",
+          "name_en": "Kirkuk",
+          "centre": {
+            "code": "14011",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "14012",
+              "name_ar": "الملتقى (يايجي)",
+              "name_en": "Yaychi (Al-Multaqa)"
+            },
+            {
+              "code": "14013",
+              "name_ar": "التون كوبري",
+              "name_en": "Altoon Kubri"
+            },
+            {
+              "code": "14014",
+              "name_ar": "ملا عبد الله",
+              "name_en": "Mula Abdullah"
+            },
+            {
+              "code": "14016",
+              "name_ar": "تازة خورماتو",
+              "name_en": "Taza Khormato"
+            },
+            {
+              "code": "14017",
+              "name_ar": "ليلان",
+              "name_en": "Lilan"
+            },
+            {
+              "code": "14018",
+              "name_ar": "شوان",
+              "name_en": "Shwan"
+            },
+            {
+              "code": "14019",
+              "name_ar": "قرة هنجير (الربيع)",
+              "name_en": "Qura Hanjeer"
+            }
+          ]
+        },
+        {
+          "district_code": "1402",
+          "name_ar": "الحويجة",
+          "name_en": "Al-Hawiga",
+          "centre": {
+            "code": "14021",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "14022",
+              "name_ar": "العباسي",
+              "name_en": "Al-Abbasi"
+            },
+            {
+              "code": "14023",
+              "name_ar": "الرياض",
+              "name_en": "Al-Riyadh"
+            },
+            {
+              "code": "14024",
+              "name_ar": "الزاب",
+              "name_en": "Al-Zab"
+            }
+          ]
+        },
+        {
+          "district_code": "1403",
+          "name_ar": "داقوق",
+          "name_en": "Daquq",
+          "centre": {
+            "code": "14031",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "14032",
+              "name_ar": "الرشاد",
+              "name_en": "Al-Rashad"
+            }
+          ]
+        },
+        {
+          "district_code": "1404",
+          "name_ar": "الدبس",
+          "name_en": "Dibis",
+          "centre": {
+            "code": "14041",
+            "classification": "district_centre"
+          },
+          "subdistricts": [
+            {
+              "code": "14042",
+              "name_ar": "سركران",
+              "name_en": "Sarkran"
             }
           ]
         }
