@@ -367,7 +367,7 @@
         "21052"
       ],
       "source_url": "https://mop.gov.iq/archives/10184",
-      "review_note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code."
+      "review_note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code. Migration 000006 prepared; not deployed."
     },
     {
       "id": "qaratapa",
@@ -381,7 +381,7 @@
         "21055"
       ],
       "source_url": "https://mop.gov.iq/archives/31879",
-      "review_note": "Four-digit district code explicitly announced."
+      "review_note": "Four-digit district code explicitly announced. Migration 000006 prepared; not deployed."
     },
     {
       "id": "jabbara",
@@ -395,7 +395,7 @@
         "21056"
       ],
       "source_url": "https://mop.gov.iq/archives/31879",
-      "review_note": "Explicit current parent and code."
+      "review_note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
     },
     {
       "id": "koks",
@@ -409,7 +409,7 @@
         "13145"
       ],
       "source_url": "https://mop.gov.iq/archives/31879",
-      "review_note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity."
+      "review_note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity. Migration 000006 prepared; not deployed."
     },
     {
       "id": "salihiya-qatat-sikar",
@@ -421,7 +421,7 @@
       "parent_name_ar": "قلعة سكر",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/33156",
-      "review_note": "Explicit current parent and code."
+      "review_note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
     }
   ],
   "validation": {
