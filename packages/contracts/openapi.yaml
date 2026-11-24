@@ -8,6 +8,62 @@ info:
 servers:
   - url: /api/v1
 paths:
+  /auth/login:
+    post:
+      operationId: browserLogin
+      summary: Password verification for ordinary web identities when realm separation is enabled
+      description: Legacy shared login remains in disabled mode. Successful password verification does not grant MFA assurance or tenant permissions.
+      security: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserLogin'
+      responses:
+        '200':
+          description: Password verified; MFA required
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
+  /platform/auth/login:
+    post:
+      operationId: platformBrowserLogin
+      summary: Staged platform password verification (not advertised in public navigation)
+      description: Disabled by default. Requires active platform assignment and the same CSRF, rate limiting and subsequent MFA as ordinary login. The server chooses the realm.
+      security: []
+      parameters:
+        - in: header
+          name: X-CSRF-TOKEN
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserLogin'
+      responses:
+        '200':
+          description: Password verified; MFA required
+        '404':
+          description: Realm separation disabled
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
   /auth/me:
     get:
       operationId: getCurrentUser
@@ -46,6 +102,25 @@ paths:
         '409':
           description: Idempotency key conflict
 components:
+  schemas:
+    BrowserLogin:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          maxLength: 1024
+      not:
+        anyOf:
+          - required: [remember]
+          - required: [realm]
+          - required: [role]
+          - required: [platform_role]
   securitySchemes:
     browserSession:
       type: apiKey
