@@ -63,7 +63,7 @@ final class GeographyTest extends TestCase
             'LI-IQ-BAGHDAD-SAMA_TARMIYA' => 'LI-IQ-BAGHDAD-TARMIYA',
             'LI-IQ-BABYLON-TUNIS' => 'LI-IQ-BABYLON-MAHAWIL',
             'LI-IQ-BABYLON-BORSIPPA' => 'LI-IQ-BABYLON-KIFL',
-            'LI-IQ-BABYLON-RARANJIYA' => 'LI-IQ-BABYLON-NUKHAYLA',
+            'LI-IQ-BABYLON-RARANJIYA' => 'LI-IQ-BABYLON-KIFL',
             'LI-IQ-DHI_QAR-UR' => 'LI-IQ-DHI_QAR-NASIRIYA',
         ] as $child => $parent) {
             $this->assertSame($parent, $rows[$child]->district_code);
@@ -71,6 +71,24 @@ final class GeographyTest extends TestCase
             $this->assertStringContainsString('https://mop.gov.iq/archives/', $rows[$child]->source_ref);
         }
         $this->assertSame(1, DB::table('districts')->where('code', 'LI-IQ-BASRA-SAFWAN')->count());
+    }
+
+    public function test_nukhayla_kifl_is_one_district_with_both_children(): void
+    {
+        $rows = DB::table('districts as d')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->where('g.code', 'LI-IQ-BABYLON')
+            ->whereIn('d.code', ['LI-IQ-BABYLON-KIFL', 'LI-IQ-BABYLON-NUKHAYLA'])
+            ->get(['d.id', 'd.code', 'd.name_ar']);
+        $this->assertCount(1, $rows);
+        $this->assertSame('01KB0000000000000000000207', $rows->first()->id);
+        $this->assertSame('النخيلة (الكفل)', $rows->first()->name_ar);
+        $children = DB::table('subdistricts')->where('district_id', $rows->first()->id)
+            ->orderBy('code')->get(['id', 'code', 'source_ref']);
+        $this->assertSame(['LI-IQ-BABYLON-BORSIPPA', 'LI-IQ-BABYLON-RARANJIYA'], $children->pluck('code')->all());
+        $this->assertSame(['01KB0000000000000000000208', '01KB0000000000000000000210'], $children->pluck('id')->all());
+        $this->assertStringContainsString('https://mop.gov.iq/archives/36741', $children[0]->source_ref);
+        $this->assertStringContainsString('https://mop.gov.iq/archives/37601', $children[1]->source_ref);
     }
 
     public function test_verified_additions_preserve_new_ur_identity_and_parent(): void
