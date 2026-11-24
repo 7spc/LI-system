@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "87159825d64d9d6ce40e4d875af49ea2b71d3b20"
+      "blob_sha": "5ac80669121e84ab2b7b9006ca4b9e54436b82a8"
     },
     {
       "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -32,17 +32,17 @@
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 372,
+      "historical_only_current_unverified": 371,
       "blocked_semantic_review": 39,
-      "existing_seed_parent_match": 9,
+      "existing_seed_parent_match": 10,
       "seed_prepared_official_code_collision": 2,
       "changed_seed_prepared": 13
     },
     "change_status_counts": {
       "seed_prepared": 24,
-      "seed_prepared_official_code_unverified": 2,
-      "needs_parent_or_semantic_review": 6,
-      "seed_prepared_official_code_collision": 2
+      "seed_prepared_official_code_unverified": 7,
+      "seed_prepared_official_code_collision": 2,
+      "needs_parent_or_semantic_review": 1
     },
     "known_change_references_matched": 15,
     "statistical_2024_historical_rows_corroborated": 184,
@@ -3754,9 +3754,13 @@
       "unit_code": "14011",
       "name_ar": "كركوك",
       "name_en": "Kirkuk",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null,
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-KIRKUK-CENTRAL",
+        "kind": "district",
+        "governorate": "LI-IQ-KIRKUK"
+      },
+      "note": "District identity corroborated by 2024 table; historical numeric code not asserted current.",
       "statistical_2024_evidence": {
         "status": "named_row_and_group_correspondence",
         "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
@@ -10276,11 +10280,12 @@
       "governorate": "LI-IQ-KIRKUK",
       "announced_code": null,
       "change": "boundary_review",
-      "parent_name_ar": null,
+      "parent_name_ar": "كركوك",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "seed_code": "LI-IQ-KIRKUK-QARA_HANJEER",
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_boundary_decision_and_official_2024_visual_table"
     },
     {
       "id": "kirkuk-shwan",
@@ -10288,11 +10293,12 @@
       "governorate": "LI-IQ-KIRKUK",
       "announced_code": null,
       "change": "boundary_review",
-      "parent_name_ar": null,
+      "parent_name_ar": "كركوك",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "seed_code": "LI-IQ-KIRKUK-SHWAN",
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_boundary_decision_and_official_2024_visual_table"
     },
     {
       "id": "kirkuk-multaqa",
@@ -10300,11 +10306,12 @@
       "governorate": "LI-IQ-KIRKUK",
       "announced_code": null,
       "change": "boundary_review",
-      "parent_name_ar": null,
+      "parent_name_ar": "كركوك",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "seed_code": "LI-IQ-KIRKUK-MULTAQA",
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_boundary_decision_and_official_2024_visual_table"
     },
     {
       "id": "kirkuk-yaychi",
@@ -10312,11 +10319,12 @@
       "governorate": "LI-IQ-KIRKUK",
       "announced_code": null,
       "change": "boundary_review",
-      "parent_name_ar": null,
+      "parent_name_ar": "كركوك",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "seed_code": "LI-IQ-KIRKUK-YAYCHI",
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_boundary_decision_and_official_2024_visual_table"
     },
     {
       "id": "kirkuk-altun",
@@ -10324,11 +10332,12 @@
       "governorate": "LI-IQ-KIRKUK",
       "announced_code": null,
       "change": "boundary_review",
-      "parent_name_ar": null,
+      "parent_name_ar": "كركوك",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "seed_code": "LI-IQ-KIRKUK-ALTUN_KUPRI",
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_boundary_decision_and_official_2024_visual_table"
     },
     {
       "id": "izz-al-din",
