@@ -20,11 +20,11 @@ return new class extends Migration
             ['01KB0000000000000000000205', 'LI-IQ-BABYLON', 'LI-IQ-BABYLON-MAHAWIL', 'المحاويل', 'Al-Mahawil', 'https://mop.gov.iq/archives/33921', null, [
                 ['01KB0000000000000000000206', 'LI-IQ-BABYLON-TUNIS', 'تونس', 'Tunis', '24025'],
             ]],
-            ['01KB0000000000000000000207', 'LI-IQ-BABYLON', 'LI-IQ-BABYLON-KIFL', 'الكفل', 'Al-Kifl', 'https://mop.gov.iq/archives/36741', null, [
+            // Kifl is the centre of Nukhayla district, not a separate district.
+            // Retain the first draft identifier; reserve the unused 0209 ID.
+            ['01KB0000000000000000000207', 'LI-IQ-BABYLON', 'LI-IQ-BABYLON-KIFL', 'النخيلة (الكفل)', 'Al-Nukhayla (Al-Kifl)', 'https://mop.gov.iq/archives/36741; https://ninanews.com/website/News/Details?key=1278786', null, [
                 ['01KB0000000000000000000208', 'LI-IQ-BABYLON-BORSIPPA', 'بورسيبا', 'Borsippa', '24082'],
-            ]],
-            ['01KB0000000000000000000209', 'LI-IQ-BABYLON', 'LI-IQ-BABYLON-NUKHAYLA', 'النخيلة', 'Al-Nukhayla', 'https://mop.gov.iq/archives/37601', null, [
-                ['01KB0000000000000000000210', 'LI-IQ-BABYLON-RARANJIYA', 'الرارنجية', 'Al-Raranjiya', null],
+                ['01KB0000000000000000000210', 'LI-IQ-BABYLON-RARANJIYA', 'الرارنجية', 'Al-Raranjiya', null, 'https://mop.gov.iq/archives/37601'],
             ]],
             ['01KB0000000000000000000211', 'LI-IQ-BASRA', 'LI-IQ-BASRA-SAFWAN', 'سفوان', 'Safwan', 'https://mop.gov.iq/archives/18487', '35111', [
 
@@ -44,11 +44,13 @@ return new class extends Migration
                 'name_ar' => $ar, 'name_en' => $en,
                 'source_ref' => $source.($official === null ? '' : '; announced administrative code '.$official),
             ]);
-            foreach ($children as [$childId, $childCode, $childAr, $childEn, $childOfficial]) {
+            foreach ($children as $child) {
+                [$childId, $childCode, $childAr, $childEn, $childOfficial] = $child;
+                $childSource = isset($child[5]) ? 'Iraq Ministry of Planning; '.$child[5].'; LI catalog partial v1' : $source;
                 DB::table('subdistricts')->insert([
                     'id' => $childId, 'district_id' => $id, 'code' => $childCode,
                     'name_ar' => $childAr, 'name_en' => $childEn,
-                    'source_ref' => $source.($childOfficial === null ? '' : '; announced administrative code '.$childOfficial),
+                    'source_ref' => $childSource.($childOfficial === null ? '' : '; announced administrative code '.$childOfficial),
                 ]);
             }
         }
