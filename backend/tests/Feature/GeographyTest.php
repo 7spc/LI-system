@@ -102,6 +102,62 @@ final class GeographyTest extends TestCase
         $this->assertStringNotContainsString('33016', $rows['LI-IQ-DHI_QAR-UR']->source_ref);
     }
 
+    public function test_reconciled_decisions_have_stable_ids_and_explicit_parents(): void
+    {
+        $expectedDistricts = [
+            'LI-IQ-DIYALA-MANDALI' => ['01KB0000000000000000000218', 'مندلي', 'LI-IQ-DIYALA', '10184', '21082'],
+            'LI-IQ-DIYALA-QARA_TAPA' => ['01KB0000000000000000000219', 'قره تبه', 'LI-IQ-DIYALA', '31879', '2109'],
+            'LI-IQ-DHI_QAR-QALAT_SIKAR' => ['01KB0000000000000000000222', 'قلعة سكر', 'LI-IQ-DHI_QAR', '33156', null],
+        ];
+        $districts = DB::table('districts as d')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('d.code', array_keys($expectedDistricts))
+            ->get(['d.id', 'd.code', 'd.name_ar', 'd.source_ref', 'g.code as governorate_code']);
+        $this->assertCount(3, $districts);
+        $this->assertCount(3, $districts->pluck('code')->unique());
+        foreach ($districts as $row) {
+            [$id, $name, $governorate, $article, $official] = $expectedDistricts[$row->code];
+            $this->assertSame($id, $row->id);
+            $this->assertSame($name, $row->name_ar);
+            $this->assertSame($governorate, $row->governorate_code);
+            $this->assertStringContainsString('https://mop.gov.iq/archives/'.$article, $row->source_ref);
+            if ($official !== null) {
+                $this->assertStringEndsWith($official, $row->source_ref);
+            } else {
+                $this->assertStringNotContainsString('administrative code', $row->source_ref);
+            }
+        }
+
+        $expectedChildren = [
+            'LI-IQ-DIYALA-JABBARA' => ['01KB0000000000000000000220', 'جبارة', 'LI-IQ-DIYALA-QARA_TAPA', '21092'],
+            'LI-IQ-DIYALA-KOKS' => ['01KB0000000000000000000221', 'كوكس', 'LI-IQ-DIYALA-QARA_TAPA', '21093'],
+            'LI-IQ-DHI_QAR-SALIHIYA' => ['01KB0000000000000000000223', 'الصالحية', 'LI-IQ-DHI_QAR-QALAT_SIKAR', '33092'],
+        ];
+        $children = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('s.code', array_keys($expectedChildren))
+            ->get(['s.id', 's.code', 's.name_ar', 's.source_ref', 'd.code as district_code']);
+        $this->assertCount(3, $children);
+        $this->assertCount(3, $children->pluck('code')->unique());
+        foreach ($children as $row) {
+            [$id, $name, $parent, $official] = $expectedChildren[$row->code];
+            $this->assertSame($id, $row->id);
+            $this->assertSame($name, $row->name_ar);
+            $this->assertSame($parent, $row->district_code);
+            $this->assertStringEndsWith($official, $row->source_ref);
+        }
+        // Promoted units must not also be imported as historical subdistricts.
+        $this->assertSame(0, DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->whereIn('s.name_ar', ['مندلي', 'قرة تبة', 'قره تبه'])->count());
+        $this->assertSame(1, DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->where('s.name_ar', 'كوكس')->count());
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
