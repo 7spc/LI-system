@@ -9,6 +9,10 @@
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
       "blob_sha": "e4284a22cba4d01dbc5b8e1b98fbdb8b34706a08"
+    },
+    {
+      "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+      "blob_sha": "28b3aa0d5a2b9b4b8ca0419a87e0c50bbf9392e0"
     }
   ],
   "definitions": {
@@ -37,7 +41,10 @@
       "seed_prepared_official_code_collision": 2,
       "seed_prepared_parent_identity_review": 2
     },
-    "known_change_references_matched": 15
+    "known_change_references_matched": 15,
+    "statistical_2024_historical_rows_corroborated": 184,
+    "statistical_2024_additional_rows": 2,
+    "statistical_2024_governorates_corroborated": 9
   },
   "historical_rows": [
     {
@@ -49,7 +56,17 @@
       "name_en": "Al-Ramadi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الرمادي",
+        "name_en": "Al-Ramadi",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22013",
@@ -60,7 +77,17 @@
       "name_en": "Al-Waffa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الوفاء",
+        "name_en": "Al-Waffa",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2202",
@@ -71,7 +98,17 @@
       "name_en": "Heet",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "هيت",
+        "name_en": "Heet",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22022",
@@ -82,7 +119,17 @@
       "name_en": "Al-Baghdady",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "البغدادي",
+        "name_en": "Al-Baghdady",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22023",
@@ -93,7 +140,17 @@
       "name_en": "Kubaisa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "كبيسة",
+        "name_en": "Kubaisa",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22024",
@@ -104,7 +161,17 @@
       "name_en": "Al-Forat",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الفرات",
+        "name_en": "Al-Forat",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22025",
@@ -115,7 +182,17 @@
       "name_en": "Al-Mohamady",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "المحمدي",
+        "name_en": "Al-Mohamady",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2203",
@@ -126,7 +203,17 @@
       "name_en": "Al-Falluja",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الفلوجة",
+        "name_en": "Al-Falluja",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22034",
@@ -137,7 +224,17 @@
       "name_en": "Al-Saklawiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الصقلاوية",
+        "name_en": "Al-Saklawiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2204",
@@ -148,7 +245,17 @@
       "name_en": "Ana",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "عنه",
+        "name_en": "Ana",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2205",
@@ -159,7 +266,17 @@
       "name_en": "Haditha",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "حديثة",
+        "name_en": "Haditha",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22052",
@@ -170,7 +287,17 @@
       "name_en": "Al-Haqlaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الحقلانية",
+        "name_en": "Al-Haqlaniya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22053",
@@ -181,7 +308,17 @@
       "name_en": "Barwana",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "بروانة",
+        "name_en": "Barwana",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2206",
@@ -192,7 +329,17 @@
       "name_en": "Al-Rutba",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الرطبة",
+        "name_en": "Al-Rutba",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22062",
@@ -203,7 +350,17 @@
       "name_en": "Al-Walid",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الوليد",
+        "name_en": "Al-Walid",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22063",
@@ -214,7 +371,17 @@
       "name_en": "Al-Nekhaeeb",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "النخيب",
+        "name_en": "Al-Nekhaeeb",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2207",
@@ -225,7 +392,17 @@
       "name_en": "Al-Kaim",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "القائم",
+        "name_en": "Al-Kaim",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:22073",
@@ -236,7 +413,17 @@
       "name_en": "Al-Obiadi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "العبيدي",
+        "name_en": "Al-Obiadi",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2208",
@@ -247,7 +434,17 @@
       "name_en": "Rawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "راوة",
+        "name_en": "Rawa",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2209",
@@ -258,7 +455,17 @@
       "name_en": "Amiriyat Al-Somood",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "العامرية",
+        "name_en": "Al Amirya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2210",
@@ -269,7 +476,17 @@
       "name_en": "Al-Habbaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الحبانية",
+        "name_en": "Al-Habbaniya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2211",
@@ -280,7 +497,17 @@
       "name_en": "Al-Garma",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "الكرمة",
+        "name_en": "Al-Garma",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2212",
@@ -291,7 +518,17 @@
       "name_en": "Al-Romana (Al-Obour)",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Historical alternative name or centre coding needs official directory confirmation."
+      "note": "Historical alternative name or centre coding needs official directory confirmation.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          12
+        ],
+        "name_ar": "العبور",
+        "name_en": "Al-Obour",
+        "review_note": "2024 label Al-Obour differs from 2023 alternative label Al-Romana; retain historical alias only, verify legal identity."
+      }
     },
     {
       "historical_key": "district:2301",
@@ -306,7 +543,18 @@
         "governorate": "LI-IQ-BAGHDAD",
         "kind": "district"
       },
-      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted."
+      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الرصافة",
+        "name_en": "Al-Risafa",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23012",
@@ -317,7 +565,18 @@
       "name_en": "Al-Karrada Al-Sharqia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الكرادة الشرقية",
+        "name_en": "Al-Karrada Al-Sharqia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23013",
@@ -328,7 +587,18 @@
       "name_en": "Baghdad Al-Jedeeda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "بغداد الجديدة",
+        "name_en": "Baghdad Al-Jedeeda",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23014",
@@ -339,7 +609,18 @@
       "name_en": "Palestine",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "فلسطين",
+        "name_en": "Palestine",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2302",
@@ -354,7 +635,18 @@
         "governorate": "LI-IQ-BAGHDAD",
         "kind": "district"
       },
-      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted."
+      "note": "2024 official statistical table and Ministry announcement corroborate parent identity; current official district code not asserted.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الأعظمية",
+        "name_en": "Al-Adhamiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23023",
@@ -365,7 +657,18 @@
       "name_en": "Al-Fahama",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الفحامة",
+        "name_en": "Al-Fahama",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2303",
@@ -376,7 +679,18 @@
       "name_en": "Al-Sader 2",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الصدر 2",
+        "name_en": "Al-Sader 2",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23032",
@@ -387,7 +701,18 @@
       "name_en": "Abna Al-Rafedein",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "أبناء الرافدين",
+        "name_en": "Abna Al-Rafedein",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23033",
@@ -398,7 +723,18 @@
       "name_en": "Al-Monawra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المنورة",
+        "name_en": "Al-Monawra",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2304",
@@ -409,7 +745,18 @@
       "name_en": "Al-Sader 1",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الصدر 1",
+        "name_en": "Al-Sader 1",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23042",
@@ -420,7 +767,18 @@
       "name_en": "Al-Sadeeq Al-Akbar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الصديق الأكبر",
+        "name_en": "Al-Sadeeq Al-Akbar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23043",
@@ -431,7 +789,18 @@
       "name_en": "Al-Furat",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الفرات",
+        "name_en": "Al-Furat",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2305",
@@ -442,7 +811,18 @@
       "name_en": "Al-Karkh",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الكرخ",
+        "name_en": "Al-Karkh",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23052",
@@ -453,7 +833,18 @@
       "name_en": "Al-Mansour",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المنصور",
+        "name_en": "Al-Mansour",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23053",
@@ -464,7 +855,18 @@
       "name_en": "Al-Mamoon",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المأمون",
+        "name_en": "Al-Mamoon",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2306",
@@ -475,7 +877,18 @@
       "name_en": "Al-Kadhimiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الكاظمية",
+        "name_en": "Al-Kadhimiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2307",
@@ -486,7 +899,18 @@
       "name_en": "Mahmudiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المحمودية",
+        "name_en": "Mahmudiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23072",
@@ -497,7 +921,18 @@
       "name_en": "Al-Yousifiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "اليوسفية",
+        "name_en": "Al-Yousifiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23073",
@@ -508,7 +943,18 @@
       "name_en": "Al-Latifiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "اللطيفية",
+        "name_en": "Al-Latifiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23074",
@@ -519,7 +965,18 @@
       "name_en": "Al-Rasheed",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الرشيد",
+        "name_en": "Al-Rasheed",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2308",
@@ -530,7 +987,18 @@
       "name_en": "Abu Ghraib",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "أبو غريب",
+        "name_en": "Abu Ghraib",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23082",
@@ -541,7 +1009,18 @@
       "name_en": "Al-Nasir and Al-Salam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "النصر والسلام",
+        "name_en": "Al-Nasir and Al-Salam",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23083",
@@ -552,7 +1031,18 @@
       "name_en": "Baobat Al-Salam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "بوابة السلام",
+        "name_en": "Baobat Al-Salam",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2309",
@@ -567,7 +1057,18 @@
         "governorate": "LI-IQ-BAGHDAD",
         "kind": "district"
       },
-      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الطارمية",
+        "name_en": "Al-Tarmiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23092",
@@ -578,7 +1079,18 @@
       "name_en": "Al-Mishahda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المشاهدة",
+        "name_en": "Al-Mishahda",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23093",
@@ -589,7 +1101,18 @@
       "name_en": "Al-Abiaji",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "العبايجي",
+        "name_en": "Al-Abiaji",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2310",
@@ -600,7 +1123,18 @@
       "name_en": "Al-Mada'in",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "المدائن",
+        "name_en": "Al-Mada'in",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23102",
@@ -611,7 +1145,18 @@
       "name_en": "Al-Jisr",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الجسر",
+        "name_en": "Al-Jisr",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23103",
@@ -622,7 +1167,18 @@
       "name_en": "Al-Wihda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الوحدة",
+        "name_en": "Al-Wihda",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2312",
@@ -633,7 +1189,18 @@
       "name_en": "Al-Zohour",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الزهور",
+        "name_en": "Al-Zohour",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2311",
@@ -644,7 +1211,18 @@
       "name_en": "Al-Zawra'a",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الزوراء",
+        "name_en": "Al-Zawra'a",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2313",
@@ -655,7 +1233,18 @@
       "name_en": "That al Salasil",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Historical alternative name or centre coding needs official directory confirmation."
+      "note": "Historical alternative name or centre coding needs official directory confirmation.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "ذات السلاسل (سما الكاظمية)",
+        "name_en": "That al Salasil",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23132",
@@ -666,7 +1255,18 @@
       "name_en": "Al-Hureia Al-Baghdadiea",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الحرية البغدادية",
+        "name_en": "Al-Hureia Al-Baghdadiea",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2314",
@@ -677,7 +1277,18 @@
       "name_en": "Fada Al-Kadhimiya",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Historical alternative name or centre coding needs official directory confirmation."
+      "note": "Historical alternative name or centre coding needs official directory confirmation.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "فضاء الكاظمية (التاجي)",
+        "name_en": "Fada Al-Kadhimiya (Al-Taji)",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2315",
@@ -688,7 +1299,18 @@
       "name_en": "Al-Rashdia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الراشدية",
+        "name_en": "Al-Rashdia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:23152",
@@ -699,7 +1321,18 @@
       "name_en": "Al-Rashdia Al-Jedeeda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          13,
+          14
+        ],
+        "name_ar": "الراشدية الجديدة",
+        "name_en": "Al-Rashdia Al-Jedeeda",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2401",
@@ -710,7 +1343,18 @@
       "name_en": "Al-Hilla",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الحلة",
+        "name_en": "Al-Hilla",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24013",
@@ -721,7 +1365,18 @@
       "name_en": "Abi Gharaq",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "أبي غرق",
+        "name_en": "Abi Gharaq",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2402",
@@ -736,7 +1391,18 @@
         "governorate": "LI-IQ-BABYLON",
         "kind": "district"
       },
-      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "المحاويل",
+        "name_en": "Al-Mahawil",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24023",
@@ -747,7 +1413,18 @@
       "name_en": "Al-Emam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الإمام",
+        "name_en": "Al-Emam",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24024",
@@ -758,7 +1435,18 @@
       "name_en": "Al-Nile",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "النيل",
+        "name_en": "Al-Nile",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2403",
@@ -769,7 +1457,18 @@
       "name_en": "Al-Hashimiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الهاشمية",
+        "name_en": "Al-Hashimiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24033",
@@ -780,7 +1479,18 @@
       "name_en": "Al-Madhatiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "المدحتية (حمزة الغربي)",
+        "name_en": "Al-Madhatiya (Hamza Al-Gharbi)",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24034",
@@ -791,7 +1501,18 @@
       "name_en": "Al-Shomaly",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الشوملي",
+        "name_en": "Al-Shomaly",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2405",
@@ -802,7 +1523,18 @@
       "name_en": "Al-Mussayab",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "المسيب",
+        "name_en": "Al-Mussayab",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24052",
@@ -813,7 +1545,18 @@
       "name_en": "Saddat Al-Hindia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "سدة الهندية",
+        "name_en": "Saddat Al-Hindia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24053",
@@ -824,7 +1567,18 @@
       "name_en": "Jurf Al-Sakhar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "جرف النصر",
+        "name_en": "Jurf Al-Nser",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24054",
@@ -844,7 +1598,18 @@
         "seed_code": "LI-IQ-BABYLON-ISKANDARIYA",
         "source_url": "https://mop.gov.iq/archives/31571"
       },
-      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
+      "note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الإسكندرية",
+        "name_en": "Al-Iskandaria",
+        "review_note": "Subsequent promotion to district documented; conflicting announced official code, internal seed 000007."
+      }
     },
     {
       "historical_key": "subdistrict:24055",
@@ -855,7 +1620,18 @@
       "name_en": "Sawra'a",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "سوراء",
+        "name_en": "Sawra'a",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2406",
@@ -866,7 +1642,18 @@
       "name_en": "Kutha",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "كوثى",
+        "name_en": "Kutha",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24062",
@@ -877,7 +1664,18 @@
       "name_en": "Al-Baqir",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الباقر",
+        "name_en": "Al-Baqir",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2407",
@@ -888,7 +1686,18 @@
       "name_en": "Al-Qasim",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "القاسم",
+        "name_en": "Al-Qasim",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24073",
@@ -899,7 +1708,18 @@
       "name_en": "Al-Taleea",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الطليعة",
+        "name_en": "Al-Taleea",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:24072",
@@ -910,7 +1730,18 @@
       "name_en": "Al-Ibrahimiah",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الإبراهيمية",
+        "name_en": "Al-Ibrahimiah",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2408",
@@ -921,7 +1752,18 @@
       "name_en": "Al-Kifl (Al-Nukhayla)",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Historical Kifl/Nukhayla alias must not map automatically to either separately seeded district."
+      "note": "Historical Kifl/Nukhayla alias must not map automatically to either separately seeded district.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          14,
+          15
+        ],
+        "name_ar": "الكفل",
+        "name_en": "Al-Kifil",
+        "review_note": "2024 table explicitly names Kifl; later Nukhayla announcement requires review before merging IDs."
+      }
     },
     {
       "historical_key": "district:2601",
@@ -932,7 +1774,18 @@
       "name_en": "Al-Kut",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الكوت",
+        "name_en": "Al-Kut",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26012",
@@ -943,7 +1796,18 @@
       "name_en": "Wasit",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "واسط",
+        "name_en": "Wasit",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26014",
@@ -954,7 +1818,18 @@
       "name_en": "Shaekh Saad",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "شيخ سعد",
+        "name_en": "Shaekh Saad",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26013",
@@ -965,7 +1840,18 @@
       "name_en": "Wasit Al-Qadima",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "واسط القديمة",
+        "name_en": "Wasit Al-Qadima",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2602",
@@ -976,7 +1862,18 @@
       "name_en": "Al-Noamaniya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "النعمانية",
+        "name_en": "Al-Noamaniya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2603",
@@ -987,7 +1884,18 @@
       "name_en": "Al-Hai",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الحي",
+        "name_en": "Al-Hai",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26033",
@@ -998,7 +1906,18 @@
       "name_en": "Al-Bashaer",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "البشائر",
+        "name_en": "Al-Bashaer",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2604",
@@ -1009,7 +1928,18 @@
       "name_en": "Badra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "بدرة",
+        "name_en": "Badra",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26043",
@@ -1020,7 +1950,18 @@
       "name_en": "Jassan",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "جصان",
+        "name_en": "Jassan",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26044",
@@ -1031,7 +1972,18 @@
       "name_en": "Zerbattiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "زرباطية",
+        "name_en": "Al-Thahab Zerbattiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2605",
@@ -1042,7 +1994,18 @@
       "name_en": "Al-Suwaira",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الصويرة",
+        "name_en": "Al-Suwaira",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26054",
@@ -1053,7 +2016,18 @@
       "name_en": "Al-Shehamiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الشحيمية",
+        "name_en": "Al-Shehamiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2606",
@@ -1064,7 +2038,18 @@
       "name_en": "Al-Aziziya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "العزيزية",
+        "name_en": "Al-Aziziya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26062",
@@ -1075,7 +2060,18 @@
       "name_en": "Taj Al-Deen",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "تاج الدين (الحفرية)",
+        "name_en": "Taj Al-Deen",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26063",
@@ -1086,7 +2082,18 @@
       "name_en": "Al-Duboni",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الدبوني",
+        "name_en": "Al-Duboni",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:26064",
@@ -1097,7 +2104,18 @@
       "name_en": "Saied Al-Shouhda",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "سيد الشهداء",
+        "name_en": "Saied Al-Shouhda",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2607",
@@ -1108,7 +2126,18 @@
       "name_en": "Al-Ahrar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الأحرار",
+        "name_en": "Al-Ahrar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2608",
@@ -1119,7 +2148,18 @@
       "name_en": "Al-Zubaidiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الزبيدية",
+        "name_en": "Al-Zubaidiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2609",
@@ -1130,7 +2170,18 @@
       "name_en": "Al-Mowafaqiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15,
+          16
+        ],
+        "name_ar": "الموفقية",
+        "name_en": "Al-Mowafaqiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3301",
@@ -1145,7 +2196,18 @@
         "governorate": "LI-IQ-DHI_QAR",
         "kind": "district"
       },
-      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الناصرية",
+        "name_en": "Al-Nasiriya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33016",
@@ -1156,7 +2218,18 @@
       "name_en": "Ur",
       "status": "blocked_semantic_review",
       "target": null,
-      "note": "Historical Ur 33016 is distinct from announced New Ur 33019; current status unverified."
+      "note": "Historical Ur 33016 is distinct from announced New Ur 33019; current status unverified.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "أور",
+        "name_en": "Ur",
+        "review_note": "Historical Ur is listed; later New Ur 33019 is separate; verify current historical Ur status."
+      }
     },
     {
       "historical_key": "district:3302",
@@ -1167,7 +2240,18 @@
       "name_en": "Al-Rifaai",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الرفاعي",
+        "name_en": "Al-Rifaai",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3303",
@@ -1178,7 +2262,18 @@
       "name_en": "Suq Al-Shoyokh",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "سوق الشيوخ",
+        "name_en": "Suq Al-Shoyokh",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33032",
@@ -1189,7 +2284,18 @@
       "name_en": "Akaika",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "عكيكة",
+        "name_en": "Akaika",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33034",
@@ -1200,7 +2306,18 @@
       "name_en": "Al-Fadhliya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الفضلية",
+        "name_en": "Al-Fadhliya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3304",
@@ -1211,7 +2328,18 @@
       "name_en": "Al-Chibayish",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الجبايش",
+        "name_en": "Al-Chibayish",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33042",
@@ -1222,7 +2350,18 @@
       "name_en": "Al-Hammar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الحمار (المنار)",
+        "name_en": "Al-Hammar (Al-Manar)",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3305",
@@ -1233,7 +2372,18 @@
       "name_en": "Al-Shatra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الشطرة",
+        "name_en": "Al-Shatra",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33052",
@@ -1244,7 +2394,18 @@
       "name_en": "Amachi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "أمارجي (بني زيد)",
+        "name_en": "Amachi (Babny Zayid)",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3306",
@@ -1255,7 +2416,18 @@
       "name_en": "Said Dekhil",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "سيد دخيل",
+        "name_en": "Said Dekhil",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3307",
@@ -1266,7 +2438,18 @@
       "name_en": "Al-Dawaya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الدواية",
+        "name_en": "Al-Dawaya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3308",
@@ -1277,7 +2460,18 @@
       "name_en": "Al-Islah",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الإصلاح",
+        "name_en": "Al-Islah",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3309",
@@ -1292,7 +2486,18 @@
         "governorate": "LI-IQ-DHI_QAR",
         "kind": "district"
       },
-      "note": "Explicit Ministry announcement names this parent; historical code not asserted current."
+      "note": "Explicit Ministry announcement names this parent; historical code not asserted current.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "قلعة سكر",
+        "name_en": "Qalat Siker",
+        "review_note": "English centre and district column indicate district; Arabic row says subdistrict. Later Ministry Salihiya decision identifies Qalat Sikar as district."
+      }
     },
     {
       "historical_key": "district:3310",
@@ -1303,7 +2508,18 @@
       "name_en": "Al-Fuhood",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الفهود",
+        "name_en": "Al-Fuhood",
+        "review_note": "English row says sub district, Arabic row says district centre; classification discrepancy recorded."
+      }
     },
     {
       "historical_key": "district:3311",
@@ -1314,7 +2530,18 @@
       "name_en": "Al-Gharraf",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الغراف",
+        "name_en": "Al-Gharraf",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33112",
@@ -1325,7 +2552,18 @@
       "name_en": "Al-Bosaad",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "البو سعد",
+        "name_en": "Al-Bosaad",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3312",
@@ -1336,7 +2574,18 @@
       "name_en": "Al-Nasr",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "النصر",
+        "name_en": "Al-Nasr",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3313",
@@ -1347,7 +2596,18 @@
       "name_en": "Al-Fajer",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الفجر",
+        "name_en": "Al-Fajer",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33132",
@@ -1358,7 +2618,18 @@
       "name_en": "Maysaloon",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "ميسلون",
+        "name_en": "Maysaloon",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3314",
@@ -1369,7 +2640,18 @@
       "name_en": "Al-Battha'a",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "البطحاء",
+        "name_en": "Al-Battha'a",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3315",
@@ -1380,7 +2662,18 @@
       "name_en": "Garmat Beni Said",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "كرمة بني سعيد",
+        "name_en": "Garmat Beni Said",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:33152",
@@ -1391,7 +2684,18 @@
       "name_en": "Al-Ttar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19,
+          20
+        ],
+        "name_ar": "الطار",
+        "name_en": "Al-Ttar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3501",
@@ -3980,7 +5284,17 @@
       "name_en": "Kerbela",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "كربلاء",
+        "name_en": "Kerbela",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2502",
@@ -3991,7 +5305,17 @@
       "name_en": "Ain Al-Tamur",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "عين التمر",
+        "name_en": "Ain Al-Tamur",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2503",
@@ -4002,7 +5326,17 @@
       "name_en": "Al-Hindiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "الهندية",
+        "name_en": "Al-Hindiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:25033",
@@ -4022,7 +5356,17 @@
         "seed_code": "LI-IQ-KARBALA-KHAIRAT",
         "source_url": "https://mop.gov.iq/archives/37453"
       },
-      "note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate."
+      "note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate.",
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "الخيرات",
+        "name_en": "Al-Khairat",
+        "review_note": "Subsequent Ministry promotion 2026-05-13 to district; current seed 000008, do not import historical child as active."
+      }
     },
     {
       "historical_key": "district:2504",
@@ -4033,7 +5377,17 @@
       "name_en": "Al-Hassainya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "الحسينية",
+        "name_en": "Al-Hassainya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2505",
@@ -4044,7 +5398,17 @@
       "name_en": "Al-Hur",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "الحر",
+        "name_en": "Al-Hur",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2506",
@@ -4055,7 +5419,17 @@
       "name_en": "Al-Jadwal Al-Ghrabi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          15
+        ],
+        "name_ar": "الجدول الغربي",
+        "name_en": "Al-Jadwal Al-Ghrabi",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2701",
@@ -4066,7 +5440,18 @@
       "name_en": "Tikrit",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "تكريت",
+        "name_en": "Tikrit",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2702",
@@ -4077,7 +5462,18 @@
       "name_en": "Tooz Khurmato",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "طوز خورماتو",
+        "name_en": "Tooz Khurmato",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27023",
@@ -4088,7 +5484,18 @@
       "name_en": "Sulaiman Baig",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "سليمان بيك",
+        "name_en": "Sulaiman Baig",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2703",
@@ -4099,7 +5506,18 @@
       "name_en": "Samarra",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "سامراء",
+        "name_en": "Samarra",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27032",
@@ -4110,7 +5528,18 @@
       "name_en": "Al-Muotasim",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "المعتصم",
+        "name_en": "Al-Muotasim",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27033",
@@ -4121,7 +5550,18 @@
       "name_en": "Dijla",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "دجلة",
+        "name_en": "Dijla",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27034",
@@ -4132,7 +5572,18 @@
       "name_en": "Al-thirthar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الثرثار (الحويش)",
+        "name_en": "Al-thirthar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2704",
@@ -4143,7 +5594,18 @@
       "name_en": "Balad",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "بلد",
+        "name_en": "Balad",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27043",
@@ -4154,7 +5616,18 @@
       "name_en": "Al-Eshaki",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الإسحاقي",
+        "name_en": "Al-Eshaki",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27044",
@@ -4165,7 +5638,18 @@
       "name_en": "Yathrib",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "يثرب",
+        "name_en": "Yathrib",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27045",
@@ -4176,7 +5660,18 @@
       "name_en": "Al-Hatmiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الحاتمية",
+        "name_en": "Al-Hatmiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2705",
@@ -4187,7 +5682,18 @@
       "name_en": "Beygee",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "بيجي",
+        "name_en": "Beygee",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27052",
@@ -4198,7 +5704,18 @@
       "name_en": "Al-Synia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الصينية",
+        "name_en": "Al-Synia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27053",
@@ -4209,7 +5726,18 @@
       "name_en": "Al-hajaj",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الحجاج",
+        "name_en": "Al-hajaj",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27054",
@@ -4220,7 +5748,18 @@
       "name_en": "Al-Zwoya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الزوية",
+        "name_en": "Al-Zwoya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27055",
@@ -4231,7 +5770,18 @@
       "name_en": "Makhool",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "مكحول",
+        "name_en": "Makhool",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2706",
@@ -4242,7 +5792,18 @@
       "name_en": "Al-Daur",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الدور",
+        "name_en": "Al-Daur",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2707",
@@ -4253,7 +5814,18 @@
       "name_en": "Al-Shirqat",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الشرقاط",
+        "name_en": "Al-Shirqat",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27072",
@@ -4264,7 +5836,18 @@
       "name_en": "Ashoor",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "آشور",
+        "name_en": "Ashoor",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27073",
@@ -4275,7 +5858,18 @@
       "name_en": "Talol Al-Albag",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "تلول الباج",
+        "name_en": "Talol Al-Albag",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27074",
@@ -4286,7 +5880,18 @@
       "name_en": "Alsahal Al-akdar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "السهل الأخضر",
+        "name_en": "Alsahal Al-akdar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2708",
@@ -4297,7 +5902,18 @@
       "name_en": "Al-Dijail",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الدجيل",
+        "name_en": "Al-Dijail",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27082",
@@ -4308,7 +5924,18 @@
       "name_en": "Al-Ibrahimia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الإبراهيمية",
+        "name_en": "Al-Ibrahimia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27083",
@@ -4319,7 +5946,18 @@
       "name_en": "Al-Anssar",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الأنصار",
+        "name_en": "Al-Anssar",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27084",
@@ -4330,7 +5968,18 @@
       "name_en": "Al-Jameel",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الشيخ الجميل",
+        "name_en": "Al-Jameel",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2709",
@@ -4341,7 +5990,18 @@
       "name_en": "Ameraly",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "آمرلي",
+        "name_en": "Ameraly",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2710",
@@ -4352,7 +6012,18 @@
       "name_en": "Al-alam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "العلم",
+        "name_en": "Al-alam",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2711",
@@ -4363,7 +6034,18 @@
       "name_en": "Al-Dholoia",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "الضلوعية",
+        "name_en": "Al-Dholoia",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:27112",
@@ -4374,7 +6056,18 @@
       "name_en": "Al-Nahrain",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          16,
+          17
+        ],
+        "name_ar": "النهرين",
+        "name_en": "Al-Nahrain",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:2801",
@@ -4693,7 +6386,17 @@
       "name_en": "Al-Samawa",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "السماوة",
+        "name_en": "Al-Samawa",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3202",
@@ -4704,7 +6407,17 @@
       "name_en": "Al-Rumaitha",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الرميثة",
+        "name_en": "Al-Rumaitha",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3203",
@@ -4715,7 +6428,17 @@
       "name_en": "Al-Salman",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "السلمان",
+        "name_en": "Al-Salman",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:32032",
@@ -4726,7 +6449,17 @@
       "name_en": "Al-Bussaiya",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "البصية",
+        "name_en": "Al-Bussaiya",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3204",
@@ -4737,7 +6470,17 @@
       "name_en": "Al-Khidhir",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الخضر",
+        "name_en": "Al-Khidhir",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:32042",
@@ -4748,7 +6491,17 @@
       "name_en": "Al-Daraji",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الدراجي",
+        "name_en": "Al-Daraji",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3205",
@@ -4759,7 +6512,17 @@
       "name_en": "Al-Warka",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الوركاء",
+        "name_en": "Al-Warka",
+        "review_note": "English row says sub district but Arabic centre and district column identify district; bilingual classification discrepancy recorded."
+      }
     },
     {
       "historical_key": "subdistrict:32052",
@@ -4770,7 +6533,17 @@
       "name_en": "Al-karama",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الكرامة",
+        "name_en": "Al-karama",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3206",
@@ -4781,7 +6554,17 @@
       "name_en": "Al-Hilal",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "الهلال",
+        "name_en": "Al-Hilal",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3207",
@@ -4792,7 +6575,17 @@
       "name_en": "Al-Sowair",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "السوير",
+        "name_en": "Al-Sowair",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3208",
@@ -4803,7 +6596,17 @@
       "name_en": "Al-Majd",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "المجد",
+        "name_en": "Al-Majd",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3209",
@@ -4814,7 +6617,17 @@
       "name_en": "Al-Najmi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          19
+        ],
+        "name_ar": "النجمي",
+        "name_en": "Al-Najmi",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3401",
@@ -4825,7 +6638,18 @@
       "name_en": "Al-Amara",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "العمارة",
+        "name_en": "Al-Amara",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34014",
@@ -4836,7 +6660,18 @@
       "name_en": "Al-Batra'a (Al-Btwea)",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "البتراء (البتيرة)",
+        "name_en": "Al-Batra'a (Al-Btwea)",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3402",
@@ -4847,7 +6682,18 @@
       "name_en": "Ali Al-Gharbi",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "علي الغربي",
+        "name_en": "Ali Al-Gharbi",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34023",
@@ -4858,7 +6704,18 @@
       "name_en": "Ali Al-Sharki",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "علي الشرقي",
+        "name_en": "Ali Al-Sharki",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3403",
@@ -4869,7 +6726,18 @@
       "name_en": "Al-Maimouna",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "الميمونة",
+        "name_en": "Al-Maimouna",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34032",
@@ -4880,7 +6748,18 @@
       "name_en": "Al-Salam",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "السلام",
+        "name_en": "Al-Salam",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34033",
@@ -4891,7 +6770,18 @@
       "name_en": "Said Ahmed Al-Rifaai",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "السيد أحمد الرفاعي",
+        "name_en": "Said Ahmed Al-Rifaai",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3404",
@@ -4902,7 +6792,18 @@
       "name_en": "Qalat Saleh",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "قلعة صالح",
+        "name_en": "Qalat Saleh",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34042",
@@ -4913,7 +6814,18 @@
       "name_en": "Al-Ezair",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "العزير",
+        "name_en": "Al-Ezair",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3405",
@@ -4924,7 +6836,18 @@
       "name_en": "Al-Mejar Al-Kabir",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "المجر الكبير",
+        "name_en": "Al-Mejar Al-Kabir",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34052",
@@ -4935,7 +6858,18 @@
       "name_en": "Al-Adel",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "العدل",
+        "name_en": "Al-Adel",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34053",
@@ -4946,7 +6880,18 @@
       "name_en": "Al-Khayr",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "الخير",
+        "name_en": "Al-Khayr",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3406",
@@ -4957,7 +6902,18 @@
       "name_en": "Al-Kahla",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "الكحلاء",
+        "name_en": "Al-Kahla",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34062",
@@ -4968,7 +6924,18 @@
       "name_en": "Al-Msharah",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "المشرح",
+        "name_en": "Al-Msharah",
+        "review_note": null
+      }
     },
     {
       "historical_key": "subdistrict:34063",
@@ -4979,7 +6946,18 @@
       "name_en": "Beni Hasheem",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "بني هاشم",
+        "name_en": "Beni Hasheem",
+        "review_note": null
+      }
     },
     {
       "historical_key": "district:3407",
@@ -4990,7 +6968,18 @@
       "name_en": "Kumait",
       "status": "historical_only_current_unverified",
       "target": null,
-      "note": null
+      "note": null,
+      "statistical_2024_evidence": {
+        "status": "hierarchy_visually_corroborated_not_current_legal_verification",
+        "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+        "pdf_page_indexes": [
+          20,
+          21
+        ],
+        "name_ar": "كميت",
+        "name_en": "Kumait",
+        "review_note": null
+      }
     }
   ],
   "changes": [
