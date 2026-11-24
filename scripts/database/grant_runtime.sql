@@ -17,3 +17,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON recovery_requests TO li_app;
 ALTER ROLE li_app SET statement_timeout = '5s';
 ALTER ROLE li_app SET lock_timeout = '2s';
 ALTER ROLE li_app SET idle_in_transaction_session_timeout = '30s';
+
+-- Shared non-clinical geography reference catalog; owner-managed only.
+GRANT SELECT ON countries, governorates, districts, subdistricts TO li_app;

@@ -144,3 +144,9 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 25. Unified platform foundation direction (2026-11-24, review pending)
 - [ADR 0004](docs/decisions/0004-unified-platform-foundation.md) records owner-directed unified web, unadvertised privileged login, patient-only mobile, independent systems, shared subscriptions, delegated accounts, central audit and Iraqi geographic indexing requirements. Supersedes older client-surface direction for future implementation only.
 - No runtime, schema, deployment or CI changes. Existing clients and security boundaries remain intact. Tests NOT RUN; independent review pending. Next increment: geographic reference data and measured indexing with additive migrations and RLS regression tests.
+
+
+## Geographic schema increment (BR-018–024)
+- Additive PostgreSQL migration `backend/database/migrations/2026_11_24_000001_create_geographical_foundation.php`: four reference tables, nullable system location, composite hierarchy FKs/checks and candidate indexes. Existing FORCE RLS unchanged.
+- `scripts/database/grant_runtime.sql`: reference SELECT only. `backend/tests/Feature/GeographyTest.php`: synthetic integrity, isolation, privilege and index existence checks.
+- Official Iraqi catalog, provenance verification, representative EXPLAIN ANALYZE performance evidence, migration lock rehearsal and designated review remain pending. No patient geography, directory endpoint or production deployment. CI NOT RUN at authoring; forward-only recovery requires reviewed backup/restore. Apply grants after migration.
