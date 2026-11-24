@@ -58,6 +58,8 @@ jobs:
         env:
           DB_USERNAME: postgres
         run: php artisan migrate --force
+      - name: Synthetic geographic index evidence
+        run: psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -f ../scripts/database/geography_benchmark.sql | tee geography-benchmark.txt
       - name: Create restricted runtime role
         run: |
           psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -c "CREATE ROLE li_app LOGIN PASSWORD 'synthetic-ci-only' NOSUPERUSER NOBYPASSRLS;"
@@ -87,7 +89,9 @@ jobs:
         if: always()
         with:
           name: foundation-test-results
-          path: backend/foundation-results.xml
+          path: |
+            backend/foundation-results.xml
+            backend/geography-benchmark.txt
           retention-days: 14
   physical-recovery:
     runs-on: ubuntu-24.04
