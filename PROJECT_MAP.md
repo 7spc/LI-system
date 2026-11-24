@@ -150,3 +150,9 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - Additive PostgreSQL migration `backend/database/migrations/2026_11_24_000001_create_geographical_foundation.php`: four reference tables, nullable system location, composite hierarchy FKs/checks and candidate indexes. Existing FORCE RLS unchanged.
 - `scripts/database/grant_runtime.sql`: reference SELECT only. `backend/tests/Feature/GeographyTest.php`: synthetic integrity, isolation, privilege and index existence checks.
 - Official Iraqi catalog, provenance verification, representative EXPLAIN ANALYZE performance evidence, migration lock rehearsal and designated review remain pending. No patient geography, directory endpoint or production deployment. CI NOT RUN at authoring; forward-only recovery requires reviewed backup/restore. Apply grants after migration.
+
+
+## Iraq geography catalog v1 (BR-018–024, partial)
+- `backend/database/migrations/2026_11_24_000002_seed_iraq_governorates.php` seeds 19 governorates including Halabja with internal stable codes and source references; tests in `backend/tests/Feature/GeographyTest.php`.
+- `scripts/database/geography_benchmark.sql` compares unindexed/indexed synthetic 100k-row query plans; application-foundation CI archives evidence. Results NOT RUN at authoring; no production performance claim.
+- See `docs/architecture/IRAQ_GEOGRAPHY_CATALOG.md` for official legal sources, pending district/subdistrict provenance and rollout limits. Existing tenant RLS and data unchanged. Independent migration and CI review required.
