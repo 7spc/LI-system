@@ -32,6 +32,22 @@ final class GeographyTest extends TestCase
         $this->assertStringContainsString('Law 7/2025', $halabja->source_ref);
     }
 
+    public function test_halabja_documented_hierarchy(): void
+    {
+        $governorate = DB::table('governorates')->where('country_id', 'IQ')->where('code', 'LI-IQ-HALABJA')->value('id');
+        $this->assertNotNull($governorate);
+        $district = DB::table('districts')->where('governorate_id', $governorate)->where('code', 'LI-IQ-HALABJA-CENTRAL')->first();
+        $this->assertNotNull($district);
+        $this->assertSame('حلبجة', $district->name_ar);
+        $this->assertStringContainsString('https://mop.gov.iq/archives/12510', $district->source_ref);
+        $this->assertSame(
+            ['LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-KHURMAL', 'LI-IQ-HALABJA-SIRWAN'],
+            DB::table('subdistricts')->where('district_id', $district->id)->whereIn('code', [
+                'LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-KHURMAL', 'LI-IQ-HALABJA-SIRWAN',
+            ])->orderBy('code')->pluck('code')->all()
+        );
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
