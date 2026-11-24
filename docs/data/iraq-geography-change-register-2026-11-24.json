@@ -117,7 +117,10 @@
       "parent_name_ar": "الزبير",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/18487",
-      "review_note": "Parent Al-Zubair corroborated by Ministry 2024 annual report search excerpt; verify full report before import."
+      "review_note": "Creation and code confirmed by Ministry announcement; parent Al-Zubair explicitly corroborated by 2024 annual achievements report, regional and local development item 26 (parsed text; page screenshot unavailable). Migration 000007 prepared, not deployed.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "al-rabee",
@@ -141,7 +144,10 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Re-established boundary maps; historical labels/codes must be checked visually, no automatic mapping."
+      "review_note": "Re-established boundary maps; historical labels/codes must be checked visually, no automatic mapping. Ministry 2024 annual achievements report item 26 lists five units under Kirkuk district; current individual codes and historical aliases still require review.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "kirkuk-shwan",
@@ -153,7 +159,10 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Re-established boundary maps."
+      "review_note": "Re-established boundary maps. Ministry 2024 annual achievements report item 26 lists five units under Kirkuk district; current individual codes and historical aliases still require review.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "kirkuk-multaqa",
@@ -165,7 +174,10 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Historical transcription associates Yaychi and Al-Multaqa; Ministry lists both separately."
+      "review_note": "Historical transcription associates Yaychi and Al-Multaqa; Ministry lists both separately. Ministry 2024 annual achievements report item 26 lists five units under Kirkuk district; current individual codes and historical aliases still require review.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "kirkuk-yaychi",
@@ -177,7 +189,10 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Historical transcription requires independent disambiguation."
+      "review_note": "Historical transcription requires independent disambiguation. Ministry 2024 annual achievements report item 26 lists five units under Kirkuk district; current individual codes and historical aliases still require review.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "kirkuk-altun",
@@ -189,7 +204,10 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Re-established boundary maps."
+      "review_note": "Re-established boundary maps. Ministry 2024 annual achievements report item 26 lists five units under Kirkuk district; current individual codes and historical aliases still require review.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
     },
     {
       "id": "izz-al-din",
@@ -203,7 +221,7 @@
         "35072"
       ],
       "source_url": "https://mop.gov.iq/archives/31571",
-      "review_note": "Announcement repeats code for Babylon promotion; Basra prefix consistent, verify directory."
+      "review_note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
     },
     {
       "id": "iskandariya",
@@ -217,7 +235,7 @@
         "24054"
       ],
       "source_url": "https://mop.gov.iq/archives/31571",
-      "review_note": "Published code conflicts with Basra and Babylon prefix. No inferred replacement."
+      "review_note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
     },
     {
       "id": "al-tayeb",
@@ -229,7 +247,7 @@
       "parent_name_ar": null,
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/31734",
-      "review_note": "Parent not explicitly stated in announcement. Do not infer by code alone."
+      "review_note": "2025 Ministry notice confirms creation and code, but does not state parent. Contemporary reporting quoting Amara district head corroborates association, not sufficient official parent proof."
     },
     {
       "id": "sensel",
