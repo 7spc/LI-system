@@ -1,0 +1,189 @@
+{
+  "status": "aggregate_reconciliation_only_no_runtime_import",
+  "source_url": "https://mail.cosit.gov.iq/documents/environment/stat/Full%20Report/تقرير%20الاحوال%20الطبيعية%20والخصائص%20الجغرافية%202024.pdf",
+  "source_table": "24, printed page 36, publication 2025",
+  "reference_date": "2024-02-01",
+  "source_retrieval": "Parsed PDF table; screenshot request failed. Independent visual check pending.",
+  "historical_input": {
+    "path": "docs/data/iraq-official-2023-coded-partial.json",
+    "blob_sha": "cd55373602ef14bdee93b16a2f5f32e47e236b8b"
+  },
+  "notes": [
+    "Published subdistrict-column totals are not directly comparable to independent child counts in the historical coded dataset. Comparing the column against historical coded units including centres is a diagnostic only, not proof of equivalent statistical definitions.",
+    "Halabja still grouped historically; no current legal coverage or inferred missing names.",
+    "Matching counts do not establish identity, classification or correct parent.",
+    "Differences guide source retrieval; do not generate new records to satisfy counts."
+  ],
+  "totals": {
+    "reported_2024_districts": 173,
+    "reported_2024_subdistrict_column": 432,
+    "historical_district_groups": 171,
+    "historical_coded_units_including_centres": 429,
+    "delta_district_groups": 2,
+    "delta_reported_subdistrict_column_vs_coded_units": 3
+  },
+  "governorates": [
+    {
+      "governorate": "LI-IQ-ANBAR",
+      "reported_2024_districts": 12,
+      "reported_2024_subdistrict_column": 23,
+      "historical_district_groups": 12,
+      "historical_coded_units_including_centres": 23,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-BAGHDAD",
+      "reported_2024_districts": 15,
+      "reported_2024_subdistrict_column": 38,
+      "historical_district_groups": 15,
+      "historical_coded_units_including_centres": 36,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 2
+    },
+    {
+      "governorate": "LI-IQ-BABYLON",
+      "reported_2024_districts": 7,
+      "reported_2024_subdistrict_column": 19,
+      "historical_district_groups": 7,
+      "historical_coded_units_including_centres": 19,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-WASIT",
+      "reported_2024_districts": 9,
+      "reported_2024_subdistrict_column": 19,
+      "historical_district_groups": 9,
+      "historical_coded_units_including_centres": 19,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-DHI_QAR",
+      "reported_2024_districts": 15,
+      "reported_2024_subdistrict_column": 23,
+      "historical_district_groups": 15,
+      "historical_coded_units_including_centres": 23,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-BASRA",
+      "reported_2024_districts": 11,
+      "reported_2024_subdistrict_column": 19,
+      "historical_district_groups": 10,
+      "historical_coded_units_including_centres": 18,
+      "delta_district_groups": 1,
+      "delta_reported_subdistrict_column_vs_coded_units": 1
+    },
+    {
+      "governorate": "LI-IQ-DUHOK",
+      "reported_2024_districts": 7,
+      "reported_2024_subdistrict_column": 26,
+      "historical_district_groups": 7,
+      "historical_coded_units_including_centres": 26,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-KIRKUK",
+      "reported_2024_districts": 4,
+      "reported_2024_subdistrict_column": 16,
+      "historical_district_groups": 4,
+      "historical_coded_units_including_centres": 16,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-NINEVEH",
+      "reported_2024_districts": 10,
+      "reported_2024_subdistrict_column": 31,
+      "historical_district_groups": 10,
+      "historical_coded_units_including_centres": 31,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-SULAYMANIYAH",
+      "reported_2024_districts": 16,
+      "reported_2024_subdistrict_column": 61,
+      "historical_district_groups": 16,
+      "historical_coded_units_including_centres": 61,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-ERBIL",
+      "reported_2024_districts": 9,
+      "reported_2024_subdistrict_column": 41,
+      "historical_district_groups": 9,
+      "historical_coded_units_including_centres": 41,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-DIYALA",
+      "reported_2024_districts": 8,
+      "reported_2024_subdistrict_column": 24,
+      "historical_district_groups": 7,
+      "historical_coded_units_including_centres": 24,
+      "delta_district_groups": 1,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-KARBALA",
+      "reported_2024_districts": 6,
+      "reported_2024_subdistrict_column": 7,
+      "historical_district_groups": 6,
+      "historical_coded_units_including_centres": 7,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-SALAH_AL_DIN",
+      "reported_2024_districts": 11,
+      "reported_2024_subdistrict_column": 29,
+      "historical_district_groups": 11,
+      "historical_coded_units_including_centres": 29,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-NAJAF",
+      "reported_2024_districts": 4,
+      "reported_2024_subdistrict_column": 12,
+      "historical_district_groups": 4,
+      "historical_coded_units_including_centres": 12,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-QADISIYAH",
+      "reported_2024_districts": 13,
+      "reported_2024_subdistrict_column": 16,
+      "historical_district_groups": 13,
+      "historical_coded_units_including_centres": 16,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-MUTHANNA",
+      "reported_2024_districts": 9,
+      "reported_2024_subdistrict_column": 12,
+      "historical_district_groups": 9,
+      "historical_coded_units_including_centres": 12,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    },
+    {
+      "governorate": "LI-IQ-MAYSAN",
+      "reported_2024_districts": 7,
+      "reported_2024_subdistrict_column": 16,
+      "historical_district_groups": 7,
+      "historical_coded_units_including_centres": 16,
+      "delta_district_groups": 0,
+      "delta_reported_subdistrict_column_vs_coded_units": 0
+    }
+  ]
+}
