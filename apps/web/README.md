@@ -23,3 +23,6 @@ Open http://127.0.0.1:8080/. This is a local preview, not a deployed service. Ru
 ## Next increment and rollback
 
 Design server-side authentication realm separation, negative authorization cases, public account registration and email verification with independent security review before exposing real login or platform routes. Preserve existing invitation/recovery behavior and migration compatibility. Then integrate the reviewed shell into the same Laravel-hosted origin. No new domain, hosting, service or production release is implied. Revert this additive static increment to roll back; legacy surfaces are untouched.
+
+## Increment B — staged server realm policy
+The backend now contains a disabled-by-default server-side realm mode (see `backend/docs/FOUNDATION.md`). It does not enable the public account controls. Separate privileged interface and reviewed recovery/cutover remain pending.
