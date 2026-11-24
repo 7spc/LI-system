@@ -195,6 +195,25 @@ final class GeographyTest extends TestCase
         $this->assertStringContainsString('https://mop.gov.iq/archives/18487', $row->source_ref);
     }
 
+    public function test_khairat_is_seeded_as_district_not_historical_subdistrict(): void
+    {
+        $rows = DB::table('districts as d')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->where('d.code', 'LI-IQ-KARBALA-KHAIRAT')
+            ->get(['d.id', 'd.name_ar', 'd.source_ref', 'g.code as governorate_code']);
+        $this->assertCount(1, $rows);
+        $row = $rows->first();
+        $this->assertSame('01KB0000000000000000000228', $row->id);
+        $this->assertSame('الخيرات', $row->name_ar);
+        $this->assertSame('LI-IQ-KARBALA', $row->governorate_code);
+        $this->assertStringContainsString('https://mop.gov.iq/archives/37453', $row->source_ref);
+        $this->assertStringEndsWith('25071', $row->source_ref);
+        $this->assertSame(0, DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.code', 'LI-IQ-KARBALA')->where('s.name_ar', 'الخيرات')->count());
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
