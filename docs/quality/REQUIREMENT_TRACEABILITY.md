@@ -47,3 +47,6 @@ Patient links, clinical workflows, production infrastructure, broad load/securit
 
 ## Unified web shell increment A
 BR-001/002, BR-025–028 partial presentation: `tests/client-foundation.test.mjs` covers three public services, no privileged links or credential collection, valid anchors, RTL and responsive/keyboard style declarations. Four equivalent static assertions executed against fetched source; CI/Node/browser not yet verified. Single-origin deployment, server realm separation, actual MFA/registration and platform access remain unimplemented in this increment.
+
+## Unified web stage 3 increment B
+BR-001/002 and BR-025–028 partial; SEC-T04/T12: seven added FoundationTest cases cover realm selection, denial of cross-realm credentials/routes, CSRF, MFA reset, legacy-session invalidation, platform grant/revocation and rollback. Feature flag default off; actual execution not yet verified. Realm-aware UI/recovery and independent security review pending; no launch claim.
