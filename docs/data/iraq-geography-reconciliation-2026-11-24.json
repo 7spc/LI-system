@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "3efc32db899e22b36525921698db1a53fbe21b67"
+      "blob_sha": "1282a6d4dd4aeda3bca35726d0098b9695149e76"
     }
   ],
   "definitions": {
@@ -5093,7 +5093,8 @@
       "historical_unit_codes": [],
       "seed_code": null,
       "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/24606"
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "parent_evidence_status": "ministry_map_approval_explicit_parent_final_directory_pending"
     },
     {
       "id": "kirkuk-qara",
@@ -5189,11 +5190,12 @@
       "governorate": "LI-IQ-MAYSAN",
       "announced_code": "34013",
       "change": "subdistrict_reestablished",
-      "parent_name_ar": null,
+      "parent_name_ar": "العمارة",
       "historical_unit_codes": [],
       "seed_code": null,
       "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/31734"
+      "source_url": "https://mop.gov.iq/archives/31734",
+      "parent_evidence_status": "candidate_parent_reported_by_local_media_direct_council_confirmation_pending"
     },
     {
       "id": "sensel",
