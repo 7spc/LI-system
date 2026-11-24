@@ -11,3 +11,24 @@ test('platform decision preserves PostgreSQL and React Native', () => {
  assert.match(doc,/PostgreSQL/);
  assert.match(doc,/React Native/);
 });
+
+test('unified shell exposes three public service categories', () => {
+ const html = readFileSync('apps/web/index.html', 'utf8');
+ const css = readFileSync('apps/web/styles.css', 'utf8');
+ assert.match(html, /<html lang="ar" dir="rtl">/); assert.match(html, /id="laboratory"/); assert.match(html, /id="pharmacy"/); assert.match(html, /id="doctor"/);
+});
+test('public shell does not expose privileged routes or collect credentials', () => {
+ const html = readFileSync('apps/web/index.html', 'utf8');
+ const css = readFileSync('apps/web/styles.css', 'utf8');
+ assert.doesNotMatch(html, /<form\b|<input\b|<script\b|\/platform\/|\/identity|super-admin|https?:\/\//i); assert.equal((html.match(/<button type="button" disabled>/g) || []).length, 2);
+});
+test('unified shell links to existing sections', () => {
+ const html = readFileSync('apps/web/index.html', 'utf8');
+ const css = readFileSync('apps/web/styles.css', 'utf8');
+ const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1])); for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(m[1]), m[1]);
+});
+test('unified shell includes responsive and keyboard accessibility styles', () => {
+ const html = readFileSync('apps/web/index.html', 'utf8');
+ const css = readFileSync('apps/web/styles.css', 'utf8');
+ assert.match(css, /:focus-visible/); assert.match(css, /prefers-reduced-motion/); assert.match(css, /@media \(max-width: 760px\)/); assert.match(html, /href="#main"/);
+});
