@@ -156,3 +156,5 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 - `backend/database/migrations/2026_11_24_000002_seed_iraq_governorates.php` seeds 19 governorates including Halabja with internal stable codes and source references; tests in `backend/tests/Feature/GeographyTest.php`.
 - `scripts/database/geography_benchmark.sql` compares unindexed/indexed synthetic 100k-row query plans; application-foundation CI archives evidence. Results NOT RUN at authoring; no production performance claim.
 - See `docs/architecture/IRAQ_GEOGRAPHY_CATALOG.md` for official legal sources, pending district/subdistrict provenance and rollout limits. Existing tenant RLS and data unchanged. Independent migration and CI review required.
+
+- Partial hierarchy increment: `backend/database/migrations/2026_11_24_000003_seed_halabja_hierarchy.php` adds one Halabja district and four subdistricts from the Ministry's 2023 approved hierarchy announcement; `GeographyTest.php` verifies parent mappings and provenance. Current national lower-level completeness and later boundary changes remain unverified. CI re-run pending on updated head; no production changes.
