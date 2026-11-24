@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "1282a6d4dd4aeda3bca35726d0098b9695149e76"
+      "blob_sha": "637a96a389dc61fc90b6d16b31dec057e47aab24"
     }
   ],
   "definitions": {
@@ -23,19 +23,19 @@
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 375,
+      "historical_only_current_unverified": 374,
       "blocked_semantic_review": 40,
       "existing_seed_parent_match": 6,
       "seed_prepared_official_code_collision": 2,
-      "changed_seed_prepared": 12
+      "changed_seed_prepared": 13
     },
     "change_status_counts": {
-      "seed_prepared": 21,
+      "seed_prepared": 22,
       "needs_parent_or_semantic_review": 7,
       "seed_prepared_official_code_collision": 2,
       "seed_prepared_parent_identity_review": 2
     },
-    "known_change_references_matched": 14
+    "known_change_references_matched": 15
   },
   "historical_rows": [
     {
@@ -4001,9 +4001,18 @@
       "unit_code": "25033",
       "name_ar": "الخيرات",
       "name_en": "Al-Khairat",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null
+      "status": "changed_seed_prepared",
+      "target": {
+        "change_id": "khairat",
+        "governorate": "LI-IQ-KARBALA",
+        "kind": "district",
+        "name_ar": "الخيرات",
+        "announced_code": "25071",
+        "parent_name_ar": null,
+        "seed_code": "LI-IQ-KARBALA-KHAIRAT",
+        "source_url": "https://mop.gov.iq/archives/37453"
+      },
+      "note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate."
     },
     {
       "historical_key": "district:2504",
@@ -5388,6 +5397,20 @@
       "seed_code": "LI-IQ-DHI_QAR-SALIHIYA",
       "status": "seed_prepared",
       "source_url": "https://mop.gov.iq/archives/33156"
+    },
+    {
+      "id": "khairat",
+      "name_ar": "الخيرات",
+      "governorate": "LI-IQ-KARBALA",
+      "announced_code": "25071",
+      "change": "district_promotion",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "25033"
+      ],
+      "seed_code": "LI-IQ-KARBALA-KHAIRAT",
+      "status": "seed_prepared",
+      "source_url": "https://mop.gov.iq/archives/37453"
     }
   ],
   "import_gate": {
