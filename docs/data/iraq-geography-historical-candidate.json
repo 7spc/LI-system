@@ -1,0 +1,2405 @@
+{
+  "status": "historical_candidate_only_not_for_runtime_import",
+  "source": "https://github.com/open-admin-data/iraq-administrative-divisions",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Open Admin Data, copyright (c) 2026 jakkrapongt",
+  "changes": "Selected source identifiers, parent identifiers and bilingual labels; no changes to source hierarchy. Old 18-governorate mapping intentionally preserved for reconciliation.",
+  "source_blob_shas": {
+    "district": "10a29cd8ef1269b9845d60fbc1ada1f6506c2572",
+    "subdistrict": "974e11dc88adfcd6a173341082517e6b24a010bb"
+  },
+  "governorate_mapping": {
+    "IQG01": "LI-IQ-ANBAR",
+    "IQG02": "LI-IQ-BASRA",
+    "IQG03": "LI-IQ-MUTHANNA",
+    "IQG04": "LI-IQ-NAJAF",
+    "IQG05": "LI-IQ-QADISIYAH",
+    "IQG06": "LI-IQ-SULAYMANIYAH",
+    "IQG07": "LI-IQ-BABYLON",
+    "IQG08": "LI-IQ-BAGHDAD",
+    "IQG09": "LI-IQ-DUHOK",
+    "IQG10": "LI-IQ-DIYALA",
+    "IQG11": "LI-IQ-ERBIL",
+    "IQG12": "LI-IQ-KARBALA",
+    "IQG13": "LI-IQ-KIRKUK",
+    "IQG14": "LI-IQ-MAYSAN",
+    "IQG15": "LI-IQ-NINEVEH",
+    "IQG16": "LI-IQ-SALAH_AL_DIN",
+    "IQG17": "LI-IQ-DHI_QAR",
+    "IQG18": "LI-IQ-WASIT"
+  },
+  "districts": [
+    {
+      "code": "IQG02Q01",
+      "parent": "IQG02",
+      "name_ar": "ابي الخصيب",
+      "name_en": "Abu Al-Khaseeb"
+    },
+    {
+      "code": "IQG05Q01",
+      "parent": "IQG05",
+      "name_ar": "عفك",
+      "name_en": "Afaq"
+    },
+    {
+      "code": "IQG12Q01",
+      "parent": "IQG12",
+      "name_ar": "عين التمر",
+      "name_en": "Ain Al-Tamur"
+    },
+    {
+      "code": "IQG08Q01",
+      "parent": "IQG08",
+      "name_ar": "الاعظمية",
+      "name_en": "Al-Adhamiya"
+    },
+    {
+      "code": "IQG09Q01",
+      "parent": "IQG09",
+      "name_ar": "العمادية",
+      "name_en": "Al-Amadiya"
+    },
+    {
+      "code": "IQG14Q01",
+      "parent": "IQG14",
+      "name_ar": "العمارة",
+      "name_en": "Al-Amara"
+    },
+    {
+      "code": "IQG15Q02",
+      "parent": "IQG15",
+      "name_ar": "البعاج",
+      "name_en": "Al-Baaj"
+    },
+    {
+      "code": "IQG02Q02",
+      "parent": "IQG02",
+      "name_ar": "البصرة",
+      "name_en": "Al-Basrah"
+    },
+    {
+      "code": "IQG17Q01",
+      "parent": "IQG17",
+      "name_ar": "الجبايش",
+      "name_en": "Al-Chibayish"
+    },
+    {
+      "code": "IQG16Q01",
+      "parent": "IQG16",
+      "name_ar": "الدور",
+      "name_en": "Al-Daur"
+    },
+    {
+      "code": "IQG05Q02",
+      "parent": "IQG05",
+      "name_ar": "الديوانية",
+      "name_en": "Al-Diwaniya"
+    },
+    {
+      "code": "IQG01Q01",
+      "parent": "IQG01",
+      "name_ar": "الفلوجة",
+      "name_en": "Al-Falluja"
+    },
+    {
+      "code": "IQG02Q03",
+      "parent": "IQG02",
+      "name_ar": "الفاو",
+      "name_en": "Al-Faw"
+    },
+    {
+      "code": "IQG18Q01",
+      "parent": "IQG18",
+      "name_ar": "الحي",
+      "name_en": "Al-Hai"
+    },
+    {
+      "code": "IQG15Q03",
+      "parent": "IQG15",
+      "name_ar": "الحمدانية",
+      "name_en": "Al-Hamdaniya"
+    },
+    {
+      "code": "IQG05Q03",
+      "parent": "IQG05",
+      "name_ar": "الحمزة",
+      "name_en": "Al-Hamza"
+    },
+    {
+      "code": "IQG07Q01",
+      "parent": "IQG07",
+      "name_ar": "الهاشمية",
+      "name_en": "Al-Hashimiya"
+    },
+    {
+      "code": "IQG15Q04",
+      "parent": "IQG15",
+      "name_ar": "الحضر",
+      "name_en": "Al-Hatra"
+    },
+    {
+      "code": "IQG13Q01",
+      "parent": "IQG13",
+      "name_ar": "الحويجة",
+      "name_en": "Al-Hawiga"
+    },
+    {
+      "code": "IQG07Q02",
+      "parent": "IQG07",
+      "name_ar": "الحلة",
+      "name_en": "Al-Hilla"
+    },
+    {
+      "code": "IQG12Q02",
+      "parent": "IQG12",
+      "name_ar": "الهندية",
+      "name_en": "Al-Hindiya"
+    },
+    {
+      "code": "IQG08Q02",
+      "parent": "IQG08",
+      "name_ar": "الكاظمية",
+      "name_en": "Al-Kadhmiyah"
+    },
+    {
+      "code": "IQG14Q03",
+      "parent": "IQG14",
+      "name_ar": "الكحلاء",
+      "name_en": "Al-Kahla"
+    },
+    {
+      "code": "IQG01Q02",
+      "parent": "IQG01",
+      "name_ar": "القائم",
+      "name_en": "Al-Kaim"
+    },
+    {
+      "code": "IQG08Q03",
+      "parent": "IQG08",
+      "name_ar": "الكرخ",
+      "name_en": "Al-Karkh"
+    },
+    {
+      "code": "IQG10Q01",
+      "parent": "IQG10",
+      "name_ar": "الخالص",
+      "name_en": "Al-Khalis"
+    },
+    {
+      "code": "IQG03Q01",
+      "parent": "IQG03",
+      "name_ar": "الخضر",
+      "name_en": "Al-Khidhir"
+    },
+    {
+      "code": "IQG04Q01",
+      "parent": "IQG04",
+      "name_ar": "الكوفة",
+      "name_en": "Al-Kufa"
+    },
+    {
+      "code": "IQG18Q02",
+      "parent": "IQG18",
+      "name_ar": "الكوت",
+      "name_en": "Al-Kut"
+    },
+    {
+      "code": "IQG08Q04",
+      "parent": "IQG08",
+      "name_ar": "المدائن",
+      "name_en": "Al-Mada'in"
+    },
+    {
+      "code": "IQG07Q03",
+      "parent": "IQG07",
+      "name_ar": "المحاويل",
+      "name_en": "Al-Mahaweel"
+    },
+    {
+      "code": "IQG08Q05",
+      "parent": "IQG08",
+      "name_ar": "المحمودية",
+      "name_en": "Al-Mahmoudiya"
+    },
+    {
+      "code": "IQG14Q04",
+      "parent": "IQG14",
+      "name_ar": "الميمونة",
+      "name_en": "Al-Maimouna"
+    },
+    {
+      "code": "IQG04Q02",
+      "parent": "IQG04",
+      "name_ar": "المناذرة",
+      "name_en": "Al-Manathera"
+    },
+    {
+      "code": "IQG14Q05",
+      "parent": "IQG14",
+      "name_ar": "المجر الكبير",
+      "name_en": "Al-Mejar Al-Kabir"
+    },
+    {
+      "code": "IQG02Q04",
+      "parent": "IQG02",
+      "name_ar": "المدينة",
+      "name_en": "Al-Midaina"
+    },
+    {
+      "code": "IQG15Q05",
+      "parent": "IQG15",
+      "name_ar": "الموصل",
+      "name_en": "Al-Mosul"
+    },
+    {
+      "code": "IQG10Q02",
+      "parent": "IQG10",
+      "name_ar": "المقدادية",
+      "name_en": "Al-Muqdadiya"
+    },
+    {
+      "code": "IQG07Q04",
+      "parent": "IQG07",
+      "name_ar": "المسيب",
+      "name_en": "Al-Mussyab"
+    },
+    {
+      "code": "IQG04Q03",
+      "parent": "IQG04",
+      "name_ar": "النجف",
+      "name_en": "Al-Najaf"
+    },
+    {
+      "code": "IQG18Q03",
+      "parent": "IQG18",
+      "name_ar": "النعمانية",
+      "name_en": "Al-Namaniya"
+    },
+    {
+      "code": "IQG17Q04",
+      "parent": "IQG17",
+      "name_ar": "الناصرية",
+      "name_en": "Al-Nasiriya"
+    },
+    {
+      "code": "IQG02Q05",
+      "parent": "IQG02",
+      "name_ar": "القرنة",
+      "name_en": "Al-Qurna"
+    },
+    {
+      "code": "IQG01Q03",
+      "parent": "IQG01",
+      "name_ar": "الرمادي",
+      "name_en": "Al-Ramadi"
+    },
+    {
+      "code": "IQG17Q02",
+      "parent": "IQG17",
+      "name_ar": "الرفاعي",
+      "name_en": "Al-Rifai"
+    },
+    {
+      "code": "IQG08Q06",
+      "parent": "IQG08",
+      "name_ar": "الرصافة",
+      "name_en": "Al-Risafa"
+    },
+    {
+      "code": "IQG03Q02",
+      "parent": "IQG03",
+      "name_ar": "الرميثة",
+      "name_en": "Al-Rumaitha"
+    },
+    {
+      "code": "IQG01Q04",
+      "parent": "IQG01",
+      "name_ar": "الرطبة",
+      "name_en": "Al-Rutba"
+    },
+    {
+      "code": "IQG03Q03",
+      "parent": "IQG03",
+      "name_ar": "السلمان",
+      "name_en": "Al-Salman"
+    },
+    {
+      "code": "IQG03Q04",
+      "parent": "IQG03",
+      "name_ar": "السماوة",
+      "name_en": "Al-Samawa"
+    },
+    {
+      "code": "IQG05Q04",
+      "parent": "IQG05",
+      "name_ar": "الشامية",
+      "name_en": "Al-Shamiya"
+    },
+    {
+      "code": "IQG17Q03",
+      "parent": "IQG17",
+      "name_ar": "الشطرة",
+      "name_en": "Al-Shatra"
+    },
+    {
+      "code": "IQG15Q06",
+      "parent": "IQG15",
+      "name_ar": "الشيخان",
+      "name_en": "Al-Shikhan"
+    },
+    {
+      "code": "IQG16Q02",
+      "parent": "IQG16",
+      "name_ar": "الشرقاط",
+      "name_en": "Al-Shirqat"
+    },
+    {
+      "code": "IQG06Q01",
+      "parent": "IQG06",
+      "name_ar": "السليمانية",
+      "name_en": "Al-Sulaymaniyah"
+    },
+    {
+      "code": "IQG18Q04",
+      "parent": "IQG18",
+      "name_ar": "الصويرة",
+      "name_en": "Al-Suwaira"
+    },
+    {
+      "code": "IQG08Q07",
+      "parent": "IQG08",
+      "name_ar": "الثورة",
+      "name_en": "Al-Thawra"
+    },
+    {
+      "code": "IQG11Q01",
+      "parent": "IQG11",
+      "name_ar": "الزيبار",
+      "name_en": "Al-Zibar"
+    },
+    {
+      "code": "IQG02Q06",
+      "parent": "IQG02",
+      "name_ar": "الزبير",
+      "name_en": "Al-Zubair"
+    },
+    {
+      "code": "IQG14Q02",
+      "parent": "IQG14",
+      "name_ar": "علي الغربي",
+      "name_en": "Ali Al-Gharbi"
+    },
+    {
+      "code": "IQG01Q05",
+      "parent": "IQG01",
+      "name_ar": "عنه",
+      "name_en": "Ana"
+    },
+    {
+      "code": "IQG15Q01",
+      "parent": "IQG15",
+      "name_ar": "عقرة",
+      "name_en": "Aqra"
+    },
+    {
+      "code": "IQG18Q05",
+      "parent": "IQG18",
+      "name_ar": "بدرة",
+      "name_en": "Badra"
+    },
+    {
+      "code": "IQG16Q04",
+      "parent": "IQG16",
+      "name_ar": "بلد",
+      "name_en": "Balad"
+    },
+    {
+      "code": "IQG10Q03",
+      "parent": "IQG10",
+      "name_ar": "مندلي",
+      "name_en": "Baladruz"
+    },
+    {
+      "code": "IQG10Q04",
+      "parent": "IQG10",
+      "name_ar": "بعقوبة",
+      "name_en": "Baquba"
+    },
+    {
+      "code": "IQG16Q03",
+      "parent": "IQG16",
+      "name_ar": "بيجي",
+      "name_en": "Beygee"
+    },
+    {
+      "code": "IQG06Q02",
+      "parent": "IQG06",
+      "name_ar": "جمجمال",
+      "name_en": "Chamchamal"
+    },
+    {
+      "code": "IQG13Q02",
+      "parent": "IQG13",
+      "name_ar": "داقوق",
+      "name_en": "Daquq"
+    },
+    {
+      "code": "IQG06Q03",
+      "parent": "IQG06",
+      "name_ar": "دربندخان",
+      "name_en": "Derbendikhan"
+    },
+    {
+      "code": "IQG13Q03",
+      "parent": "IQG13",
+      "name_ar": "دبس",
+      "name_en": "Dibis"
+    },
+    {
+      "code": "IQG06Q04",
+      "parent": "IQG06",
+      "name_ar": "دوكان",
+      "name_en": "Dokan"
+    },
+    {
+      "code": "IQG09Q02",
+      "parent": "IQG09",
+      "name_ar": "دهوك",
+      "name_en": "Duhok"
+    },
+    {
+      "code": "IQG11Q02",
+      "parent": "IQG11",
+      "name_ar": "اربيل",
+      "name_en": "Erbil"
+    },
+    {
+      "code": "IQG01Q06",
+      "parent": "IQG01",
+      "name_ar": "حديثة",
+      "name_en": "Haditha"
+    },
+    {
+      "code": "IQG06Q05",
+      "parent": "IQG06",
+      "name_ar": "حلبجة",
+      "name_en": "Halabcha"
+    },
+    {
+      "code": "IQG01Q07",
+      "parent": "IQG01",
+      "name_ar": "هيت",
+      "name_en": "Heet"
+    },
+    {
+      "code": "IQG06Q06",
+      "parent": "IQG06",
+      "name_ar": "كلار",
+      "name_en": "Kalar"
+    },
+    {
+      "code": "IQG12Q03",
+      "parent": "IQG12",
+      "name_ar": "كربلاء",
+      "name_en": "Kerbela"
+    },
+    {
+      "code": "IQG10Q05",
+      "parent": "IQG10",
+      "name_ar": "خانقين",
+      "name_en": "Khanaqin"
+    },
+    {
+      "code": "IQG10Q06",
+      "parent": "IQG10",
+      "name_ar": "كفري",
+      "name_en": "Kifri"
+    },
+    {
+      "code": "IQG13Q04",
+      "parent": "IQG13",
+      "name_ar": "كركوك",
+      "name_en": "Kirkuk"
+    },
+    {
+      "code": "IQG11Q03",
+      "parent": "IQG11",
+      "name_ar": "كويسنجق",
+      "name_en": "Koysinjaq"
+    },
+    {
+      "code": "IQG11Q04",
+      "parent": "IQG11",
+      "name_ar": "مخمور",
+      "name_en": "Makhmour"
+    },
+    {
+      "code": "IQG06Q07",
+      "parent": "IQG06",
+      "name_ar": "بنجوين",
+      "name_en": "Panjwin"
+    },
+    {
+      "code": "IQG06Q08",
+      "parent": "IQG06",
+      "name_ar": "بشدر",
+      "name_en": "Pshdar"
+    },
+    {
+      "code": "IQG14Q06",
+      "parent": "IQG14",
+      "name_ar": "قلعة صالح",
+      "name_en": "Qalat Saleh"
+    },
+    {
+      "code": "IQG06Q09",
+      "parent": "IQG06",
+      "name_ar": "رانية",
+      "name_en": "Rania"
+    },
+    {
+      "code": "IQG11Q05",
+      "parent": "IQG11",
+      "name_ar": "راوندوز",
+      "name_en": "Rawanduz"
+    },
+    {
+      "code": "IQG16Q05",
+      "parent": "IQG16",
+      "name_ar": "سامراء",
+      "name_en": "Samarra"
+    },
+    {
+      "code": "IQG11Q06",
+      "parent": "IQG11",
+      "name_ar": "شقلاوة",
+      "name_en": "Shaqlawa"
+    },
+    {
+      "code": "IQG06Q10",
+      "parent": "IQG06",
+      "name_ar": "شهربازار",
+      "name_en": "Sharbazher"
+    },
+    {
+      "code": "IQG02Q07",
+      "parent": "IQG02",
+      "name_ar": "شط العرب",
+      "name_en": "Shat Al-Arab"
+    },
+    {
+      "code": "IQG15Q07",
+      "parent": "IQG15",
+      "name_ar": "سنجار",
+      "name_en": "Sinjar"
+    },
+    {
+      "code": "IQG09Q03",
+      "parent": "IQG09",
+      "name_ar": "سميل",
+      "name_en": "Sumail"
+    },
+    {
+      "code": "IQG17Q05",
+      "parent": "IQG17",
+      "name_ar": "سوق الشيوخ",
+      "name_en": "Suq Al-Shoyokh"
+    },
+    {
+      "code": "IQG15Q08",
+      "parent": "IQG15",
+      "name_ar": "تلعفر",
+      "name_en": "Telafar"
+    },
+    {
+      "code": "IQG16Q06",
+      "parent": "IQG16",
+      "name_ar": "تكريت",
+      "name_en": "Tikrit"
+    },
+    {
+      "code": "IQG15Q09",
+      "parent": "IQG15",
+      "name_ar": "تلكيف",
+      "name_en": "Tilkaef"
+    },
+    {
+      "code": "IQG16Q07",
+      "parent": "IQG16",
+      "name_ar": "طوز خورماتو",
+      "name_en": "Tooz Khurmato"
+    },
+    {
+      "code": "IQG09Q04",
+      "parent": "IQG09",
+      "name_ar": "زاخو",
+      "name_en": "Zakho"
+    }
+  ],
+  "subdistricts": [
+    {
+      "code": "IQG07Q02N02",
+      "parent": "IQG07Q02",
+      "name_ar": "ابي غرق",
+      "name_en": "Abi Gharaq"
+    },
+    {
+      "code": "IQG16Q01N02",
+      "parent": "IQG16Q01",
+      "name_ar": "ابو دلف",
+      "name_en": "Abu Dalf"
+    },
+    {
+      "code": "IQG08Q02N02",
+      "parent": "IQG08Q02",
+      "name_ar": "ابي غريب",
+      "name_en": "Abu Ghraib"
+    },
+    {
+      "code": "IQG06Q02N01",
+      "parent": "IQG06Q02",
+      "name_ar": "ئاغجة لةر",
+      "name_en": "Agjalare"
+    },
+    {
+      "code": "IQG17Q05N04",
+      "parent": "IQG17Q05",
+      "name_ar": "عكيكة",
+      "name_en": "Akaika"
+    },
+    {
+      "code": "IQG13Q01N04",
+      "parent": "IQG13Q01",
+      "name_ar": "العباسية",
+      "name_en": "Al-Abbasi"
+    },
+    {
+      "code": "IQG14Q05N02",
+      "parent": "IQG14Q05",
+      "name_ar": "العدل",
+      "name_en": "Al-Adel"
+    },
+    {
+      "code": "IQG18Q03N01",
+      "parent": "IQG18Q03",
+      "name_ar": "الاحرار",
+      "name_en": "Al-Ahrar"
+    },
+    {
+      "code": "IQG16Q06N02",
+      "parent": "IQG16Q06",
+      "name_ar": "العلم",
+      "name_en": "Al-Alam"
+    },
+    {
+      "code": "IQG01Q01N01",
+      "parent": "IQG01Q01",
+      "name_ar": "العامرية",
+      "name_en": "Al-Amirya"
+    },
+    {
+      "code": "IQG10Q01N01",
+      "parent": "IQG10Q01",
+      "name_ar": "العظيم",
+      "name_en": "Al-Atheem"
+    },
+    {
+      "code": "IQG15Q08N02",
+      "parent": "IQG15Q08",
+      "name_ar": "العياضية",
+      "name_en": "Al-Ayadiya"
+    },
+    {
+      "code": "IQG14Q05N01",
+      "parent": "IQG14Q05",
+      "name_ar": "العزير",
+      "name_en": "Al-Aziz"
+    },
+    {
+      "code": "IQG18Q04N05",
+      "parent": "IQG18Q04",
+      "name_ar": "العزيزية",
+      "name_en": "Al-Aziziya"
+    },
+    {
+      "code": "IQG01Q07N01",
+      "parent": "IQG01Q07",
+      "name_ar": "البغدادي",
+      "name_en": "Al-Baghdady"
+    },
+    {
+      "code": "IQG02Q03N01",
+      "parent": "IQG02Q03",
+      "name_ar": "البحار",
+      "name_en": "Al-Bahhar"
+    },
+    {
+      "code": "IQG18Q01N01",
+      "parent": "IQG18Q01",
+      "name_ar": "البشائر",
+      "name_en": "Al-Bashaer"
+    },
+    {
+      "code": "IQG17Q04N01",
+      "parent": "IQG17Q04",
+      "name_ar": "البطحاء",
+      "name_en": "Al-Battha'a"
+    },
+    {
+      "code": "IQG05Q01N01",
+      "parent": "IQG05Q01",
+      "name_ar": "البدير",
+      "name_en": "Al-Bdair"
+    },
+    {
+      "code": "IQG05Q02N01",
+      "parent": "IQG05Q02",
+      "name_ar": "الدغارة",
+      "name_en": "Al-Daghara"
+    },
+    {
+      "code": "IQG02Q05N01",
+      "parent": "IQG02Q05",
+      "name_ar": "الدير",
+      "name_en": "Al-Dair"
+    },
+    {
+      "code": "IQG17Q03N03",
+      "parent": "IQG17Q03",
+      "name_ar": "الدواية",
+      "name_en": "Al-Dawaya"
+    },
+    {
+      "code": "IQG16Q04N04",
+      "parent": "IQG16Q04",
+      "name_ar": "الدجيل",
+      "name_en": "Al-Dujeel"
+    },
+    {
+      "code": "IQG16Q04N03",
+      "parent": "IQG16Q04",
+      "name_ar": "الضلوعية",
+      "name_en": "Al-Duloeyah"
+    },
+    {
+      "code": "IQG09Q02N01",
+      "parent": "IQG09Q02",
+      "name_ar": "الدوسكي",
+      "name_en": "Al-Duski"
+    },
+    {
+      "code": "IQG07Q03N02",
+      "parent": "IQG07Q03",
+      "name_ar": "الامام",
+      "name_en": "Al-Emam"
+    },
+    {
+      "code": "IQG16Q04N02",
+      "parent": "IQG16Q04",
+      "name_ar": "الاسحاقي",
+      "name_en": "Al-Esshaqi"
+    },
+    {
+      "code": "IQG17Q05N03",
+      "parent": "IQG17Q05",
+      "name_ar": "الفضلية",
+      "name_en": "Al-Fadhliya"
+    },
+    {
+      "code": "IQG08Q01N02",
+      "parent": "IQG08Q01",
+      "name_ar": "الفحامة",
+      "name_en": "Al-Fahama"
+    },
+    {
+      "code": "IQG17Q02N01",
+      "parent": "IQG17Q02",
+      "name_ar": "الفجر",
+      "name_en": "Al-Fajer"
+    },
+    {
+      "code": "IQG05Q01N02",
+      "parent": "IQG05Q01",
+      "name_ar": "الفوار",
+      "name_en": "Al-Fawwar"
+    },
+    {
+      "code": "IQG01Q07N02",
+      "parent": "IQG01Q07",
+      "name_ar": "الفرات",
+      "name_en": "Al-Forat"
+    },
+    {
+      "code": "IQG17Q01N01",
+      "parent": "IQG17Q01",
+      "name_ar": "الفهود",
+      "name_en": "Al-Fuhood"
+    },
+    {
+      "code": "IQG01Q01N02",
+      "parent": "IQG01Q01",
+      "name_ar": "الكرمة",
+      "name_en": "Al-Garma"
+    },
+    {
+      "code": "IQG17Q03N02",
+      "parent": "IQG17Q03",
+      "name_ar": "القراف",
+      "name_en": "Al-Gharraf"
+    },
+    {
+      "code": "IQG01Q03N01",
+      "parent": "IQG01Q03",
+      "name_ar": "الحبانية",
+      "name_en": "Al-Habbaniya"
+    },
+    {
+      "code": "IQG18Q04N04",
+      "parent": "IQG18Q04",
+      "name_ar": "الحفرية",
+      "name_en": "Al-Hafriya"
+    },
+    {
+      "code": "IQG17Q01N02",
+      "parent": "IQG17Q01",
+      "name_ar": "الحمار",
+      "name_en": "Al-Hammar"
+    },
+    {
+      "code": "IQG01Q06N01",
+      "parent": "IQG01Q06",
+      "name_ar": "الحقلانية",
+      "name_en": "Al-Haqlaniya"
+    },
+    {
+      "code": "IQG02Q02N01",
+      "parent": "IQG02Q02",
+      "name_ar": "الهارثة",
+      "name_en": "Al-Hartha"
+    },
+    {
+      "code": "IQG12Q03N02",
+      "parent": "IQG12Q03",
+      "name_ar": "الحسينية",
+      "name_en": "Al-Hassainya"
+    },
+    {
+      "code": "IQG04Q03N01",
+      "parent": "IQG04Q03",
+      "name_ar": "الحيدرية",
+      "name_en": "Al-Haydariya"
+    },
+    {
+      "code": "IQG04Q02N01",
+      "parent": "IQG04Q02",
+      "name_ar": "الحيرة",
+      "name_en": "Al-Heera"
+    },
+    {
+      "code": "IQG03Q02N01",
+      "parent": "IQG03Q02",
+      "name_ar": "الهلال",
+      "name_en": "Al-Hilal"
+    },
+    {
+      "code": "IQG02Q04N01",
+      "parent": "IQG02Q04",
+      "name_ar": "الهوير",
+      "name_en": "Al-Howweir"
+    },
+    {
+      "code": "IQG04Q01N01",
+      "parent": "IQG04Q01",
+      "name_ar": "الحرية",
+      "name_en": "Al-Huriya"
+    },
+    {
+      "code": "IQG07Q04N02",
+      "parent": "IQG07Q04",
+      "name_ar": "الاسكندرية",
+      "name_en": "Al-Iskandaria"
+    },
+    {
+      "code": "IQG17Q04N04",
+      "parent": "IQG17Q04",
+      "name_ar": "الاصلاح",
+      "name_en": "Al-Islah"
+    },
+    {
+      "code": "IQG12Q02N01",
+      "parent": "IQG12Q02",
+      "name_ar": "الجدول الغربي",
+      "name_en": "Al-Jadwal Al-Ghrabi"
+    },
+    {
+      "code": "IQG08Q04N02",
+      "parent": "IQG08Q04",
+      "name_ar": "الجسر",
+      "name_en": "Al-Jisr"
+    },
+    {
+      "code": "IQG01Q02N01",
+      "parent": "IQG01Q02",
+      "name_ar": "الكرابلة",
+      "name_en": "Al-Karabla"
+    },
+    {
+      "code": "IQG08Q06N01",
+      "parent": "IQG08Q06",
+      "name_ar": "الكرادة الشرقية",
+      "name_en": "Al-Karrada Al-Sharqia"
+    },
+    {
+      "code": "IQG07Q02N01",
+      "parent": "IQG07Q02",
+      "name_ar": "الكفل",
+      "name_en": "Al-Kifil"
+    },
+    {
+      "code": "IQG08Q05N03",
+      "parent": "IQG08Q05",
+      "name_ar": "اللطيفية",
+      "name_en": "Al-Latifya"
+    },
+    {
+      "code": "IQG07Q01N03",
+      "parent": "IQG07Q01",
+      "name_ar": "المدحتية",
+      "name_en": "Al-Madhatiya"
+    },
+    {
+      "code": "IQG03Q02N02",
+      "parent": "IQG03Q02",
+      "name_ar": "المجد",
+      "name_en": "Al-Majd"
+    },
+    {
+      "code": "IQG08Q03N01",
+      "parent": "IQG08Q03",
+      "name_ar": "المأمون",
+      "name_en": "Al-Mamoon"
+    },
+    {
+      "code": "IQG08Q03N03",
+      "parent": "IQG08Q03",
+      "name_ar": "المنصور",
+      "name_en": "Al-Mansour"
+    },
+    {
+      "code": "IQG10Q01N02",
+      "parent": "IQG10Q01",
+      "name_ar": "المنصورية",
+      "name_en": "Al-Mansouriyah"
+    },
+    {
+      "code": "IQG07Q03N03",
+      "parent": "IQG07Q03",
+      "name_ar": "المشروع",
+      "name_en": "Al-Mashroo"
+    },
+    {
+      "code": "IQG05Q04N01",
+      "parent": "IQG05Q04",
+      "name_ar": "المهناوية",
+      "name_en": "Al-Mihanawiya"
+    },
+    {
+      "code": "IQG18Q01N02",
+      "parent": "IQG18Q01",
+      "name_ar": "الموفقية",
+      "name_en": "Al-Mowafaqiya"
+    },
+    {
+      "code": "IQG14Q03N02",
+      "parent": "IQG14Q03",
+      "name_ar": "المشرح",
+      "name_en": "Al-Msharah"
+    },
+    {
+      "code": "IQG15Q05N04",
+      "parent": "IQG15Q05",
+      "name_ar": "المحمداث",
+      "name_en": "Al-Muhamadath"
+    },
+    {
+      "code": "IQG13Q04N03",
+      "parent": "IQG13Q04",
+      "name_ar": "الملتقى",
+      "name_en": "Al-Multaka"
+    },
+    {
+      "code": "IQG16Q05N01",
+      "parent": "IQG16Q05",
+      "name_ar": "المعتصم",
+      "name_en": "Al-Muotasim"
+    },
+    {
+      "code": "IQG03Q02N03",
+      "parent": "IQG03Q02",
+      "name_ar": "النجمي",
+      "name_en": "Al-Najmi"
+    },
+    {
+      "code": "IQG02Q07N01",
+      "parent": "IQG02Q07",
+      "name_ar": "النشوة",
+      "name_en": "Al-Nashwa"
+    },
+    {
+      "code": "IQG17Q02N02",
+      "parent": "IQG17Q02",
+      "name_ar": "النصر",
+      "name_en": "Al-Nasr"
+    },
+    {
+      "code": "IQG01Q04N01",
+      "parent": "IQG01Q04",
+      "name_ar": "النخيب",
+      "name_en": "Al-Nekhaeeb"
+    },
+    {
+      "code": "IQG01Q02N02",
+      "parent": "IQG01Q02",
+      "name_ar": "العبيدي",
+      "name_en": "Al-Obiadi"
+    },
+    {
+      "code": "IQG15Q02N02",
+      "parent": "IQG15Q02",
+      "name_ar": "القحطانية",
+      "name_en": "Al-Qahtanya"
+    },
+    {
+      "code": "IQG15Q07N01",
+      "parent": "IQG15Q07",
+      "name_ar": "القيروان",
+      "name_en": "Al-Qairawan"
+    },
+    {
+      "code": "IQG07Q01N01",
+      "parent": "IQG07Q01",
+      "name_ar": "القاسم",
+      "name_en": "Al-Qasim"
+    },
+    {
+      "code": "IQG15Q05N01",
+      "parent": "IQG15Q05",
+      "name_ar": "القيارة",
+      "name_en": "Al-Qayarra"
+    },
+    {
+      "code": "IQG15Q09N02",
+      "parent": "IQG15Q09",
+      "name_ar": "القوش",
+      "name_en": "Al-Qosh"
+    },
+    {
+      "code": "IQG01Q03N02",
+      "parent": "IQG01Q03",
+      "name_ar": "الرحالية",
+      "name_en": "Al-Rahhaliya"
+    },
+    {
+      "code": "IQG13Q02N01",
+      "parent": "IQG13Q02",
+      "name_ar": "الرشاد",
+      "name_en": "Al-Rashad"
+    },
+    {
+      "code": "IQG08Q01N03",
+      "parent": "IQG08Q01",
+      "name_ar": "الراشدية",
+      "name_en": "Al-Rashdia"
+    },
+    {
+      "code": "IQG08Q05N02",
+      "parent": "IQG08Q05",
+      "name_ar": "الرشيد",
+      "name_en": "Al-Rasheed"
+    },
+    {
+      "code": "IQG13Q01N03",
+      "parent": "IQG13Q01",
+      "name_ar": "الرياض",
+      "name_en": "Al-Riyadh"
+    },
+    {
+      "code": "IQG01Q02N03",
+      "parent": "IQG01Q02",
+      "name_ar": "الرمانة",
+      "name_en": "Al-Rummaneh"
+    },
+    {
+      "code": "IQG10Q05N01",
+      "parent": "IQG10Q05",
+      "name_ar": "السعدية",
+      "name_en": "Al-Saadiya"
+    },
+    {
+      "code": "IQG05Q03N01",
+      "parent": "IQG05Q03",
+      "name_ar": "السدير",
+      "name_en": "Al-Sadeer"
+    },
+    {
+      "code": "IQG14Q04N01",
+      "parent": "IQG14Q04",
+      "name_ar": "السلام",
+      "name_en": "Al-Salam"
+    },
+    {
+      "code": "IQG05Q02N02",
+      "parent": "IQG05Q02",
+      "name_ar": "السنية",
+      "name_en": "Al-Saniya"
+    },
+    {
+      "code": "IQG04Q03N02",
+      "parent": "IQG04Q03",
+      "name_ar": "الشبكة",
+      "name_en": "Al-Shabaka"
+    },
+    {
+      "code": "IQG05Q02N03",
+      "parent": "IQG05Q02",
+      "name_ar": "الشافعية",
+      "name_en": "Al-Shafeia"
+    },
+    {
+      "code": "IQG15Q07N02",
+      "parent": "IQG15Q07",
+      "name_ar": "الشمال",
+      "name_en": "Al-Shamal"
+    },
+    {
+      "code": "IQG18Q04N02",
+      "parent": "IQG18Q04",
+      "name_ar": "الشحيمية",
+      "name_en": "Al-Shehamiya"
+    },
+    {
+      "code": "IQG05Q03N02",
+      "parent": "IQG05Q03",
+      "name_ar": "الشنافية",
+      "name_en": "Al-Shinafiya"
+    },
+    {
+      "code": "IQG07Q01N02",
+      "parent": "IQG07Q01",
+      "name_ar": "الشوملي",
+      "name_en": "Al-Shomaly"
+    },
+    {
+      "code": "IQG02Q01N01",
+      "parent": "IQG02Q01",
+      "name_ar": "السيبة",
+      "name_en": "Al-Siba"
+    },
+    {
+      "code": "IQG03Q04N01",
+      "parent": "IQG03Q04",
+      "name_ar": "السوير",
+      "name_en": "Al-Sowair"
+    },
+    {
+      "code": "IQG16Q03N02",
+      "parent": "IQG16Q03",
+      "name_ar": "الصينية",
+      "name_en": "Al-Synia"
+    },
+    {
+      "code": "IQG08Q02N05",
+      "parent": "IQG08Q02",
+      "name_ar": "التاجي",
+      "name_en": "Al-Taji"
+    },
+    {
+      "code": "IQG17Q05N02",
+      "parent": "IQG17Q05",
+      "name_ar": "الطار",
+      "name_en": "Al-Tar"
+    },
+    {
+      "code": "IQG08Q02N04",
+      "parent": "IQG08Q02",
+      "name_ar": "الطارمية",
+      "name_en": "Al-Tarmiya"
+    },
+    {
+      "code": "IQG14Q01N02",
+      "parent": "IQG14Q01",
+      "name_ar": "الطيب",
+      "name_en": "Al-Teeb"
+    },
+    {
+      "code": "IQG02Q05N02",
+      "parent": "IQG02Q05",
+      "name_ar": "الثغر",
+      "name_en": "Al-Thagar"
+    },
+    {
+      "code": "IQG16Q05N02",
+      "parent": "IQG16Q05",
+      "name_ar": "الثرثار",
+      "name_en": "Al-Tharthar"
+    },
+    {
+      "code": "IQG10Q02N01",
+      "parent": "IQG10Q02",
+      "name_ar": "الوجيهية",
+      "name_en": "Al-Wajihia"
+    },
+    {
+      "code": "IQG01Q04N02",
+      "parent": "IQG01Q04",
+      "name_ar": "الوليد",
+      "name_en": "Al-Walid"
+    },
+    {
+      "code": "IQG03Q02N04",
+      "parent": "IQG03Q02",
+      "name_ar": "الوركاء",
+      "name_en": "Al-Warka"
+    },
+    {
+      "code": "IQG08Q04N03",
+      "parent": "IQG08Q04",
+      "name_ar": "الوحدة",
+      "name_en": "Al-Wihda"
+    },
+    {
+      "code": "IQG08Q05N04",
+      "parent": "IQG08Q05",
+      "name_ar": "اليوسفية",
+      "name_en": "Al-Yousifya"
+    },
+    {
+      "code": "IQG13Q01N02",
+      "parent": "IQG13Q01",
+      "name_ar": "الزاب",
+      "name_en": "Al-Zab"
+    },
+    {
+      "code": "IQG18Q04N01",
+      "parent": "IQG18Q04",
+      "name_ar": "الزبيدية",
+      "name_en": "Al-Zubaidiya"
+    },
+    {
+      "code": "IQG14Q02N02",
+      "parent": "IQG14Q02",
+      "name_ar": "علي الشرقي",
+      "name_en": "Ali Al-Sharki"
+    },
+    {
+      "code": "IQG13Q03N03",
+      "parent": "IQG13Q03",
+      "name_ar": "التون كوبري",
+      "name_en": "Altun Qupri"
+    },
+    {
+      "code": "IQG16Q07N01",
+      "parent": "IQG16Q07",
+      "name_ar": "آمرلي",
+      "name_en": "Ameraly"
+    },
+    {
+      "code": "IQG15Q06N03",
+      "parent": "IQG15Q06",
+      "name_ar": "ئةتريش",
+      "name_en": "Atreesh"
+    },
+    {
+      "code": "IQG08Q06N02",
+      "parent": "IQG08Q06",
+      "name_ar": "بغداد الجديدة",
+      "name_en": "Baghdad Al-Jedeeda"
+    },
+    {
+      "code": "IQG11Q05N03",
+      "parent": "IQG11Q05",
+      "name_ar": "بالك",
+      "name_en": "Balak"
+    },
+    {
+      "code": "IQG15Q01N01",
+      "parent": "IQG15Q01",
+      "name_ar": "بردرش",
+      "name_en": "Bardarash"
+    },
+    {
+      "code": "IQG15Q03N02",
+      "parent": "IQG15Q03",
+      "name_ar": "برطلة",
+      "name_en": "Bartilla"
+    },
+    {
+      "code": "IQG01Q06N02",
+      "parent": "IQG01Q06",
+      "name_ar": "بروانه",
+      "name_en": "Barwana"
+    },
+    {
+      "code": "IQG09Q01N01",
+      "parent": "IQG09Q01",
+      "name_ar": "برواري بالا",
+      "name_en": "Barwari Bala"
+    },
+    {
+      "code": "IQG11Q01N01",
+      "parent": "IQG11Q01",
+      "name_ar": "بارزان",
+      "name_en": "Barzan"
+    },
+    {
+      "code": "IQG15Q05N03",
+      "parent": "IQG15Q05",
+      "name_ar": "بعشيقة",
+      "name_en": "Bashiqa"
+    },
+    {
+      "code": "IQG09Q03N01",
+      "parent": "IQG09Q03",
+      "name_ar": "باتيل",
+      "name_en": "Bateel"
+    },
+    {
+      "code": "IQG09Q04N02",
+      "parent": "IQG09Q04",
+      "name_ar": "باتيفا",
+      "name_en": "Batifa"
+    },
+    {
+      "code": "IQG06Q01N01",
+      "parent": "IQG06Q01",
+      "name_ar": "بازيان",
+      "name_en": "Bazian"
+    },
+    {
+      "code": "IQG06Q06N02",
+      "parent": "IQG06Q06",
+      "name_ar": "بيباز",
+      "name_en": "Bebaz"
+    },
+    {
+      "code": "IQG15Q01N02",
+      "parent": "IQG15Q01",
+      "name_ar": "بجيل",
+      "name_en": "Begeel"
+    },
+    {
+      "code": "IQG14Q03N01",
+      "parent": "IQG14Q03",
+      "name_ar": "بني هاشم",
+      "name_en": "Beni Hasheem"
+    },
+    {
+      "code": "IQG10Q04N02",
+      "parent": "IQG10Q04",
+      "name_ar": "بني سعد",
+      "name_en": "Beni Saad"
+    },
+    {
+      "code": "IQG06Q05N01",
+      "parent": "IQG06Q05",
+      "name_ar": "بيارة",
+      "name_en": "Beyara"
+    },
+    {
+      "code": "IQG06Q09N03",
+      "parent": "IQG06Q09",
+      "name_ar": "بتوانه",
+      "name_en": "Bitwana"
+    },
+    {
+      "code": "IQG11Q05N06",
+      "parent": "IQG11Q05",
+      "name_ar": "برادوست",
+      "name_en": "Bradost"
+    },
+    {
+      "code": "IQG10Q04N01",
+      "parent": "IQG10Q04",
+      "name_ar": "بهرز",
+      "name_en": "Buhriz"
+    },
+    {
+      "code": "IQG06Q02N04",
+      "parent": "IQG06Q02",
+      "name_ar": "سنكاو",
+      "name_en": "Cenkaw"
+    },
+    {
+      "code": "IQG09Q04N03",
+      "parent": "IQG09Q04",
+      "name_ar": "دركار",
+      "name_en": "Dercar"
+    },
+    {
+      "code": "IQG11Q05N02",
+      "parent": "IQG11Q05",
+      "name_ar": "ديانا",
+      "name_en": "Diana"
+    },
+    {
+      "code": "IQG11Q04N03",
+      "parent": "IQG11Q04",
+      "name_ar": "ديبكة",
+      "name_en": "Dibaga"
+    },
+    {
+      "code": "IQG16Q05N04",
+      "parent": "IQG16Q05",
+      "name_ar": "دجلة",
+      "name_en": "Dijla"
+    },
+    {
+      "code": "IQG15Q01N04",
+      "parent": "IQG15Q01",
+      "name_ar": "دينارتة",
+      "name_en": "Dinarta"
+    },
+    {
+      "code": "IQG09Q03N02",
+      "parent": "IQG09Q03",
+      "name_ar": "فايدة",
+      "name_en": "Fayde"
+    },
+    {
+      "code": "IQG17Q05N01",
+      "parent": "IQG17Q05",
+      "name_ar": "كرمة بني سعد",
+      "name_en": "Garmat Beni Said"
+    },
+    {
+      "code": "IQG05Q04N02",
+      "parent": "IQG05Q04",
+      "name_ar": "غماس",
+      "name_en": "Ghammas"
+    },
+    {
+      "code": "IQG06Q04N01",
+      "parent": "IQG06Q04",
+      "name_ar": "جنارين",
+      "name_en": "Gnareen"
+    },
+    {
+      "code": "IQG11Q04N04",
+      "parent": "IQG11Q04",
+      "name_ar": "الكوير",
+      "name_en": "Gwyer"
+    },
+    {
+      "code": "IQG11Q05N07",
+      "parent": "IQG11Q05",
+      "name_ar": "الحج عمران",
+      "name_en": "Haji Omaran"
+    },
+    {
+      "code": "IQG15Q05N02",
+      "parent": "IQG15Q05",
+      "name_ar": "حمام العليل",
+      "name_en": "Hammam Al-Alil"
+    },
+    {
+      "code": "IQG16Q01N01",
+      "parent": "IQG16Q01",
+      "name_ar": "حمرين",
+      "name_en": "Hamreen"
+    },
+    {
+      "code": "IQG11Q06N03",
+      "parent": "IQG11Q06",
+      "name_ar": "ديرة حرير",
+      "name_en": "Harir"
+    },
+    {
+      "code": "IQG06Q08N01",
+      "parent": "IQG06Q08",
+      "name_ar": "هيرو",
+      "name_en": "Hero"
+    },
+    {
+      "code": "IQG10Q01N03",
+      "parent": "IQG10Q01",
+      "name_ar": "هبهب",
+      "name_en": "Hibhib"
+    },
+    {
+      "code": "IQG10Q06N01",
+      "parent": "IQG10Q06",
+      "name_ar": "جبارة",
+      "name_en": "Jabarra"
+    },
+    {
+      "code": "IQG10Q05N04",
+      "parent": "IQG10Q05",
+      "name_ar": "جلولاء",
+      "name_en": "Jalawla"
+    },
+    {
+      "code": "IQG18Q05N02",
+      "parent": "IQG18Q05",
+      "name_ar": "جصان",
+      "name_en": "Jassan"
+    },
+    {
+      "code": "IQG07Q04N01",
+      "parent": "IQG07Q04",
+      "name_ar": "جرف الصخر",
+      "name_en": "Jurf Al-Sakhar"
+    },
+    {
+      "code": "IQG06Q02N03",
+      "parent": "IQG06Q02",
+      "name_ar": "قادر كرم",
+      "name_en": "Kadr Karam"
+    },
+    {
+      "code": "IQG10Q04N03",
+      "parent": "IQG10Q04",
+      "name_ar": "كنعان",
+      "name_en": "Kanan"
+    },
+    {
+      "code": "IQG06Q07N01",
+      "parent": "IQG06Q07",
+      "name_ar": "كرمك",
+      "name_en": "Karmak"
+    },
+    {
+      "code": "IQG11Q05N04",
+      "parent": "IQG11Q05",
+      "name_ar": "خليفان",
+      "name_en": "Khailfan"
+    },
+    {
+      "code": "IQG11Q06N01",
+      "parent": "IQG11Q06",
+      "name_ar": "خوشناو",
+      "name_en": "Khoshnaw"
+    },
+    {
+      "code": "IQG06Q05N02",
+      "parent": "IQG06Q05",
+      "name_ar": "خورمال",
+      "name_en": "Khourmal"
+    },
+    {
+      "code": "IQG01Q07N03",
+      "parent": "IQG01Q07",
+      "name_ar": "كبيسة",
+      "name_en": "Kubaisa"
+    },
+    {
+      "code": "IQG14Q01N01",
+      "parent": "IQG14Q01",
+      "name_ar": "كميت",
+      "name_en": "Kumait"
+    },
+    {
+      "code": "IQG15Q01N03",
+      "parent": "IQG15Q01",
+      "name_ar": "كردسين",
+      "name_en": "Kurdsein"
+    },
+    {
+      "code": "IQG13Q04N02",
+      "parent": "IQG13Q04",
+      "name_ar": "ليلان",
+      "name_en": "Lilan"
+    },
+    {
+      "code": "IQG16Q03N03",
+      "parent": "IQG16Q03",
+      "name_ar": "مكحول",
+      "name_en": "Makkhoul"
+    },
+    {
+      "code": "IQG10Q03N01",
+      "parent": "IQG10Q03",
+      "name_ar": "مندلي",
+      "name_en": "Mandali"
+    },
+    {
+      "code": "IQG02Q01N02",
+      "parent": "IQG02Q01",
+      "name_ar": "مركز ابي الخصيب",
+      "name_en": "Markaz Abu Al-Khaseeb"
+    },
+    {
+      "code": "IQG05Q01N03",
+      "parent": "IQG05Q01",
+      "name_ar": "مركز عفك",
+      "name_en": "Markaz Afaq"
+    },
+    {
+      "code": "IQG12Q01N01",
+      "parent": "IQG12Q01",
+      "name_ar": "مركز عين التمر",
+      "name_en": "Markaz Ain Al-Tamur"
+    },
+    {
+      "code": "IQG08Q01N01",
+      "parent": "IQG08Q01",
+      "name_ar": "مركز الاعظمية",
+      "name_en": "Markaz Al-Adhamiya"
+    },
+    {
+      "code": "IQG09Q01N02",
+      "parent": "IQG09Q01",
+      "name_ar": "مركز العمادية",
+      "name_en": "Markaz Al-Amadiya"
+    },
+    {
+      "code": "IQG15Q02N01",
+      "parent": "IQG15Q02",
+      "name_ar": "مركز البعاج",
+      "name_en": "Markaz Al-Baaj"
+    },
+    {
+      "code": "IQG02Q02N02",
+      "parent": "IQG02Q02",
+      "name_ar": "مركز البصرة",
+      "name_en": "Markaz Al-Basrah"
+    },
+    {
+      "code": "IQG17Q01N03",
+      "parent": "IQG17Q01",
+      "name_ar": "مركز الجبايش",
+      "name_en": "Markaz Al-Chibayish"
+    },
+    {
+      "code": "IQG05Q02N04",
+      "parent": "IQG05Q02",
+      "name_ar": "مركز الديوانية",
+      "name_en": "Markaz Al-Diwaniya"
+    },
+    {
+      "code": "IQG01Q01N03",
+      "parent": "IQG01Q01",
+      "name_ar": "مركز الفلوجة",
+      "name_en": "Markaz Al-Falluja"
+    },
+    {
+      "code": "IQG02Q03N02",
+      "parent": "IQG02Q03",
+      "name_ar": "مركز الفاو",
+      "name_en": "Markaz Al-Faw"
+    },
+    {
+      "code": "IQG15Q03N03",
+      "parent": "IQG15Q03",
+      "name_ar": "مركز الحمدانية",
+      "name_en": "Markaz Al-Hamdaniya"
+    },
+    {
+      "code": "IQG05Q03N03",
+      "parent": "IQG05Q03",
+      "name_ar": "مركز الحمزة",
+      "name_en": "Markaz Al-Hamza"
+    },
+    {
+      "code": "IQG13Q01N01",
+      "parent": "IQG13Q01",
+      "name_ar": "مركز الحويجة",
+      "name_en": "Markaz Al-Hawiga"
+    },
+    {
+      "code": "IQG07Q02N03",
+      "parent": "IQG07Q02",
+      "name_ar": "مركز الحلة",
+      "name_en": "Markaz Al-Hilla"
+    },
+    {
+      "code": "IQG12Q02N02",
+      "parent": "IQG12Q02",
+      "name_ar": "مركز الهندية",
+      "name_en": "Markaz Al-Hindiya"
+    },
+    {
+      "code": "IQG08Q02N01",
+      "parent": "IQG08Q02",
+      "name_ar": "مركز الكاظمية",
+      "name_en": "Markaz Al-Kadhimiya"
+    },
+    {
+      "code": "IQG14Q03N03",
+      "parent": "IQG14Q03",
+      "name_ar": "مركز الكحلاء",
+      "name_en": "Markaz Al-Kahla"
+    },
+    {
+      "code": "IQG08Q03N02",
+      "parent": "IQG08Q03",
+      "name_ar": "مركز الكرخ",
+      "name_en": "Markaz Al-Karkh"
+    },
+    {
+      "code": "IQG10Q01N04",
+      "parent": "IQG10Q01",
+      "name_ar": "مركز الخالص",
+      "name_en": "Markaz Al-Khalis"
+    },
+    {
+      "code": "IQG03Q01N01",
+      "parent": "IQG03Q01",
+      "name_ar": "مركز الخضر",
+      "name_en": "Markaz Al-Khidhir"
+    },
+    {
+      "code": "IQG04Q01N02",
+      "parent": "IQG04Q01",
+      "name_ar": "مركز الكوفة",
+      "name_en": "Markaz Al-Kufa"
+    },
+    {
+      "code": "IQG18Q02N03",
+      "parent": "IQG18Q02",
+      "name_ar": "مركز الكوت",
+      "name_en": "Markaz Al-Kut"
+    },
+    {
+      "code": "IQG08Q04N01",
+      "parent": "IQG08Q04",
+      "name_ar": "مركز المدائن",
+      "name_en": "Markaz Al-Mada'in"
+    },
+    {
+      "code": "IQG07Q03N01",
+      "parent": "IQG07Q03",
+      "name_ar": "مركز المحاويل",
+      "name_en": "Markaz Al-Mahawil"
+    },
+    {
+      "code": "IQG08Q05N01",
+      "parent": "IQG08Q05",
+      "name_ar": "مركز المحمودية",
+      "name_en": "Markaz Al-Mahmoudiya"
+    },
+    {
+      "code": "IQG14Q04N02",
+      "parent": "IQG14Q04",
+      "name_ar": "مركز الميمونة",
+      "name_en": "Markaz Al-Maimouna"
+    },
+    {
+      "code": "IQG02Q04N02",
+      "parent": "IQG02Q04",
+      "name_ar": "مركز المدينة",
+      "name_en": "Markaz Al-Midaina"
+    },
+    {
+      "code": "IQG10Q02N02",
+      "parent": "IQG10Q02",
+      "name_ar": "مركز المقدادية",
+      "name_en": "Markaz Al-Muqdadiya"
+    },
+    {
+      "code": "IQG04Q03N03",
+      "parent": "IQG04Q03",
+      "name_ar": "مركز النجف",
+      "name_en": "Markaz Al-Najaf"
+    },
+    {
+      "code": "IQG17Q04N02",
+      "parent": "IQG17Q04",
+      "name_ar": "مركزالناصرية",
+      "name_en": "Markaz Al-Nasiriya"
+    },
+    {
+      "code": "IQG18Q03N02",
+      "parent": "IQG18Q03",
+      "name_ar": "مركز النعمانية",
+      "name_en": "Markaz Al-Noamaniya"
+    },
+    {
+      "code": "IQG02Q05N03",
+      "parent": "IQG02Q05",
+      "name_ar": "مركز القرنة",
+      "name_en": "Markaz Al-Qurna"
+    },
+    {
+      "code": "IQG01Q03N03",
+      "parent": "IQG01Q03",
+      "name_ar": "مركز الرمادي",
+      "name_en": "Markaz Al-Ramadi"
+    },
+    {
+      "code": "IQG17Q02N03",
+      "parent": "IQG17Q02",
+      "name_ar": "مركز الرفاعي",
+      "name_en": "Markaz Al-Rifai"
+    },
+    {
+      "code": "IQG03Q02N05",
+      "parent": "IQG03Q02",
+      "name_ar": "مركز الرميثة",
+      "name_en": "Markaz Al-Rumaitha"
+    },
+    {
+      "code": "IQG01Q04N03",
+      "parent": "IQG01Q04",
+      "name_ar": "مركز الرطبة",
+      "name_en": "Markaz Al-Rutba"
+    },
+    {
+      "code": "IQG03Q03N01",
+      "parent": "IQG03Q03",
+      "name_ar": "مركز السلمان",
+      "name_en": "Markaz Al-Salman"
+    },
+    {
+      "code": "IQG17Q03N01",
+      "parent": "IQG17Q03",
+      "name_ar": "مركز الشطرة",
+      "name_en": "Markaz Al-Shatra"
+    },
+    {
+      "code": "IQG15Q06N01",
+      "parent": "IQG15Q06",
+      "name_ar": "مركز الشيخان",
+      "name_en": "Markaz Al-Shikhan"
+    },
+    {
+      "code": "IQG16Q02N01",
+      "parent": "IQG16Q02",
+      "name_ar": "مركز الشرقاط",
+      "name_en": "Markaz Al-Shirqat"
+    },
+    {
+      "code": "IQG18Q04N03",
+      "parent": "IQG18Q04",
+      "name_ar": "مركز الصويرة",
+      "name_en": "Markaz Al-Suwaira"
+    },
+    {
+      "code": "IQG08Q07N01",
+      "parent": "IQG08Q07",
+      "name_ar": "مركز الثورة",
+      "name_en": "Markaz Al-Thawra"
+    },
+    {
+      "code": "IQG02Q06N01",
+      "parent": "IQG02Q06",
+      "name_ar": "مركز الزبير",
+      "name_en": "Markaz Al-Zubair"
+    },
+    {
+      "code": "IQG14Q02N01",
+      "parent": "IQG14Q02",
+      "name_ar": "مركز علي الغربي",
+      "name_en": "Markaz Ali Al-Gharbi"
+    },
+    {
+      "code": "IQG01Q05N01",
+      "parent": "IQG01Q05",
+      "name_ar": "مركز عنه",
+      "name_en": "Markaz Ana"
+    },
+    {
+      "code": "IQG15Q01N05",
+      "parent": "IQG15Q01",
+      "name_ar": "مركز عقرة",
+      "name_en": "Markaz Aqra"
+    },
+    {
+      "code": "IQG18Q05N01",
+      "parent": "IQG18Q05",
+      "name_ar": "مركز بدرة",
+      "name_en": "Markaz Badra"
+    },
+    {
+      "code": "IQG10Q03N02",
+      "parent": "IQG10Q03",
+      "name_ar": "مركز بلدروز",
+      "name_en": "Markaz Baladruz"
+    },
+    {
+      "code": "IQG16Q03N01",
+      "parent": "IQG16Q03",
+      "name_ar": "مركز بيجي",
+      "name_en": "Markaz Beygee"
+    },
+    {
+      "code": "IQG06Q02N02",
+      "parent": "IQG06Q02",
+      "name_ar": "مركز جمجمال",
+      "name_en": "Markaz Chamchamal"
+    },
+    {
+      "code": "IQG13Q02N02",
+      "parent": "IQG13Q02",
+      "name_ar": "مركز داقوق",
+      "name_en": "Markaz Daquq"
+    },
+    {
+      "code": "IQG06Q03N01",
+      "parent": "IQG06Q03",
+      "name_ar": "مركز دربندخان",
+      "name_en": "Markaz Derbendikhan"
+    },
+    {
+      "code": "IQG13Q03N02",
+      "parent": "IQG13Q03",
+      "name_ar": "مركز الدبس",
+      "name_en": "Markaz Dibis"
+    },
+    {
+      "code": "IQG09Q02N02",
+      "parent": "IQG09Q02",
+      "name_ar": "مركز دهوك",
+      "name_en": "Markaz Duhok"
+    },
+    {
+      "code": "IQG11Q02N02",
+      "parent": "IQG11Q02",
+      "name_ar": "مركز اربيل",
+      "name_en": "Markaz Erbil"
+    },
+    {
+      "code": "IQG06Q05N03",
+      "parent": "IQG06Q05",
+      "name_ar": "مركز حلبجة",
+      "name_en": "Markaz Halabja"
+    },
+    {
+      "code": "IQG15Q04N01",
+      "parent": "IQG15Q04",
+      "name_ar": "مركز الحضر",
+      "name_en": "Markaz Hatra"
+    },
+    {
+      "code": "IQG01Q07N04",
+      "parent": "IQG01Q07",
+      "name_ar": "مركز هيت",
+      "name_en": "Markaz Heet"
+    },
+    {
+      "code": "IQG06Q06N01",
+      "parent": "IQG06Q06",
+      "name_ar": "مركز كلار",
+      "name_en": "Markaz Kalar"
+    },
+    {
+      "code": "IQG12Q03N01",
+      "parent": "IQG12Q03",
+      "name_ar": "مركز كربلاء",
+      "name_en": "Markaz Kerbela"
+    },
+    {
+      "code": "IQG10Q05N02",
+      "parent": "IQG10Q05",
+      "name_ar": "مركز خانقين",
+      "name_en": "Markaz Khanaqin"
+    },
+    {
+      "code": "IQG10Q06N02",
+      "parent": "IQG10Q06",
+      "name_ar": "مركز كفري",
+      "name_en": "Markaz Kifri"
+    },
+    {
+      "code": "IQG13Q04N06",
+      "parent": "IQG13Q04",
+      "name_ar": "مركز كركوك",
+      "name_en": "Markaz Kirkuk"
+    },
+    {
+      "code": "IQG11Q03N03",
+      "parent": "IQG11Q03",
+      "name_ar": "مركز كويسنجق",
+      "name_en": "Markaz Koysinjaq"
+    },
+    {
+      "code": "IQG11Q04N02",
+      "parent": "IQG11Q04",
+      "name_ar": "مركز مخمور",
+      "name_en": "Markaz Makhmour"
+    },
+    {
+      "code": "IQG06Q07N02",
+      "parent": "IQG06Q07",
+      "name_ar": "مركز بنجوين",
+      "name_en": "Markaz Panjwin"
+    },
+    {
+      "code": "IQG06Q08N03",
+      "parent": "IQG06Q08",
+      "name_ar": "مركز بشدر",
+      "name_en": "Markaz Pshdar"
+    },
+    {
+      "code": "IQG14Q06N01",
+      "parent": "IQG14Q06",
+      "name_ar": "مركز قلعة صالح",
+      "name_en": "Markaz Qalat Saleh"
+    },
+    {
+      "code": "IQG06Q09N02",
+      "parent": "IQG06Q09",
+      "name_ar": "مركز رانية",
+      "name_en": "Markaz Rania"
+    },
+    {
+      "code": "IQG11Q05N01",
+      "parent": "IQG11Q05",
+      "name_ar": "مركز راوندوز",
+      "name_en": "Markaz Rawanduz"
+    },
+    {
+      "code": "IQG16Q05N03",
+      "parent": "IQG16Q05",
+      "name_ar": "مركز سامراء",
+      "name_en": "Markaz Samarra"
+    },
+    {
+      "code": "IQG06Q10N02",
+      "parent": "IQG06Q10",
+      "name_ar": "مركز شهربازار",
+      "name_en": "Markaz Sharbazher"
+    },
+    {
+      "code": "IQG02Q07N02",
+      "parent": "IQG02Q07",
+      "name_ar": "مركز شط العرب",
+      "name_en": "Markaz Shat Al-Arab"
+    },
+    {
+      "code": "IQG15Q07N03",
+      "parent": "IQG15Q07",
+      "name_ar": "مركز سنجار",
+      "name_en": "Markaz Sinjar"
+    },
+    {
+      "code": "IQG09Q03N03",
+      "parent": "IQG09Q03",
+      "name_ar": "مركز سميل",
+      "name_en": "Markaz Sumail"
+    },
+    {
+      "code": "IQG15Q08N01",
+      "parent": "IQG15Q08",
+      "name_ar": "مركز تلعفر",
+      "name_en": "Markaz Telafar"
+    },
+    {
+      "code": "IQG15Q09N01",
+      "parent": "IQG15Q09",
+      "name_ar": "مركز تلكيف",
+      "name_en": "Markaz Tilkaef"
+    },
+    {
+      "code": "IQG16Q07N02",
+      "parent": "IQG16Q07",
+      "name_ar": "مركز طوز خورماتو",
+      "name_en": "Markaz Tooz Khurmato"
+    },
+    {
+      "code": "IQG09Q04N01",
+      "parent": "IQG09Q04",
+      "name_ar": "مركز زاخو",
+      "name_en": "Markaz Zakho"
+    },
+    {
+      "code": "IQG06Q10N04",
+      "parent": "IQG06Q10",
+      "name_ar": "ماوت",
+      "name_en": "Mawat"
+    },
+    {
+      "code": "IQG11Q01N02",
+      "parent": "IQG11Q01",
+      "name_ar": "مزوري بالا",
+      "name_en": "Mazouri Bala"
+    },
+    {
+      "code": "IQG11Q05N05",
+      "parent": "IQG11Q05",
+      "name_ar": "ميركة سور",
+      "name_en": "Mergasur"
+    },
+    {
+      "code": "IQG10Q05N03",
+      "parent": "IQG10Q05",
+      "name_ar": "ميدان",
+      "name_en": "Midan"
+    },
+    {
+      "code": "IQG06Q09N01",
+      "parent": "IQG06Q09",
+      "name_ar": "ميركه",
+      "name_en": "Mirka"
+    },
+    {
+      "code": "IQG15Q03N01",
+      "parent": "IQG15Q03",
+      "name_ar": "نمرود",
+      "name_en": "Namroud"
+    },
+    {
+      "code": "IQG06Q08N02",
+      "parent": "IQG06Q08",
+      "name_ar": "ناودشت",
+      "name_en": "Nawdasht"
+    },
+    {
+      "code": "IQG09Q01N03",
+      "parent": "IQG09Q01",
+      "name_ar": "نروة ريكان",
+      "name_en": "Nerwa Rekan"
+    },
+    {
+      "code": "IQG02Q07N03",
+      "parent": "IQG02Q07",
+      "name_ar": "عتبة",
+      "name_en": "Outba"
+    },
+    {
+      "code": "IQG10Q01N05",
+      "parent": "IQG10Q01",
+      "name_ar": "قلعة انصاب",
+      "name_en": "Qalaa't Ansab"
+    },
+    {
+      "code": "IQG17Q02N04",
+      "parent": "IQG17Q02",
+      "name_ar": "قلعة السكر",
+      "name_en": "Qalat Siker"
+    },
+    {
+      "code": "IQG10Q06N03",
+      "parent": "IQG10Q06",
+      "name_ar": "قرة تبة",
+      "name_en": "Qara Tabe"
+    },
+    {
+      "code": "IQG06Q01N02",
+      "parent": "IQG06Q01",
+      "name_ar": "قره داغ",
+      "name_en": "Qaradagh"
+    },
+    {
+      "code": "IQG11Q04N01",
+      "parent": "IQG11Q04",
+      "name_ar": "القرج",
+      "name_en": "Qaraj"
+    },
+    {
+      "code": "IQG10Q05N05",
+      "parent": "IQG10Q05",
+      "name_ar": "قرة تو",
+      "name_en": "Qaratu"
+    },
+    {
+      "code": "IQG15Q06N02",
+      "parent": "IQG15Q06",
+      "name_ar": "قسروك",
+      "name_en": "Qasruk"
+    },
+    {
+      "code": "IQG10Q03N03",
+      "parent": "IQG10Q03",
+      "name_ar": "قزانية",
+      "name_en": "Qazanya"
+    },
+    {
+      "code": "IQG13Q04N07",
+      "parent": "IQG13Q04",
+      "name_ar": "قرة هنجير",
+      "name_en": "Qura Hanjeer"
+    },
+    {
+      "code": "IQG11Q02N01",
+      "parent": "IQG11Q02",
+      "name_ar": "قوش تبه",
+      "name_en": "Qushtappa"
+    },
+    {
+      "code": "IQG15Q08N04",
+      "parent": "IQG15Q08",
+      "name_ar": "ربيعة",
+      "name_en": "Rabia"
+    },
+    {
+      "code": "IQG01Q05N02",
+      "parent": "IQG01Q05",
+      "name_ar": "راوه",
+      "name_en": "Rawa"
+    },
+    {
+      "code": "IQG02Q06N02",
+      "parent": "IQG02Q06",
+      "name_ar": "سفوان",
+      "name_en": "Safwan"
+    },
+    {
+      "code": "IQG17Q04N03",
+      "parent": "IQG17Q04",
+      "name_ar": "سيد خليل",
+      "name_en": "Said Dekhil"
+    },
+    {
+      "code": "IQG11Q06N02",
+      "parent": "IQG11Q06",
+      "name_ar": "صلاح الدين",
+      "name_en": "Salah Al-Din"
+    },
+    {
+      "code": "IQG06Q01N03",
+      "parent": "IQG06Q01",
+      "name_ar": "سرجنار",
+      "name_en": "Sarchnar"
+    },
+    {
+      "code": "IQG13Q03N01",
+      "parent": "IQG13Q03",
+      "name_ar": "سركران",
+      "name_en": "Sarkran"
+    },
+    {
+      "code": "IQG09Q01N04",
+      "parent": "IQG09Q01",
+      "name_ar": "سرسنك",
+      "name_en": "Sarsank"
+    },
+    {
+      "code": "IQG06Q10N01",
+      "parent": "IQG06Q10",
+      "name_ar": "سروجك",
+      "name_en": "Saruchik"
+    },
+    {
+      "code": "IQG18Q02N02",
+      "parent": "IQG18Q02",
+      "name_ar": "شيخ سعد",
+      "name_en": "Shaekh Saad"
+    },
+    {
+      "code": "IQG06Q05N04",
+      "parent": "IQG06Q05",
+      "name_ar": "شهرزور",
+      "name_en": "Shahrazur"
+    },
+    {
+      "code": "IQG11Q03N02",
+      "parent": "IQG11Q03",
+      "name_ar": "سورش",
+      "name_en": "Shorsh"
+    },
+    {
+      "code": "IQG13Q04N05",
+      "parent": "IQG13Q04",
+      "name_ar": "شوان",
+      "name_en": "Shwan"
+    },
+    {
+      "code": "IQG09Q03N04",
+      "parent": "IQG09Q03",
+      "name_ar": "سندي",
+      "name_en": "Sindi"
+    },
+    {
+      "code": "IQG06Q10N03",
+      "parent": "IQG06Q10",
+      "name_ar": "سويل",
+      "name_en": "Siwail"
+    },
+    {
+      "code": "IQG06Q04N02",
+      "parent": "IQG06Q04",
+      "name_ar": "سورداش",
+      "name_en": "Sourdash"
+    },
+    {
+      "code": "IQG16Q07N03",
+      "parent": "IQG16Q07",
+      "name_ar": "سليمان بيك",
+      "name_en": "Sulaiman Baig"
+    },
+    {
+      "code": "IQG05Q01N04",
+      "parent": "IQG05Q01",
+      "name_ar": "سومر",
+      "name_en": "Sumer"
+    },
+    {
+      "code": "IQG02Q04N03",
+      "parent": "IQG02Q04",
+      "name_ar": "طلحة",
+      "name_en": "Talha"
+    },
+    {
+      "code": "IQG11Q03N01",
+      "parent": "IQG11Q03",
+      "name_ar": "طق طق",
+      "name_en": "Taq Taq"
+    },
+    {
+      "code": "IQG13Q04N01",
+      "parent": "IQG13Q04",
+      "name_ar": "تازة خورماتو",
+      "name_en": "Taza Khormato"
+    },
+    {
+      "code": "IQG08Q02N03",
+      "parent": "IQG08Q02",
+      "name_ar": "ذات السلاسل",
+      "name_en": "That al Salasil"
+    },
+    {
+      "code": "IQG06Q06N03",
+      "parent": "IQG06Q06",
+      "name_ar": "تيلاكو",
+      "name_en": "Tilako"
+    },
+    {
+      "code": "IQG16Q06N01",
+      "parent": "IQG16Q06",
+      "name_ar": "ام القرى",
+      "name_en": "Um Al-Qura"
+    },
+    {
+      "code": "IQG02Q06N03",
+      "parent": "IQG02Q06",
+      "name_ar": "ام قصر",
+      "name_en": "Um Qasr"
+    },
+    {
+      "code": "IQG15Q09N03",
+      "parent": "IQG15Q09",
+      "name_ar": "وانة",
+      "name_en": "Wana"
+    },
+    {
+      "code": "IQG18Q02N01",
+      "parent": "IQG18Q02",
+      "name_ar": "واسط",
+      "name_en": "Wasit"
+    },
+    {
+      "code": "IQG13Q04N04",
+      "parent": "IQG13Q04",
+      "name_ar": "يايجي",
+      "name_en": "Yaijy"
+    },
+    {
+      "code": "IQG16Q04N01",
+      "parent": "IQG16Q04",
+      "name_ar": "يثرب",
+      "name_en": "Yathreb"
+    },
+    {
+      "code": "IQG09Q02N03",
+      "parent": "IQG09Q02",
+      "name_ar": "زاويتة",
+      "name_en": "Zawita"
+    },
+    {
+      "code": "IQG15Q08N03",
+      "parent": "IQG15Q08",
+      "name_ar": "زمار",
+      "name_en": "Zummar"
+    }
+  ]
+}
