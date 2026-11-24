@@ -132,9 +132,10 @@
       "parent_name_ar": "الأعظمية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Direct Ministry announcement confirms map approval and Adhamiya parent; final directory entry and current implementation status not confirmed. Baghdad official open-data dataset listing dated 2026-03-30 exists but spreadsheet could not be retrieved.",
+      "review_note": "Ministry map approval names Al-Adhamiya parent; official 2024 statistical detailed table 1/5 (PDF index 13) independently lists Al-Rabee beneath Al-Adhamiya. Migration 000009 prepared using internal identifier only; official code and post-2024 legal status remain unverified.",
       "additional_sources": [
-        "https://nogp.gov.iq/DatasetDetailsA.aspx?id=69"
+        "https://nogp.gov.iq/DatasetDetailsA.aspx?id=69",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
       ]
     },
     {
@@ -461,11 +462,27 @@
       ],
       "source_url": "https://mop.gov.iq/archives/37453",
       "review_note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate."
+    },
+    {
+      "id": "zaafaraniya",
+      "publication_date": null,
+      "governorate": "LI-IQ-BAGHDAD",
+      "name_ar": "الزعفرانية",
+      "change": "subdistrict_created",
+      "announced_code": "23015",
+      "parent_name_ar": "الرصافة",
+      "historical_unit_codes": [],
+      "source_url": "https://ninanews.com/website/News/Details?Key=1026064",
+      "additional_sources": [
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf",
+        "https://964media.com/48750/"
+      ],
+      "review_note": "Ministry statement reproduced in news sources explicitly gives subdistrict parent and code 23015; independently corroborated in official 2024 table 1/5 (PDF index 13). Announcement date not verified from retrieved source. Migration 000009 prepared, not deployed."
     }
   ],
   "validation": {
-    "record_count": 33,
-    "unique_record_ids": 33,
+    "record_count": 34,
+    "unique_record_ids": 34,
     "known_historical_references": 15,
     "announced_code_collisions": [
       {
