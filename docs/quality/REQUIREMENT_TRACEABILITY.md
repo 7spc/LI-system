@@ -44,3 +44,6 @@ Every P0 requirement needs explicit test IDs, expected outcome, clinical/securit
 | PLT / reproducibility | Committed Composer lock, `application-foundation.yml`, PHPStan | App bootstrap and dependency checks |
 
 Patient links, clinical workflows, production infrastructure, broad load/security assessments and human release approvals remain NOT RUN or BLOCKED as recorded in TEST_EVIDENCE.md.
+
+## Unified web shell increment A
+BR-001/002, BR-025–028 partial presentation: `tests/client-foundation.test.mjs` covers three public services, no privileged links or credential collection, valid anchors, RTL and responsive/keyboard style declarations. Four equivalent static assertions executed against fetched source; CI/Node/browser not yet verified. Single-origin deployment, server realm separation, actual MFA/registration and platform access remain unimplemented in this increment.
