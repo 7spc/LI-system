@@ -123,6 +123,115 @@ final class FoundationTest extends TestCase
         $this->sendPost('auth/login', ['email' => $u->email, 'password' => 'wrong'])->assertStatus(429);
     }
 
+    public function test_web_realm_separation_is_disabled_by_default(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => false]);
+        $platform = $this->user(true);
+        $this->sendPost('platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertNotFound();
+        $this->sendPost('auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertOk()->assertJson(['mfa_required' => true]);
+        $this->assertNull(session()->get('web_login_realm'));
+    }
+
+    public function test_web_realm_login_rejects_wrong_identity_and_client_selected_realm(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $ordinary = $this->user();
+        $wrongRealm = $this->sendPost('auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertStatus(422);
+        $wrongPassword = $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => 'wrong'])
+            ->assertStatus(422);
+        $this->assertSame($wrongPassword->json('message'), $wrongRealm->json('message'));
+        $this->sendPost('platform/auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD])
+            ->assertStatus(422);
+        $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD, 'realm' => 'platform'])
+            ->assertStatus(422);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_web_platform_login_requires_csrf_and_fresh_mfa(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $this->postJson('/api/v1/platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertStatus(419);
+        $this->withSession(['_token' => 'synthetic-csrf-token', 'mfa_verified' => true, 'step_up_at' => time()]);
+        $old = session()->getId();
+        $this->sendPost('platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertOk()->assertJson(['mfa_required' => true]);
+        $this->assertNotSame($old, session()->getId());
+        $this->assertSame('platform', session()->get('web_login_realm'));
+        $this->assertFalse(session()->get('mfa_verified'));
+        $this->assertNull(session()->get('step_up_at'));
+        $this->sendPost('platform/organizations', ['name' => 'Synthetic', 'email' => 'admin@example.test',
+            'request_key' => (string) Str::uuid()])->assertForbidden();
+    }
+
+    public function test_web_realm_route_boundaries_are_enforced_after_mfa(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $ordinary = $this->user();
+        $this->signIn($ordinary);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->sendPost('platform/organizations', ['name' => 'Synthetic', 'email' => $ordinary->email,
+            'request_key' => (string) Str::uuid()])->assertForbidden();
+
+        $this->signIn($platform);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->getJson('/api/v1/organizations/'.(string) Str::ulid())->assertForbidden();
+        $this->sendPost('invitations/accept', [])->assertForbidden();
+
+        $this->sendPost('platform/organizations', ['name' => 'Realm test', 'email' => $ordinary->email,
+            'request_key' => (string) Str::uuid()])->assertCreated();
+    }
+
+    public function test_web_realm_rejects_legacy_session_and_revoked_platform_identity(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $this->signIn($platform);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+
+        $this->signIn($platform);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->getJson('/api/v1/auth/me')->assertOk();
+        DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id)
+            ->update(['revoked_at' => now()]);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->sendPost('auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertStatus(422);
+        $this->sendPost('platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertStatus(422);
+    }
+
+    public function test_web_realm_rejects_organization_session_after_platform_grant(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $ordinary = $this->user();
+        $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD])
+            ->assertOk();
+        $this->assertSame('organization', session()->get('web_login_realm'));
+        $this->getJson('/api/v1/auth/me')->assertOk();
+        DB::connection('owner')->table('platform_role_assignments')->insert([
+            'id' => (string) Str::ulid(), 'user_id' => $ordinary->id, 'role_key' => 'super_admin',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_web_realm_rollback_requires_a_new_session(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $ordinary = $this->user();
+        $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD])
+            ->assertOk();
+        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
     public function test_mfa_enrollment_confirmation_and_recovery_are_one_time(): void
     {
         $u = $this->user();
