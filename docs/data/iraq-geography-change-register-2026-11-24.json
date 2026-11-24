@@ -447,12 +447,26 @@
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/33156",
       "review_note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "khairat",
+      "publication_date": "2026-05-13",
+      "governorate": "LI-IQ-KARBALA",
+      "name_ar": "الخيرات",
+      "change": "district_promotion",
+      "announced_code": "25071",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "25033"
+      ],
+      "source_url": "https://mop.gov.iq/archives/37453",
+      "review_note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate."
     }
   ],
   "validation": {
-    "record_count": 32,
-    "unique_record_ids": 32,
-    "known_historical_references": 14,
+    "record_count": 33,
+    "unique_record_ids": 33,
+    "known_historical_references": 15,
     "announced_code_collisions": [
       {
         "code": "35121",
