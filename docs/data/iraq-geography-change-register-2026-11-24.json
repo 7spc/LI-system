@@ -132,7 +132,10 @@
       "parent_name_ar": "الأعظمية",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/24606",
-      "review_note": "Map approval only; obtain current code and directory entry."
+      "review_note": "Direct Ministry announcement confirms map approval and Adhamiya parent; final directory entry and current implementation status not confirmed. Baghdad official open-data dataset listing dated 2026-03-30 exists but spreadsheet could not be retrieved.",
+      "additional_sources": [
+        "https://nogp.gov.iq/DatasetDetailsA.aspx?id=69"
+      ]
     },
     {
       "id": "kirkuk-qara",
@@ -244,10 +247,14 @@
       "name_ar": "الطيب",
       "change": "subdistrict_reestablished",
       "announced_code": "34013",
-      "parent_name_ar": null,
+      "parent_name_ar": "العمارة",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/31734",
-      "review_note": "2025 Ministry notice confirms creation and code, but does not state parent. Contemporary reporting quoting Amara district head corroborates association, not sufficient official parent proof."
+      "review_note": "Ministry announcement confirms identity and code 34013. Al-Mirbad indexed report (2026-05-02) explicitly attributes Amara parent to local council recruitment announcement; full source page not retrieved. Shafaq report quoting Amara district head corroborates. A 2025 Al-Sabaah report mentions prior separation from Al-Majar Al-Kabir. Candidate parent Amara recorded, independent direct local council/directory confirmation still required before runtime seed.",
+      "additional_sources": [
+        "https://www.al-mirbad.com/detail/206141",
+        "https://www.shafaq.com/ar/%D9%85%D8%AC%D8%AA%D9%85%D8%B9/%D9%84%D8%BA%D8%A7%D9%85-%D8%A8%D9%84%D8%A7-%D8%AE%D8%B1%D8%A7-%D8%B7-%D8%AF%D9%82%D9%8A%D9%82%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D9%88%D9%84-%D8%AA%D8%AD%D8%B1-%D9%83-%D9%85%D8%AE%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D8%AA%D9%87%D8%AF%D8%AF-%D8%B3%D9%83%D8%A7%D9%86-%D9%85%D9%8A%D8%B3%D8%A7%D9%86"
+      ]
     },
     {
       "id": "sensel",
