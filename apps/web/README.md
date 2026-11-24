@@ -1,0 +1,25 @@
+# Unified web shell — stage 3, increment A
+
+Requirements: ADR 0004 BR-001/002, BR-025–028 (public presentation only). This static preview is not the unified deployed web application or an authentication implementation.
+
+## Scope and change checklist
+
+- Public RTL service landing, three service categories, shared account information and patient-mobile notice. Preserve the existing website, portal and identity routes; no consolidation/deletion or deployment yet.
+- Reuse the existing navy/teal visual identity. No new dependencies, JavaScript, credential fields, external URLs, tracking, or API requests. Account actions explicitly disabled until server-side realm separation is reviewed and implemented. Do not route public users to the legacy shared identity login as a workaround. No public link or registration for platform administrators.
+- No database/schema, RLS, authorization, session, audit, subscription, native-client or clinical changes. No assumption that the pending geography catalog has merged. No new requests beyond static assets; browser performance and accessibility have not been measured.
+- Acceptance: three service categories, Arabic RTL, valid fragment navigation, visible development status, disabled account controls, no credential collection or privileged navigation; responsive layout, keyboard focus and reduced-motion styles. Later browser testing must verify keyboard operation, contrast, mobile widths and screen-reader behavior.
+- Existing client static regression suite extended, not weakened. Four equivalent static assertions were executed directly against the fetched HTML/CSS blobs and passed; actual Node test runner, browser and CI results on this PR remain unverified. No production changes, clinical data or release approval.
+
+## Preview
+
+From repository root, run:
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory apps/web
+```
+
+Open http://127.0.0.1:8080/. This is a local preview, not a deployed service. Run `npm test` for the existing client static checks plus the new shell assertions.
+
+## Next increment and rollback
+
+Design server-side authentication realm separation, negative authorization cases, public account registration and email verification with independent security review before exposing real login or platform routes. Preserve existing invitation/recovery behavior and migration compatibility. Then integrate the reviewed shell into the same Laravel-hosted origin. No new domain, hosting, service or production release is implied. Revert this additive static increment to roll back; legacy surfaces are untouched.
