@@ -1,18 +1,18 @@
 {
   "status": "dry_run_review_queue_not_importable",
-  "source_blob_sha": "5ee779f91195af4af0a610ac7ac8f90f21660ddc",
+  "source_blob_sha": "cf0fc16c97ae39e20848cc09bc8b5326e1ac2ba2",
   "allow_runtime_import": false,
   "approved_new_rows": 0,
   "summary": {
     "historical_rows": 435,
     "governorates": 18,
     "dispositions": {
-      "current_legal_evidence_required": 343,
+      "current_legal_evidence_required": 342,
       "semantic_or_identity_review": 67,
-      "existing_seed_reference": 23,
+      "existing_seed_reference": 24,
       "existing_seed_official_code_hold": 2
     },
-    "parent_review_required": 233
+    "parent_review_required": 232
   },
   "governorates": [
     {
@@ -5448,9 +5448,10 @@
     {
       "governorate": "LI-IQ-MAYSAN",
       "counts": {
-        "current_legal_evidence_required": 16
+        "existing_seed_reference": 1,
+        "current_legal_evidence_required": 15
       },
-      "parent_review_required": 9,
+      "parent_review_required": 8,
       "records": [
         {
           "historical_key": "district:3401",
@@ -5459,8 +5460,8 @@
           "name_ar": "العمارة",
           "name_en": "Al-Amara",
           "historical_unit_code": "34011",
-          "disposition": "current_legal_evidence_required",
-          "existing_seed_code": null,
+          "disposition": "existing_seed_reference",
+          "existing_seed_code": "LI-IQ-MAYSAN-AMARA",
           "parent_disposition": null,
           "parent_seed_code": null,
           "requires_explicit_parent_review": false,
@@ -5472,7 +5473,7 @@
             ],
             "status": "hierarchy_visually_corroborated_not_current_legal_verification"
           },
-          "review_note": null,
+          "review_note": "Draft seed 000011 parent identity supported by historical statistical group and indexed local administration reports; authoritative current parent evidence and independent review pending. Historical numeric code not asserted current.",
           "approved_for_new_import": false
         },
         {
@@ -5484,9 +5485,9 @@
           "historical_unit_code": "34014",
           "disposition": "current_legal_evidence_required",
           "existing_seed_code": null,
-          "parent_disposition": "current_legal_evidence_required",
-          "parent_seed_code": null,
-          "requires_explicit_parent_review": true,
+          "parent_disposition": "existing_seed_reference",
+          "parent_seed_code": "LI-IQ-MAYSAN-AMARA",
+          "requires_explicit_parent_review": false,
           "evidence": {
             "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
             "pdf_page_indexes": [
@@ -10159,15 +10160,7 @@
       ]
     }
   ],
-  "pending_change_records": [
-    {
-      "id": "al-tayeb",
-      "governorate": "LI-IQ-MAYSAN",
-      "name_ar": "الطيب",
-      "status": "needs_parent_or_semantic_review",
-      "source_url": "https://mop.gov.iq/archives/31734"
-    }
-  ],
+  "pending_change_records": [],
   "requirements": [
     "Obtain current legal evidence and independent semantic approval per new row.",
     "Resolve parent identities before any child insert; historical parent does not authorize a current parent.",
