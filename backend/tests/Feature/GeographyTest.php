@@ -285,6 +285,43 @@ final class GeographyTest extends TestCase
         }
     }
 
+    public function test_tayeb_has_corroborated_parent_and_provenance(): void
+    {
+        $rows = DB::table('subdistricts as s')
+            ->join('districts as d', 'd.id', '=', 's.district_id')
+            ->join('governorates as g', 'g.id', '=', 'd.governorate_id')
+            ->where('g.country_id', 'IQ')->where('s.code', 'LI-IQ-MAYSAN-TAYEB')
+            ->get(['s.id', 's.name_ar', 's.source_ref', 'd.id as district_id',
+                'd.code as district_code', 'g.code as governorate_code']);
+        $this->assertCount(1, $rows);
+        $row = $rows->first();
+        $this->assertSame('01KB0000000000000000000240', $row->id);
+        $this->assertSame('الطيب', $row->name_ar);
+        $this->assertSame('01KB0000000000000000000239', $row->district_id);
+        $this->assertSame('LI-IQ-MAYSAN-AMARA', $row->district_code);
+        $this->assertSame('LI-IQ-MAYSAN', $row->governorate_code);
+        $this->assertStringContainsString('https://mop.gov.iq/archives/31734', $row->source_ref);
+        $this->assertStringContainsString('34013', $row->source_ref);
+        $this->assertStringContainsString('https://www.al-mirbad.com/detail/204637', $row->source_ref);
+        $this->assertStringContainsString('parent subject to independent review', $row->source_ref);
+    }
+
+    public function test_geographic_indexes_have_expected_btree_column_order(): void
+    {
+        $indexes = DB::table('pg_indexes')->where('schemaname', 'public')
+            ->where('tablename', 'organizations')->whereIn('indexname', [
+                'org_geo_type_status_idx', 'org_geo_district_idx', 'org_geo_subdistrict_idx',
+            ])->pluck('indexdef', 'indexname');
+        $this->assertCount(3, $indexes);
+        foreach ([
+            'org_geo_type_status_idx' => '(governorate_id, type, status)',
+            'org_geo_district_idx' => '(governorate_id, district_id)',
+            'org_geo_subdistrict_idx' => '(district_id, subdistrict_id)',
+        ] as $name => $columns) {
+            $this->assertStringEndsWith('USING btree '.$columns, $indexes[$name]);
+        }
+    }
+
     public function test_geography_integrity_and_tenant_isolation(): void
     {
         $config = config('database.connections.pgsql');
