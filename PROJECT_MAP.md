@@ -177,3 +177,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## Stage 3 E2b — recovery realm design (proposed)
 - Added docs/architecture/STAGE3_RECOVERY_REALM_DESIGN.md: server-selected realm, token identity/version binding, worker eligibility, shared abuse budgets, legacy queue/token cutover, rollback and negative/concurrency acceptance plan. No runtime/schema changes; implementation and activation blocked on IAM/security review, operator recovery policy and lifecycle approval. Tests NOT RUN. Existing E2a recovery retained; no merge/deploy.
+
+## Stage 3 E2c1 — inactive scoped recovery storage
+- Product owner approved proposed recovery policy 2026-11-25; security/S0 approval remains open. Added additive PostgreSQL scoped_recovery_tokens migration with user/realm key, FK, security version, hash field, bounded lifetime and expiry index; no runtime grants, endpoints, token issuance/redemption or legacy changes. Added two schema/privilege test cases. Impact: docs/architecture/STAGE3_RECOVERY_SCHEMA_IMPACT.md. Tests NOT RUN; migration not applied; no activation/merge/deploy. Backend lifecycle and independent review pending.

@@ -34,3 +34,6 @@ A reset token issued before account suspension must not mutate credentials while
 
 ## E2b proposed recovery realm boundary
 Threats include wrong-realm redemption, stale grant/version, queue replay, public account enumeration, old-token fallback and operator lockout. Proposed controls and cutover/rollback tests are recorded in docs/architecture/STAGE3_RECOVERY_REALM_DESIGN.md. Not implemented or verified.
+
+## E2c1 inactive recovery storage
+New global IAM table is not exposed to runtime by explicit grants; user/realm uniqueness, FK, positive version and 30-minute maximum validity constraints. Hash-only storage is a future application invariant, not proven by SQL. No issuance or redemption. Verify restricted role privileges, migration locks and lifecycle invariants before activation.

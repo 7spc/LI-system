@@ -16,3 +16,6 @@ Add schema and compatible code first with flag off; exercise migration/rollback 
 
 ## Acceptance and gates
 Test both realms and wrong-realm token redemption, unknown/inactive/revoked account, role grant/revoke/restore after issuance, version/email change, token replay/expiry, concurrent redemption and issuance, worker retries and mail failures, legacy queue/token cutover and rollback, generic response/CSRF/rate limits, MFA preservation and session revocation. Real PostgreSQL, browser, SMTP staging, threat review, code-owner and S0 approval required. No new code, routes, grants, migrations or dependencies in this increment. Tests NOT RUN; CI budget previously reported exhausted. Implementation blocked on approved token lifecycle, operator recovery policy and coordinated cutover plan.
+
+## Product decision — 2026-11-25
+Owner approved 30-minute single-use realm-specific recovery tokens; verified email, revocation on role changes, session invalidation, MFA preservation and independently verified full-factor-loss recovery. Independent S0/security approval and operational cutover remain mandatory. E2c1 adds inactive storage only; see STAGE3_RECOVERY_SCHEMA_IMPACT.md.

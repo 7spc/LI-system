@@ -696,4 +696,44 @@ final class FoundationTest extends TestCase
         $this->sendPost('platform/auth/login', $login)->assertOk()->assertJson(['mfa_required' => true, 'mfa_enrolled' => true]);
         $this->getJson('/platform/dashboard')->assertForbidden();
     }
+    public function test_scoped_recovery_storage_is_inactive_and_runtime_cannot_read_it(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $row = ['user_id' => $u->id, 'realm' => 'organization', 'security_version' => 1,
+            'token_hash' => Hash::make(Str::random(64)), 'issued_at' => now(), 'expires_at' => now()->addMinutes(29)];
+        $owner->table('scoped_recovery_tokens')->insert($row);
+        $this->assertSame(1, $owner->table('scoped_recovery_tokens')->where('user_id', $u->id)->count());
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'scoped_recovery_tokens', 'SELECT') AS allowed")->allowed);
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'scoped_recovery_tokens', 'INSERT') AS allowed")->allowed);
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'scoped_recovery_tokens', 'UPDATE') AS allowed")->allowed);
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'scoped_recovery_tokens', 'DELETE') AS allowed")->allowed);
+    }
+
+    public function test_scoped_recovery_storage_rejects_invalid_binding_and_lifetime(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $row = ['user_id' => $u->id, 'realm' => 'organization', 'security_version' => 1,
+            'token_hash' => Hash::make(Str::random(64)), 'issued_at' => now(), 'expires_at' => now()->addMinutes(29)];
+        foreach ([
+            ['realm' => 'invalid'],
+            ['security_version' => 0],
+            ['user_id' => (string) Str::ulid()],
+            ['expires_at' => now()->addMinutes(31)],
+            ['expires_at' => now()->subMinute()],
+            ['token_hash' => ''],
+        ] as $invalid) {
+            try {
+                $owner->table('scoped_recovery_tokens')->insert(array_replace($row, $invalid));
+                $this->fail('Invalid scoped recovery row accepted.');
+            } catch (QueryException $exception) {
+                $this->assertContains((string) $exception->getCode(), ['23514', '23503']);
+            }
+        }
+        $owner->table('scoped_recovery_tokens')->insert($row);
+        $owner->table('scoped_recovery_tokens')->insert(array_replace($row, ['realm' => 'platform']));
+        $this->expectException(QueryException::class);
+        $owner->table('scoped_recovery_tokens')->insert($row);
+    }
 }

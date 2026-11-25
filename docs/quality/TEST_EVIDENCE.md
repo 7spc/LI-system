@@ -36,3 +36,6 @@ Baseline dc507c471cc5250dae73aa585554a51c1edafa70. Source inspection only; PHPUn
 
 ## 2026-11-25 E2a
 Baseline 16938305a4144db2a3923dc3d9cc2c18b221d0c8. Source inspection; PHPUnit, PHPStan, lint, browser, security and performance checks NOT RUN. CI budget exhaustion reported by owner; independent review/S0 and branch protection NOT VERIFIED.
+
+## 2026-11-25 E2c1
+Baseline f34bec81c5da59f4923101f73b1147504dc3413e. Source inspection only; migrations, PostgreSQL tests, PHPStan, lint, scans, browser and performance NOT RUN. No production change. Independent review and hosting protection NOT VERIFIED.
