@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Iam\WebLoginRealm;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Middleware\RequireWebRealm;
@@ -34,3 +35,10 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
 Route::view('/reset-password', 'identity');
+
+// Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
+Route::get('/platform/sign-in', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-sign-in')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware('throttle:identity');
