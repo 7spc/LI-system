@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "5ac80669121e84ab2b7b9006ca4b9e54436b82a8"
+      "blob_sha": "d077f714367b86762147989e0231813a07f943ce"
     },
     {
       "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -26,15 +26,16 @@
     "changed_not_seeded": "Explicit Ministry change matched to historical identity; runtime import not yet prepared.",
     "blocked_semantic_review": "Historical grouping, labels, current parent or legal identity requires review.",
     "seed_prepared_official_code_collision": "District identity is documented and internal seed prepared; disputed official code remains unassigned and blocked for any official-code mapping.",
-    "seed_prepared_official_code_unverified": "Identity and parent supported by official published evidence; internal seed prepared, official code not verified."
+    "seed_prepared_official_code_unverified": "Identity and parent supported by official published evidence; internal seed prepared, official code not verified.",
+    "seed_prepared_parent_identity_review": "Draft internal seed prepared from corroborating evidence; current authoritative parent record and independent approval remain pending."
   },
   "summary": {
     "historical_rows": 435,
     "historical_unit_codes": 429,
     "historical_status_counts": {
-      "historical_only_current_unverified": 371,
+      "historical_only_current_unverified": 370,
       "blocked_semantic_review": 39,
-      "existing_seed_parent_match": 10,
+      "existing_seed_parent_match": 11,
       "seed_prepared_official_code_collision": 2,
       "changed_seed_prepared": 13
     },
@@ -42,7 +43,7 @@
       "seed_prepared": 24,
       "seed_prepared_official_code_unverified": 7,
       "seed_prepared_official_code_collision": 2,
-      "needs_parent_or_semantic_review": 1
+      "seed_prepared_parent_identity_review": 1
     },
     "known_change_references_matched": 15,
     "statistical_2024_historical_rows_corroborated": 184,
@@ -9806,9 +9807,13 @@
       "unit_code": "34011",
       "name_ar": "العمارة",
       "name_en": "Al-Amara",
-      "status": "historical_only_current_unverified",
-      "target": null,
-      "note": null,
+      "status": "existing_seed_parent_match",
+      "target": {
+        "seed_code": "LI-IQ-MAYSAN-AMARA",
+        "governorate": "LI-IQ-MAYSAN",
+        "kind": "district"
+      },
+      "note": "Draft seed 000011 parent identity supported by historical statistical group and indexed local administration reports; authoritative current parent evidence and independent review pending. Historical numeric code not asserted current.",
       "statistical_2024_evidence": {
         "status": "hierarchy_visually_corroborated_not_current_legal_verification",
         "source_path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -10375,10 +10380,11 @@
       "change": "subdistrict_reestablished",
       "parent_name_ar": "العمارة",
       "historical_unit_codes": [],
-      "seed_code": null,
-      "status": "needs_parent_or_semantic_review",
+      "seed_code": "LI-IQ-MAYSAN-TAYEB",
+      "status": "seed_prepared_parent_identity_review",
       "source_url": "https://mop.gov.iq/archives/31734",
-      "parent_evidence_status": "candidate_parent_reported_by_local_media_direct_council_confirmation_pending"
+      "parent_evidence_status": "ministry_identity_and_code_local_council_and_district_head_reports_parent_review_pending",
+      "canonical_parent_seed_code": "LI-IQ-MAYSAN-AMARA"
     },
     {
       "id": "sensel",
