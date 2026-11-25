@@ -42,3 +42,10 @@ Route::get('/platform/sign-in', function () {
 
     return response()->view('platform-sign-in')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware('throttle:identity');
+
+// No administrative data is returned until the separate audited read boundary exists.
+Route::get('/platform/dashboard', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
