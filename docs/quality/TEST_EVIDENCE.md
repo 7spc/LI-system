@@ -57,3 +57,6 @@ Baseline 1d58a68c440847078f1cd9a389262e9990bb450a. Source inspection only; PHPUn
 
 ## E3a
 Baseline 9323df5382441c3e4123ae4248cdb865982797e9. Source inspection only; PHPUnit, Node, browser, migrations, lint, PHPStan, scans, concurrency and performance NOT RUN. Independent review/hosting protection NOT VERIFIED. No production change.
+
+## E3b
+Baseline c7faf49bf44973e94388abc45d82984d5427cb17. Source inspection only; synthetic transition not executed. PHPUnit, lint, PHPStan, browser, scans, concurrency/performance NOT RUN; independent review and hosting protection NOT VERIFIED. No data changes or activation.

@@ -998,4 +998,44 @@ final class FoundationTest extends TestCase
         // No destructive token drain in the pilot; a real cutover requires an approved runbook.
         $this->assertTrue(Password::tokenExists($u, $token));
     }
+    public function test_scoped_recovery_transition_requires_explicit_test_opt_in(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->expectException(\LogicException::class);
+        app(\App\Services\ScopedRecoveryTransition::class)->invalidate('cutover');
+    }
+
+    public function test_scoped_recovery_transition_invalidates_both_stores_without_changing_identity(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true]);
+        try {
+            $transition = app(\App\Services\ScopedRecoveryTransition::class);
+            $tokens = app(\App\Services\ScopedRecoveryTokens::class);
+            foreach (['cutover', 'rollback'] as $direction) {
+                $legacy = Password::createToken($u);
+                $scoped = $tokens->issue($u->email, 'organization');
+                $this->assertIsString($scoped);
+                DB::table('recovery_requests')->insert([
+                    'id' => (string) Str::ulid(), 'encrypted_email' => Crypt::encryptString($u->email),
+                    'available_at' => now(), 'created_at' => now(),
+                ]);
+                $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+                $transition->invalidate($direction);
+                $this->assertFalse(Password::tokenExists($u, $legacy));
+                $this->assertFalse($tokens->isCurrent($u->email, 'organization', $scoped));
+                $this->assertSame(0, DB::table('recovery_requests')->count());
+                $this->assertSame(0, DB::table('scoped_recovery_requests')->count());
+                $fresh = User::findOrFail($u->id);
+                $this->assertSame((int) $u->security_version, (int) $fresh->security_version);
+                $this->assertSame($u->mfa_secret, $fresh->mfa_secret);
+                $this->assertSame($u->password, $fresh->password);
+            }
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

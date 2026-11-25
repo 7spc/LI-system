@@ -105,3 +105,6 @@ Testing-only request/reset pages at /recovery/request, /recovery/reset and corre
 
 ## E3a unified test pilot
 The explicit testing-only ScopedRecoveryPilot gate enables ordinary landing login and same-realm recovery navigation, blocks legacy request/reset/page/worker only while pilot active. Legacy rows retained; disabling pilot is not a production-safe cutover rollback. Real transition requires approved drain/invalidation, operator recovery, grants, SMTP, concurrency and verification. NOT RUN.
+
+## E3b synthetic recovery transition
+Test-only ScopedRecoveryTransition is gated by the pilot, separate explicit configuration and li_test database name; no HTTP/CLI entry point. Both transitions invalidate both queues/token stores atomically after externally ensured process quiescence. Never run on real data. Procedure and production blockers in docs/architecture/STAGE3_RECOVERY_TRANSITION_RUNBOOK.md. NOT RUN.

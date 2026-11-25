@@ -198,3 +198,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E3a — unified login and synthetic cutover rehearsal
 - Centralized ScopedRecoveryPilot gate. Landing links organization login only during explicit test pilot; organization and platform sign-in link to their own scoped recovery, legacy forms omitted during pilot. Legacy recovery HTTP/page/worker paused in pilot only; no token/queue deletion or production activation. Two HTTP regression cases and static preview parity update. See docs/architecture/STAGE3_UNIFIED_CUTOVER_IMPACT.md. NOT RUN; real cutover/rollback, privileges, SMTP and independent review pending.
+
+## E3b — synthetic recovery transition rehearsal
+- Added explicitly opted-in, testing-only ScopedRecoveryTransition restricted to li_test, invalidating both token stores and request queues atomically with bounded table locks and audit. No HTTP/Artisan entry point, no execution or production authorization. Two integration cases added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_TRANSITION_RUNBOOK.md. Production quiescence/fencing, retention approval, privileges, SMTP, full-factor-loss recovery and independent review remain blockers.

@@ -89,3 +89,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## E3a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_unified_recovery_pilot_links_only_the_correct_realm and ::test_unified_recovery_pilot_denies_legacy_redemption_and_delivery; static landing preview parity updated. NOT RUN. Actual cutover remains blocked.
+
+## E3b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_transition_requires_explicit_test_opt_in and ::test_scoped_recovery_transition_invalidates_both_stores_without_changing_identity. NOT RUN. Production cutover and rollback evidence pending.

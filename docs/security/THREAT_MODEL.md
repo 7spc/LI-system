@@ -55,3 +55,6 @@ Test-only pages use fixed same-realm POST, fresh CSRF, no token DOM field/storag
 
 ## E3a synthetic cutover
 Pilot-only gate prevents legacy recovery fallback while scoped recovery is enabled; legacy rows retained and may resume on pilot disable. Production rollout requires approved invalidation/drain, coordinated worker quiescence, operator recovery, restricted grants and tested rollback. No production activation.
+
+## E3b synthetic transition
+Test-only transition primitive invalidates both recovery token stores and queues in one transaction under table locks. Requires explicit synthetic opt-in and li_test database; no public/CLI entry point. Process quiescence is caller responsibility; production stale-worker fencing, reviewed retention and recovery remain unresolved. NOT RUN.

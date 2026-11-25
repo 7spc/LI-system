@@ -9,6 +9,8 @@ return [
     'web_realm_separation_enabled' => env('LI_WEB_REALM_SEPARATION_ENABLED', false),
     // Test harness may opt in via config(); never controlled by a deployment env variable.
     'scoped_recovery_test_enabled' => false,
+    // Explicit synthetic transition rehearsal only; never an environment toggle.
+    'scoped_recovery_transition_test_enabled' => false,
     'frontend_url' => env('FRONTEND_URL', env('APP_URL')),
 
     // Native API remains off until the realm, clients, assurance and network
