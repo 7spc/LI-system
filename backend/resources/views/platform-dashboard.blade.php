@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>LI-System | إدارة المنصة</title>
+<link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّ إلى المحتوى</a>
+<div class="layout">
+<aside class="sidebar"><h2 dir="ltr">LI-System</h2><p>إدارة المنصة</p>
+<nav aria-label="أقسام الإدارة">
+<a href="#overview">نظرة عامة</a><a href="#organizations">المؤسسات</a><a href="#approvals">طلبات التسجيل</a><a href="#plans">الباقات والرانكات</a><a href="#usage">الاستهلاك والتوصيات</a><a href="#geography">المحافظات</a><a href="#audit">التدقيق والأمان</a>
+</nav><a href="/platform/sign-in">إدارة الجلسة</a>
+</aside>
+<main id="main" class="content">
+<header class="pagehead"><div><p class="eyebrow">لوحة الإدارة المركزية</p><h1>نظرة عامة</h1></div><span class="stage">نسخة تطويرية</span></header>
+<p class="notice" role="status">واجهة إدارية أولية؛ الإحصائيات والعمليات غير متصلة بعد. لا تعرض بيانات مرضى أو أرقاماً افتراضية على أنها حقيقية.</p>
+<section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">مؤشرات المنصة</h2><div class="metrics">
+@foreach (['المختبرات النشطة','الاشتراكات الفعالة','طلبات الموافقة','الإيرادات'] as $metric)
+<article class="panel"><h3>{{ $metric }}</h3><p class="metric">—</p><small>غير متصل بعد</small></article>
+@endforeach
+</div></section>
+<section id="organizations" class="panel"><h2>المؤسسات والأنظمة</h2><p>المختبرات والصيدليات والأطباء، وحالة كل نظام وحساباته الإدارية.</p><p class="muted">دليل المؤسسات غير متاح بعد.</p></section>
+<section id="approvals" class="panel"><h2>طلبات التسجيل والموافقات</h2><p>مراجعة الطلبات والتحقق من البريد وتفعيل الاشتراك بعد الموافقة.</p><p class="muted">إجراءات الموافقة غير متاحة بعد.</p></section>
+<section id="plans" class="panel"><h2>الباقات والرانكات</h2><p>ترتيب تجاري مقترح للمختبرات، وليس تصنيفاً للجودة الطبية.</p>
+<div class="ranks">
+@foreach (['Diamond'=>'الماسي','Platinum'=>'البلاتيني','Gold'=>'الذهبي','Silver'=>'الفضي','Bronze'=>'البرونزي'] as $rank => $label)
+<article class="rank"><strong dir="ltr">{{ $rank }}</strong><span>{{ $label }}</span><small>الحدود والأسعار غير معتمدة</small></article>
+@endforeach
+</div><p class="muted">إدارة الأسعار والسلوتات والمميزات وترتيب الظهور ستتصل بمحرك الاشتراكات بعد تنفيذه.</p></section>
+<section id="usage" class="panel"><h2>الاستهلاك والتوصيات الذكية</h2><p>استهلاك المرضى، توقع النفاد، النمو، الظهور والحجوزات، ومقارنة تكلفة الترقية والإضافات أو تخفيض الباقة.</p><p class="muted">لا توجد توصيات حقيقية قبل توفر بيانات كافية؛ لا ترقية تلقائية.</p></section>
+<section id="geography" class="panel"><h2>التوزيع الجغرافي</h2><p>مؤشرات المؤسسات حسب المحافظة والخدمة. بانتظار الربط بالدليل الجغرافي المعتمد.</p></section>
+<section id="audit" class="panel"><h2>التدقيق والأمان</h2><p>واجهة قراءة سجلات التدقيق والمراقبة ستحتاج صلاحيات منفصلة ومراجعة أمنية.</p></section>
+</main></div></body></html>
