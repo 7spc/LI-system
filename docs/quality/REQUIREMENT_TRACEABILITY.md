@@ -53,3 +53,6 @@ BR-001/002 and BR-025–028 partial; SEC-T04/T12: seven added FoundationTest cas
 
 ## Unified web increment C
 BR-001/002 and BR-025–028 partial: `FoundationTest::test_platform_sign_in_page_is_gated_and_separate` covers disabled route, noindex, POST form, separate endpoints and absent privileged links from legacy identity. NOT RUN; browser testing and independent review pending.
+
+## Super Admin dashboard shell
+FoundationTest dashboard cases cover guest, ordinary realm, missing MFA, revoked platform role, disabled realm flag and authorized presentation. NOT RUN. Live directory, audit reads, subscription and quota workflows require separate evidence.
