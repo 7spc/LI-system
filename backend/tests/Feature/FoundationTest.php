@@ -1038,4 +1038,43 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_recovery_rate_limit_handles_malformed_email_and_shares_realms(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->sendPost('auth/scoped-recovery/request', ['email' => ['invalid']])->assertStatus(422);
+        Cache::flush();
+        $email = Str::lower(Str::random(16)).'@example.test';
+        // Invalid realm fields fail validation but still consume the same limiter budget.
+        $this->sendPost('auth/scoped-recovery/request', ['email' => $email, 'realm' => 'platform'])->assertStatus(422);
+        $this->sendPost('platform/auth/scoped-recovery/request', ['email' => strtoupper($email), 'realm' => 'organization'])->assertStatus(422);
+        $this->sendPost('auth/scoped-recovery/request', ['email' => $email])->assertStatus(429);
+    }
+
+    public function test_scoped_recovery_worker_rechecks_claim_before_delivery(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.frontend_url' => 'https://example.test']);
+        try {
+            DB::table('scoped_recovery_requests')->delete();
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $this->assertTrue($worker->prepareOne());
+            $first = $worker->claimOne();
+            $this->assertNotNull($first);
+            DB::table('scoped_recovery_requests')->where('id', $first['id'])->update(['lease_until' => now()->subSecond()]);
+            $second = $worker->claimOne();
+            $this->assertNotNull($second);
+            \Illuminate\Support\Facades\Mail::shouldReceive('mailer')->never();
+            $worker->deliver($first);
+            $this->assertTrue(DB::table('scoped_recovery_requests')->where('id', $second['id'])->where('lease_id', $second['lease'])->exists());
+            DB::table('users')->where('id', $u->id)->increment('security_version');
+            $worker->deliver($second);
+            $this->assertFalse(DB::table('scoped_recovery_requests')->where('id', $second['id'])->exists());
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

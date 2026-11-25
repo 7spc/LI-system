@@ -201,3 +201,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E3b — synthetic recovery transition rehearsal
 - Added explicitly opted-in, testing-only ScopedRecoveryTransition restricted to li_test, invalidating both token stores and request queues atomically with bounded table locks and audit. No HTTP/Artisan entry point, no execution or production authorization. Two integration cases added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_TRANSITION_RUNBOOK.md. Production quiescence/fencing, retention approval, privileges, SMTP, full-factor-loss recovery and independent review remain blockers.
+
+## E3c — integration source review
+- Hardened malformed email limiter keys, revalidated durable worker claim/lease and token just before synthetic mail, hid platform dashboard link until recovery codes acknowledged or MFA challenge succeeds. Added two regression cases; NOT RUN. See docs/architecture/STAGE3_INTEGRATION_REVIEW.md. Stage 3 remains blocked on independent review, CI, real SMTP/grants and production cutover/fencing. No merge or activation.

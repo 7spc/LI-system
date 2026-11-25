@@ -92,3 +92,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_unified_recovery
 
 ## E3b
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_transition_requires_explicit_test_opt_in and ::test_scoped_recovery_transition_invalidates_both_stores_without_changing_identity. NOT RUN. Production cutover and rollback evidence pending.
+
+## E3c
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_recovery_rate_limit_handles_malformed_email_and_shares_realms and ::test_scoped_recovery_worker_rechecks_claim_before_delivery. NOT RUN; browser and real concurrency pending.

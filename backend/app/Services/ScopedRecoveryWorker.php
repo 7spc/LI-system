@@ -138,6 +138,29 @@ final class ScopedRecoveryWorker
     public function deliver(array $claim): void
     {
         $this->requirePilot();
+        // Re-read the durable claim immediately before dispatch; never trust
+        // the caller's copy of recipient, realm or token as delivery authority.
+        $data = DB::transaction(function () use ($claim): ?array {
+            $row = DB::table('scoped_recovery_requests')->where('id', $claim['id'])
+                ->where('phase', 'ready')->where('lease_id', $claim['lease'])
+                ->where('lease_until', '>', now())->where('expires_at', '>', now())
+                ->lockForUpdate()->first();
+            if ($row === null) {
+                return null;
+            }
+            $data = $this->payload($row->encrypted_payload, true);
+            if ($data === null || ! isset($data['token'])
+                || ! $this->tokens->isCurrent($data['email'], $data['realm'], $data['token'])) {
+                DB::table('scoped_recovery_requests')->where('id', $row->id)->delete();
+
+                return null;
+            }
+
+            return $data;
+        });
+        if ($data === null || ! isset($data['token'])) {
+            return;
+        }
         // No real SMTP or externally delivered recovery link in this pilot.
         if (config('mail.mailers.array.transport') !== 'array') {
             throw new LogicException('Synthetic mail transport required.');
@@ -148,12 +171,12 @@ final class ScopedRecoveryWorker
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment']) || ! empty($parts['path'])) {
             throw new LogicException('A fixed HTTPS recovery origin is required.');
         }
-        $path = $claim['realm'] === WebLoginRealm::PLATFORM ? '/platform/recovery/reset' : '/recovery/reset';
-        $url = $origin.$path.'#'.http_build_query(['email' => $claim['email'], 'token' => $claim['token']], '', '&', PHP_QUERY_RFC3986);
+        $path = $data['realm'] === WebLoginRealm::PLATFORM ? '/platform/recovery/reset' : '/recovery/reset';
+        $url = $origin.$path.'#'.http_build_query(['email' => $data['email'], 'token' => $data['token']], '', '&', PHP_QUERY_RFC3986);
         $delivered = false;
         try {
             Mail::mailer('array')->raw("LI-System password recovery. This test link is not a production service.\n".$url,
-                fn ($message) => $message->to($claim['email'])->subject('LI-System password recovery'));
+                fn ($message) => $message->to($data['email'])->subject('LI-System password recovery'));
             $delivered = true;
         } catch (Throwable) {
             // No exception payload, recipient or token is printed/logged here.

@@ -108,3 +108,6 @@ The explicit testing-only ScopedRecoveryPilot gate enables ordinary landing logi
 
 ## E3b synthetic recovery transition
 Test-only ScopedRecoveryTransition is gated by the pilot, separate explicit configuration and li_test database name; no HTTP/CLI entry point. Both transitions invalidate both queues/token stores atomically after externally ensured process quiescence. Never run on real data. Procedure and production blockers in docs/architecture/STAGE3_RECOVERY_TRANSITION_RUNBOOK.md. NOT RUN.
+
+## E3c integration review
+Malformed limiter inputs guarded, durable synthetic delivery lease/token rechecked, dashboard link waits for recovery-code acknowledgment. See docs/architecture/STAGE3_INTEGRATION_REVIEW.md for unresolved release gates. Tests NOT RUN; no production changes.

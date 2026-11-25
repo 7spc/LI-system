@@ -58,3 +58,6 @@ Pilot-only gate prevents legacy recovery fallback while scoped recovery is enabl
 
 ## E3b synthetic transition
 Test-only transition primitive invalidates both recovery token stores and queues in one transaction under table locks. Requires explicit synthetic opt-in and li_test database; no public/CLI entry point. Process quiescence is caller responsibility; production stale-worker fencing, reviewed retention and recovery remain unresolved. NOT RUN.
+
+## E3c integration review
+Malformed limiter keys normalized safely; worker rechecks durable claim before synthetic dispatch; residual post-check race remains. Platform recovery-code acknowledgment is UI-only, not an auth boundary. Independent security and real staging validation remain pending.

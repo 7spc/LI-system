@@ -15,6 +15,7 @@ function tell(message, error = false) {
 document.querySelectorAll('[data-panel]').forEach(button => button.addEventListener('click',() => show(button.dataset.panel)));
 document.getElementById('clear-recovery').addEventListener('click',() => {
   document.getElementById('recovery-codes').textContent = ''; document.getElementById('recovery-box').hidden = true;
+  document.getElementById('dashboard-link').hidden = false;
 });
 document.querySelectorAll('form[data-endpoint]').forEach(form => {
  form.addEventListener('submit',async event => {
@@ -37,7 +38,7 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => {
     if (form.id === 'login') show(result.mfa_enrolled ? 'challenge' : 'enroll');
     if (form.id === 'enroll') { document.getElementById('mfa-secret').textContent = result.secret; show('confirm'); }
     if (form.id === 'confirm') { document.getElementById('mfa-secret').textContent = ''; document.getElementById('recovery-codes').textContent = result.recovery_codes.join('\n'); document.getElementById('recovery-box').hidden = false; show('account'); }
-    if (form.id === 'challenge') show('account');
+    if (form.id === 'challenge') { document.getElementById('dashboard-link').hidden = false; show('account'); }
     if (form.id === 'logout') { location.replace(location.pathname); }
   } catch(error) { tell(error.name === 'AbortError' ? 'انتهت مهلة الاتصال. تحقق من الاتصال قبل المحاولة.' : error.message,true); }
   finally { clearTimeout(timer); button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }
