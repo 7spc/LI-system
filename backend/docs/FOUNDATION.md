@@ -90,3 +90,6 @@ GET / is a fixed Arabic RTL public landing (local /landing/styles.css). Login an
 
 ## Account form transport hardening (E1)
 Legacy and platform account forms use fixed POST actions with CSRF and initially disabled submit buttons; JavaScript installs handlers before enabling. No-JS shows a notice. Existing API, recovery and realm policy unchanged; public landing login remains disabled. NOT RUN; no production cutover.
+
+## E2a password recovery eligibility
+Redemption requires active identity under the existing transaction lock; successful reset clears pending MFA enrollment but preserves confirmed MFA and recovery codes. Existing shared broker and links remain compatible; separate realm recovery and cutover require review. No new routes or schema. Tests NOT RUN.

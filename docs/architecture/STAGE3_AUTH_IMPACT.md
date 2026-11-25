@@ -5,3 +5,5 @@ Baseline dc507c471cc5250dae73aa585554a51c1edafa70. BR-001/002, BR-025–028; SEC
 - Maintain existing invite/accept fragment semantics, reset and logout, MFA and fetch CSRF rotation. Accept requires token and organization ID. No new network endpoints, schema, dependencies, retry behavior or data retention. Existing 15-second request deadline retained.
 - Tests: HTTP markup for every form on both realms, browser no-JS disabled controls, existing real browser invitation/MFA flow unchanged. Full negative, staging and independent review pending.
 - NOT RUN: PHP lint/static analysis, PHPUnit, Node/browser, security scans and performance. Actions budget reported exhausted; no waiver. Rollback by reverting commit (reintroduces legacy form risk; review before rollback). Keep public landing account buttons disabled and realm flag false. S0 approvals and recovery cutover remain blocked; no production change.
+
+E2a follow-up: see STAGE3_RECOVERY_IMPACT.md for shared recovery hardening, test plan and remaining realm-binding policy gates.

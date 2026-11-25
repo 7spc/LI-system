@@ -171,12 +171,18 @@ final class AuthController
         $data['email'] = strtolower($data['email']);
         $status = DB::transaction(function () use ($data): string {
             // Serialize resets for this identity so a token cannot be consumed twice concurrently.
-            User::where('email', $data['email'])->lockForUpdate()->first();
+            $user = User::where('email', $data['email'])->lockForUpdate()->first();
+            if (! $user || $user->status !== 'active') {
+                return Password::INVALID_USER;
+            }
 
-            return Password::reset($data, function (User $u, string $password): void {
+            // Match delivery eligibility; the broker must not reset an inactive identity.
+            return Password::reset($data + ['status' => 'active'], function (User $u, string $password): void {
                 $u->password = Hash::make($password);
                 $u->security_version++;
                 $u->remember_token = Str::random(60);
+                // Invalidate unfinished MFA enrollment without removing confirmed factors.
+                $u->mfa_pending_secret = null;
                 $u->save();
                 DB::table('sessions')->where('user_id', $u->id)->delete();
                 Audit::record('identity.password_reset', $u->id);

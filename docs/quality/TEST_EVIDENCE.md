@@ -33,3 +33,6 @@ Baseline 14cd0fdaed645824d642299e5df0083ea0494b21. GitHub source inspection only
 
 ## 2026-11-25 stage 3 E1
 Baseline dc507c471cc5250dae73aa585554a51c1edafa70. Source inspection only; PHPUnit, PHPStan, lint, Node/browser, security and performance checks NOT RUN (Actions budget reported exhausted). Independent security review, S0 approval and branch protection NOT VERIFIED.
+
+## 2026-11-25 E2a
+Baseline 16938305a4144db2a3923dc3d9cc2c18b221d0c8. Source inspection; PHPUnit, PHPStan, lint, browser, security and performance checks NOT RUN. CI budget exhaustion reported by owner; independent review/S0 and branch protection NOT VERIFIED.

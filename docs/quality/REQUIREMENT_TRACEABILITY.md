@@ -62,3 +62,6 @@ BR-001/002, BR-025–028 partial: FoundationTest::test_unified_landing_is_public
 
 ## Stage 3 increment E1
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_account_forms_fail_closed_without_javascript and no-JS checks in identity.cjs. Existing invitation/MFA browser workflow preserved. NOT RUN; no realm activation.
+
+## Stage 3 E2a
+BR-001/002, BR-025–028 and SEC-T04 partial: FoundationTest::test_password_reset_rejects_suspended_identity_even_with_valid_token and ::test_platform_password_reset_preserves_confirmed_mfa_and_realm_boundary. NOT RUN; realm-specific recovery not implemented.

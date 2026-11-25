@@ -171,3 +171,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## Stage 3 increment E1 — pre-cutover account form hardening
 - Existing identity and platform sign-in forms now explicitly POST to fixed same-origin endpoints, include CSRF, start disabled and enable only after JS submit handler is installed; noscript notice and invitation token/organization checks. No new routes or API/schema/role changes. HTTP markup and no-JS browser cases added; existing browser flow retained. See docs/architecture/STAGE3_AUTH_IMPACT.md. NOT RUN; realm and landing login remain disabled, independent S0 review and recovery cutover pending. No merge/deployment.
+
+## Stage 3 E2a — shared password recovery eligibility
+- Existing reset transaction now rejects missing/inactive identities under user row lock, matches active-only delivery eligibility and clears unfinished MFA enrollment on successful reset without removing confirmed MFA or recovery codes. Existing broker, generic error, security-version/session revocation and audit preserved. Two HTTP regression cases added. No new schema, grants, routes or dependencies. Shared recovery and legacy links retained pending realm-binding/cutover approval. Impact: docs/architecture/STAGE3_RECOVERY_IMPACT.md. NOT RUN; realm/public login off; no merge/deploy.

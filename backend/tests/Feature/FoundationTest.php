@@ -659,4 +659,41 @@ final class FoundationTest extends TestCase
             }
         }
     }
+    public function test_password_reset_rejects_suspended_identity_even_with_valid_token(): void
+    {
+        $u = $this->user();
+        $token = Password::createToken($u);
+        $original = $u->password;
+        $u->status = 'suspended';
+        $u->save();
+        $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
+        $this->sendPost('auth/reset-password', $d)->assertStatus(422);
+        $this->assertSame($original, $u->fresh()->password);
+        $this->assertSame(1, (int) $u->fresh()->security_version);
+        $this->assertSame('suspended', $u->fresh()->status);
+    }
+
+    public function test_platform_password_reset_preserves_confirmed_mfa_and_realm_boundary(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $u = $this->user(true);
+        $u->mfa_pending_secret = Crypt::encryptString((new Google2FA)->generateSecretKey(32));
+        $u->recovery_codes = [hash('sha256', Str::random(32))];
+        $u->save();
+        $secret = $u->mfa_secret;
+        $codes = $u->recovery_codes;
+        $token = Password::createToken($u);
+        $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
+        $this->sendPost('auth/reset-password', $d)->assertNoContent();
+        $fresh = $u->fresh();
+        $this->assertSame(2, (int) $fresh->security_version);
+        $this->assertSame($secret, $fresh->mfa_secret);
+        $this->assertSame($codes, $fresh->recovery_codes);
+        $this->assertNotNull($fresh->mfa_confirmed_at);
+        $this->assertNull($fresh->mfa_pending_secret);
+        $login = ['email' => $u->email, 'password' => $d['password']];
+        $this->sendPost('auth/login', $login)->assertStatus(422);
+        $this->sendPost('platform/auth/login', $login)->assertOk()->assertJson(['mfa_required' => true, 'mfa_enrolled' => true]);
+        $this->getJson('/platform/dashboard')->assertForbidden();
+    }
 }

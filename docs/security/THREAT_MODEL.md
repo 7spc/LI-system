@@ -28,3 +28,6 @@ Assign owners, assess likelihood/impact, record residual risks, test negative ca
 
 ## Account form transport (E1)
 Native default GET can leak credentials/OTP into URL if JS fails. Explicit POST, fixed local actions, CSRF fields, disabled-by-default controls and no-JS notice reduce this risk; server-side authentication and authorization unchanged. Manual POST and partial JS failures still rely on server controls. No-JS/browser and HTTP markup regressions pending; independent review required.
+
+## E2a recovery eligibility
+A reset token issued before account suspension must not mutate credentials while inactive. Check active status under existing user lock and broker lookup; generic failure, no session grant, preserve confirmed MFA and clear unfinished enrollment. Shared broker and legacy link/queue cutover remain residual design risks; independent review and regression execution pending.
