@@ -736,4 +736,54 @@ final class FoundationTest extends TestCase
         $this->expectException(QueryException::class);
         $owner->table('scoped_recovery_tokens')->insert($row);
     }
+    public function test_scoped_recovery_service_binds_realm_and_consumes_token_once(): void
+    {
+        // Explicit synthetic owner connection only; do not expand runtime grants.
+        $u = $this->user(true);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $service = new \App\Services\ScopedRecoveryTokens;
+            $this->assertNull($service->issue($u->email, 'organization'));
+            $token = $service->issue($u->email, 'platform');
+            $this->assertIsString($token);
+            $row = DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->first();
+            $this->assertNotSame($token, $row->token_hash);
+            $this->assertTrue(Hash::check($token, $row->token_hash));
+            $this->assertNull($service->issue($u->email, 'platform'));
+            $password = 'NewSynthetic!Password456';
+            $this->assertFalse($service->redeem($u->email, 'organization', $token, $password));
+            $this->assertFalse($service->redeem($u->email, 'platform', str_repeat('0', 64), $password));
+            $this->assertTrue($service->redeem($u->email, 'platform', $token, $password));
+            $this->assertFalse($service->redeem($u->email, 'platform', $token, $password));
+            $fresh = User::findOrFail($u->id);
+            $this->assertSame(2, (int) $fresh->security_version);
+            $this->assertSame($u->mfa_secret, $fresh->mfa_secret);
+            $this->assertTrue(Hash::check($password, $fresh->password));
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_service_rejects_stale_version_and_expired_token(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $service = new \App\Services\ScopedRecoveryTokens;
+            $token = $service->issue($u->email, 'organization');
+            $this->assertIsString($token);
+            DB::table('users')->where('id', $u->id)->increment('security_version');
+            $password = 'NewSynthetic!Password456';
+            $this->assertFalse($service->redeem($u->email, 'organization', $token, $password));
+            DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->update([
+                'security_version' => 2, 'issued_at' => now()->subMinutes(31), 'expires_at' => now()->subMinute(),
+            ]);
+            $this->assertFalse($service->redeem($u->email, 'organization', $token, $password));
+            $this->assertSame($u->password, User::findOrFail($u->id)->password);
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

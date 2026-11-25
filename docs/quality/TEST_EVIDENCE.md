@@ -39,3 +39,6 @@ Baseline 16938305a4144db2a3923dc3d9cc2c18b221d0c8. Source inspection; PHPUnit, P
 
 ## 2026-11-25 E2c1
 Baseline f34bec81c5da59f4923101f73b1147504dc3413e. Source inspection only; migrations, PostgreSQL tests, PHPStan, lint, scans, browser and performance NOT RUN. No production change. Independent review and hosting protection NOT VERIFIED.
+
+## E2c2a
+Baseline 4f8fd82f071df0c072bb55c543ece26861fdf528. Source inspection only; PHPUnit, migrations, lint, PHPStan, scans, browser, performance NOT RUN; independent review and branch protection NOT VERIFIED. No activation.

@@ -37,3 +37,6 @@ Threats include wrong-realm redemption, stale grant/version, queue replay, publi
 
 ## E2c1 inactive recovery storage
 New global IAM table is not exposed to runtime by explicit grants; user/realm uniqueness, FK, positive version and 30-minute maximum validity constraints. Hash-only storage is a future application invariant, not proven by SQL. No issuance or redemption. Verify restricted role privileges, migration locks and lifecycle invariants before activation.
+
+## E2c2a scoped recovery primitive
+User-first locking, current realm/version and expiry checks, hashed token, transactional deletion/session invalidation and audit are implemented in a test-only service. Lifecycle writers may not yet increment version for all identity changes; historical grant restore remains a blocker. No runtime grants or public exposure. Independent review pending.

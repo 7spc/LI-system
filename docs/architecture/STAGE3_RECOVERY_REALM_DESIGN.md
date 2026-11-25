@@ -19,3 +19,5 @@ Test both realms and wrong-realm token redemption, unknown/inactive/revoked acco
 
 ## Product decision — 2026-11-25
 Owner approved 30-minute single-use realm-specific recovery tokens; verified email, revocation on role changes, session invalidation, MFA preservation and independently verified full-factor-loss recovery. Independent S0/security approval and operational cutover remain mandatory. E2c1 adds inactive storage only; see STAGE3_RECOVERY_SCHEMA_IMPACT.md.
+
+E2c2a implements a testing-only token primitive; see STAGE3_RECOVERY_SERVICE_IMPACT.md. Role/status/email writer version invariants and cutover remain unimplemented; no runtime activation.

@@ -71,3 +71,6 @@ BR-001/002, BR-025–028, SEC-T04: planned realm-bound token, role/version chang
 
 ## E2c1 scoped storage
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_storage_is_inactive_and_runtime_cannot_read_it and ::test_scoped_recovery_storage_rejects_invalid_binding_and_lifetime. NOT RUN. No token lifecycle evidence.
+
+## E2c2a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_service_binds_realm_and_consumes_token_once and ::test_scoped_recovery_service_rejects_stale_version_and_expired_token. NOT RUN; real concurrency and lifecycle writer coverage pending.

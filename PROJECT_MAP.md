@@ -180,3 +180,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## Stage 3 E2c1 — inactive scoped recovery storage
 - Product owner approved proposed recovery policy 2026-11-25; security/S0 approval remains open. Added additive PostgreSQL scoped_recovery_tokens migration with user/realm key, FK, security version, hash field, bounded lifetime and expiry index; no runtime grants, endpoints, token issuance/redemption or legacy changes. Added two schema/privilege test cases. Impact: docs/architecture/STAGE3_RECOVERY_SCHEMA_IMPACT.md. Tests NOT RUN; migration not applied; no activation/merge/deploy. Backend lifecycle and independent review pending.
+
+## E2c2a — test-only scoped recovery service
+- Added ScopedRecoveryTokens internal primitive with verified email/realm, exclusive user lock, random token and Laravel hash, 30-minute expiry/60-second issue throttle, version-bound redemption, atomic single-use credential update/session revocation/audit. Explicit testing-only guard; no callers or grants; legacy paths unchanged. Added two synthetic integration tests. See docs/architecture/STAGE3_RECOVERY_SERVICE_IMPACT.md. Lifecycle writer invalidation, concurrency, cutover and independent review remain blockers. NOT RUN; no deployment.
