@@ -158,3 +158,8 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## Unified web increment C — separate platform sign-in (2026-11-25)
 - Added unadvertised `/platform/sign-in` route, disabled unless the existing realm flag is enabled, with noindex response and local Arabic view/client; existing CSRF, realm authorization, MFA and session endpoints reused. No public navigation, registration, or platform invitation controls added. POST forms prevent credential query strings without JavaScript. No schema/dependency/deployment changes; legacy public identity remains unchanged. Added FoundationTest route and presentation regression. Tests NOT RUN; CI budget exhausted per owner, independent security/browser review and recovery/cutover remain required. Keep realm flag false. Rollback by reverting increment; no data migration.
+
+
+## Super Admin dashboard shell (2026-11-25)
+- Added Arabic RTL dashboard view and CSS, unadvertised /platform/dashboard route behind existing identity, platform realm, MFA and disabled-by-default realm flag. Linked from platform sign-in account panel. No live metrics, privileged data queries or mutation controls. Added HTTP access boundary tests; NOT RUN, independent review pending. No schema/dependency changes. Revert additive increment to roll back; keep feature flag off.
+- Subscription tiers, quotas, commercial search rank and recommendation requirements recorded in docs/architecture/SUBSCRIPTION_RANKING_REQUIREMENTS.md; numerical terms and engine remain pending.
