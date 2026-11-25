@@ -59,3 +59,6 @@ FoundationTest dashboard cases cover guest, ordinary realm, missing MFA, revoked
 
 ## Stage 3 increment D — same-origin public landing
 BR-001/002, BR-025–028 partial: FoundationTest::test_unified_landing_is_public_and_does_not_expose_administration, client-foundation source parity and existing browser identity suite extended for root response, local CSS, no credential/privileged navigation, disabled account controls and mobile widths. NOT RUN; no live login integration, deployment or release approval.
+
+## Stage 3 increment E1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_account_forms_fail_closed_without_javascript and no-JS checks in identity.cjs. Existing invitation/MFA browser workflow preserved. NOT RUN; no realm activation.

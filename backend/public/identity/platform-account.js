@@ -16,7 +16,8 @@ document.querySelectorAll('[data-panel]').forEach(button => button.addEventListe
 document.getElementById('clear-recovery').addEventListener('click',() => {
   document.getElementById('recovery-codes').textContent = ''; document.getElementById('recovery-box').hidden = true;
 });
-document.querySelectorAll('form[data-endpoint]').forEach(form => form.addEventListener('submit',async event => {
+document.querySelectorAll('form[data-endpoint]').forEach(form => {
+ form.addEventListener('submit',async event => {
   event.preventDefault();
   const button = form.querySelector('button'); button.disabled = true; form.setAttribute('aria-busy','true');
   const data = Object.fromEntries(new FormData(form));
@@ -40,4 +41,7 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => form.addEventLi
     if (form.id === 'logout') { location.replace(location.pathname); }
   } catch(error) { tell(error.name === 'AbortError' ? 'انتهت مهلة الاتصال. تحقق من الاتصال قبل المحاولة.' : error.message,true); }
   finally { clearTimeout(timer); button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }
-}));
+ });
+ const button = form.querySelector('button');
+ button.disabled = false;
+});

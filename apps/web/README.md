@@ -32,3 +32,6 @@ A gated, unadvertised platform sign-in view now reuses existing realm authentica
 
 ## Increment D — Laravel-hosted public landing
 GET / serves backend/resources/views/landing.blade.php with /landing/styles.css from backend/public. The existing apps/web preview is retained as canonical source; the Laravel copy differs only in the two local URLs and is checked for parity by the existing Node suite. Both account buttons remain disabled regardless of realm flag. No public link to legacy or privileged identity. Legacy clients and recovery routes are unchanged. Tests NOT RUN; staging/browser, load and review gates remain. Revert the increment to remove the root route and its copies.
+
+## Increment E1 — account form hardening
+Before public login activation, legacy and platform forms are hardened against accidental GET submission if JavaScript fails. No public account links added; recovery cutover and security approvals remain pending. Tests NOT RUN.

@@ -87,3 +87,6 @@ The static unified landing does not expose a privileged link or enable any login
 
 ## Stage 3 staged public landing
 GET / is a fixed Arabic RTL public landing (local /landing/styles.css). Login and registration controls remain disabled; the legacy identity and recovery URLs remain unchanged. The privileged realm flag remains false in deployments pending review. No production cutover or new data access. See apps/web/README.md and the feature impact record. Tests NOT RUN.
+
+## Account form transport hardening (E1)
+Legacy and platform account forms use fixed POST actions with CSRF and initially disabled submit buttons; JavaScript installs handlers before enabling. No-JS shows a notice. Existing API, recovery and realm policy unchanged; public landing login remains disabled. NOT RUN; no production cutover.

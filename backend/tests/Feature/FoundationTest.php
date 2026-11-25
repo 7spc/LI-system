@@ -643,4 +643,20 @@ final class FoundationTest extends TestCase
             $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
         }
     }
+    public function test_account_forms_fail_closed_without_javascript(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        foreach (['/identity', '/invitation', '/reset-password', '/platform/sign-in'] as $path) {
+            $response = $this->get($path)->assertOk()->assertSee('<noscript>', false);
+            $html = (string) $response->getContent();
+            preg_match_all('/<form\\b[^>]*>.*?<\\/form>/s', $html, $forms);
+            $this->assertNotEmpty($forms[0]);
+            foreach ($forms[0] as $form) {
+                $this->assertStringContainsString('method="post"', $form);
+                $this->assertMatchesRegularExpression('/action="\\/api\\/v1\\/[a-z\\/-]+"/', $form);
+                $this->assertStringContainsString('name="_token"', $form);
+                $this->assertMatchesRegularExpression('/<button\\b[^>]*\\bdisabled\\b/', $form);
+            }
+        }
+    }
 }

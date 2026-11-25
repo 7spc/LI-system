@@ -3,6 +3,14 @@ const {readFileSync}=require('fs');const {execFileSync}=require('child_process')
 (async()=>{
  const seed=JSON.parse(readFileSync(process.env.BROWSER_SEED_PATH,'utf8'));
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const noJs=await browser.newContext({javaScriptEnabled:false});
+ const noJsPage=await noJs.newPage();
+ for(const path of ['/identity','/invitation','/reset-password']){
+  await noJsPage.goto('http://127.0.0.1:58080'+path);
+  if(await noJsPage.locator('form button:not([disabled])').count())throw Error('Unsafe no-JS form at '+path);
+  if(await noJsPage.locator('form:not([method="post"])').count())throw Error('Non-POST form at '+path);
+ }
+ await noJs.close();
  const page=await browser.newPage({viewport:{width:375,height:812}});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const landingResponse=await page.goto('http://127.0.0.1:58080/');
