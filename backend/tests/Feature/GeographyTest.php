@@ -41,11 +41,18 @@ final class GeographyTest extends TestCase
         $this->assertSame('حلبجة', $district->name_ar);
         $this->assertStringContainsString('https://mop.gov.iq/archives/12510', $district->source_ref);
         $this->assertSame(
-            ['LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-KHURMAL', 'LI-IQ-HALABJA-SIRWAN'],
+            ['LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-SIRWAN'],
             DB::table('subdistricts')->where('district_id', $district->id)->whereIn('code', [
-                'LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-KHURMAL', 'LI-IQ-HALABJA-SIRWAN',
+                'LI-IQ-HALABJA-BAMU', 'LI-IQ-HALABJA-BIYARA', 'LI-IQ-HALABJA-SIRWAN',
             ])->orderBy('code')->pluck('code')->all()
         );
+        $khurmal = DB::table('districts')->where('governorate_id', $governorate)
+            ->where('code', 'LI-IQ-HALABJA-KHURMAL')->first();
+        $this->assertNotNull($khurmal);
+        $this->assertSame('01KB0000000000000000000103', $khurmal->id);
+        $this->assertSame('خورمال', $khurmal->name_ar);
+        $this->assertStringContainsString('https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/', $khurmal->source_ref);
+        $this->assertSame(0, DB::table('subdistricts')->where('code', 'LI-IQ-HALABJA-KHURMAL')->count());
     }
 
     public function test_ministry_updates_have_expected_parent_and_source(): void
