@@ -53,17 +53,21 @@
     },
     {
       "id": "halabja-khurmal",
-      "publication_date": "2023-07-09",
+      "publication_date": "2024-05-09",
       "governorate": "LI-IQ-HALABJA",
       "name_ar": "خورمال",
-      "change": "subdistrict_transfer",
+      "change": "district_promotion",
       "announced_code": null,
-      "parent_name_ar": "حلبجة",
+      "parent_name_ar": "HALABJA",
       "historical_unit_codes": [
         "13053"
       ],
-      "source_url": "https://mop.gov.iq/archives/12510",
-      "review_note": "Current code not published."
+      "source_url": "https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/",
+      "review_note": "Regional presidency order effective 2024-05-09 promotes Khurmal to a district within Halabja. 2023 federal map predates order. Draft seed retains internal ID 0103 and code, classified as district only; national code and independent review pending.",
+      "additional_sources": [
+        "https://mop.gov.iq/archives/12510",
+        "https://krso.gov.krd/en/indicator/map/halabja"
+      ]
     },
     {
       "id": "halabja-biyara",
