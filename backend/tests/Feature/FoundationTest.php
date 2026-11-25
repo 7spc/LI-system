@@ -579,4 +579,21 @@ final class FoundationTest extends TestCase
             $this->assertStringContainsString("frame-ancestors 'none'",$response->headers->get('Content-Security-Policy'));
         }
     }
+    public function test_platform_sign_in_page_is_gated_and_separate(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->get('/platform/sign-in')->assertNotFound();
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $response = $this->get('/platform/sign-in')->assertOk();
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('data-endpoint="platform/auth/login"', false)
+            ->assertSee('method="post"', false)
+            ->assertSee('/identity/platform-account.js', false)
+            ->assertDontSee('data-endpoint="invitations/register"', false)
+            ->assertDontSee('data-endpoint="auth/login"', false);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->get('/identity')->assertOk()
+            ->assertDontSee('/platform/sign-in', false)
+            ->assertDontSee('platform/auth/login', false);
+    }
 }
