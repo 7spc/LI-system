@@ -3,6 +3,7 @@
 use App\Domain\Iam\WebLoginRealm;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
+use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,11 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
     Route::post('platform/auth/login', [AuthController::class, 'platformLogin'])->middleware('throttle:login');
     Route::post('auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:recovery');
     Route::post('auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:recovery');
+    // Test-only pilot; the controller also rejects all non-testing environments.
+    Route::post('auth/scoped-recovery/request', [ScopedRecoveryController::class, 'organizationRequest'])->middleware('throttle:recovery');
+    Route::post('auth/scoped-recovery/reset', [ScopedRecoveryController::class, 'organizationReset'])->middleware('throttle:recovery');
+    Route::post('platform/auth/scoped-recovery/request', [ScopedRecoveryController::class, 'platformRequest'])->middleware('throttle:recovery');
+    Route::post('platform/auth/scoped-recovery/reset', [ScopedRecoveryController::class, 'platformReset'])->middleware('throttle:recovery');
     Route::post('invitations/register', [FoundationController::class, 'registerInvite'])->middleware('throttle:recovery');
     Route::middleware('identity')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout']);

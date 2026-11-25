@@ -186,3 +186,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E2c2b — scoped recovery lifecycle generation
 - Additive migration introduces recovery_generation on users and scoped tokens with PostgreSQL triggers for email/verification/status/password/security-version changes and platform role assignment lifecycle. Token service binds both version and generation; existing session version semantics unchanged. Two restore-state regression tests added. See docs/architecture/STAGE3_RECOVERY_LIFECYCLE_IMPACT.md. NOT RUN; migration not applied; existing broker unchanged, service testing-only, no grants or API. Lock ordering, privilege and independent review remain gates.
+
+## E2c3a — inactive recovery API and request queue
+- Add separate scoped_recovery_requests migration and ScopedRecoveryController with four POST endpoints behind testing environment + explicit default-off test config + realm flag. Existing CSRF/rate limits reused, request payload encrypted with server-selected realm; uniform 202, no user lookup; reset delegates to scoped token service. No worker/mail, runtime grants, legacy change or UI links. Three HTTP regression cases added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_API_IMPACT.md. No migration applied, merge, or deployment.

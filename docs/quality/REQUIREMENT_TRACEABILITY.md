@@ -77,3 +77,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## E2c2b
 SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_generation_invalidates_restored_account_state and ::test_scoped_recovery_generation_invalidates_revoked_then_restored_platform_role. NOT RUN; concurrent writer tests pending.
+
+## E2c3a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_api_is_disabled_by_default, ::test_scoped_recovery_request_is_uniform_and_realm_is_server_selected, ::test_scoped_recovery_api_rejects_wrong_realm_and_preserves_mfa. NOT RUN; worker/SMTP/cutover not implemented.

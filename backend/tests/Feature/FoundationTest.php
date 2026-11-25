@@ -829,4 +829,55 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_scoped_recovery_api_is_disabled_by_default(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->sendPost('auth/scoped-recovery/request', ['email' => 'disabled@example.test'])->assertNotFound();
+        $this->sendPost('platform/auth/scoped-recovery/reset', ['email' => 'disabled@example.test'])->assertNotFound();
+    }
+
+    public function test_scoped_recovery_request_is_uniform_and_realm_is_server_selected(): void
+    {
+        $u = $this->user(true);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        try {
+            $a = $this->sendPost('platform/auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $b = $this->sendPost('platform/auth/scoped-recovery/request', ['email' => Str::lower(Str::random(16)).'@example.test'])->assertStatus(202);
+            $this->assertSame($a->json(), $b->json());
+            $rows = DB::table('scoped_recovery_requests')->orderByDesc('id')->limit(2)->get();
+            $this->assertCount(2, $rows);
+            $payloads = $rows->map(fn ($row) => json_decode(Crypt::decryptString($row->encrypted_payload), true, 512, JSON_THROW_ON_ERROR));
+            $this->assertTrue($payloads->contains(fn ($payload) => $payload['email'] === $u->email && $payload['realm'] === 'platform'));
+            foreach ($rows as $row) {
+                $this->assertStringNotContainsString($u->email, $row->encrypted_payload);
+            }
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email, 'realm' => 'platform'])->assertStatus(422);
+            $this->assertFalse(DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->exists());
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_api_rejects_wrong_realm_and_preserves_mfa(): void
+    {
+        $u = $this->user(true);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        try {
+            $token = (new \App\Services\ScopedRecoveryTokens)->issue($u->email, 'platform');
+            $this->assertIsString($token);
+            $data = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
+            $this->sendPost('auth/scoped-recovery/reset', $data)->assertStatus(422);
+            $this->sendPost('platform/auth/scoped-recovery/reset', $data)->assertNoContent();
+            $fresh = User::findOrFail($u->id);
+            $this->assertSame($u->mfa_secret, $fresh->mfa_secret);
+            $this->assertSame(2, (int) $fresh->security_version);
+            $this->assertGuest();
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

@@ -93,3 +93,6 @@ Legacy and platform account forms use fixed POST actions with CSRF and initially
 
 ## E2a password recovery eligibility
 Redemption requires active identity under the existing transaction lock; successful reset clears pending MFA enrollment but preserves confirmed MFA and recovery codes. Existing shared broker and links remain compatible; separate realm recovery and cutover require review. No new routes or schema. Tests NOT RUN.
+
+## E2c3a scoped recovery pilot
+Four POST scoped-recovery request/reset endpoints are gated to testing with explicit test config and realm flag; default off. Separate owner-only encrypted request queue; no mail worker yet. Legacy recovery unchanged, no runtime access grants. Never deploy owner credentials to HTTP runtime. NOT RUN.

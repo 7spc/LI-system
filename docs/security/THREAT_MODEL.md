@@ -43,3 +43,6 @@ User-first locking, current realm/version and expiry checks, hashed token, trans
 
 ## E2c2b lifecycle invalidation
 Separate monotonic generation prevents scoped token resurrection after normal account or platform grant state restoration. Database owner bypass/TRUNCATE and lock-order contention are residual operational risks; migration and regression checks NOT RUN. Existing shared broker is not covered.
+
+## E2c3a test-only recovery API
+Separate encrypted request queue prevents legacy worker consuming scoped requests. Server chooses realm, generic accepted response, existing CSRF/shared throttles, test-only controller gate. No mail delivery; queue abuse/expiry cleanup, retry/cutover and independent review remain pending. Runtime grants unchanged.
