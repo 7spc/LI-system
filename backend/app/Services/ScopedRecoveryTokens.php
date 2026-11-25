@@ -45,6 +45,7 @@ final class ScopedRecoveryTokens
                 'user_id' => $user->id,
                 'realm' => $realm,
                 'security_version' => (int) $user->security_version,
+                'recovery_generation' => (int) $user->recovery_generation,
                 'token_hash' => $hash,
                 'issued_at' => $now,
                 'expires_at' => $now->copy()->addMinutes(30),
@@ -71,6 +72,7 @@ final class ScopedRecoveryTokens
 
             $tokens = DB::table('scoped_recovery_tokens')->where('user_id', $user->id);
             $row = (clone $tokens)->where('realm', $realm)->where('security_version', (int) $user->security_version)
+                ->where('recovery_generation', (int) $user->recovery_generation)
                 ->where('expires_at', '>', now())->lockForUpdate()->first();
             if ($row === null || ! Hash::check($token, $row->token_hash)) {
                 return false;

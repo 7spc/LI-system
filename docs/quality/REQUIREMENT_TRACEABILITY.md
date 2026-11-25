@@ -74,3 +74,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## E2c2a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_service_binds_realm_and_consumes_token_once and ::test_scoped_recovery_service_rejects_stale_version_and_expired_token. NOT RUN; real concurrency and lifecycle writer coverage pending.
+
+## E2c2b
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_generation_invalidates_restored_account_state and ::test_scoped_recovery_generation_invalidates_revoked_then_restored_platform_role. NOT RUN; concurrent writer tests pending.

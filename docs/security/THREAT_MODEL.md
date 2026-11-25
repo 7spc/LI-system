@@ -40,3 +40,6 @@ New global IAM table is not exposed to runtime by explicit grants; user/realm un
 
 ## E2c2a scoped recovery primitive
 User-first locking, current realm/version and expiry checks, hashed token, transactional deletion/session invalidation and audit are implemented in a test-only service. Lifecycle writers may not yet increment version for all identity changes; historical grant restore remains a blocker. No runtime grants or public exposure. Independent review pending.
+
+## E2c2b lifecycle invalidation
+Separate monotonic generation prevents scoped token resurrection after normal account or platform grant state restoration. Database owner bypass/TRUNCATE and lock-order contention are residual operational risks; migration and regression checks NOT RUN. Existing shared broker is not covered.

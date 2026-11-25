@@ -183,3 +183,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E2c2a — test-only scoped recovery service
 - Added ScopedRecoveryTokens internal primitive with verified email/realm, exclusive user lock, random token and Laravel hash, 30-minute expiry/60-second issue throttle, version-bound redemption, atomic single-use credential update/session revocation/audit. Explicit testing-only guard; no callers or grants; legacy paths unchanged. Added two synthetic integration tests. See docs/architecture/STAGE3_RECOVERY_SERVICE_IMPACT.md. Lifecycle writer invalidation, concurrency, cutover and independent review remain blockers. NOT RUN; no deployment.
+
+## E2c2b — scoped recovery lifecycle generation
+- Additive migration introduces recovery_generation on users and scoped tokens with PostgreSQL triggers for email/verification/status/password/security-version changes and platform role assignment lifecycle. Token service binds both version and generation; existing session version semantics unchanged. Two restore-state regression tests added. See docs/architecture/STAGE3_RECOVERY_LIFECYCLE_IMPACT.md. NOT RUN; migration not applied; existing broker unchanged, service testing-only, no grants or API. Lock ordering, privilege and independent review remain gates.

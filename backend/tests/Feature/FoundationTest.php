@@ -786,4 +786,47 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_scoped_recovery_generation_invalidates_restored_account_state(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $service = new \App\Services\ScopedRecoveryTokens;
+            $token = $service->issue($u->email, 'organization');
+            $this->assertIsString($token);
+            $generation = (int) User::findOrFail($u->id)->recovery_generation;
+            DB::table('users')->where('id', $u->id)->update(['status' => 'suspended']);
+            DB::table('users')->where('id', $u->id)->update(['status' => 'active']);
+            $this->assertSame($generation + 2, (int) User::findOrFail($u->id)->recovery_generation);
+            $this->assertFalse($service->redeem($u->email, 'organization', $token, 'NewSynthetic!Password456'));
+            DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->delete();
+            $token = $service->issue($u->email, 'organization');
+            $this->assertIsString($token);
+            DB::table('users')->where('id', $u->id)->update(['email' => Str::lower(Str::random(16)).'@example.test']);
+            DB::table('users')->where('id', $u->id)->update(['email' => $u->email]);
+            $this->assertFalse($service->redeem($u->email, 'organization', $token, 'NewSynthetic!Password456'));
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_generation_invalidates_revoked_then_restored_platform_role(): void
+    {
+        $u = $this->user(true);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $service = new \App\Services\ScopedRecoveryTokens;
+            $token = $service->issue($u->email, 'platform');
+            $this->assertIsString($token);
+            $generation = (int) User::findOrFail($u->id)->recovery_generation;
+            DB::table('platform_role_assignments')->where('user_id', $u->id)->update(['revoked_at' => now()]);
+            DB::table('platform_role_assignments')->where('user_id', $u->id)->update(['revoked_at' => null]);
+            $this->assertSame($generation + 2, (int) User::findOrFail($u->id)->recovery_generation);
+            $this->assertFalse($service->redeem($u->email, 'platform', $token, 'NewSynthetic!Password456'));
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

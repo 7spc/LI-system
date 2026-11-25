@@ -42,3 +42,6 @@ Baseline f34bec81c5da59f4923101f73b1147504dc3413e. Source inspection only; migra
 
 ## E2c2a
 Baseline 4f8fd82f071df0c072bb55c543ece26861fdf528. Source inspection only; PHPUnit, migrations, lint, PHPStan, scans, browser, performance NOT RUN; independent review and branch protection NOT VERIFIED. No activation.
+
+## E2c2b
+Baseline a222d771404cadb18bdc3dcef5dfbfaa5a10fa98. Source inspection only; PostgreSQL migration, PHPUnit, lint, PHPStan, security, browser, performance NOT RUN. Independent review and hosting protection NOT VERIFIED; no activation.
