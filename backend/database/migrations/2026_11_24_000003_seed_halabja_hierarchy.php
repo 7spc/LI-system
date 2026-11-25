@@ -23,9 +23,16 @@ return new class extends Migration
             'code' => 'LI-IQ-HALABJA-CENTRAL', 'name_ar' => 'حلبجة',
             'name_en' => 'Halabja', 'source_ref' => $source,
         ]);
+        // Regional order of 2024-05-09 promotes Khurmal within Halabja.
+        // This draft has never merged; retain its original internal identity.
+        DB::table('districts')->insert([
+            'id' => '01KB0000000000000000000103', 'governorate_id' => $governorate,
+            'code' => 'LI-IQ-HALABJA-KHURMAL', 'name_ar' => 'خورمال',
+            'name_en' => 'Khurmal',
+            'source_ref' => 'Kurdistan Region Presidency; https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/; effective 2024-05-09; national code unverified',
+        ]);
         foreach ([
             ['01KB0000000000000000000102', 'LI-IQ-HALABJA-SIRWAN', 'سيروان', 'Sirwan'],
-            ['01KB0000000000000000000103', 'LI-IQ-HALABJA-KHURMAL', 'خورمال', 'Khurmal'],
             ['01KB0000000000000000000104', 'LI-IQ-HALABJA-BIYARA', 'بيارة', 'Biyara'],
             ['01KB0000000000000000000105', 'LI-IQ-HALABJA-BAMU', 'بامو', 'Bamu'],
         ] as [$id, $code, $ar, $en]) {
