@@ -12,3 +12,5 @@ Shared recovery is deliberately retained in E2a, including legacy reset links. A
 
 ## Verification and rollback
 PHPUnit, PHPStan, lint, browser, security and performance checks NOT RUN (reported CI budget exhaustion); independent security/S0 review and branch protection verification pending. Revert code commit to roll back (reintroduces inactive-reset eligibility and pending-enrollment risks); no migration. Required checks and approvals remain merge/release blockers.
+
+E2b proposed design: see STAGE3_RECOVERY_REALM_DESIGN.md. No implementation or approval implied.

@@ -174,3 +174,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## Stage 3 E2a — shared password recovery eligibility
 - Existing reset transaction now rejects missing/inactive identities under user row lock, matches active-only delivery eligibility and clears unfinished MFA enrollment on successful reset without removing confirmed MFA or recovery codes. Existing broker, generic error, security-version/session revocation and audit preserved. Two HTTP regression cases added. No new schema, grants, routes or dependencies. Shared recovery and legacy links retained pending realm-binding/cutover approval. Impact: docs/architecture/STAGE3_RECOVERY_IMPACT.md. NOT RUN; realm/public login off; no merge/deploy.
+
+## Stage 3 E2b — recovery realm design (proposed)
+- Added docs/architecture/STAGE3_RECOVERY_REALM_DESIGN.md: server-selected realm, token identity/version binding, worker eligibility, shared abuse budgets, legacy queue/token cutover, rollback and negative/concurrency acceptance plan. No runtime/schema changes; implementation and activation blocked on IAM/security review, operator recovery policy and lifecycle approval. Tests NOT RUN. Existing E2a recovery retained; no merge/deploy.

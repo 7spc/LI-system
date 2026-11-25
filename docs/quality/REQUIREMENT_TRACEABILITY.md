@@ -65,3 +65,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_account_forms_fa
 
 ## Stage 3 E2a
 BR-001/002, BR-025–028 and SEC-T04 partial: FoundationTest::test_password_reset_rejects_suspended_identity_even_with_valid_token and ::test_platform_password_reset_preserves_confirmed_mfa_and_realm_boundary. NOT RUN; realm-specific recovery not implemented.
+
+## Stage 3 E2b proposed
+BR-001/002, BR-025–028, SEC-T04: planned realm-bound token, role/version change, concurrent redemption, legacy cutover/rollback and MFA tests in STAGE3_RECOVERY_REALM_DESIGN.md. BLOCKED pending policy review; tests NOT RUN.

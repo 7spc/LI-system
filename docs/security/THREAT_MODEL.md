@@ -31,3 +31,6 @@ Native default GET can leak credentials/OTP into URL if JS fails. Explicit POST,
 
 ## E2a recovery eligibility
 A reset token issued before account suspension must not mutate credentials while inactive. Check active status under existing user lock and broker lookup; generic failure, no session grant, preserve confirmed MFA and clear unfinished enrollment. Shared broker and legacy link/queue cutover remain residual design risks; independent review and regression execution pending.
+
+## E2b proposed recovery realm boundary
+Threats include wrong-realm redemption, stale grant/version, queue replay, public account enumeration, old-token fallback and operator lockout. Proposed controls and cutover/rollback tests are recorded in docs/architecture/STAGE3_RECOVERY_REALM_DESIGN.md. Not implemented or verified.
