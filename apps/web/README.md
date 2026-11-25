@@ -26,3 +26,6 @@ Design server-side authentication realm separation, negative authorization cases
 
 ## Increment B — staged server realm policy
 The backend now contains a disabled-by-default server-side realm mode (see `backend/docs/FOUNDATION.md`). It does not enable the public account controls. Separate privileged interface and reviewed recovery/cutover remain pending.
+
+## Increment C — separate platform sign-in
+A gated, unadvertised platform sign-in view now reuses existing realm authentication and MFA endpoints. Public shell remains static and account controls disabled. Keep realm flag off until review, browser/HTTP tests and recovery/cutover are verified. Tests NOT RUN. No deployment.
