@@ -256,10 +256,11 @@
       "parent_name_ar": "العمارة",
       "historical_unit_codes": [],
       "source_url": "https://mop.gov.iq/archives/31734",
-      "review_note": "Ministry announcement confirms identity and code 34013. Al-Mirbad indexed report (2026-05-02) explicitly attributes Amara parent to local council recruitment announcement; full source page not retrieved. Shafaq report quoting Amara district head corroborates. A 2025 Al-Sabaah report mentions prior separation from Al-Majar Al-Kabir. Candidate parent Amara recorded, independent direct local council/directory confirmation still required before runtime seed.",
+      "review_note": "Ministry announcement 2025-06-22 confirms re-establishment and administrative code 34013, but does not explicitly name the parent. Indexed Al-Mirbad reports on local council recruitment and construction of the administrative headquarters both identify Amara district; the latter quotes the Amara district head as the responsible administrator. Indexed excerpts checked 2026-11-25; full local report and current authoritative directory unavailable. Draft migration 000011 prepared using internal IDs, with parent evidence reservation and independent review required before merge.",
       "additional_sources": [
         "https://www.al-mirbad.com/detail/206141",
-        "https://www.shafaq.com/ar/%D9%85%D8%AC%D8%AA%D9%85%D8%B9/%D9%84%D8%BA%D8%A7%D9%85-%D8%A8%D9%84%D8%A7-%D8%AE%D8%B1%D8%A7-%D8%B7-%D8%AF%D9%82%D9%8A%D9%82%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D9%88%D9%84-%D8%AA%D8%AD%D8%B1-%D9%83-%D9%85%D8%AE%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D8%AA%D9%87%D8%AF%D8%AF-%D8%B3%D9%83%D8%A7%D9%86-%D9%85%D9%8A%D8%B3%D8%A7%D9%86"
+        "https://www.shafaq.com/ar/%D9%85%D8%AC%D8%AA%D9%85%D8%B9/%D9%84%D8%BA%D8%A7%D9%85-%D8%A8%D9%84%D8%A7-%D8%AE%D8%B1%D8%A7-%D8%B7-%D8%AF%D9%82%D9%8A%D9%82%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D9%88%D9%84-%D8%AA%D8%AD%D8%B1-%D9%83-%D9%85%D8%AE%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D8%AA%D9%87%D8%AF%D8%AF-%D8%B3%D9%83%D8%A7%D9%86-%D9%85%D9%8A%D8%B3%D8%A7%D9%86",
+        "https://www.al-mirbad.com/detail/204637"
       ]
     },
     {
