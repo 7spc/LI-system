@@ -32,6 +32,9 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
     });
 });
 
+// Public presentation only; account actions stay disabled pending realm review.
+Route::view('/', 'landing');
+
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
 Route::view('/reset-password', 'identity');

@@ -29,3 +29,6 @@ The backend now contains a disabled-by-default server-side realm mode (see `back
 
 ## Increment C — separate platform sign-in
 A gated, unadvertised platform sign-in view now reuses existing realm authentication and MFA endpoints. Public shell remains static and account controls disabled. Keep realm flag off until review, browser/HTTP tests and recovery/cutover are verified. Tests NOT RUN. No deployment.
+
+## Increment D — Laravel-hosted public landing
+GET / serves backend/resources/views/landing.blade.php with /landing/styles.css from backend/public. The existing apps/web preview is retained as canonical source; the Laravel copy differs only in the two local URLs and is checked for parity by the existing Node suite. Both account buttons remain disabled regardless of realm flag. No public link to legacy or privileged identity. Legacy clients and recovery routes are unchanged. Tests NOT RUN; staging/browser, load and review gates remain. Revert the increment to remove the root route and its copies.

@@ -56,3 +56,6 @@ BR-001/002 and BR-025–028 partial: `FoundationTest::test_platform_sign_in_page
 
 ## Super Admin dashboard shell
 FoundationTest dashboard cases cover guest, ordinary realm, missing MFA, revoked platform role, disabled realm flag and authorized presentation. NOT RUN. Live directory, audit reads, subscription and quota workflows require separate evidence.
+
+## Stage 3 increment D — same-origin public landing
+BR-001/002, BR-025–028 partial: FoundationTest::test_unified_landing_is_public_and_does_not_expose_administration, client-foundation source parity and existing browser identity suite extended for root response, local CSS, no credential/privileged navigation, disabled account controls and mobile widths. NOT RUN; no live login integration, deployment or release approval.

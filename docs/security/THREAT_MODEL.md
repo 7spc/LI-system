@@ -21,3 +21,7 @@ Protected health information, credentials, clinical results, approval history, b
 
 ## Required follow-up
 Assign owners, assess likelihood/impact, record residual risks, test negative cases, and obtain security/clinical approval before launch. No penetration test has been run.
+
+## Stage 3 public landing integration — review pending
+- Public GET / renders fixed local content only; no request input is interpolated, no credential fields, external URLs, scripts, registration, uploads, privileged navigation or PHI. No new authorization grant, database query in the view, session policy, or API contract. Existing Laravel web middleware (including SafeRuntime, sessions and security headers) remains intact.
+- Risks: route/asset conflicts, accidental public privileged links, activation of account controls before realm review, markup drift, resource load on the existing web stack. Mitigations: explicit root route, local fixed stylesheet, source parity regression, disabled controls, HTTP/browser negative assertions, existing CSP/no-store. Verify cache/session/DB overhead and responsive behavior before public rollout. Existing account recovery and privileged route review remain separate gates. Residual security and performance risk not yet independently reviewed.

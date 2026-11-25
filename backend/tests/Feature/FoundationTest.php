@@ -623,4 +623,24 @@ final class FoundationTest extends TestCase
         $this->signIn($this->user(true));
         $this->get('/platform/dashboard')->assertNotFound();
     }
+    public function test_unified_landing_is_public_and_does_not_expose_administration(): void
+    {
+        foreach ([false, true] as $enabled) {
+            config(['foundation.web_realm_separation_enabled' => $enabled]);
+            $response = $this->get('/')->assertOk()
+                ->assertSee('lang="ar" dir="rtl"', false)
+                ->assertSee('id="laboratory"', false)
+                ->assertSee('id="pharmacy"', false)
+                ->assertSee('id="doctor"', false)
+                ->assertSee('/landing/styles.css', false)
+                ->assertSee('الدخول غير متاح حالياً')
+                ->assertDontSee('/platform/', false)
+                ->assertDontSee('/identity', false)
+                ->assertDontSee('<form', false)
+                ->assertDontSee('<input', false);
+            $this->assertSame(2, substr_count((string) $response->getContent(), '<button type="button" disabled>'));
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
+        }
+    }
 }

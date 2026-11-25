@@ -32,3 +32,10 @@ test('unified shell includes responsive and keyboard accessibility styles', () =
  const css = readFileSync('apps/web/styles.css', 'utf8');
  assert.match(css, /:focus-visible/); assert.match(css, /prefers-reduced-motion/); assert.match(css, /@media \(max-width: 760px\)/); assert.match(html, /href="#main"/);
 });
+
+test('Laravel landing mirrors the canonical public preview with only URL changes', () => {
+ const html = readFileSync('apps/web/index.html', 'utf8');
+ const deployed = readFileSync('backend/resources/views/landing.blade.php', 'utf8');
+ assert.equal(deployed, html.replace('href="./styles.css"', 'href="/landing/styles.css"').replace('href="./index.html"', 'href="/"'));
+ assert.equal(readFileSync('backend/public/landing/styles.css', 'utf8'), readFileSync('apps/web/styles.css', 'utf8'));
+});
