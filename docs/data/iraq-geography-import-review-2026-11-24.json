@@ -1,6 +1,6 @@
 {
   "status": "dry_run_review_queue_not_importable",
-  "source_blob_sha": "cf0fc16c97ae39e20848cc09bc8b5326e1ac2ba2",
+  "source_blob_sha": "1fc70281b7efa021b419f5f970b6bec631280dc3",
   "allow_runtime_import": false,
   "approved_new_rows": 0,
   "summary": {
@@ -8484,7 +8484,7 @@
             ],
             "status": "named_row_and_group_correspondence"
           },
-          "review_note": "Current code not published.",
+          "review_note": "Regional presidency order effective 2024-05-09 promotes Khurmal to a district within Halabja. 2023 federal map predates order. Draft seed retains internal ID 0103 and code, classified as district only; national code and independent review pending.",
           "approved_for_new_import": false
         },
         {
