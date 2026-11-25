@@ -596,4 +596,31 @@ final class FoundationTest extends TestCase
             ->assertDontSee('/platform/sign-in', false)
             ->assertDontSee('platform/auth/login', false);
     }
+    public function test_platform_dashboard_requires_platform_realm_and_mfa(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->get('/platform/dashboard')->assertUnauthorized();
+        $ordinary = $this->user();
+        $this->signIn($ordinary);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get('/platform/dashboard')->assertForbidden();
+        $platform = $this->user(true);
+        $this->signIn($platform, false);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->get('/platform/dashboard')->assertForbidden();
+        $this->signIn($platform);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->get('/platform/dashboard')->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('Diamond')->assertSee('غير متصل بعد');
+        DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id)->update(['revoked_at' => now()]);
+        $this->get('/platform/dashboard')->assertUnauthorized();
+    }
+
+    public function test_platform_dashboard_cannot_open_in_legacy_mode(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->signIn($this->user(true));
+        $this->get('/platform/dashboard')->assertNotFound();
+    }
 }
