@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Iam\ScopedRecoveryPilot;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ final class ScopedRecoveryWorker
 
     private function requirePilot(): void
     {
-        if (! app()->environment('testing') || config('foundation.scoped_recovery_test_enabled') !== true || ! WebLoginRealm::enabled()) {
+        if (! ScopedRecoveryPilot::enabled()) {
             throw new LogicException('Scoped recovery worker is not activated.');
         }
     }

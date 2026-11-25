@@ -35,7 +35,9 @@ test('unified shell includes responsive and keyboard accessibility styles', () =
 
 test('Laravel landing mirrors the canonical public preview with only URL changes', () => {
  const html = readFileSync('apps/web/index.html', 'utf8');
- const deployed = readFileSync('backend/resources/views/landing.blade.php', 'utf8');
+ const source = readFileSync('backend/resources/views/landing.blade.php', 'utf8');
+ const deployed = source.replace(/ {10}@if\(\\App\\Domain\\Iam\\ScopedRecoveryPilot::enabled\(\)\)\n[\s\S]*? {10}@else\n([\s\S]*?)\n {10}@endif/, '$1');
+ assert.match(source, /href="\/identity"/); assert.doesNotMatch(source, /\/platform\//);
  assert.equal(deployed, html.replace('href="./styles.css"', 'href="/landing/styles.css"').replace('href="./index.html"', 'href="/"'));
  assert.equal(readFileSync('backend/public/landing/styles.css', 'utf8'), readFileSync('apps/web/styles.css', 'utf8'));
 });

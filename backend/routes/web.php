@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\ScopedRecoveryController;
@@ -43,7 +44,11 @@ Route::view('/', 'landing');
 
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
-Route::view('/reset-password', 'identity');
+Route::get('/reset-password', function () {
+    abort_if(ScopedRecoveryPilot::enabled(), 404);
+
+    return view('identity');
+});
 
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {
@@ -67,9 +72,7 @@ foreach ([
     '/platform/recovery/reset' => ['platform', true],
 ] as $path => [$realm, $reset]) {
     Route::get($path, function () use ($realm, $reset) {
-        abort_unless(app()->environment('testing')
-            && config('foundation.scoped_recovery_test_enabled') === true
-            && WebLoginRealm::enabled(), 404);
+        abort_unless(ScopedRecoveryPilot::enabled(), 404);
         $prefix = $realm === WebLoginRealm::PLATFORM ? '/platform' : '';
         $api = '/api/v1'.$prefix.'/auth/scoped-recovery/';
 

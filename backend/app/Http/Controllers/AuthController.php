@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Mfa;
@@ -159,6 +160,7 @@ final class AuthController
 
     public function forgot(Request $r): mixed
     {
+        abort_if(ScopedRecoveryPilot::enabled(), 404);
         $data = $r->validate(['email' => 'required|email|max:254']);
         DB::table('recovery_requests')->insert(['id' => (string) Str::ulid(), 'encrypted_email' => Crypt::encryptString(strtolower($data['email'])), 'available_at' => now(), 'created_at' => now()]);
 
@@ -167,6 +169,7 @@ final class AuthController
 
     public function reset(Request $r): mixed
     {
+        abort_if(ScopedRecoveryPilot::enabled(), 404);
         $data = $r->validate(['email' => 'required|email|max:254', 'token' => 'required|string|max:256', 'password' => ['required', 'confirmed', 'max:1024', PasswordRule::min(12)->letters()->mixedCase()->numbers()->symbols()]]);
         $data['email'] = strtolower($data['email']);
         $status = DB::transaction(function () use ($data): string {

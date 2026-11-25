@@ -1,5 +1,5 @@
 'use strict';
-const panels = ['login','challenge','enroll','confirm','forgot','reset','invite','account'];
+const panels = ['login','challenge','enroll','confirm','forgot','reset','invite','account'].filter(id => document.getElementById(id));
 const notice = document.getElementById('notice');
 const invitation = new URLSearchParams(location.hash.slice(1));
 const resetLink = location.pathname === '/reset-password';

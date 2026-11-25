@@ -102,3 +102,6 @@ Test-only identity:deliver-scoped-recovery command uses bounded queue preparatio
 
 ## E2d scoped recovery pages
 Testing-only request/reset pages at /recovery/request, /recovery/reset and corresponding /platform/recovery paths. Default off; no public links. Local JavaScript removes fragment before submission and uses fixed same-realm API, fresh CSRF and no token storage. HTTP tests added, NOT RUN. Browser verification pending; legacy recovery remains available.
+
+## E3a unified test pilot
+The explicit testing-only ScopedRecoveryPilot gate enables ordinary landing login and same-realm recovery navigation, blocks legacy request/reset/page/worker only while pilot active. Legacy rows retained; disabling pilot is not a production-safe cutover rollback. Real transition requires approved drain/invalidation, operator recovery, grants, SMTP, concurrency and verification. NOT RUN.

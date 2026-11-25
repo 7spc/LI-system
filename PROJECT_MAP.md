@@ -195,3 +195,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E2d — isolated recovery browser pilot
 - Four test-only scoped recovery GET pages, Arabic RTL shared view and local JS, matching synthetic worker links. Fixed realm endpoints, CSRF/POST, fragment scrubbing, in-memory token, disabled-by-default/no-JS submission and pagehide clearing. No public/legacy links or production activation. Two HTTP boundary tests added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_UI_IMPACT.md. Browser execution, SMTP, concurrency, privileges, cutover and independent review remain pending.
+
+## E3a — unified login and synthetic cutover rehearsal
+- Centralized ScopedRecoveryPilot gate. Landing links organization login only during explicit test pilot; organization and platform sign-in link to their own scoped recovery, legacy forms omitted during pilot. Legacy recovery HTTP/page/worker paused in pilot only; no token/queue deletion or production activation. Two HTTP regression cases and static preview parity update. See docs/architecture/STAGE3_UNIFIED_CUTOVER_IMPACT.md. NOT RUN; real cutover/rollback, privileges, SMTP and independent review pending.

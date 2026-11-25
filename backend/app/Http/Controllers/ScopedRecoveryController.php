@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Services\ScopedRecoveryTokens;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -36,9 +37,7 @@ final class ScopedRecoveryController
 
     private function requireTestPilot(): void
     {
-        abort_unless(app()->environment('testing')
-            && config('foundation.scoped_recovery_test_enabled') === true
-            && WebLoginRealm::enabled(), 404);
+        abort_unless(ScopedRecoveryPilot::enabled(), 404);
     }
 
     private function enqueue(Request $request, string $realm): mixed

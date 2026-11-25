@@ -52,3 +52,6 @@ Atomic encrypted delivery persists the same token across retries; lease fencing 
 
 ## E2d browser recovery boundary
 Test-only pages use fixed same-realm POST, fresh CSRF, no token DOM field/storage, fragment/query scrub, no redirect, no external assets and pagehide secret cleanup. Browser behavior, BFCache and leakage tests not executed. Legacy paths unchanged; no activation.
+
+## E3a synthetic cutover
+Pilot-only gate prevents legacy recovery fallback while scoped recovery is enabled; legacy rows retained and may resume on pilot disable. Production rollout requires approved invalidation/drain, coordinated worker quiescence, operator recovery, restricted grants and tested rollback. No production activation.

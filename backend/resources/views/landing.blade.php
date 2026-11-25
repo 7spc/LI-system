@@ -51,8 +51,13 @@
       <div class="account-grid">
         <article class="panel" id="login">
           <h3>تسجيل الدخول</h3>
+          @if(\App\Domain\Iam\ScopedRecoveryPilot::enabled())
+          <p>مسار اختبار تسجيل الدخول للمؤسسات؛ لا تستخدم بيانات حقيقية.</p>
+          <a class="button primary" href="/identity">تسجيل الدخول التجريبي</a>
+          @else
           <p>واجهة الدخول الموحدة غير مفعّلة في هذه النسخة. سيتم ربطها بالتحقق من الهوية والصلاحيات بعد مراجعة فصل الحسابات على الخادم.</p>
           <button type="button" disabled>الدخول غير متاح حالياً</button>
+          @endif
         </article>
         <article class="panel" id="register">
           <h3>إنشاء حساب</h3>

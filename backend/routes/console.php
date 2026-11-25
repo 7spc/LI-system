@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\ScopedRecoveryWorker;
@@ -55,6 +56,11 @@ Artisan::command('identity:bootstrap {email}', function (): int {
 })->purpose('One-time operator provisioning using separate trusted database credentials');
 
 Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
+    if (ScopedRecoveryPilot::enabled()) {
+        $this->error('Legacy recovery delivery is paused during scoped recovery testing.');
+
+        return 1;
+    }
     $limit = max(1, min(100, (int) $this->option('limit')));
     for ($i = 0; $i < $limit; $i++) {
         $processed = DB::transaction(function (): bool {
@@ -102,8 +108,7 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
 })->purpose('Deliver tenant-scoped encrypted invitation outbox; at-least-once delivery');
 
 Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
-    if (! app()->environment('testing') || config('foundation.scoped_recovery_test_enabled') !== true
-        || ! \App\Domain\Iam\WebLoginRealm::enabled()) {
+    if (! ScopedRecoveryPilot::enabled()) {
         $this->error('Scoped recovery pilot is disabled.');
 
         return 1;

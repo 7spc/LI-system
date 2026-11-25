@@ -86,3 +86,6 @@ SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery
 
 ## E2d
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_pages_are_disabled_by_default and ::test_scoped_recovery_pages_keep_form_and_links_in_the_server_realm. NOT RUN. Real browser and end-to-end verification pending.
+
+## E3a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_unified_recovery_pilot_links_only_the_correct_realm and ::test_unified_recovery_pilot_denies_legacy_redemption_and_delivery; static landing preview parity updated. NOT RUN. Actual cutover remains blocked.

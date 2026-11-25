@@ -967,4 +967,35 @@ final class FoundationTest extends TestCase
         }
         $this->get('/')->assertOk()->assertDontSee('/platform/recovery/', false);
     }
+    public function test_unified_recovery_pilot_links_only_the_correct_realm(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->get('/')->assertOk()->assertSee('href="/identity"', false)
+            ->assertDontSee('/platform/', false)->assertSee('التسجيل غير متاح حالياً');
+        $this->get('/identity')->assertOk()->assertSee('href="/recovery/request"', false)
+            ->assertDontSee('/platform/', false)->assertDontSee('action="/api/v1/auth/forgot-password"', false)
+            ->assertDontSee('action="/api/v1/auth/reset-password"', false);
+        $this->get('/platform/sign-in')->assertOk()->assertSee('href="/platform/recovery/request"', false);
+        config(['foundation.scoped_recovery_test_enabled' => false]);
+        $this->get('/')->assertOk()->assertDontSee('href="/identity"', false);
+        $this->get('/identity')->assertOk()->assertSee('action="/api/v1/auth/forgot-password"', false);
+        $this->get('/platform/sign-in')->assertOk()->assertDontSee('/platform/recovery/', false);
+    }
+
+    public function test_unified_recovery_pilot_denies_legacy_redemption_and_delivery(): void
+    {
+        $u = $this->user(true);
+        $token = Password::createToken($u);
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->get('/reset-password')->assertNotFound();
+        $this->sendPost('auth/forgot-password', ['email' => $u->email])->assertNotFound();
+        $this->sendPost('auth/reset-password', [
+            'email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456',
+            'password_confirmation' => 'NewSynthetic!Password456',
+        ])->assertNotFound();
+        $this->artisan('identity:deliver-recovery')->assertExitCode(1);
+        $this->assertSame($u->password, $u->fresh()->password);
+        // No destructive token drain in the pilot; a real cutover requires an approved runbook.
+        $this->assertTrue(Password::tokenExists($u, $token));
+    }
 }
