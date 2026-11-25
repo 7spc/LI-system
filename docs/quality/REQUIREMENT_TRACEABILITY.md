@@ -50,3 +50,6 @@ BR-001/002, BR-025–028 partial presentation: `tests/client-foundation.test.mjs
 
 ## Unified web stage 3 increment B
 BR-001/002 and BR-025–028 partial; SEC-T04/T12: seven added FoundationTest cases cover realm selection, denial of cross-realm credentials/routes, CSRF, MFA reset, legacy-session invalidation, platform grant/revocation and rollback. Feature flag default off; actual execution not yet verified. Realm-aware UI/recovery and independent security review pending; no launch claim.
+
+## Unified web increment C
+BR-001/002 and BR-025–028 partial: `FoundationTest::test_platform_sign_in_page_is_gated_and_separate` covers disabled route, noindex, POST form, separate endpoints and absent privileged links from legacy identity. NOT RUN; browser testing and independent review pending.
