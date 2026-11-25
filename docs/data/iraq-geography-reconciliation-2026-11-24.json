@@ -8,7 +8,7 @@
     },
     {
       "path": "docs/data/iraq-geography-change-register-2026-11-24.json",
-      "blob_sha": "d077f714367b86762147989e0231813a07f943ce"
+      "blob_sha": "42a0b940f45668e2da32efdbb53292a85608df4a"
     },
     {
       "path": "docs/data/iraq-geography-2024-visual-reconciliation.json",
@@ -40,8 +40,8 @@
       "changed_seed_prepared": 13
     },
     "change_status_counts": {
-      "seed_prepared": 24,
-      "seed_prepared_official_code_unverified": 7,
+      "seed_prepared": 23,
+      "seed_prepared_official_code_unverified": 8,
       "seed_prepared_official_code_collision": 2,
       "seed_prepared_parent_identity_review": 1
     },
@@ -5277,14 +5277,14 @@
       "target": {
         "change_id": "halabja-khurmal",
         "governorate": "LI-IQ-HALABJA",
-        "kind": "subdistrict",
+        "kind": "district",
         "name_ar": "خورمال",
         "announced_code": null,
-        "parent_name_ar": "حلبجة",
+        "parent_name_ar": "HALABJA",
         "seed_code": "LI-IQ-HALABJA-KHURMAL",
-        "source_url": "https://mop.gov.iq/archives/12510"
+        "source_url": "https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/"
       },
-      "note": "Current code not published.",
+      "note": "Regional presidency order effective 2024-05-09 promotes Khurmal to a district within Halabja. 2023 federal map predates order. Draft seed retains internal ID 0103 and code, classified as district only; national code and independent review pending.",
       "statistical_2024_evidence": {
         "status": "named_row_and_group_correspondence",
         "source_path": "docs/data/iraq-geography-2024-remaining-tables-review.json",
@@ -10203,14 +10203,15 @@
       "name_ar": "خورمال",
       "governorate": "LI-IQ-HALABJA",
       "announced_code": null,
-      "change": "subdistrict_transfer",
-      "parent_name_ar": "حلبجة",
+      "change": "district_promotion",
+      "parent_name_ar": "HALABJA",
       "historical_unit_codes": [
         "13053"
       ],
       "seed_code": "LI-IQ-HALABJA-KHURMAL",
-      "status": "seed_prepared",
-      "source_url": "https://mop.gov.iq/archives/12510"
+      "status": "seed_prepared_official_code_unverified",
+      "source_url": "https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/",
+      "parent_evidence_status": "regional_presidential_order_2024_05_09_national_code_unverified"
     },
     {
       "id": "halabja-biyara",
