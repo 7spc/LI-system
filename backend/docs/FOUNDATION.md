@@ -99,3 +99,6 @@ Four POST scoped-recovery request/reset endpoints are gated to testing with expl
 
 ## E2c3b scoped recovery worker
 Test-only identity:deliver-scoped-recovery command uses bounded queue preparation, claim, retry and cleanup, with array-only synthetic email and fixed HTTPS origin. Default disabled; no SMTP or runtime grants. Test links target future reset pages. Tests NOT RUN; never use owner connection in production HTTP/worker deployment.
+
+## E2d scoped recovery pages
+Testing-only request/reset pages at /recovery/request, /recovery/reset and corresponding /platform/recovery paths. Default off; no public links. Local JavaScript removes fragment before submission and uses fixed same-realm API, fresh CSRF and no token storage. HTTP tests added, NOT RUN. Browser verification pending; legacy recovery remains available.

@@ -83,3 +83,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## E2c3b
 SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_worker_retries_same_token_and_fences_old_lease and ::test_scoped_recovery_worker_discards_ineligible_and_stale_delivery. NOT RUN; real concurrent workers, lease expiry and SMTP evidence pending.
+
+## E2d
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_pages_are_disabled_by_default and ::test_scoped_recovery_pages_keep_form_and_links_in_the_server_realm. NOT RUN. Real browser and end-to-end verification pending.

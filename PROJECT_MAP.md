@@ -192,3 +192,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E2c3b — synthetic recovery worker
 - Added ScopedRecoveryWorker, additive queue phase/lease/attempt migration, test-only console command, current-token check and two integration tests. Atomic token issuance + encrypted delivery, bounded claim/retry/cleanup, lease fencing and array-only test transport. No actual SMTP, new grants, scheduler or functional reset UI. See docs/architecture/STAGE3_RECOVERY_WORKER_IMPACT.md. NOT RUN; migration not applied; concurrency, security and cutover gates remain.
+
+## E2d — isolated recovery browser pilot
+- Four test-only scoped recovery GET pages, Arabic RTL shared view and local JS, matching synthetic worker links. Fixed realm endpoints, CSRF/POST, fragment scrubbing, in-memory token, disabled-by-default/no-JS submission and pagehide clearing. No public/legacy links or production activation. Two HTTP boundary tests added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_UI_IMPACT.md. Browser execution, SMTP, concurrency, privileges, cutover and independent review remain pending.

@@ -49,3 +49,6 @@ Separate encrypted request queue prevents legacy worker consuming scoped request
 
 ## E2c3b synthetic recovery delivery
 Atomic encrypted delivery persists the same token across retries; lease fencing rejects stale acknowledgments; eligibility rechecked before claim. At-least-once duplicates and account change between claim and delivery remain residual risks. Test-only array transport; no external send. Real SMTP, lifecycle race, cleanup, secret retention and independent review pending.
+
+## E2d browser recovery boundary
+Test-only pages use fixed same-realm POST, fresh CSRF, no token DOM field/storage, fragment/query scrub, no redirect, no external assets and pagehide secret cleanup. Browser behavior, BFCache and leakage tests not executed. Legacy paths unchanged; no activation.

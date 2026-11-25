@@ -932,4 +932,39 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_scoped_recovery_pages_are_disabled_by_default(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        foreach (['/recovery/request', '/recovery/reset', '/platform/recovery/request', '/platform/recovery/reset'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
+    }
+
+    public function test_scoped_recovery_pages_keep_form_and_links_in_the_server_realm(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        foreach (['' => '/identity', '/platform' => '/platform/sign-in'] as $prefix => $login) {
+            foreach (['request', 'reset'] as $mode) {
+                $response = $this->get($prefix.'/recovery/'.$mode)
+                    ->assertOk()
+                    ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+                    ->assertHeader('Referrer-Policy', 'no-referrer')
+                    ->assertSee('method="post"', false)
+                    ->assertSee('action="/api/v1'.$prefix.'/auth/scoped-recovery/'.$mode.'"', false)
+                    ->assertSee('href="'.$login.'"', false)
+                    ->assertSee('name="_token"', false)
+                    ->assertSee('disabled', false)
+                    ->assertSee('/identity/scoped-recovery.js', false)
+                    ->assertDontSee('name="token"', false)
+                    ->assertDontSee('name="realm"', false);
+                $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+                if ($prefix === '') {
+                    $response->assertDontSee('/platform/', false);
+                } else {
+                    $response->assertDontSee('action="/api/v1/auth/scoped-recovery/', false);
+                }
+            }
+        }
+        $this->get('/')->assertOk()->assertDontSee('/platform/recovery/', false);
+    }
 }

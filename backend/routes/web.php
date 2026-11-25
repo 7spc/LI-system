@@ -58,3 +58,27 @@ Route::get('/platform/dashboard', function () {
 
     return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+// Isolated synthetic recovery pages. Never linked from the public landing.
+foreach ([
+    '/recovery/request' => ['organization', false],
+    '/recovery/reset' => ['organization', true],
+    '/platform/recovery/request' => ['platform', false],
+    '/platform/recovery/reset' => ['platform', true],
+] as $path => [$realm, $reset]) {
+    Route::get($path, function () use ($realm, $reset) {
+        abort_unless(app()->environment('testing')
+            && config('foundation.scoped_recovery_test_enabled') === true
+            && WebLoginRealm::enabled(), 404);
+        $prefix = $realm === WebLoginRealm::PLATFORM ? '/platform' : '';
+        $api = '/api/v1'.$prefix.'/auth/scoped-recovery/';
+
+        return response()->view('scoped-recovery', [
+            'platform' => $realm === WebLoginRealm::PLATFORM,
+            'reset' => $reset,
+            'endpoint' => $api.($reset ? 'reset' : 'request'),
+            'requestPath' => $prefix.'/recovery/request',
+            'loginPath' => $realm === WebLoginRealm::PLATFORM ? '/platform/sign-in' : '/identity',
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
+    })->middleware('throttle:identity');
+}
