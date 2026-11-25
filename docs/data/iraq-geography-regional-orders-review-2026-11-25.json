@@ -1,0 +1,137 @@
+{
+  "status": "review_only_regional_evidence_not_national_import_manifest",
+  "retrieved_on": "2026-11-25",
+  "input": {
+    "path": "docs/data/iraq-geography-reconciliation-2026-11-24.json",
+    "blob_sha": "1fc70281b7efa021b419f5f970b6bec631280dc3"
+  },
+  "aggregate": {
+    "source_url": "https://krso.gov.krd/en/indicator/map",
+    "reference_year": null,
+    "reported_region": {
+      "districts": 46,
+      "subdistricts": 133
+    },
+    "governorates": [
+      {
+        "code": "LI-IQ-ERBIL",
+        "districts": 18,
+        "subdistricts": 42
+      },
+      {
+        "code": "LI-IQ-DUHOK",
+        "districts": 8,
+        "subdistricts": 31
+      },
+      {
+        "code": "LI-IQ-SULAYMANIYAH",
+        "districts": 17,
+        "subdistricts": 56
+      },
+      {
+        "code": "LI-IQ-HALABJA",
+        "districts": 2,
+        "subdistricts": 4
+      }
+    ],
+    "sum_of_governorates": {
+      "districts": 45,
+      "subdistricts": 133
+    },
+    "review_note": "Regional total exceeds displayed governorate district subtotal by one; reporting year not published. No inferred missing district or count-based import."
+  },
+  "orders": [
+    {
+      "id": "krg-khurmal",
+      "name_ar": "خورمال",
+      "kind": "district",
+      "governorate": "LI-IQ-HALABJA",
+      "parent_name_ar": "حلبجة",
+      "date": "2024-05-09",
+      "source_url": "https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/",
+      "status": "draft_seed_corrected",
+      "seed_code": "LI-IQ-HALABJA-KHURMAL",
+      "national_code": null
+    },
+    {
+      "id": "krg-sharya",
+      "name_ar": "شاريا",
+      "kind": "subdistrict",
+      "governorate": "LI-IQ-DUHOK",
+      "parent_name_ar": null,
+      "date": "2024-10-30",
+      "source_url": "https://presidency.gov.krd/ar/raes-aklem-kordstan-esdr-amra-basthdath-thlath-noah-bmhafth-dhok/",
+      "status": "parent_district_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-meserik",
+      "name_ar": "مسيريك",
+      "kind": "subdistrict",
+      "governorate": "LI-IQ-DUHOK",
+      "parent_name_ar": null,
+      "date": "2024-10-30",
+      "source_url": "https://presidency.gov.krd/ar/raes-aklem-kordstan-esdr-amra-basthdath-thlath-noah-bmhafth-dhok/",
+      "status": "parent_district_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-tanahi",
+      "name_ar": "تناهي",
+      "kind": "subdistrict",
+      "governorate": "LI-IQ-DUHOK",
+      "parent_name_ar": null,
+      "date": "2024-10-30",
+      "source_url": "https://presidency.gov.krd/ar/raes-aklem-kordstan-esdr-amra-basthdath-thlath-noah-bmhafth-dhok/",
+      "status": "parent_district_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-ilinjagh",
+      "name_ar": "إيلنجاغ",
+      "kind": "subdistrict",
+      "governorate": "LI-IQ-ERBIL",
+      "parent_name_ar": "طق طق",
+      "date": "2025-05-22",
+      "source_url": "https://presidency.gov.krd/ar/category/%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%B3%D9%8A%D9%85-%D8%A7%D9%84%D8%A7%D9%82%D9%84%D9%8A%D9%85%D9%8A%D8%A9/",
+      "status": "identity_crosswalk_and_parent_seed_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-rizgari",
+      "name_ar": "رزكاري",
+      "kind": "district",
+      "governorate": null,
+      "independent_administration": "كرميان",
+      "parent_name_ar": null,
+      "date": "2025-09-23",
+      "source_url": "https://presidency.gov.krd/ar/alraes-negerfan-barzane-esdr-amren-aklemeen-basthdath-kdaaa-onahe/",
+      "status": "national_governorate_mapping_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-afkan",
+      "name_ar": "آفكان",
+      "kind": "subdistrict",
+      "governorate": null,
+      "independent_administration": "زاخو",
+      "parent_name_ar": null,
+      "date": "2025-09-23",
+      "source_url": "https://presidency.gov.krd/ar/alraes-negerfan-barzane-esdr-amren-aklemeen-basthdath-kdaaa-onahe/",
+      "status": "national_governorate_and_parent_district_review_required",
+      "national_code": null
+    },
+    {
+      "id": "krg-barda-qarman",
+      "name_ar": "بردة قارمان",
+      "kind": "subdistrict",
+      "governorate": "LI-IQ-SULAYMANIYAH",
+      "parent_name_ar": "بازيان",
+      "date": "2025-10-27",
+      "source_url": "https://presidency.gov.krd/ar/alraes-negerfan-barzane-esdr-amra-aklemea-basthdath-nahe-brd-karman",
+      "status": "identity_crosswalk_and_parent_seed_review_required",
+      "national_code": null
+    }
+  ],
+  "allow_runtime_import": false
+}

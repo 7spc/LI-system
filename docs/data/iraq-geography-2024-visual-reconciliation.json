@@ -1,0 +1,1850 @@
+{
+  "status": "review_only_2024_statistical_hierarchy_not_current_directory",
+  "source_url": "https://cosit.gov.iq/documents/AAS2024/01.pdf",
+  "source_table": "1/5, 2024–2025 annual statistical abstract",
+  "baseline": {
+    "path": "docs/data/iraq-official-2023-coded-partial.json",
+    "blob_sha": "cd55373602ef14bdee93b16a2f5f32e47e236b8b"
+  },
+  "notes": [
+    "Visually compared district groups and child rows in nine complete governorate tables. Names normalized for display; some inherited transliterations and aliases are not literal transcriptions. No official numeric codes in this table: all numeric codes in this artifact are explicitly historical from 2023 input.",
+    "2024 statistical evidence is not proof of current 2026 legal classification. Later decisions supersede historical rows. No database import or automatic reparenting; independent semantic review still required.",
+    "Two additional Baghdad rows have no historical key. Recorded classification discrepancies and later promotions require explicit review."
+  ],
+  "totals": {
+    "governorates": 9,
+    "district_groups": 91,
+    "child_rows": 95,
+    "unit_rows_including_centres": 186
+  },
+  "governorates": [
+    {
+      "governorate_code": "LI-IQ-ANBAR",
+      "pdf_page_indexes": [
+        12
+      ],
+      "district_groups": 12,
+      "child_rows": 11,
+      "unit_rows_including_centres": 23,
+      "districts": [
+        {
+          "historical_district_key": "district:2201",
+          "historical_district_code": "2201",
+          "name_ar": "الرمادي",
+          "name_en": "Al-Ramadi",
+          "historical_centre_code": "22011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22013",
+              "historical_unit_code": "22013",
+              "name_ar": "الوفاء",
+              "name_en": "Al-Waffa",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2202",
+          "historical_district_code": "2202",
+          "name_ar": "هيت",
+          "name_en": "Heet",
+          "historical_centre_code": "22021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22022",
+              "historical_unit_code": "22022",
+              "name_ar": "البغدادي",
+              "name_en": "Al-Baghdady",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:22023",
+              "historical_unit_code": "22023",
+              "name_ar": "كبيسة",
+              "name_en": "Kubaisa",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:22024",
+              "historical_unit_code": "22024",
+              "name_ar": "الفرات",
+              "name_en": "Al-Forat",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:22025",
+              "historical_unit_code": "22025",
+              "name_ar": "المحمدي",
+              "name_en": "Al-Mohamady",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2203",
+          "historical_district_code": "2203",
+          "name_ar": "الفلوجة",
+          "name_en": "Al-Falluja",
+          "historical_centre_code": "22031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22034",
+              "historical_unit_code": "22034",
+              "name_ar": "الصقلاوية",
+              "name_en": "Al-Saklawiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2204",
+          "historical_district_code": "2204",
+          "name_ar": "عنه",
+          "name_en": "Ana",
+          "historical_centre_code": "22041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2205",
+          "historical_district_code": "2205",
+          "name_ar": "حديثة",
+          "name_en": "Haditha",
+          "historical_centre_code": "22051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22052",
+              "historical_unit_code": "22052",
+              "name_ar": "الحقلانية",
+              "name_en": "Al-Haqlaniya",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:22053",
+              "historical_unit_code": "22053",
+              "name_ar": "بروانة",
+              "name_en": "Barwana",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2206",
+          "historical_district_code": "2206",
+          "name_ar": "الرطبة",
+          "name_en": "Al-Rutba",
+          "historical_centre_code": "22061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22062",
+              "historical_unit_code": "22062",
+              "name_ar": "الوليد",
+              "name_en": "Al-Walid",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:22063",
+              "historical_unit_code": "22063",
+              "name_ar": "النخيب",
+              "name_en": "Al-Nekhaeeb",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2207",
+          "historical_district_code": "2207",
+          "name_ar": "القائم",
+          "name_en": "Al-Kaim",
+          "historical_centre_code": "22071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:22073",
+              "historical_unit_code": "22073",
+              "name_ar": "العبيدي",
+              "name_en": "Al-Obiadi",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2208",
+          "historical_district_code": "2208",
+          "name_ar": "راوة",
+          "name_en": "Rawa",
+          "historical_centre_code": "22081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2209",
+          "historical_district_code": "2209",
+          "name_ar": "العامرية",
+          "name_en": "Al Amirya",
+          "historical_centre_code": "22091",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2210",
+          "historical_district_code": "2210",
+          "name_ar": "الحبانية",
+          "name_en": "Al-Habbaniya",
+          "historical_centre_code": "22101",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2211",
+          "historical_district_code": "2211",
+          "name_ar": "الكرمة",
+          "name_en": "Al-Garma",
+          "historical_centre_code": "22111",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2212",
+          "historical_district_code": "2212",
+          "name_ar": "العبور",
+          "name_en": "Al-Obour",
+          "historical_centre_code": "22121",
+          "classification_2024": "district_group",
+          "review_note": "2024 label Al-Obour differs from 2023 alternative label Al-Romana; retain historical alias only, verify legal identity.",
+          "children": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-BAGHDAD",
+      "pdf_page_indexes": [
+        13,
+        14
+      ],
+      "district_groups": 15,
+      "child_rows": 23,
+      "unit_rows_including_centres": 38,
+      "districts": [
+        {
+          "historical_district_key": "district:2301",
+          "historical_district_code": "2301",
+          "name_ar": "الرصافة",
+          "name_en": "Al-Risafa",
+          "historical_centre_code": "23011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23012",
+              "historical_unit_code": "23012",
+              "name_ar": "الكرادة الشرقية",
+              "name_en": "Al-Karrada Al-Sharqia",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23013",
+              "historical_unit_code": "23013",
+              "name_ar": "بغداد الجديدة",
+              "name_en": "Baghdad Al-Jedeeda",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23014",
+              "historical_unit_code": "23014",
+              "name_ar": "فلسطين",
+              "name_en": "Palestine",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": null,
+              "historical_unit_code": null,
+              "name_ar": "الزعفرانية",
+              "name_en": "Al-Zaefarania",
+              "classification_2024": "additional_child_row",
+              "review_note": "Not in 2023 coded snapshot; independently sourced migration 000009."
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2302",
+          "historical_district_code": "2302",
+          "name_ar": "الأعظمية",
+          "name_en": "Al-Adhamiya",
+          "historical_centre_code": "23021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23023",
+              "historical_unit_code": "23023",
+              "name_ar": "الفحامة",
+              "name_en": "Al-Fahama",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": null,
+              "historical_unit_code": null,
+              "name_ar": "الربيع",
+              "name_en": "Al-Rabea",
+              "classification_2024": "additional_child_row",
+              "review_note": "Not in 2023 coded snapshot; independently sourced migration 000009."
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2303",
+          "historical_district_code": "2303",
+          "name_ar": "الصدر 2",
+          "name_en": "Al-Sader 2",
+          "historical_centre_code": "23031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23032",
+              "historical_unit_code": "23032",
+              "name_ar": "أبناء الرافدين",
+              "name_en": "Abna Al-Rafedein",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23033",
+              "historical_unit_code": "23033",
+              "name_ar": "المنورة",
+              "name_en": "Al-Monawra",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2304",
+          "historical_district_code": "2304",
+          "name_ar": "الصدر 1",
+          "name_en": "Al-Sader 1",
+          "historical_centre_code": "23041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23042",
+              "historical_unit_code": "23042",
+              "name_ar": "الصديق الأكبر",
+              "name_en": "Al-Sadeeq Al-Akbar",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23043",
+              "historical_unit_code": "23043",
+              "name_ar": "الفرات",
+              "name_en": "Al-Furat",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2305",
+          "historical_district_code": "2305",
+          "name_ar": "الكرخ",
+          "name_en": "Al-Karkh",
+          "historical_centre_code": "23051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23052",
+              "historical_unit_code": "23052",
+              "name_ar": "المنصور",
+              "name_en": "Al-Mansour",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23053",
+              "historical_unit_code": "23053",
+              "name_ar": "المأمون",
+              "name_en": "Al-Mamoon",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2306",
+          "historical_district_code": "2306",
+          "name_ar": "الكاظمية",
+          "name_en": "Al-Kadhimiya",
+          "historical_centre_code": "23061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2307",
+          "historical_district_code": "2307",
+          "name_ar": "المحمودية",
+          "name_en": "Mahmudiya",
+          "historical_centre_code": "23071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23072",
+              "historical_unit_code": "23072",
+              "name_ar": "اليوسفية",
+              "name_en": "Al-Yousifiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23073",
+              "historical_unit_code": "23073",
+              "name_ar": "اللطيفية",
+              "name_en": "Al-Latifiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23074",
+              "historical_unit_code": "23074",
+              "name_ar": "الرشيد",
+              "name_en": "Al-Rasheed",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2308",
+          "historical_district_code": "2308",
+          "name_ar": "أبو غريب",
+          "name_en": "Abu Ghraib",
+          "historical_centre_code": "23081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23082",
+              "historical_unit_code": "23082",
+              "name_ar": "النصر والسلام",
+              "name_en": "Al-Nasir and Al-Salam",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23083",
+              "historical_unit_code": "23083",
+              "name_ar": "بوابة السلام",
+              "name_en": "Baobat Al-Salam",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2309",
+          "historical_district_code": "2309",
+          "name_ar": "الطارمية",
+          "name_en": "Al-Tarmiya",
+          "historical_centre_code": "23091",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23092",
+              "historical_unit_code": "23092",
+              "name_ar": "المشاهدة",
+              "name_en": "Al-Mishahda",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23093",
+              "historical_unit_code": "23093",
+              "name_ar": "العبايجي",
+              "name_en": "Al-Abiaji",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2310",
+          "historical_district_code": "2310",
+          "name_ar": "المدائن",
+          "name_en": "Al-Mada'in",
+          "historical_centre_code": "23101",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23102",
+              "historical_unit_code": "23102",
+              "name_ar": "الجسر",
+              "name_en": "Al-Jisr",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:23103",
+              "historical_unit_code": "23103",
+              "name_ar": "الوحدة",
+              "name_en": "Al-Wihda",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2312",
+          "historical_district_code": "2312",
+          "name_ar": "الزهور",
+          "name_en": "Al-Zohour",
+          "historical_centre_code": "23121",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2311",
+          "historical_district_code": "2311",
+          "name_ar": "الزوراء",
+          "name_en": "Al-Zawra'a",
+          "historical_centre_code": "23111",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2313",
+          "historical_district_code": "2313",
+          "name_ar": "ذات السلاسل (سما الكاظمية)",
+          "name_en": "That al Salasil",
+          "historical_centre_code": "23131",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23132",
+              "historical_unit_code": "23132",
+              "name_ar": "الحرية البغدادية",
+              "name_en": "Al-Hureia Al-Baghdadiea",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2314",
+          "historical_district_code": "2314",
+          "name_ar": "فضاء الكاظمية (التاجي)",
+          "name_en": "Fada Al-Kadhimiya (Al-Taji)",
+          "historical_centre_code": "23141",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2315",
+          "historical_district_code": "2315",
+          "name_ar": "الراشدية",
+          "name_en": "Al-Rashdia",
+          "historical_centre_code": "23151",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:23152",
+              "historical_unit_code": "23152",
+              "name_ar": "الراشدية الجديدة",
+              "name_en": "Al-Rashdia Al-Jedeeda",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-BABYLON",
+      "pdf_page_indexes": [
+        14,
+        15
+      ],
+      "district_groups": 7,
+      "child_rows": 12,
+      "unit_rows_including_centres": 19,
+      "districts": [
+        {
+          "historical_district_key": "district:2401",
+          "historical_district_code": "2401",
+          "name_ar": "الحلة",
+          "name_en": "Al-Hilla",
+          "historical_centre_code": "24011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24013",
+              "historical_unit_code": "24013",
+              "name_ar": "أبي غرق",
+              "name_en": "Abi Gharaq",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2402",
+          "historical_district_code": "2402",
+          "name_ar": "المحاويل",
+          "name_en": "Al-Mahawil",
+          "historical_centre_code": "24021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24023",
+              "historical_unit_code": "24023",
+              "name_ar": "الإمام",
+              "name_en": "Al-Emam",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:24024",
+              "historical_unit_code": "24024",
+              "name_ar": "النيل",
+              "name_en": "Al-Nile",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2403",
+          "historical_district_code": "2403",
+          "name_ar": "الهاشمية",
+          "name_en": "Al-Hashimiya",
+          "historical_centre_code": "24031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24033",
+              "historical_unit_code": "24033",
+              "name_ar": "المدحتية (حمزة الغربي)",
+              "name_en": "Al-Madhatiya (Hamza Al-Gharbi)",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:24034",
+              "historical_unit_code": "24034",
+              "name_ar": "الشوملي",
+              "name_en": "Al-Shomaly",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2405",
+          "historical_district_code": "2405",
+          "name_ar": "المسيب",
+          "name_en": "Al-Mussayab",
+          "historical_centre_code": "24051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24052",
+              "historical_unit_code": "24052",
+              "name_ar": "سدة الهندية",
+              "name_en": "Saddat Al-Hindia",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:24053",
+              "historical_unit_code": "24053",
+              "name_ar": "جرف النصر",
+              "name_en": "Jurf Al-Nser",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:24054",
+              "historical_unit_code": "24054",
+              "name_ar": "الإسكندرية",
+              "name_en": "Al-Iskandaria",
+              "classification_2024": "child_row",
+              "review_note": "Subsequent promotion to district documented; conflicting announced official code, internal seed 000007."
+            },
+            {
+              "historical_key": "subdistrict:24055",
+              "historical_unit_code": "24055",
+              "name_ar": "سوراء",
+              "name_en": "Sawra'a",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2406",
+          "historical_district_code": "2406",
+          "name_ar": "كوثى",
+          "name_en": "Kutha",
+          "historical_centre_code": "24061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24062",
+              "historical_unit_code": "24062",
+              "name_ar": "الباقر",
+              "name_en": "Al-Baqir",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2407",
+          "historical_district_code": "2407",
+          "name_ar": "القاسم",
+          "name_en": "Al-Qasim",
+          "historical_centre_code": "24071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:24073",
+              "historical_unit_code": "24073",
+              "name_ar": "الطليعة",
+              "name_en": "Al-Taleea",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:24072",
+              "historical_unit_code": "24072",
+              "name_ar": "الإبراهيمية",
+              "name_en": "Al-Ibrahimiah",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2408",
+          "historical_district_code": "2408",
+          "name_ar": "الكفل",
+          "name_en": "Al-Kifil",
+          "historical_centre_code": "24081",
+          "classification_2024": "district_group",
+          "review_note": "2024 table explicitly names Kifl; later Nukhayla announcement requires review before merging IDs.",
+          "children": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-KARBALA",
+      "pdf_page_indexes": [
+        15
+      ],
+      "district_groups": 6,
+      "child_rows": 1,
+      "unit_rows_including_centres": 7,
+      "districts": [
+        {
+          "historical_district_key": "district:2501",
+          "historical_district_code": "2501",
+          "name_ar": "كربلاء",
+          "name_en": "Kerbela",
+          "historical_centre_code": "25011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2502",
+          "historical_district_code": "2502",
+          "name_ar": "عين التمر",
+          "name_en": "Ain Al-Tamur",
+          "historical_centre_code": "25021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2503",
+          "historical_district_code": "2503",
+          "name_ar": "الهندية",
+          "name_en": "Al-Hindiya",
+          "historical_centre_code": "25031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:25033",
+              "historical_unit_code": "25033",
+              "name_ar": "الخيرات",
+              "name_en": "Al-Khairat",
+              "classification_2024": "child_row",
+              "review_note": "Subsequent Ministry promotion 2026-05-13 to district; current seed 000008, do not import historical child as active."
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2504",
+          "historical_district_code": "2504",
+          "name_ar": "الحسينية",
+          "name_en": "Al-Hassainya",
+          "historical_centre_code": "25041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2505",
+          "historical_district_code": "2505",
+          "name_ar": "الحر",
+          "name_en": "Al-Hur",
+          "historical_centre_code": "25051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2506",
+          "historical_district_code": "2506",
+          "name_ar": "الجدول الغربي",
+          "name_en": "Al-Jadwal Al-Ghrabi",
+          "historical_centre_code": "25061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-WASIT",
+      "pdf_page_indexes": [
+        15,
+        16
+      ],
+      "district_groups": 9,
+      "child_rows": 10,
+      "unit_rows_including_centres": 19,
+      "districts": [
+        {
+          "historical_district_key": "district:2601",
+          "historical_district_code": "2601",
+          "name_ar": "الكوت",
+          "name_en": "Al-Kut",
+          "historical_centre_code": "26011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:26012",
+              "historical_unit_code": "26012",
+              "name_ar": "واسط",
+              "name_en": "Wasit",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:26014",
+              "historical_unit_code": "26014",
+              "name_ar": "شيخ سعد",
+              "name_en": "Shaekh Saad",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:26013",
+              "historical_unit_code": "26013",
+              "name_ar": "واسط القديمة",
+              "name_en": "Wasit Al-Qadima",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2602",
+          "historical_district_code": "2602",
+          "name_ar": "النعمانية",
+          "name_en": "Al-Noamaniya",
+          "historical_centre_code": "26021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2603",
+          "historical_district_code": "2603",
+          "name_ar": "الحي",
+          "name_en": "Al-Hai",
+          "historical_centre_code": "26031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:26033",
+              "historical_unit_code": "26033",
+              "name_ar": "البشائر",
+              "name_en": "Al-Bashaer",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2604",
+          "historical_district_code": "2604",
+          "name_ar": "بدرة",
+          "name_en": "Badra",
+          "historical_centre_code": "26041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:26043",
+              "historical_unit_code": "26043",
+              "name_ar": "جصان",
+              "name_en": "Jassan",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:26044",
+              "historical_unit_code": "26044",
+              "name_ar": "زرباطية",
+              "name_en": "Al-Thahab Zerbattiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2605",
+          "historical_district_code": "2605",
+          "name_ar": "الصويرة",
+          "name_en": "Al-Suwaira",
+          "historical_centre_code": "26051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:26054",
+              "historical_unit_code": "26054",
+              "name_ar": "الشحيمية",
+              "name_en": "Al-Shehamiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2606",
+          "historical_district_code": "2606",
+          "name_ar": "العزيزية",
+          "name_en": "Al-Aziziya",
+          "historical_centre_code": "26061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:26062",
+              "historical_unit_code": "26062",
+              "name_ar": "تاج الدين (الحفرية)",
+              "name_en": "Taj Al-Deen",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:26063",
+              "historical_unit_code": "26063",
+              "name_ar": "الدبوني",
+              "name_en": "Al-Duboni",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:26064",
+              "historical_unit_code": "26064",
+              "name_ar": "سيد الشهداء",
+              "name_en": "Saied Al-Shouhda",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2607",
+          "historical_district_code": "2607",
+          "name_ar": "الأحرار",
+          "name_en": "Al-Ahrar",
+          "historical_centre_code": "26071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2608",
+          "historical_district_code": "2608",
+          "name_ar": "الزبيدية",
+          "name_en": "Al-Zubaidiya",
+          "historical_centre_code": "26081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2609",
+          "historical_district_code": "2609",
+          "name_ar": "الموفقية",
+          "name_en": "Al-Mowafaqiya",
+          "historical_centre_code": "26091",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-SALAH_AL_DIN",
+      "pdf_page_indexes": [
+        16,
+        17
+      ],
+      "district_groups": 11,
+      "child_rows": 18,
+      "unit_rows_including_centres": 29,
+      "districts": [
+        {
+          "historical_district_key": "district:2701",
+          "historical_district_code": "2701",
+          "name_ar": "تكريت",
+          "name_en": "Tikrit",
+          "historical_centre_code": "27011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2702",
+          "historical_district_code": "2702",
+          "name_ar": "طوز خورماتو",
+          "name_en": "Tooz Khurmato",
+          "historical_centre_code": "27021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27023",
+              "historical_unit_code": "27023",
+              "name_ar": "سليمان بيك",
+              "name_en": "Sulaiman Baig",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2703",
+          "historical_district_code": "2703",
+          "name_ar": "سامراء",
+          "name_en": "Samarra",
+          "historical_centre_code": "27031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27032",
+              "historical_unit_code": "27032",
+              "name_ar": "المعتصم",
+              "name_en": "Al-Muotasim",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27033",
+              "historical_unit_code": "27033",
+              "name_ar": "دجلة",
+              "name_en": "Dijla",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27034",
+              "historical_unit_code": "27034",
+              "name_ar": "الثرثار (الحويش)",
+              "name_en": "Al-thirthar",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2704",
+          "historical_district_code": "2704",
+          "name_ar": "بلد",
+          "name_en": "Balad",
+          "historical_centre_code": "27041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27043",
+              "historical_unit_code": "27043",
+              "name_ar": "الإسحاقي",
+              "name_en": "Al-Eshaki",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27044",
+              "historical_unit_code": "27044",
+              "name_ar": "يثرب",
+              "name_en": "Yathrib",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27045",
+              "historical_unit_code": "27045",
+              "name_ar": "الحاتمية",
+              "name_en": "Al-Hatmiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2705",
+          "historical_district_code": "2705",
+          "name_ar": "بيجي",
+          "name_en": "Beygee",
+          "historical_centre_code": "27051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27052",
+              "historical_unit_code": "27052",
+              "name_ar": "الصينية",
+              "name_en": "Al-Synia",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27053",
+              "historical_unit_code": "27053",
+              "name_ar": "الحجاج",
+              "name_en": "Al-hajaj",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27054",
+              "historical_unit_code": "27054",
+              "name_ar": "الزوية",
+              "name_en": "Al-Zwoya",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27055",
+              "historical_unit_code": "27055",
+              "name_ar": "مكحول",
+              "name_en": "Makhool",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2706",
+          "historical_district_code": "2706",
+          "name_ar": "الدور",
+          "name_en": "Al-Daur",
+          "historical_centre_code": "27061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2707",
+          "historical_district_code": "2707",
+          "name_ar": "الشرقاط",
+          "name_en": "Al-Shirqat",
+          "historical_centre_code": "27071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27072",
+              "historical_unit_code": "27072",
+              "name_ar": "آشور",
+              "name_en": "Ashoor",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27073",
+              "historical_unit_code": "27073",
+              "name_ar": "تلول الباج",
+              "name_en": "Talol Al-Albag",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27074",
+              "historical_unit_code": "27074",
+              "name_ar": "السهل الأخضر",
+              "name_en": "Alsahal Al-akdar",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2708",
+          "historical_district_code": "2708",
+          "name_ar": "الدجيل",
+          "name_en": "Al-Dijail",
+          "historical_centre_code": "27081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27082",
+              "historical_unit_code": "27082",
+              "name_ar": "الإبراهيمية",
+              "name_en": "Al-Ibrahimia",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27083",
+              "historical_unit_code": "27083",
+              "name_ar": "الأنصار",
+              "name_en": "Al-Anssar",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:27084",
+              "historical_unit_code": "27084",
+              "name_ar": "الشيخ الجميل",
+              "name_en": "Al-Jameel",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:2709",
+          "historical_district_code": "2709",
+          "name_ar": "آمرلي",
+          "name_en": "Ameraly",
+          "historical_centre_code": "27091",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2710",
+          "historical_district_code": "2710",
+          "name_ar": "العلم",
+          "name_en": "Al-alam",
+          "historical_centre_code": "27101",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:2711",
+          "historical_district_code": "2711",
+          "name_ar": "الضلوعية",
+          "name_en": "Al-Dholoia",
+          "historical_centre_code": "27111",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:27112",
+              "historical_unit_code": "27112",
+              "name_ar": "النهرين",
+              "name_en": "Al-Nahrain",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-MUTHANNA",
+      "pdf_page_indexes": [
+        19
+      ],
+      "district_groups": 9,
+      "child_rows": 3,
+      "unit_rows_including_centres": 12,
+      "districts": [
+        {
+          "historical_district_key": "district:3201",
+          "historical_district_code": "3201",
+          "name_ar": "السماوة",
+          "name_en": "Al-Samawa",
+          "historical_centre_code": "32011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3202",
+          "historical_district_code": "3202",
+          "name_ar": "الرميثة",
+          "name_en": "Al-Rumaitha",
+          "historical_centre_code": "32021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3203",
+          "historical_district_code": "3203",
+          "name_ar": "السلمان",
+          "name_en": "Al-Salman",
+          "historical_centre_code": "32031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:32032",
+              "historical_unit_code": "32032",
+              "name_ar": "البصية",
+              "name_en": "Al-Bussaiya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3204",
+          "historical_district_code": "3204",
+          "name_ar": "الخضر",
+          "name_en": "Al-Khidhir",
+          "historical_centre_code": "32041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:32042",
+              "historical_unit_code": "32042",
+              "name_ar": "الدراجي",
+              "name_en": "Al-Daraji",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3205",
+          "historical_district_code": "3205",
+          "name_ar": "الوركاء",
+          "name_en": "Al-Warka",
+          "historical_centre_code": "32051",
+          "classification_2024": "district_group",
+          "review_note": "English row says sub district but Arabic centre and district column identify district; bilingual classification discrepancy recorded.",
+          "children": [
+            {
+              "historical_key": "subdistrict:32052",
+              "historical_unit_code": "32052",
+              "name_ar": "الكرامة",
+              "name_en": "Al-karama",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3206",
+          "historical_district_code": "3206",
+          "name_ar": "الهلال",
+          "name_en": "Al-Hilal",
+          "historical_centre_code": "32061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3207",
+          "historical_district_code": "3207",
+          "name_ar": "السوير",
+          "name_en": "Al-Sowair",
+          "historical_centre_code": "32071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3208",
+          "historical_district_code": "3208",
+          "name_ar": "المجد",
+          "name_en": "Al-Majd",
+          "historical_centre_code": "32081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3209",
+          "historical_district_code": "3209",
+          "name_ar": "النجمي",
+          "name_en": "Al-Najmi",
+          "historical_centre_code": "32091",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-DHI_QAR",
+      "pdf_page_indexes": [
+        19,
+        20
+      ],
+      "district_groups": 15,
+      "child_rows": 8,
+      "unit_rows_including_centres": 23,
+      "districts": [
+        {
+          "historical_district_key": "district:3301",
+          "historical_district_code": "3301",
+          "name_ar": "الناصرية",
+          "name_en": "Al-Nasiriya",
+          "historical_centre_code": "33011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33016",
+              "historical_unit_code": "33016",
+              "name_ar": "أور",
+              "name_en": "Ur",
+              "classification_2024": "child_row",
+              "review_note": "Historical Ur is listed; later New Ur 33019 is separate; verify current historical Ur status."
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3302",
+          "historical_district_code": "3302",
+          "name_ar": "الرفاعي",
+          "name_en": "Al-Rifaai",
+          "historical_centre_code": "33021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3303",
+          "historical_district_code": "3303",
+          "name_ar": "سوق الشيوخ",
+          "name_en": "Suq Al-Shoyokh",
+          "historical_centre_code": "33031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33032",
+              "historical_unit_code": "33032",
+              "name_ar": "عكيكة",
+              "name_en": "Akaika",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:33034",
+              "historical_unit_code": "33034",
+              "name_ar": "الفضلية",
+              "name_en": "Al-Fadhliya",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3304",
+          "historical_district_code": "3304",
+          "name_ar": "الجبايش",
+          "name_en": "Al-Chibayish",
+          "historical_centre_code": "33041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33042",
+              "historical_unit_code": "33042",
+              "name_ar": "الحمار (المنار)",
+              "name_en": "Al-Hammar (Al-Manar)",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3305",
+          "historical_district_code": "3305",
+          "name_ar": "الشطرة",
+          "name_en": "Al-Shatra",
+          "historical_centre_code": "33051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33052",
+              "historical_unit_code": "33052",
+              "name_ar": "أمارجي (بني زيد)",
+              "name_en": "Amachi (Babny Zayid)",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3306",
+          "historical_district_code": "3306",
+          "name_ar": "سيد دخيل",
+          "name_en": "Said Dekhil",
+          "historical_centre_code": "33061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3307",
+          "historical_district_code": "3307",
+          "name_ar": "الدواية",
+          "name_en": "Al-Dawaya",
+          "historical_centre_code": "33071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3308",
+          "historical_district_code": "3308",
+          "name_ar": "الإصلاح",
+          "name_en": "Al-Islah",
+          "historical_centre_code": "33081",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3309",
+          "historical_district_code": "3309",
+          "name_ar": "قلعة سكر",
+          "name_en": "Qalat Siker",
+          "historical_centre_code": "33091",
+          "classification_2024": "district_group",
+          "review_note": "English centre and district column indicate district; Arabic row says subdistrict. Later Ministry Salihiya decision identifies Qalat Sikar as district.",
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3310",
+          "historical_district_code": "3310",
+          "name_ar": "الفهود",
+          "name_en": "Al-Fuhood",
+          "historical_centre_code": "33101",
+          "classification_2024": "district_group",
+          "review_note": "English row says sub district, Arabic row says district centre; classification discrepancy recorded.",
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3311",
+          "historical_district_code": "3311",
+          "name_ar": "الغراف",
+          "name_en": "Al-Gharraf",
+          "historical_centre_code": "33111",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33112",
+              "historical_unit_code": "33112",
+              "name_ar": "البو سعد",
+              "name_en": "Al-Bosaad",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3312",
+          "historical_district_code": "3312",
+          "name_ar": "النصر",
+          "name_en": "Al-Nasr",
+          "historical_centre_code": "33121",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3313",
+          "historical_district_code": "3313",
+          "name_ar": "الفجر",
+          "name_en": "Al-Fajer",
+          "historical_centre_code": "33131",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33132",
+              "historical_unit_code": "33132",
+              "name_ar": "ميسلون",
+              "name_en": "Maysaloon",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3314",
+          "historical_district_code": "3314",
+          "name_ar": "البطحاء",
+          "name_en": "Al-Battha'a",
+          "historical_centre_code": "33141",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        },
+        {
+          "historical_district_key": "district:3315",
+          "historical_district_code": "3315",
+          "name_ar": "كرمة بني سعيد",
+          "name_en": "Garmat Beni Said",
+          "historical_centre_code": "33151",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:33152",
+              "historical_unit_code": "33152",
+              "name_ar": "الطار",
+              "name_en": "Al-Ttar",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "governorate_code": "LI-IQ-MAYSAN",
+      "pdf_page_indexes": [
+        20,
+        21
+      ],
+      "district_groups": 7,
+      "child_rows": 9,
+      "unit_rows_including_centres": 16,
+      "districts": [
+        {
+          "historical_district_key": "district:3401",
+          "historical_district_code": "3401",
+          "name_ar": "العمارة",
+          "name_en": "Al-Amara",
+          "historical_centre_code": "34011",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34014",
+              "historical_unit_code": "34014",
+              "name_ar": "البتراء (البتيرة)",
+              "name_en": "Al-Batra'a (Al-Btwea)",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3402",
+          "historical_district_code": "3402",
+          "name_ar": "علي الغربي",
+          "name_en": "Ali Al-Gharbi",
+          "historical_centre_code": "34021",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34023",
+              "historical_unit_code": "34023",
+              "name_ar": "علي الشرقي",
+              "name_en": "Ali Al-Sharki",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3403",
+          "historical_district_code": "3403",
+          "name_ar": "الميمونة",
+          "name_en": "Al-Maimouna",
+          "historical_centre_code": "34031",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34032",
+              "historical_unit_code": "34032",
+              "name_ar": "السلام",
+              "name_en": "Al-Salam",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:34033",
+              "historical_unit_code": "34033",
+              "name_ar": "السيد أحمد الرفاعي",
+              "name_en": "Said Ahmed Al-Rifaai",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3404",
+          "historical_district_code": "3404",
+          "name_ar": "قلعة صالح",
+          "name_en": "Qalat Saleh",
+          "historical_centre_code": "34041",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34042",
+              "historical_unit_code": "34042",
+              "name_ar": "العزير",
+              "name_en": "Al-Ezair",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3405",
+          "historical_district_code": "3405",
+          "name_ar": "المجر الكبير",
+          "name_en": "Al-Mejar Al-Kabir",
+          "historical_centre_code": "34051",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34052",
+              "historical_unit_code": "34052",
+              "name_ar": "العدل",
+              "name_en": "Al-Adel",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:34053",
+              "historical_unit_code": "34053",
+              "name_ar": "الخير",
+              "name_en": "Al-Khayr",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3406",
+          "historical_district_code": "3406",
+          "name_ar": "الكحلاء",
+          "name_en": "Al-Kahla",
+          "historical_centre_code": "34061",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": [
+            {
+              "historical_key": "subdistrict:34062",
+              "historical_unit_code": "34062",
+              "name_ar": "المشرح",
+              "name_en": "Al-Msharah",
+              "classification_2024": "child_row",
+              "review_note": null
+            },
+            {
+              "historical_key": "subdistrict:34063",
+              "historical_unit_code": "34063",
+              "name_ar": "بني هاشم",
+              "name_en": "Beni Hasheem",
+              "classification_2024": "child_row",
+              "review_note": null
+            }
+          ]
+        },
+        {
+          "historical_district_key": "district:3407",
+          "historical_district_code": "3407",
+          "name_ar": "كميت",
+          "name_en": "Kumait",
+          "historical_centre_code": "34071",
+          "classification_2024": "district_group",
+          "review_note": null,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "import_gate": false
+}

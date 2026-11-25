@@ -1,0 +1,2063 @@
+{
+  "status": "review_only_census_district_comparison_not_legal_directory",
+  "retrieval_date": "2026-11-25",
+  "reference_year": 2024,
+  "publication_date": "2025-11-26",
+  "source": {
+    "publisher": "Iraq Ministry of Planning / Commission of Statistics and GIS",
+    "mirror": "https://www.rudaw.net/Library/Files/Uploaded%20Files/0/halat/%D8%A7%D9%84%D8%AA%D8%B9%D8%AF%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B9%D8%A7%D9%85%20%D9%84%D9%84%D8%B3%D9%83%D8%A7%D9%86%20_251126_122918.pdf",
+    "official_announcement": "https://mop.gov.iq/archives/35531",
+    "table": "Population by governorate/district",
+    "pdf_page_indexes": [
+      3,
+      4
+    ],
+    "retrieval": "Both mirror page screenshots visually inspected; spelling normalized where needed. Official complete PDF retrieval exceeded tool limit. Population totals used only to check transcription, not stored in runtime tables."
+  },
+  "inputs": [
+    {
+      "path": "docs/data/iraq-geography-reconciliation-2026-11-24.json",
+      "blob_sha": "1fc70281b7efa021b419f5f970b6bec631280dc3"
+    },
+    {
+      "path": "docs/data/iraq-geography-2024-count-reconciliation.json",
+      "blob_sha": "6bda41e08d6fc39da349851555ba671641671f3e"
+    }
+  ],
+  "summary": {
+    "governorates": 18,
+    "census_district_rows": 181,
+    "population_checksum": 46118793,
+    "all_governorate_population_sums_match": true,
+    "comparison_status_counts": {
+      "normalized_name_match": 143,
+      "manual_alias_candidate": 16,
+      "historical_identity_hold": 9,
+      "explicit_identity_or_promotion_review": 13
+    },
+    "distinct_historical_district_candidates": 168,
+    "unmatched_historical_district_groups": 3
+  },
+  "notes": [
+    "Census geography is statistical and predates Halabja governorate formation. No current official numeric codes or independent legal determinations inferred.",
+    "Arabic labels manually normalized; Kurdish spelling and transliteration require language review.",
+    "Census rows are distinct observations even when a name overlaps another row. No automatic merge, deletion or reparenting. Existing seed codes are references to draft migrations only.",
+    "Population counts are aggregate transcription checks, not registration or authorization data."
+  ],
+  "governorates": [
+    {
+      "governorate": "LI-IQ-DUHOK",
+      "pdf_page_index": 3,
+      "published_population_total": 1599871,
+      "row_count": 8,
+      "reported_2024_statistical_districts": 7,
+      "delta_vs_statistical_district_count": 1,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-DUHOK-01",
+          "name_ar": "دهوك",
+          "published_population": 497029,
+          "historical_district_key": "district:1101",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-02",
+          "name_ar": "زاخو",
+          "published_population": 398876,
+          "historical_district_key": "district:1103",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-03",
+          "name_ar": "ئاكرى",
+          "published_population": 216146,
+          "historical_district_key": "district:1106",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-04",
+          "name_ar": "سميل",
+          "published_population": 166319,
+          "historical_district_key": "district:1102",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-05",
+          "name_ar": "بردرش",
+          "published_population": 129715,
+          "historical_district_key": "district:1107",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-06",
+          "name_ar": "ئاميدي",
+          "published_population": 103507,
+          "historical_district_key": "district:1104",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-07",
+          "name_ar": "شيخان",
+          "published_population": 69279,
+          "historical_district_key": "district:1105",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DUHOK-08",
+          "name_ar": "باتيفا",
+          "published_population": 19000,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Distinct census district row versus historical child; verify promotion and parent.",
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-NINEVEH",
+      "pdf_page_index": 3,
+      "published_population_total": 4261980,
+      "row_count": 9,
+      "reported_2024_statistical_districts": 10,
+      "delta_vs_statistical_district_count": -1,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-01",
+          "name_ar": "الموصل",
+          "published_population": 2346534,
+          "historical_district_key": "district:1201",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-02",
+          "name_ar": "تلعفر",
+          "published_population": 546411,
+          "historical_district_key": "district:1206",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-03",
+          "name_ar": "تلكيف",
+          "published_population": 406732,
+          "historical_district_key": "district:1204",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-04",
+          "name_ar": "الحمدانية",
+          "published_population": 249808,
+          "historical_district_key": "district:1203",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-05",
+          "name_ar": "مخمور",
+          "published_population": 212357,
+          "historical_district_key": "district:1211",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-06",
+          "name_ar": "سنجار",
+          "published_population": 201002,
+          "historical_district_key": "district:1205",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-07",
+          "name_ar": "البعاج",
+          "published_population": 121075,
+          "historical_district_key": "district:1209",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-08",
+          "name_ar": "الشيخان",
+          "published_population": 117621,
+          "historical_district_key": "district:1207",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "Overlapping historical statistical geography; current parent needs confirmation.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NINEVEH-09",
+          "name_ar": "الحضر",
+          "published_population": 60440,
+          "historical_district_key": "district:1208",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": [
+        "district:1212"
+      ]
+    },
+    {
+      "governorate": "LI-IQ-SULAYMANIYAH",
+      "pdf_page_index": 3,
+      "published_population_total": 2401724,
+      "row_count": 18,
+      "reported_2024_statistical_districts": 16,
+      "delta_vs_statistical_district_count": 2,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-01",
+          "name_ar": "السليمانية",
+          "published_population": 1056067,
+          "historical_district_key": "district:1301",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-02",
+          "name_ar": "كلار",
+          "published_population": 213452,
+          "historical_district_key": "district:1313",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-03",
+          "name_ar": "رانية",
+          "published_population": 197700,
+          "historical_district_key": "district:1310",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-04",
+          "name_ar": "بشدر",
+          "published_population": 140688,
+          "historical_district_key": "district:1309",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-05",
+          "name_ar": "حلبجة",
+          "published_population": 113926,
+          "historical_district_key": "district:1305",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-HALABJA-CENTRAL",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-06",
+          "name_ar": "جمجمال",
+          "published_population": 109502,
+          "historical_district_key": "district:1315",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-07",
+          "name_ar": "سيد صادق",
+          "published_population": 93247,
+          "historical_district_key": "district:1304",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-08",
+          "name_ar": "دوكان",
+          "published_population": 75167,
+          "historical_district_key": "district:1311",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-09",
+          "name_ar": "شاره زور",
+          "published_population": 73776,
+          "historical_district_key": "district:1303",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-10",
+          "name_ar": "دربندخان",
+          "published_population": 56146,
+          "historical_district_key": "district:1312",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-11",
+          "name_ar": "حاجياوا",
+          "published_population": 66788,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-12",
+          "name_ar": "بازيان",
+          "published_population": 53167,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-13",
+          "name_ar": "بنجوين",
+          "published_population": 52251,
+          "historical_district_key": "district:1306",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-14",
+          "name_ar": "كفري",
+          "published_population": 50714,
+          "historical_district_key": "district:1314",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "Overlapping historical statistical geography; current parent needs confirmation.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-15",
+          "name_ar": "شاربازير",
+          "published_population": 19646,
+          "historical_district_key": "district:1307",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-16",
+          "name_ar": "خانقين",
+          "published_population": 18054,
+          "historical_district_key": "district:1316",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-17",
+          "name_ar": "قره داغ",
+          "published_population": 7590,
+          "historical_district_key": "district:1302",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SULAYMANIYAH-18",
+          "name_ar": "ماوت",
+          "published_population": 3843,
+          "historical_district_key": "district:1308",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-KIRKUK",
+      "pdf_page_index": 3,
+      "published_population_total": 2034627,
+      "row_count": 4,
+      "reported_2024_statistical_districts": 4,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-KIRKUK-01",
+          "name_ar": "كركوك",
+          "published_population": 1549454,
+          "historical_district_key": "district:1401",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-KIRKUK-CENTRAL",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KIRKUK-02",
+          "name_ar": "الحويجة",
+          "published_population": 321299,
+          "historical_district_key": "district:1402",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KIRKUK-03",
+          "name_ar": "داقوق",
+          "published_population": 85773,
+          "historical_district_key": "district:1403",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KIRKUK-04",
+          "name_ar": "دبس",
+          "published_population": 78101,
+          "historical_district_key": "district:1404",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-ERBIL",
+      "pdf_page_index": 3,
+      "published_population_total": 2517534,
+      "row_count": 15,
+      "reported_2024_statistical_districts": 9,
+      "delta_vs_statistical_district_count": 6,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-ERBIL-01",
+          "name_ar": "أربيل",
+          "published_population": 1288538,
+          "historical_district_key": "district:1501",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-02",
+          "name_ar": "بنسلاوة",
+          "published_population": 315266,
+          "historical_district_key": "district:1502",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-03",
+          "name_ar": "سوران",
+          "published_population": 179596,
+          "historical_district_key": "district:1503",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-04",
+          "name_ar": "خبات",
+          "published_population": 148047,
+          "historical_district_key": "district:1509",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-05",
+          "name_ar": "كوية",
+          "published_population": 110172,
+          "historical_district_key": "district:1506",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-06",
+          "name_ar": "بيرمام",
+          "published_population": 96713,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Possible relationship to historical Salah al-Din; no automatic alias.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-07",
+          "name_ar": "هەولير",
+          "published_population": 63587,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Distinct census row from Erbil; no automatic merge.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-08",
+          "name_ar": "ميرگەسور",
+          "published_population": 61866,
+          "historical_district_key": "district:1508",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-09",
+          "name_ar": "قوشتبة",
+          "published_population": 54622,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion and parent.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-10",
+          "name_ar": "شقلاوة",
+          "published_population": 44172,
+          "historical_district_key": "district:1504",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-11",
+          "name_ar": "عنكاوة",
+          "published_population": 40708,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion and parent.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-12",
+          "name_ar": "خليفان",
+          "published_population": 39909,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion and parent.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-13",
+          "name_ar": "جومان",
+          "published_population": 28150,
+          "historical_district_key": "district:1505",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-14",
+          "name_ar": "رواندوز",
+          "published_population": 26979,
+          "historical_district_key": "district:1510",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ERBIL-15",
+          "name_ar": "سيدكان",
+          "published_population": 19209,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Census district row versus historical child; verify promotion and parent.",
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-DIYALA",
+      "pdf_page_index": 3,
+      "published_population_total": 1934504,
+      "row_count": 8,
+      "reported_2024_statistical_districts": 8,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-DIYALA-01",
+          "name_ar": "بعقوبة",
+          "published_population": 754785,
+          "historical_district_key": "district:2101",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-02",
+          "name_ar": "الخالص",
+          "published_population": 356395,
+          "historical_district_key": "district:2103",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-03",
+          "name_ar": "خانقين",
+          "published_population": 260907,
+          "historical_district_key": "district:2104",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-04",
+          "name_ar": "المقدادية",
+          "published_population": 254346,
+          "historical_district_key": "district:2102",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-DIYALA-MUQDADIYA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-05",
+          "name_ar": "بلدروز",
+          "published_population": 117497,
+          "historical_district_key": "district:2105",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-06",
+          "name_ar": "المنصورية",
+          "published_population": 74789,
+          "historical_district_key": "district:2107",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-07",
+          "name_ar": "كفري",
+          "published_population": 66437,
+          "historical_district_key": "district:2106",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "No explicit historical district centre; group/classification or disputed hierarchy requires review.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DIYALA-08",
+          "name_ar": "مندلي",
+          "published_population": 49348,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": "LI-IQ-DIYALA-MANDALI",
+          "review_note": "Later Ministry district-promotion record already prepared; don't insert historical child again.",
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-ANBAR",
+      "pdf_page_index": 3,
+      "published_population_total": 2004418,
+      "row_count": 12,
+      "reported_2024_statistical_districts": 12,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-ANBAR-01",
+          "name_ar": "الرمادي",
+          "published_population": 573672,
+          "historical_district_key": "district:2201",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-02",
+          "name_ar": "الفلوجة",
+          "published_population": 485474,
+          "historical_district_key": "district:2203",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-03",
+          "name_ar": "هيت",
+          "published_population": 188370,
+          "historical_district_key": "district:2202",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-04",
+          "name_ar": "الكرمة",
+          "published_population": 147125,
+          "historical_district_key": "district:2211",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-05",
+          "name_ar": "الحبانية",
+          "published_population": 142642,
+          "historical_district_key": "district:2210",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-06",
+          "name_ar": "القائم",
+          "published_population": 140923,
+          "historical_district_key": "district:2207",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-07",
+          "name_ar": "حديثة",
+          "published_population": 114697,
+          "historical_district_key": "district:2205",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-08",
+          "name_ar": "العامرية",
+          "published_population": 78174,
+          "historical_district_key": "district:2209",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-09",
+          "name_ar": "العبور",
+          "published_population": 44306,
+          "historical_district_key": "district:2212",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "Historical alternative name or centre coding needs official directory confirmation.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-10",
+          "name_ar": "الرطبة",
+          "published_population": 41285,
+          "historical_district_key": "district:2206",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-11",
+          "name_ar": "عنه",
+          "published_population": 30921,
+          "historical_district_key": "district:2204",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-ANBAR-12",
+          "name_ar": "راوه",
+          "published_population": 16829,
+          "historical_district_key": "district:2208",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-BAGHDAD",
+      "pdf_page_index": 3,
+      "published_population_total": 9780429,
+      "row_count": 15,
+      "reported_2024_statistical_districts": 15,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-01",
+          "name_ar": "الكرخ",
+          "published_population": 2075295,
+          "historical_district_key": "district:2305",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-02",
+          "name_ar": "الرصافة",
+          "published_population": 1800181,
+          "historical_district_key": "district:2301",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-BAGHDAD-RISAFA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-03",
+          "name_ar": "الأعظمية",
+          "published_population": 1204579,
+          "historical_district_key": "district:2302",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-BAGHDAD-ADHAMIYA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-04",
+          "name_ar": "المدائن",
+          "published_population": 687060,
+          "historical_district_key": "district:2310",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-05",
+          "name_ar": "سما الكاظمية",
+          "published_population": 639059,
+          "historical_district_key": "district:2313",
+          "comparison_status": "historical_identity_hold",
+          "existing_seed_code": null,
+          "review_note": "Historical alternative name or centre coding needs official directory confirmation.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-06",
+          "name_ar": "المحمودية",
+          "published_population": 607427,
+          "historical_district_key": "district:2307",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-07",
+          "name_ar": "الصدر الأولى",
+          "published_population": 548711,
+          "historical_district_key": "district:2304",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-08",
+          "name_ar": "الزوراء",
+          "published_population": 476394,
+          "historical_district_key": "district:2311",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-09",
+          "name_ar": "أبي غريب",
+          "published_population": 450808,
+          "historical_district_key": "district:2308",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-10",
+          "name_ar": "الصدر الثانية",
+          "published_population": 360648,
+          "historical_district_key": "district:2303",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-11",
+          "name_ar": "الزهور",
+          "published_population": 250170,
+          "historical_district_key": "district:2312",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-12",
+          "name_ar": "الكاظمية",
+          "published_population": 238720,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Two census labels refer to Kadhimiya; cannot assign one of the historical Kadhimiya groups automatically.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-13",
+          "name_ar": "قضاء الكاظمية",
+          "published_population": 208013,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": null,
+          "review_note": "Separate census row with same core label as Kadhimiya; needs authoritative distinct identity.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-14",
+          "name_ar": "الطارمية",
+          "published_population": 160017,
+          "historical_district_key": "district:2309",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-BAGHDAD-TARMIYA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BAGHDAD-15",
+          "name_ar": "الراشدية",
+          "published_population": 73347,
+          "historical_district_key": "district:2315",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": [
+        "district:2306",
+        "district:2314"
+      ]
+    },
+    {
+      "governorate": "LI-IQ-BABYLON",
+      "pdf_page_index": 3,
+      "published_population_total": 2482324,
+      "row_count": 7,
+      "reported_2024_statistical_districts": 7,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-BABYLON-01",
+          "name_ar": "الحلة",
+          "published_population": 848512,
+          "historical_district_key": "district:2401",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-02",
+          "name_ar": "المسيب",
+          "published_population": 411654,
+          "historical_district_key": "district:2405",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-03",
+          "name_ar": "الهاشمية",
+          "published_population": 359137,
+          "historical_district_key": "district:2403",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-04",
+          "name_ar": "المحاويل",
+          "published_population": 268266,
+          "historical_district_key": "district:2402",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-BABYLON-MAHAWIL",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-05",
+          "name_ar": "القاسم",
+          "published_population": 247784,
+          "historical_district_key": "district:2407",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-06",
+          "name_ar": "الكفل (النخيلة)",
+          "published_population": 192391,
+          "historical_district_key": "district:2408",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": "LI-IQ-BABYLON-KIFL",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BABYLON-07",
+          "name_ar": "كوثى",
+          "published_population": 154580,
+          "historical_district_key": "district:2406",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-KARBALA",
+      "pdf_page_index": 3,
+      "published_population_total": 1754065,
+      "row_count": 6,
+      "reported_2024_statistical_districts": 6,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-KARBALA-01",
+          "name_ar": "كربلاء",
+          "published_population": 811368,
+          "historical_district_key": "district:2501",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KARBALA-02",
+          "name_ar": "الحر",
+          "published_population": 362102,
+          "historical_district_key": "district:2505",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KARBALA-03",
+          "name_ar": "الهندية",
+          "published_population": 243720,
+          "historical_district_key": "district:2503",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KARBALA-04",
+          "name_ar": "الحسينية",
+          "published_population": 194589,
+          "historical_district_key": "district:2504",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KARBALA-05",
+          "name_ar": "الجدول الغربي",
+          "published_population": 108783,
+          "historical_district_key": "district:2506",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-KARBALA-06",
+          "name_ar": "عين التمر",
+          "published_population": 33503,
+          "historical_district_key": "district:2502",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-WASIT",
+      "pdf_page_index": 4,
+      "published_population_total": 1643406,
+      "row_count": 9,
+      "reported_2024_statistical_districts": 9,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-WASIT-01",
+          "name_ar": "الكوت",
+          "published_population": 653243,
+          "historical_district_key": "district:2601",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-02",
+          "name_ar": "العزيزية",
+          "published_population": 267371,
+          "historical_district_key": "district:2606",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-03",
+          "name_ar": "الصويرة",
+          "published_population": 226734,
+          "historical_district_key": "district:2605",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-04",
+          "name_ar": "الحي",
+          "published_population": 136984,
+          "historical_district_key": "district:2603",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-05",
+          "name_ar": "النعمانية",
+          "published_population": 135177,
+          "historical_district_key": "district:2602",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-06",
+          "name_ar": "الزبيدية",
+          "published_population": 65358,
+          "historical_district_key": "district:2608",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-07",
+          "name_ar": "الموفقية",
+          "published_population": 60985,
+          "historical_district_key": "district:2609",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-08",
+          "name_ar": "الأحرار",
+          "published_population": 60829,
+          "historical_district_key": "district:2607",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-WASIT-09",
+          "name_ar": "بدرة",
+          "published_population": 36725,
+          "historical_district_key": "district:2604",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-SALAH_AL_DIN",
+      "pdf_page_index": 4,
+      "published_population_total": 1774542,
+      "row_count": 11,
+      "reported_2024_statistical_districts": 11,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-01",
+          "name_ar": "سامراء",
+          "published_population": 307560,
+          "historical_district_key": "district:2703",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-02",
+          "name_ar": "الشرقاط",
+          "published_population": 261926,
+          "historical_district_key": "district:2707",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-03",
+          "name_ar": "تكريت",
+          "published_population": 253957,
+          "historical_district_key": "district:2701",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-04",
+          "name_ar": "بلد",
+          "published_population": 228925,
+          "historical_district_key": "district:2704",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-05",
+          "name_ar": "بيجي",
+          "published_population": 186672,
+          "historical_district_key": "district:2705",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-06",
+          "name_ar": "طوز خورماتو",
+          "published_population": 147216,
+          "historical_district_key": "district:2702",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-07",
+          "name_ar": "الدجيل",
+          "published_population": 132119,
+          "historical_district_key": "district:2708",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-08",
+          "name_ar": "العلم",
+          "published_population": 87870,
+          "historical_district_key": "district:2710",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-09",
+          "name_ar": "الضلوعية",
+          "published_population": 87224,
+          "historical_district_key": "district:2711",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-10",
+          "name_ar": "الدور",
+          "published_population": 55230,
+          "historical_district_key": "district:2706",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-SALAH_AL_DIN-11",
+          "name_ar": "آمرلي",
+          "published_population": 25843,
+          "historical_district_key": "district:2709",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-NAJAF",
+      "pdf_page_index": 4,
+      "published_population_total": 1950833,
+      "row_count": 4,
+      "reported_2024_statistical_districts": 4,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-NAJAF-01",
+          "name_ar": "النجف",
+          "published_population": 1082091,
+          "historical_district_key": "district:2801",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NAJAF-02",
+          "name_ar": "الكوفة",
+          "published_population": 589415,
+          "historical_district_key": "district:2802",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NAJAF-03",
+          "name_ar": "المشخاب",
+          "published_population": 147347,
+          "historical_district_key": "district:2804",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-NAJAF-04",
+          "name_ar": "المناذرة",
+          "published_population": 131980,
+          "historical_district_key": "district:2803",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-QADISIYAH",
+      "pdf_page_index": 4,
+      "published_population_total": 1477310,
+      "row_count": 13,
+      "reported_2024_statistical_districts": 13,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-01",
+          "name_ar": "الديوانية",
+          "published_population": 481773,
+          "historical_district_key": "district:3101",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-02",
+          "name_ar": "الحمزة",
+          "published_population": 164998,
+          "historical_district_key": "district:3105",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-03",
+          "name_ar": "الشامية",
+          "published_population": 145763,
+          "historical_district_key": "district:3104",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-04",
+          "name_ar": "عفك",
+          "published_population": 95948,
+          "historical_district_key": "district:3102",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-05",
+          "name_ar": "غماس (الخورنق)",
+          "published_population": 94362,
+          "historical_district_key": "district:3106",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-06",
+          "name_ar": "أكد (الدغارة)",
+          "published_population": 89503,
+          "historical_district_key": "district:3108",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-07",
+          "name_ar": "الشافعية",
+          "published_population": 67348,
+          "historical_district_key": "district:3112",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-08",
+          "name_ar": "السنية",
+          "published_population": 66119,
+          "historical_district_key": "district:3109",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-09",
+          "name_ar": "آل بدير",
+          "published_population": 65293,
+          "historical_district_key": "district:3107",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-10",
+          "name_ar": "السدير",
+          "published_population": 56209,
+          "historical_district_key": "district:3114",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-11",
+          "name_ar": "سومر",
+          "published_population": 52658,
+          "historical_district_key": "district:3110",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-12",
+          "name_ar": "المهناوية",
+          "published_population": 51983,
+          "historical_district_key": "district:3111",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-QADISIYAH-13",
+          "name_ar": "الشنافية",
+          "published_population": 45353,
+          "historical_district_key": "district:3113",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-MUTHANNA",
+      "pdf_page_index": 4,
+      "published_population_total": 1043087,
+      "row_count": 9,
+      "reported_2024_statistical_districts": 9,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-01",
+          "name_ar": "السماوة",
+          "published_population": 373770,
+          "historical_district_key": "district:3201",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-02",
+          "name_ar": "الخضر",
+          "published_population": 147312,
+          "historical_district_key": "district:3204",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-03",
+          "name_ar": "الرميثة",
+          "published_population": 141946,
+          "historical_district_key": "district:3202",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-04",
+          "name_ar": "الوركاء",
+          "published_population": 141273,
+          "historical_district_key": "district:3205",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-05",
+          "name_ar": "السوير",
+          "published_population": 69886,
+          "historical_district_key": "district:3207",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-06",
+          "name_ar": "المجد",
+          "published_population": 59570,
+          "historical_district_key": "district:3208",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-07",
+          "name_ar": "الهلال",
+          "published_population": 51482,
+          "historical_district_key": "district:3206",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-08",
+          "name_ar": "النجمي",
+          "published_population": 47240,
+          "historical_district_key": "district:3209",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MUTHANNA-09",
+          "name_ar": "السلمان",
+          "published_population": 10608,
+          "historical_district_key": "district:3203",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-DHI_QAR",
+      "pdf_page_index": 4,
+      "published_population_total": 2499468,
+      "row_count": 15,
+      "reported_2024_statistical_districts": 15,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-01",
+          "name_ar": "الناصرية",
+          "published_population": 789847,
+          "historical_district_key": "district:3301",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-DHI_QAR-NASIRIYA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-02",
+          "name_ar": "الشطرة",
+          "published_population": 292930,
+          "historical_district_key": "district:3305",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-03",
+          "name_ar": "سوق الشيوخ",
+          "published_population": 279085,
+          "historical_district_key": "district:3303",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-04",
+          "name_ar": "الرفاعي",
+          "published_population": 194946,
+          "historical_district_key": "district:3302",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-05",
+          "name_ar": "الغراف",
+          "published_population": 145659,
+          "historical_district_key": "district:3311",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-06",
+          "name_ar": "قلعة سكر",
+          "published_population": 124104,
+          "historical_district_key": "district:3309",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-DHI_QAR-QALAT_SIKAR",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-07",
+          "name_ar": "النصر",
+          "published_population": 113587,
+          "historical_district_key": "district:3312",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-08",
+          "name_ar": "كرمة بني سعيد",
+          "published_population": 94293,
+          "historical_district_key": "district:3315",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-09",
+          "name_ar": "الدواية",
+          "published_population": 90742,
+          "historical_district_key": "district:3307",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-10",
+          "name_ar": "الفجر",
+          "published_population": 76168,
+          "historical_district_key": "district:3313",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-11",
+          "name_ar": "سيد دخيل",
+          "published_population": 72891,
+          "historical_district_key": "district:3306",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-12",
+          "name_ar": "الجبايش",
+          "published_population": 63204,
+          "historical_district_key": "district:3304",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-13",
+          "name_ar": "الفهود",
+          "published_population": 55987,
+          "historical_district_key": "district:3310",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-14",
+          "name_ar": "البطحاء",
+          "published_population": 55429,
+          "historical_district_key": "district:3314",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-DHI_QAR-15",
+          "name_ar": "الإصلاح",
+          "published_population": 50596,
+          "historical_district_key": "district:3308",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-MAYSAN",
+      "pdf_page_index": 4,
+      "published_population_total": 1294503,
+      "row_count": 7,
+      "reported_2024_statistical_districts": 7,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-01",
+          "name_ar": "العمارة",
+          "published_population": 719898,
+          "historical_district_key": "district:3401",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-MAYSAN-AMARA",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-02",
+          "name_ar": "المجر الكبير",
+          "published_population": 163136,
+          "historical_district_key": "district:3405",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-03",
+          "name_ar": "الكحلاء",
+          "published_population": 107276,
+          "historical_district_key": "district:3406",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-04",
+          "name_ar": "قلعة صالح",
+          "published_population": 100772,
+          "historical_district_key": "district:3404",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-05",
+          "name_ar": "الميمونة",
+          "published_population": 99704,
+          "historical_district_key": "district:3403",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-06",
+          "name_ar": "علي الغربي",
+          "published_population": 64089,
+          "historical_district_key": "district:3402",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-MAYSAN-07",
+          "name_ar": "كميت",
+          "published_population": 39628,
+          "historical_district_key": "district:3407",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    },
+    {
+      "governorate": "LI-IQ-BASRA",
+      "pdf_page_index": 4,
+      "published_population_total": 3664168,
+      "row_count": 11,
+      "reported_2024_statistical_districts": 11,
+      "delta_vs_statistical_district_count": 0,
+      "rows": [
+        {
+          "source_row_id": "CENSUS2024-BASRA-01",
+          "name_ar": "البصرة",
+          "published_population": 1337707,
+          "historical_district_key": "district:3501",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-02",
+          "name_ar": "الزبير",
+          "published_population": 598460,
+          "historical_district_key": "district:3503",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": "LI-IQ-BASRA-ZUBAIR",
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-03",
+          "name_ar": "أبي الخصيب",
+          "published_population": 394716,
+          "historical_district_key": "district:3502",
+          "comparison_status": "manual_alias_candidate",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-04",
+          "name_ar": "شط العرب",
+          "published_population": 355028,
+          "historical_district_key": "district:3506",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-05",
+          "name_ar": "القرنة",
+          "published_population": 211499,
+          "historical_district_key": "district:3504",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-06",
+          "name_ar": "المدينة",
+          "published_population": 196008,
+          "historical_district_key": "district:3507",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-07",
+          "name_ar": "الهارثة",
+          "published_population": 193495,
+          "historical_district_key": "district:3508",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-08",
+          "name_ar": "الدير",
+          "published_population": 134328,
+          "historical_district_key": "district:3509",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-09",
+          "name_ar": "الصادق",
+          "published_population": 113517,
+          "historical_district_key": "district:3510",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-10",
+          "name_ar": "سفوان",
+          "published_population": 84022,
+          "historical_district_key": null,
+          "comparison_status": "explicit_identity_or_promotion_review",
+          "existing_seed_code": "LI-IQ-BASRA-SAFWAN",
+          "review_note": "Later Ministry district-promotion record already prepared; don't insert historical child again.",
+          "approved_for_new_import": false
+        },
+        {
+          "source_row_id": "CENSUS2024-BASRA-11",
+          "name_ar": "الفاو",
+          "published_population": 45388,
+          "historical_district_key": "district:3505",
+          "comparison_status": "normalized_name_match",
+          "existing_seed_code": null,
+          "review_note": null,
+          "approved_for_new_import": false
+        }
+      ],
+      "unmatched_historical_district_keys": []
+    }
+  ],
+  "allow_runtime_import": false
+}
