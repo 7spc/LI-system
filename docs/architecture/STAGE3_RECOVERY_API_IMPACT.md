@@ -5,3 +5,5 @@ Baseline 7bf882444801b91edc72cb03c291c0760bd67c89. BR-001/002, BR-025–028, SEC
 - No worker or mail delivery yet. Queued request is not issued token; the 202 is a test contract only. Follow-up must cover atomic issuance/outbox, retry using same token, bounded mail time, expiry cleanup, lease/replay, stale email/role state, privilege separation and cutover; never use owner connection in HTTP deployment. Existing pilot tests use synthetic owner connection only.
 - Tests for default denial, uniform response/encrypted server realm, forged realm rejection, wrong-realm redemption and MFA. Real concurrency, shared limiter, CSRF, no production exposure, migration and role privilege checks remain required. Source inspection only; all execution NOT RUN. New routes registered but controller cannot activate in production. No production change.
 - Rollback revert source before migration; after migration leave unused additive table until reviewed recovery/cleanup. No grants or dependencies changed. Independent review and protected CI required.
+
+E2c3b adds a synthetic worker and array-only email delivery; see STAGE3_RECOVERY_WORKER_IMPACT.md. No real SMTP or reset UI yet.

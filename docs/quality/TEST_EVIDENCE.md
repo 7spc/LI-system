@@ -48,3 +48,6 @@ Baseline a222d771404cadb18bdc3dcef5dfbfaa5a10fa98. Source inspection only; Postg
 
 ## E2c3a
 Baseline 7bf882444801b91edc72cb03c291c0760bd67c89. Source inspection only; migrations, PHPUnit, PHPStan, lint, scans, browser and performance NOT RUN. Independent review and hosting protection NOT VERIFIED. No production activation.
+
+## E2c3b
+Baseline 0e8378be4f3666df5a7cc8144b38d3ece5309cc3. Source inspection only; migrations, PHPUnit, PHPStan, lint, scans, browser, concurrency and load NOT RUN. Independent review and hosting protection NOT VERIFIED; no external mail or activation.

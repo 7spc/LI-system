@@ -189,3 +189,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E2c3a — inactive recovery API and request queue
 - Add separate scoped_recovery_requests migration and ScopedRecoveryController with four POST endpoints behind testing environment + explicit default-off test config + realm flag. Existing CSRF/rate limits reused, request payload encrypted with server-selected realm; uniform 202, no user lookup; reset delegates to scoped token service. No worker/mail, runtime grants, legacy change or UI links. Three HTTP regression cases added; NOT RUN. See docs/architecture/STAGE3_RECOVERY_API_IMPACT.md. No migration applied, merge, or deployment.
+
+## E2c3b — synthetic recovery worker
+- Added ScopedRecoveryWorker, additive queue phase/lease/attempt migration, test-only console command, current-token check and two integration tests. Atomic token issuance + encrypted delivery, bounded claim/retry/cleanup, lease fencing and array-only test transport. No actual SMTP, new grants, scheduler or functional reset UI. See docs/architecture/STAGE3_RECOVERY_WORKER_IMPACT.md. NOT RUN; migration not applied; concurrency, security and cutover gates remain.

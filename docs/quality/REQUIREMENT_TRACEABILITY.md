@@ -80,3 +80,6 @@ SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery
 
 ## E2c3a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_api_is_disabled_by_default, ::test_scoped_recovery_request_is_uniform_and_realm_is_server_selected, ::test_scoped_recovery_api_rejects_wrong_realm_and_preserves_mfa. NOT RUN; worker/SMTP/cutover not implemented.
+
+## E2c3b
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_worker_retries_same_token_and_fences_old_lease and ::test_scoped_recovery_worker_discards_ineligible_and_stale_delivery. NOT RUN; real concurrent workers, lease expiry and SMTP evidence pending.

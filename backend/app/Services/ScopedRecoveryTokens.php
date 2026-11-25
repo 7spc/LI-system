@@ -91,6 +91,29 @@ final class ScopedRecoveryTokens
         });
     }
 
+    /** Test worker checks that the encrypted delivery still refers to a live token. */
+    public function isCurrent(string $email, string $realm, string $token): bool
+    {
+        $this->requireStaging();
+        if (! $this->validRealm($realm) || ! preg_match('/^[a-f0-9]{64}$/D', $token)) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($email, $realm, $token): bool {
+            $user = $this->lockedEligibleUser($email, $realm);
+            if ($user === null) {
+                return false;
+            }
+
+            $row = DB::table('scoped_recovery_tokens')->where('user_id', $user->id)
+                ->where('realm', $realm)->where('security_version', (int) $user->security_version)
+                ->where('recovery_generation', (int) $user->recovery_generation)
+                ->where('expires_at', '>', now())->first();
+
+            return $row !== null && Hash::check($token, $row->token_hash);
+        });
+    }
+
     private function lockedEligibleUser(string $email, string $realm): ?User
     {
         // Exclusive lock, following IdentityLock's user-first ordering.

@@ -880,4 +880,56 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_scoped_recovery_worker_retries_same_token_and_fences_old_lease(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true, 'foundation.frontend_url' => 'https://example.test']);
+        try {
+            // The scoped queue is synthetic and isolated from the legacy queue.
+            DB::table('scoped_recovery_requests')->delete();
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $this->assertTrue($worker->prepareOne());
+            $first = $worker->claimOne();
+            $this->assertNotNull($first);
+            $this->assertNull($worker->claimOne());
+            $worker->finish($first['id'], $first['lease'], false);
+            DB::table('scoped_recovery_requests')->where('id', $first['id'])->update(['available_at' => now()->subSecond()]);
+            $second = $worker->claimOne();
+            $this->assertNotNull($second);
+            $this->assertSame($first['token'], $second['token']);
+            $this->assertNotSame($first['lease'], $second['lease']);
+            $worker->finish($first['id'], $first['lease'], true);
+            $this->assertTrue(DB::table('scoped_recovery_requests')->where('id', $first['id'])->exists());
+            $worker->deliver($second);
+            $this->assertFalse(DB::table('scoped_recovery_requests')->where('id', $first['id'])->exists());
+            $this->assertTrue(app(\App\Services\ScopedRecoveryTokens::class)->isCurrent($u->email, 'organization', $second['token']));
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_worker_discards_ineligible_and_stale_delivery(): void
+    {
+        $u = $this->user(true);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        try {
+            DB::table('scoped_recovery_requests')->delete();
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $this->assertTrue($worker->prepareOne());
+            $this->assertSame(0, DB::table('scoped_recovery_requests')->count());
+            $this->sendPost('platform/auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $this->assertTrue($worker->prepareOne());
+            DB::table('platform_role_assignments')->where('user_id', $u->id)->update(['revoked_at' => now()]);
+            $this->assertNull($worker->claimOne());
+            $this->assertSame(0, DB::table('scoped_recovery_requests')->count());
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

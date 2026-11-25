@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Domain\Iam\WebLoginRealm;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use JsonException;
+use LogicException;
+use Throwable;
+
+final class ScopedRecoveryWorker
+{
+    public function __construct(private readonly ScopedRecoveryTokens $tokens) {}
+
+    private function requirePilot(): void
+    {
+        if (! app()->environment('testing') || config('foundation.scoped_recovery_test_enabled') !== true || ! WebLoginRealm::enabled()) {
+            throw new LogicException('Scoped recovery worker is not activated.');
+        }
+    }
+
+    /** @return array{email:string,realm:string,token?:string}|null */
+    private function payload(string $ciphertext, bool $ready): ?array
+    {
+        try {
+            $data = json_decode(Crypt::decryptString($ciphertext), true, 8, JSON_THROW_ON_ERROR);
+        } catch (DecryptException|JsonException) {
+            return null;
+        }
+        if (! is_array($data) || ! is_string($data['email'] ?? null) || strlen($data['email']) > 254
+            || ! filter_var($data['email'], FILTER_VALIDATE_EMAIL)
+            || ! in_array($data['realm'] ?? null, [WebLoginRealm::ORGANIZATION, WebLoginRealm::PLATFORM], true)
+            || ($ready && (! is_string($data['token'] ?? null) || ! preg_match('/^[a-f0-9]{64}$/D', $data['token'])))) {
+            return null;
+        }
+
+        $result = ['email' => $data['email'], 'realm' => $data['realm']];
+        if ($ready) {
+            $result['token'] = $data['token'];
+        }
+
+        return $result;
+    }
+
+    /** Prepare token and durable encrypted delivery in one transaction. */
+    public function prepareOne(): bool
+    {
+        $this->requirePilot();
+
+        return DB::transaction(function (): bool {
+            $row = DB::table('scoped_recovery_requests')->where('phase', 'queued')
+                ->where('available_at', '<=', now())->where('expires_at', '>', now())
+                ->orderBy('available_at')->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
+            if ($row === null) {
+                return false;
+            }
+
+            $data = $this->payload($row->encrypted_payload, false);
+            $token = $data === null ? null : $this->tokens->issue($data['email'], $data['realm']);
+            $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
+            if ($token === null || $data === null) {
+                $query->delete();
+            } else {
+                $data['token'] = $token;
+                $query->update(['phase' => 'ready', 'encrypted_payload' => Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR))]);
+            }
+
+            return true;
+        });
+    }
+
+    /** @return array{id:string,lease:string,email:string,realm:string,token:string}|null */
+    public function claimOne(): ?array
+    {
+        $this->requirePilot();
+
+        return DB::transaction(function (): ?array {
+            $now = now();
+            $row = DB::table('scoped_recovery_requests')->where('phase', 'ready')
+                ->where('available_at', '<=', $now)->where('expires_at', '>', $now)->where('attempts', '<', 5)
+                ->where(fn ($q) => $q->whereNull('lease_until')->orWhere('lease_until', '<=', $now))
+                ->orderBy('available_at')->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
+            if ($row === null) {
+                return null;
+            }
+            $data = $this->payload($row->encrypted_payload, true);
+            $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
+            if ($data === null || ! isset($data['token']) || ! $this->tokens->isCurrent($data['email'], $data['realm'], $data['token'])) {
+                $query->delete();
+
+                return null;
+            }
+
+            $lease = (string) Str::uuid();
+            $query->update(['lease_id' => $lease, 'lease_until' => $now->copy()->addMinute(), 'attempts' => $row->attempts + 1]);
+
+            return ['id' => $row->id, 'lease' => $lease, 'email' => $data['email'], 'realm' => $data['realm'], 'token' => $data['token']];
+        });
+    }
+
+    public function finish(string $id, string $lease, bool $delivered): void
+    {
+        $this->requirePilot();
+        DB::transaction(function () use ($id, $lease, $delivered): void {
+            $query = DB::table('scoped_recovery_requests')->where('id', $id)->where('lease_id', $lease);
+            $row = (clone $query)->lockForUpdate()->first();
+            if ($row === null) {
+                return;
+            }
+            if ($delivered || $row->attempts >= 5) {
+                $query->delete();
+            } else {
+                $query->update(['lease_id' => null, 'lease_until' => null, 'available_at' => now()->addMinutes(5)]);
+            }
+        });
+    }
+
+    public function cleanup(int $limit): void
+    {
+        $this->requirePilot();
+        DB::transaction(function () use ($limit): void {
+            $now = now();
+            $ids = DB::table('scoped_recovery_requests')
+                ->where(fn ($q) => $q->where('expires_at', '<=', $now)->orWhere(fn ($q) => $q->where('attempts', '>=', 5)->where('lease_until', '<=', $now)))
+                ->orderBy('expires_at')->limit(max(1, min(100, $limit)))->lock('FOR UPDATE SKIP LOCKED')->pluck('id');
+            DB::table('scoped_recovery_requests')->whereIn('id', $ids)->delete();
+        });
+    }
+
+    /** @param array{id:string,lease:string,email:string,realm:string,token:string} $claim */
+    public function deliver(array $claim): void
+    {
+        $this->requirePilot();
+        // No real SMTP or externally delivered recovery link in this pilot.
+        if (config('mail.mailers.array.transport') !== 'array') {
+            throw new LogicException('Synthetic mail transport required.');
+        }
+        $origin = rtrim((string) config('foundation.frontend_url'), '/');
+        $parts = parse_url($origin);
+        if (! is_array($parts) || ($parts['scheme'] ?? null) !== 'https' || empty($parts['host'])
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment']) || ! empty($parts['path'])) {
+            throw new LogicException('A fixed HTTPS recovery origin is required.');
+        }
+        $path = $claim['realm'] === WebLoginRealm::PLATFORM ? '/platform/recovery/reset' : '/recovery/reset';
+        $url = $origin.$path.'#'.http_build_query(['email' => $claim['email'], 'token' => $claim['token']], '', '&', PHP_QUERY_RFC3986);
+        $delivered = false;
+        try {
+            Mail::mailer('array')->raw("LI-System password recovery. This test link is not a production service.\n".$url,
+                fn ($message) => $message->to($claim['email'])->subject('LI-System password recovery'));
+            $delivered = true;
+        } catch (Throwable) {
+            // No exception payload, recipient or token is printed/logged here.
+        }
+        $this->finish($claim['id'], $claim['lease'], $delivered);
+    }
+}

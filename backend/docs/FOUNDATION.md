@@ -96,3 +96,6 @@ Redemption requires active identity under the existing transaction lock; success
 
 ## E2c3a scoped recovery pilot
 Four POST scoped-recovery request/reset endpoints are gated to testing with explicit test config and realm flag; default off. Separate owner-only encrypted request queue; no mail worker yet. Legacy recovery unchanged, no runtime access grants. Never deploy owner credentials to HTTP runtime. NOT RUN.
+
+## E2c3b scoped recovery worker
+Test-only identity:deliver-scoped-recovery command uses bounded queue preparation, claim, retry and cleanup, with array-only synthetic email and fixed HTTPS origin. Default disabled; no SMTP or runtime grants. Test links target future reset pages. Tests NOT RUN; never use owner connection in production HTTP/worker deployment.

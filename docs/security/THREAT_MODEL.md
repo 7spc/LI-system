@@ -46,3 +46,6 @@ Separate monotonic generation prevents scoped token resurrection after normal ac
 
 ## E2c3a test-only recovery API
 Separate encrypted request queue prevents legacy worker consuming scoped requests. Server chooses realm, generic accepted response, existing CSRF/shared throttles, test-only controller gate. No mail delivery; queue abuse/expiry cleanup, retry/cutover and independent review remain pending. Runtime grants unchanged.
+
+## E2c3b synthetic recovery delivery
+Atomic encrypted delivery persists the same token across retries; lease fencing rejects stale acknowledgments; eligibility rechecked before claim. At-least-once duplicates and account change between claim and delivery remain residual risks. Test-only array transport; no external send. Real SMTP, lifecycle race, cleanup, secret retention and independent review pending.

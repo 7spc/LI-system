@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\ScopedRecoveryWorker;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -99,3 +100,29 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
 
     return 0;
 })->purpose('Deliver tenant-scoped encrypted invitation outbox; at-least-once delivery');
+
+Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
+    if (! app()->environment('testing') || config('foundation.scoped_recovery_test_enabled') !== true
+        || ! \App\Domain\Iam\WebLoginRealm::enabled()) {
+        $this->error('Scoped recovery pilot is disabled.');
+
+        return 1;
+    }
+    $worker = app(ScopedRecoveryWorker::class);
+    $limit = max(1, min(100, (int) $this->option('limit')));
+    $worker->cleanup($limit);
+    for ($i = 0; $i < $limit; $i++) {
+        if (! $worker->prepareOne()) {
+            break;
+        }
+    }
+    for ($i = 0; $i < $limit; $i++) {
+        $claim = $worker->claimOne();
+        if ($claim === null) {
+            break;
+        }
+        $worker->deliver($claim);
+    }
+
+    return 0;
+})->purpose('Process scoped recovery using synthetic array mail only');
