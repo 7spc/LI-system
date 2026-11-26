@@ -243,3 +243,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H4c2 — legacy queue binding and durable delivery
 - Add legacy queue phase/lease schema, encrypted request identity snapshot, 30-minute request age, bounded cleanup, atomic broker preparation and same-token retry with mail outside transaction. Three regression methods added, NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_QUEUE_ISOLATION.md. Mixed binaries require quiesced rollout; timing, SMTP, production enforcement and role isolation pending. H5 next.
+
+## H5a — full-factor-loss policy and fail-closed enrollment
+- Reject fresh MFA enrollment/confirmation if either confirmed secret or timestamp remains; privileged MFA guard requires secret as well. Three regression cases added; NOT RUN. Proposed independent verifier/approver and last-operator recovery policy in docs/architecture/STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. No factor-reset mechanism or production approval. H5b case lifecycle pending approved details.

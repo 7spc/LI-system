@@ -100,3 +100,6 @@ Synthetic transition regressions cover held shared lock and audit failure rollba
 
 ## H4c2
 Legacy queue now binds encrypted identity snapshot and bounded age, durable broker token preparation, lease acknowledgement and retry. No network under normal CLI preparation transaction. Residual timing/dispatch races, mixed binaries and runtime credential risk remain. NOT RUN.
+
+## H5a
+Password-only enrollment cannot overwrite remaining confirmed factor metadata; privileged guard denies absent secret. Proposed independent designated recovery authorities, no bootstrap fallback; actual full-factor recovery not implemented. NOT RUN.

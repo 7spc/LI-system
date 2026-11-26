@@ -150,3 +150,6 @@ Two synthetic PostgreSQL tests cover lock timeout and atomic audit failure rollb
 
 ## H4c2 legacy queue lifecycle
 Encrypted identity snapshot, 30-minute age, durable broker preparation, lease and retry; existing notification outside transaction. Coordinated migration/deployment required; old payloads rejected, no grants added. NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_QUEUE_ISOLATION.md.
+
+## H5a full-factor loss
+Fresh enrollment and confirmation reject existing confirmed secret or timestamp; privileged guard requires confirmed secret. Full-loss policy proposed separately; no reset route, CLI or grant. See docs/architecture/STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. NOT RUN.

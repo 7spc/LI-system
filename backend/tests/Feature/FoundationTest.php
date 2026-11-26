@@ -1982,4 +1982,40 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_password_only_platform_session_cannot_replace_confirmed_mfa(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $u = $this->user(true);
+        $original = $u->mfa_secret;
+        $this->sendPost('platform/auth/login', ['email' => $u->email, 'password' => self::PASSWORD])->assertOk();
+        $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertStatus(409);
+        $this->getJson('/platform/dashboard')->assertForbidden();
+        $this->assertSame($original, $u->fresh()->mfa_secret);
+        $this->assertNotNull($u->fresh()->mfa_confirmed_at);
+    }
+
+    public function test_partial_confirmed_factor_cannot_be_overwritten_by_password_only_enrollment(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $owner->table('users')->where('id', $u->id)->update(['mfa_confirmed_at' => null]);
+        $fresh = $u->fresh();
+        $this->assertNotNull($fresh->mfa_secret);
+        $this->signIn($fresh, false);
+        $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertStatus(409);
+        $this->assertSame($u->mfa_secret, $u->fresh()->mfa_secret);
+    }
+
+    public function test_missing_confirmed_factor_secret_denies_privileged_access_even_with_session_assurance(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $u = $this->user(true);
+        DB::connection('owner')->table('users')->where('id', $u->id)->update(['mfa_secret' => null]);
+        $fresh = $u->fresh();
+        $this->assertNotNull($fresh->mfa_confirmed_at);
+        $this->signIn($fresh);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->getJson('/platform/dashboard')->assertForbidden();
+        $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertStatus(409);
+    }
 }

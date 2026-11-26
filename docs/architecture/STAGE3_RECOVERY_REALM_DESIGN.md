@@ -23,3 +23,5 @@ Owner approved 30-minute single-use realm-specific recovery tokens; verified ema
 E2c2a implements a testing-only token primitive; see STAGE3_RECOVERY_SERVICE_IMPACT.md. Role/status/email writer version invariants and cutover remain unimplemented; no runtime activation.
 
 E2c3a adds a test-only API and isolated encrypted request queue. See STAGE3_RECOVERY_API_IMPACT.md. Worker, mail, retry and cutover remain pending.
+
+H5a adds fail-closed enrollment and proposes independent designated verifier/approver policy; see STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. Details pending approval, no MFA clearing mechanism.

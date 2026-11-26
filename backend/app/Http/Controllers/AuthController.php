@@ -100,7 +100,8 @@ final class AuthController
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless($user->status === 'active' && (int) $user->security_version === (int) $r->session()->get('security_version'), 401);
             abort_unless(Hash::check($r->string('password')->toString(), $user->password), 422, 'Invalid credentials.');
-            abort_if($user->mfa_confirmed_at !== null, 409, 'MFA already enrolled.');
+            // A partial/corrupt confirmed-factor record is not a fresh enrollment.
+            abort_if($user->mfa_confirmed_at !== null || $user->mfa_secret !== null, 409, 'Enrollment unavailable.');
             $user->mfa_pending_secret = Crypt::encryptString($secret);
             $user->save();
 
@@ -118,7 +119,7 @@ final class AuthController
         $result = DB::transaction(function () use ($r): array {
             $u = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless($u->status === 'active' && (int) $u->security_version === (int) $r->session()->get('security_version'), 401);
-            abort_if($u->mfa_confirmed_at || ! $u->mfa_pending_secret, 409, 'Enrollment unavailable.');
+            abort_if($u->mfa_confirmed_at !== null || $u->mfa_secret !== null || ! $u->mfa_pending_secret, 409, 'Enrollment unavailable.');
             $binding = $r->session()->get('mfa_enrollment_binding');
             abort_unless(is_string($binding) && hash_equals(hash('sha256', $u->mfa_pending_secret), $binding), 403, 'Restart enrollment.');
             $step = (new Google2FA)->verifyKeyNewer(Crypt::decryptString($u->mfa_pending_secret), (string) $r->input('code'), 0, 1);

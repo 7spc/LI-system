@@ -102,3 +102,6 @@ Baseline 117afc0b1df147f60ff7a115837b363b9ae48acc. Source inspection found malfo
 
 ## H4c2
 Baseline b6ff6e6be2cf097422e630882b2b22b1b3849b00. Source inspection only; migration, queue processing, notification, PHPUnit, lint, PHPStan, browser, scans and performance NOT RUN. Independent review NOT VERIFIED; no production action.
+
+## H5a
+Baseline 37eb424da9c0c7c305c0b521323a6f87c1b0e030. Source inspection only, three regression tests written. All tests, lint, PHPStan, browser, scans and performance NOT RUN. Independent review NOT VERIFIED; no production action.
