@@ -91,3 +91,6 @@ Private recovery mode/epoch and test-only fence model rejection of stale process
 
 ## H4b1
 Scoped opted-in test operations check explicit epoch under shared state lock; stale HTTP requests return generic 503 and old worker dispatch check rejects. Legacy fallback blocked during rehearsal. Unopted processes, old binaries, owner SQL and post-check mail race remain. NOT RUN.
+
+## H4b2
+Legacy HTTP redemption requires token identity/version/generation matching under user/token locks; pre-migration unbound tokens rejected. Existing broker hashing/expiry retained. Runtime token binding/expiry rewrite restricted; compromised runtime, old binaries and delayed legacy queue remain risks. NOT RUN.

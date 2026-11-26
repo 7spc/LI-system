@@ -88,6 +88,17 @@ SELECT (
         WHERE has_table_privilege(current_user, t.rel, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
            OR has_any_column_privilege(current_user, t.rel, 'SELECT,INSERT,UPDATE,REFERENCES')
     )
+    AND NOT has_table_privilege(current_user, 'public.password_reset_tokens', 'INSERT,UPDATE,TRUNCATE,REFERENCES,TRIGGER')
+    AND NOT has_any_column_privilege(current_user, 'public.password_reset_tokens', 'REFERENCES')
+    AND NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_attribute a
+        WHERE a.attrelid = 'public.password_reset_tokens'::regclass AND a.attnum > 0 AND NOT a.attisdropped
+          AND (
+              (a.attname NOT IN ('email','token','created_at')
+               AND has_column_privilege(current_user, a.attrelid, a.attnum, 'INSERT'))
+              OR (a.attname <> 'email' AND has_column_privilege(current_user, a.attrelid, a.attnum, 'UPDATE'))
+          )
+    )
     AND NOT has_table_privilege(current_user, 'public.audit_events', 'SELECT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
     AND NOT has_any_column_privilege(current_user, 'public.audit_events', 'SELECT,UPDATE,REFERENCES')
     AND has_table_privilege(current_user, 'public.audit_events', 'INSERT')

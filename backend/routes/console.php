@@ -69,7 +69,13 @@ Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
                 return false;
             }
             try {
-                Password::sendResetLink(['email' => Crypt::decryptString($row->encrypted_email), 'status' => 'active']);
+                $email = Crypt::decryptString($row->encrypted_email);
+                // Unknown, inactive and unverified accounts are discarded
+                // without issuing a token or exposing eligibility to HTTP.
+                if (User::where('email', $email)->where('status', 'active')->whereNotNull('email_verified_at')->exists()) {
+                    Password::sendResetLink(['email' => $email, 'status' => 'active',
+                        static fn ($query) => $query->whereNotNull('email_verified_at')]);
+                }
                 DB::table('recovery_requests')->where('id', $row->id)->delete();
             } catch (Throwable) {
                 DB::table('recovery_requests')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5)]);

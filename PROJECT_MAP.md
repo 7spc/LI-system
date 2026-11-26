@@ -234,3 +234,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H4b1 — scoped recovery fence integration
 - Default-off synthetic fence wraps scoped HTTP/token/worker DB operations with explicit process epoch; mismatch generic 503, legacy mutations/worker blocked during rehearsal. Two tests added and H4a fixture updated. NOT RUN. See docs/architecture/STAGE3_H4_FENCE_INTEGRATION.md. H4b2 legacy generation, transition concurrency and production enforcement remain open.
+
+## H4b2 — legacy broker identity binding
+- Add unapplied migration binding new legacy tokens to user ID/security_version/recovery_generation; HTTP checks binding before existing broker validation. Legacy worker verifies eligibility. Narrow legacy broker grants and reject token row updates; three tests added. NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_TOKEN_BINDING.md. Pre-migration links require re-request after rollout; coordinated deployment, legacy queue age, transition concurrency and production isolation pending.

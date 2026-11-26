@@ -141,3 +141,6 @@ Private recovery_mode_state and synthetic RecoveryModeFence compare-and-swap tra
 
 ## H4b1 scoped fence integration
 Explicit synthetic process epoch gates scoped DB operations under state lock, generic 503 on mismatch. Legacy HTTP mutations/delivery blocked during rehearsal. No production wiring, grants or mail. H4b2 legacy lifecycle and transition concurrency pending; NOT RUN.
+
+## H4b2 legacy token binding
+New legacy broker tokens bind identity/version/generation at insertion; HTTP validates binding before existing broker reset. Unbound historical links rejected after coordinated rollout. Restricted broker writes and update rejection trigger; no production application. Delayed legacy queue and concurrent transition review pending. NOT RUN.

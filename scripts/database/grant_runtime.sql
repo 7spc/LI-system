@@ -20,7 +20,17 @@ GRANT UPDATE (password, remember_token, mfa_secret, mfa_pending_secret, mfa_conf
  mfa_last_step, recovery_codes, security_version, updated_at) ON users TO li_app;
 -- Scoped recovery is deliberately unavailable to the normal runtime.
 REVOKE ALL ON scoped_recovery_tokens, scoped_recovery_requests, recovery_mode_state FROM li_app, PUBLIC;
-GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, cache, cache_locks, password_reset_tokens TO li_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, cache, cache_locks TO li_app;
+-- Laravel's database broker replaces tokens using DELETE + INSERT.
+-- UPDATE of token metadata would allow stale bindings to be rewritten.
+REVOKE INSERT, UPDATE ON password_reset_tokens FROM li_app;
+REVOKE INSERT (email, token, created_at, user_id, security_version, recovery_generation),
+ UPDATE (email, token, created_at, user_id, security_version, recovery_generation) ON password_reset_tokens FROM li_app;
+GRANT SELECT, DELETE ON password_reset_tokens TO li_app;
+GRANT INSERT (email, token, created_at) ON password_reset_tokens TO li_app;
+-- SELECT FOR UPDATE requires UPDATE on at least one column; a trigger
+-- denies every actual row update, including email.
+GRANT UPDATE (email) ON password_reset_tokens TO li_app;
 GRANT SELECT ON platform_role_assignments, permissions, oidc_subject_links TO li_app;
 GRANT SELECT, INSERT, UPDATE ON organizations, organization_modules, organization_memberships,
  branches, membership_branch_access, roles, role_permissions, role_assignments,

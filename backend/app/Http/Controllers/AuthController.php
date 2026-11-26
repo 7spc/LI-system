@@ -184,8 +184,19 @@ final class AuthController
         $status = DB::transaction(function () use ($data): string {
             // Serialize resets for this identity so a token cannot be consumed twice concurrently.
             $user = User::where('email', $data['email'])->lockForUpdate()->first();
-            if (! $user || $user->status !== 'active') {
+            if (! $user || $user->status !== 'active' || $user->email_verified_at === null) {
                 return Password::INVALID_USER;
+            }
+            // Keep the broker hash/expiry validation, but also require the
+            // immutable identity and generation captured on token insertion.
+            // Lock token after user so a concurrent replacement cannot swap
+            // the row between binding validation and broker consumption.
+            $binding = DB::table('password_reset_tokens')->where('email', $data['email'])
+                ->lockForUpdate()->first(['user_id', 'security_version', 'recovery_generation']);
+            if ($binding === null || $binding->user_id !== $user->id
+                || (int) $binding->security_version !== (int) $user->security_version
+                || (int) $binding->recovery_generation !== (int) $user->recovery_generation) {
+                return Password::INVALID_TOKEN;
             }
 
             // Match delivery eligibility; the broker must not reset an inactive identity.

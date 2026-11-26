@@ -1765,4 +1765,54 @@ final class FoundationTest extends TestCase
         $this->sendPost('auth/forgot-password', ['email' => 'legacy@example.test'])->assertNotFound();
         $this->artisan('identity:deliver-recovery')->assertExitCode(1);
     }
+    public function test_legacy_recovery_token_is_bound_to_identity_and_rejects_restored_account(): void
+    {
+        $u = $this->user(true);
+        $token = Password::createToken($u);
+        $row = DB::table('password_reset_tokens')->where('email', $u->email)->first();
+        $this->assertSame($u->id, $row->user_id);
+        $this->assertSame((int) $u->security_version, (int) $row->security_version);
+        $this->assertSame((int) $u->recovery_generation, (int) $row->recovery_generation);
+        $owner = DB::connection('owner');
+        $roles = $owner->table('platform_role_assignments')->where('user_id', $u->id);
+        $roles->update(['revoked_at' => now()]);
+        $roles->update(['revoked_at' => null]);
+        $data = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456',
+            'password_confirmation' => 'NewSynthetic!Password456'];
+        // The legacy broker hash still matches, but the HTTP identity binding does not.
+        $this->assertTrue(Password::tokenExists($u, $token));
+        $this->sendPost('auth/reset-password', $data)->assertStatus(422);
+        $this->assertSame($u->password, $u->fresh()->password);
+        $data['token'] = Password::createToken($u->fresh());
+        $this->sendPost('auth/reset-password', $data)->assertNoContent();
+        $this->assertSame($u->mfa_secret, $u->fresh()->mfa_secret);
+    }
+
+    public function test_legacy_recovery_token_rejects_email_change_then_restoration(): void
+    {
+        $u = $this->user();
+        $token = Password::createToken($u);
+        $owner = DB::connection('owner')->table('users')->where('id', $u->id);
+        $owner->update(['email' => Str::lower(Str::random(16)).'@example.test']);
+        $owner->update(['email' => $u->email]);
+        $this->sendPost('auth/reset-password', ['email' => $u->email, 'token' => $token,
+            'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'])->assertStatus(422);
+        $this->assertSame($u->password, $u->fresh()->password);
+    }
+
+    public function test_legacy_recovery_runtime_cannot_rewrite_binding_or_expiry(): void
+    {
+        $u = $this->user();
+        Password::createToken($u);
+        foreach (['user_id', 'security_version', 'recovery_generation', 'created_at', 'token'] as $column) {
+            $this->assertFalse((bool) DB::selectOne("SELECT has_column_privilege(current_user, 'public.password_reset_tokens', ?, 'UPDATE') AS allowed", [$column])->allowed);
+        }
+        try {
+            DB::table('password_reset_tokens')->where('email', $u->email)->update(['email' => $u->email]);
+            $this->fail('Legacy token update was accepted.');
+        } catch (QueryException $denied) {
+            $this->assertSame('P0001', (string) $denied->getCode());
+        }
+        $this->assertTrue(DB::table('password_reset_tokens')->where('email', $u->email)->exists());
+    }
 }
