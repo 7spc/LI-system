@@ -33,6 +33,11 @@ GRANT INSERT (email, token, created_at) ON password_reset_tokens TO li_app;
 -- denies every actual row update, including email.
 GRANT UPDATE (email) ON password_reset_tokens TO li_app;
 GRANT SELECT ON platform_role_assignments, permissions, oidc_subject_links TO li_app;
+-- These grants predate the Stage 3 runtime catalog check. Remove unexpected
+-- destructive table privileges before reapplying the existing allowlist.
+REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON organizations, organization_modules,
+ organization_memberships, branches, membership_branch_access, roles, role_permissions,
+ role_assignments, organization_invitations, notification_outbox, provisioning_requests FROM li_app;
 GRANT SELECT, INSERT, UPDATE ON organizations, organization_modules, organization_memberships,
  branches, membership_branch_access, roles, role_permissions, role_assignments,
  organization_invitations, notification_outbox, provisioning_requests TO li_app;

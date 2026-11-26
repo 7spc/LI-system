@@ -21,3 +21,6 @@ Bootstrap Laravel, provision restricted runtime DB role, apply schema and polici
 
 ## Stage 3 H2b — runtime effective check
 RuntimeDatabaseBoundary adds production HTTP catalog checks for role membership/ownership/CREATE, selected ACLs and ENABLE/FORCE RLS flags. This is a defensive check, not proof of policy correctness or runtime isolation; actual tests and performance NOT RUN. See ../architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md.
+
+## H8b catalog boundary (draft)
+Runtime guard rejects unexpected RLS policy count/name/shape, destructive tenant/provisioning grants and missing/disabled named lifecycle/audit triggers. This is not semantic verification of policy/function bodies. No actual migration/grant/test execution; see docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md.

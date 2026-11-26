@@ -2194,4 +2194,73 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_runtime_boundary_rejects_destructive_tenant_privileges_and_policy_drift(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $boundary = app(\App\Security\RuntimeDatabaseBoundary::class);
+        $this->assertTrue($boundary->allows());
+        // Disposable test schema only. Separate committed DDL is necessary
+        // for the restricted connection to observe catalog changes.
+        $owner->statement('GRANT TRUNCATE ON public.organizations TO li_app');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('REVOKE TRUNCATE ON public.organizations FROM li_app');
+        }
+        $this->assertTrue($boundary->allows());
+        $owner->statement('CREATE POLICY synthetic_extra_policy ON public.organizations USING (true) WITH CHECK (true)');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('DROP POLICY synthetic_extra_policy ON public.organizations');
+        }
+        $this->assertTrue($boundary->allows());
+        $owner->statement('ALTER POLICY tenant_scope ON public.organizations RENAME TO synthetic_renamed_policy');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('ALTER POLICY synthetic_renamed_policy ON public.organizations RENAME TO tenant_scope');
+        }
+        $this->assertTrue($boundary->allows());
+    }
+
+    public function test_runtime_boundary_rejects_disabled_security_trigger(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $boundary = app(\App\Security\RuntimeDatabaseBoundary::class);
+        $this->assertTrue($boundary->allows());
+        foreach ([
+            ['public.users', 'user_recovery_generation'],
+            ['public.password_reset_tokens', 'legacy_recovery_no_update'],
+            ['public.audit_events', 'audit_append_only'],
+        ] as [$table, $trigger]) {
+            $owner->statement("ALTER TABLE $table DISABLE TRIGGER $trigger");
+            try {
+                $this->assertFalse($boundary->allows());
+            } finally {
+                $owner->statement("ALTER TABLE $table ENABLE TRIGGER $trigger");
+            }
+            $this->assertTrue($boundary->allows());
+        }
+    }
+
+    public function test_identity_security_version_must_be_positive_on_insert(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        foreach ([0, -1] as $version) {
+            try {
+                $owner->transaction(fn () => $owner->table('users')->insert([
+                    'id' => (string) Str::ulid(),
+                    'status' => 'active', 'security_version' => $version,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]));
+                $this->fail('Nonpositive identity version accepted.');
+            } catch (QueryException $denied) {
+                $this->assertSame('23514', (string) $denied->getCode());
+            }
+        }
+    }
 }

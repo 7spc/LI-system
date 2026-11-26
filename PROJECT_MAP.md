@@ -261,3 +261,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H8a — targeted source consistency corrections
 - Fix lower-case ULID compatibility in legacy queue and synthetic role lifecycle; reject malformed/foreign scoped token hashes before algorithm-verifying hash check; preserve rate limits in stale-epoch regression and strengthen delivery assertions. Two new tests and existing regression adjustments, NOT RUN. See docs/architecture/STAGE3_H8A_SOURCE_REVIEW.md. H8 remains open; no merge/activation.
+
+## H8b — database boundary review
+- Extend runtime catalog check to reject destructive tenant/provisioning grants, unexpected RLS policy shape and missing/disabled critical trigger shape. Add unapplied positive identity security_version constraint and three regression methods. NOT RUN. See docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. Policy/function semantics, workload roles, migration/lock costs and executable verification remain open; no merge or activation.

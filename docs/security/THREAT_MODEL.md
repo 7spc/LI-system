@@ -118,3 +118,6 @@ Consolidated residual risks and gates: private recovery storage is not productio
 
 ## H8a
 Correct identity ID validation and reject unknown/foreign scoped hash algorithms without weakening hash verification. Residual storage integrity, legacy broker corruption, production fencing and dispatch races remain open. NOT RUN.
+
+## H8b
+Runtime catalog check now expects one tenant_scope policy per tenant table, no destructive tenant grants, and specified enabled security triggers. Catalog shape is not proof of correct function/policy bodies or defense against compromised runtime SQL. Positive version constraint staged. NOT RUN.

@@ -152,3 +152,6 @@ Consolidated BR-001/002, BR-015/016, BR-025–028 and SEC-T04 partial scope; H5c
 
 ## H8a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_corrupt_hash_denies_reset_and_does_not_poison_worker, ::test_legacy_queue_preserves_lowercase_laravel_identity_id; strengthened uniform legacy delivery and stale-epoch tests. NOT RUN.
+
+## H8b
+BR-001/002, BR-013–016, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_boundary_rejects_destructive_tenant_privileges_and_policy_drift, ::test_runtime_boundary_rejects_disabled_security_trigger, ::test_identity_security_version_must_be_positive_on_insert. NOT RUN.

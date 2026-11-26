@@ -46,6 +46,28 @@ tenant_tables(rel) AS (
            ('public.role_assignments'::regclass),
            ('public.organization_invitations'::regclass),
            ('public.notification_outbox'::regclass)
+),
+-- These are global control records, not tenant-scoped RLS tables.
+-- The existing application can insert/update but has no destructive or DDL grants.
+restricted_write_tables(rel) AS (
+    SELECT rel FROM tenant_tables
+    UNION ALL SELECT 'public.provisioning_requests'::regclass
+),
+required_triggers(rel, trigger_name, function_name, trigger_type) AS (
+    VALUES
+        ('public.users'::regclass, 'user_recovery_generation', 'bump_user_recovery_generation', 19),
+        ('public.platform_role_assignments'::regclass, 'platform_recovery_generation', 'bump_platform_recovery_generation', 31),
+        ('public.platform_role_assignments'::regclass, 'platform_assignment_no_truncate', 'reject_platform_assignment_truncate', 34),
+        ('public.audit_events'::regclass, 'audit_append_only', 'reject_audit_mutation', 58),
+        ('public.password_reset_tokens'::regclass, 'legacy_recovery_bind_insert', 'bind_legacy_recovery_token', 7),
+        ('public.password_reset_tokens'::regclass, 'legacy_recovery_no_update', 'reject_legacy_recovery_update', 19),
+        ('public.recovery_mode_state'::regclass, 'recovery_mode_transition_guard', 'guard_recovery_mode_state', 27),
+        ('public.recovery_mode_state'::regclass, 'recovery_mode_no_truncate', 'guard_recovery_mode_state', 34),
+        ('public.mfa_recovery_cases'::regclass, 'mfa_recovery_cases_immutable', 'reject_mfa_recovery_history_mutation', 27),
+        ('public.mfa_recovery_cases'::regclass, 'mfa_recovery_cases_no_truncate', 'reject_mfa_recovery_history_mutation', 34),
+        ('public.mfa_recovery_decisions'::regclass, 'mfa_recovery_decisions_immutable', 'reject_mfa_recovery_history_mutation', 27),
+        ('public.mfa_recovery_decisions'::regclass, 'mfa_recovery_decisions_no_truncate', 'reject_mfa_recovery_history_mutation', 34),
+        ('public.mfa_recovery_decisions'::regclass, 'mfa_recovery_decision_guard', 'guard_mfa_recovery_decision', 7)
 )
 SELECT (
     current_user = session_user
@@ -105,13 +127,45 @@ SELECT (
     AND NOT has_any_column_privilege(current_user, 'public.audit_events', 'SELECT,UPDATE,REFERENCES')
     AND has_table_privilege(current_user, 'public.audit_events', 'INSERT')
     AND NOT EXISTS (
+        SELECT 1 FROM restricted_write_tables t
+        WHERE has_table_privilege(current_user, t.rel, 'DELETE,TRUNCATE,REFERENCES,TRIGGER')
+           OR has_any_column_privilege(current_user, t.rel, 'REFERENCES')
+    )
+    AND NOT EXISTS (
         SELECT 1 FROM tenant_tables t JOIN pg_catalog.pg_class c ON c.oid = t.rel
         WHERE NOT c.relrowsecurity OR NOT c.relforcerowsecurity
+    )
+    -- Require the reviewed single-policy shape. Extra permissive policies
+    -- can combine with OR and silently defeat otherwise enabled RLS.
+    AND NOT EXISTS (
+        SELECT 1 FROM tenant_tables t
+        WHERE (SELECT count(*) FROM pg_catalog.pg_policy p WHERE p.polrelid = t.rel) <> 1
+           OR NOT EXISTS (
+               SELECT 1 FROM pg_catalog.pg_policy p
+               WHERE p.polrelid = t.rel AND p.polname = 'tenant_scope'
+                 AND p.polcmd = '*' AND p.polpermissive
+                 AND p.polroles = ARRAY[0]::oid[]
+                 AND p.polqual IS NOT NULL AND p.polwithcheck IS NOT NULL
+           )
+    )
+    -- Check presence, firing mode, event/level and function identity.
+    -- This does not attest to the SQL body of a function or policy.
+    AND NOT EXISTS (
+        SELECT 1 FROM required_triggers expected
+        WHERE NOT EXISTS (
+            SELECT 1 FROM pg_catalog.pg_trigger t
+            JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+            JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+            WHERE t.tgrelid = expected.rel AND t.tgname = expected.trigger_name
+              AND NOT t.tgisinternal AND t.tgenabled IN ('O', 'A')
+              AND t.tgtype = expected.trigger_type
+              AND n.nspname = 'public' AND p.proname = expected.function_name
+        )
     )
 ) AS allowed
 FROM identity_role r
 SQL);
 
-        return $result !== null && $result->allowed === true;
+        return $result !== null && in_array($result->allowed ?? false, [true, 1, '1', 't'], true);
     }
 }

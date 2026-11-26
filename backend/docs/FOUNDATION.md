@@ -169,3 +169,6 @@ Stage 3 draft is blocked for merge/activation. Default realm/native flags remain
 
 ## H8a source review
 Lower-case ULID compatibility and malformed/foreign scoped hash rejection; test fixture rate-limit conflict corrected, legacy delivery assertions strengthened. No flag, migration, grant or production change. See docs/architecture/STAGE3_H8A_SOURCE_REVIEW.md. NOT RUN.
+
+## H8b database boundary review
+Runtime guard checks destructive privilege drift, expected tenant policy shape and required trigger metadata; positive identity version CHECK staged. No policy definition or new grant. See docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. NOT RUN; review and measure before use.

@@ -122,3 +122,6 @@ Baseline 973458562c2260f197eeff134b486c4e5d4f6aa4: 11 completed workflows report
 
 ## H8a
 Baseline 570c281150058a6a1948f7024d42bfe854c8675e. Source inspection corrections and regression authoring only; NOT RUN for all executable checks. No CI rerun, migration, mail or production action. Independent review NOT VERIFIED.
+
+## H8b
+Baseline c6695d003c9e964e85b29bc07fda89b27820a61d. Source review and three regression methods only. Migration, grant script, PostgreSQL, PHPUnit, lint, PHPStan, browser, scans and performance NOT RUN. Independent review NOT VERIFIED; no CI rerun or production action.
