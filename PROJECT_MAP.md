@@ -225,3 +225,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H3a — scoped recovery expiry and bounded cleanup
 - Deadline rechecks at issuance/redemption/claim/dispatch, expired acknowledgement fencing, bounded malformed ready-row scan and expiry-only token cleanup. Three regression methods plus isolated expiry assertion fix. NOT RUN. See docs/architecture/STAGE3_H3_RECOVERY_RELIABILITY.md. H3b concurrency/crash/mail evidence, production roles/SMTP and cutover pending.
+
+## H3b — concurrency and failure regression coverage
+- Added two independent PostgreSQL connection regression for locked-row skipping, unique claims and rollback/retry of uncommitted preparation; mock array-mail failure test for five attempts with same token, distinct leases and no duplicate issuance. Synthetic sender fixed to example.test. NOT RUN. See docs/architecture/STAGE3_H3_CONCURRENCY_FAILURE.md. Actual crash/failover, SMTP and independent review pending; H4 cutover next.

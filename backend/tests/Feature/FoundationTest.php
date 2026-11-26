@@ -1506,4 +1506,143 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_scoped_recovery_workers_skip_locked_rows_and_recover_rolled_back_preparation(): void
+    {
+        $first = $this->user();
+        $second = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        config([
+            'database.connections.recovery_peer' => config('database.connections.owner'),
+            'foundation.web_realm_separation_enabled' => true,
+            'foundation.scoped_recovery_test_enabled' => true,
+        ]);
+        $peer = DB::connection('recovery_peer');
+        $ids = [(string) Str::ulid(), (string) Str::ulid()];
+        try {
+            $this->assertNotSame(
+                $owner->selectOne('SELECT pg_backend_pid() AS pid')->pid,
+                $peer->selectOne('SELECT pg_backend_pid() AS pid')->pid,
+            );
+            $owner->statement("SET statement_timeout = '5s'");
+            $peer->statement("SET statement_timeout = '5s'");
+            $peer->statement("SET lock_timeout = '2s'");
+            foreach ([$first, $second] as $i => $user) {
+                $owner->table('scoped_recovery_requests')->insert([
+                    'id' => $ids[$i], 'encrypted_payload' => Crypt::encryptString(json_encode([
+                        'email' => $user->email, 'realm' => 'organization',
+                    ], JSON_THROW_ON_ERROR)), 'created_at' => now()->subMinute(),
+                    'available_at' => now()->subMinute(), 'expires_at' => now()->addMinutes(15),
+                ]);
+            }
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $owner->beginTransaction();
+            // Isolate fixtures without deleting other requests. Lock all existing
+            // queue rows except the second; the peer must skip the held rows.
+            $owner->table('scoped_recovery_requests')->where('id', '<>', $ids[1])->lockForUpdate()->get(['id']);
+            DB::setDefaultConnection('owner');
+            // Prevent the first worker from choosing other existing locked rows:
+            // temporarily defer those rows in its own uncommitted transaction.
+            $owner->table('scoped_recovery_requests')->whereNotIn('id', $ids)->update(['available_at' => now()->addHour()]);
+            $owner->table('scoped_recovery_requests')->where('id', $ids[0])->update(['available_at' => now()->subMinutes(2)]);
+            $this->assertTrue($worker->prepareOne());
+            $this->assertSame('ready', $owner->table('scoped_recovery_requests')->where('id', $ids[0])->value('phase'));
+
+            DB::setDefaultConnection('recovery_peer');
+            $this->assertTrue($worker->prepareOne());
+            $this->assertSame('ready', $peer->table('scoped_recovery_requests')->where('id', $ids[1])->value('phase'));
+            $claim = $worker->claimOne();
+            $this->assertNotNull($claim);
+            $this->assertSame($ids[1], $claim['id']);
+            $this->assertNull($worker->claimOne());
+
+            // Simulated process loss before commit: PostgreSQL discards both
+            // the ready transition and token/audit insert in that transaction.
+            $owner->rollBack();
+            $this->assertSame('queued', $peer->table('scoped_recovery_requests')->where('id', $ids[0])->value('phase'));
+            $this->assertFalse($peer->table('scoped_recovery_tokens')->where('user_id', $first->id)->exists());
+            $this->assertFalse($peer->table('audit_events')->where('actor_id', $first->id)
+                ->where('event', 'identity.scoped_recovery_issued')->exists());
+
+            $owner->beginTransaction();
+            $owner->table('scoped_recovery_requests')->where('id', '<>', $ids[0])->lockForUpdate()->get(['id']);
+            $this->assertTrue($worker->prepareOne());
+            $recovered = $worker->claimOne();
+            $this->assertNotNull($recovered);
+            $this->assertSame($ids[0], $recovered['id']);
+            $this->assertNull($worker->claimOne());
+            $owner->rollBack();
+            $this->assertSame(1, $peer->table('audit_events')->where('actor_id', $first->id)
+                ->where('event', 'identity.scoped_recovery_issued')->count());
+        } finally {
+            if ($owner->transactionLevel() > 0) {
+                $owner->rollBack();
+            }
+            $owner->table('scoped_recovery_requests')->whereIn('id', $ids)->delete();
+            $owner->table('scoped_recovery_tokens')->whereIn('user_id', [$first->id, $second->id])->delete();
+            $owner->statement('RESET statement_timeout');
+            DB::setDefaultConnection($previous);
+            DB::purge('recovery_peer');
+        }
+    }
+
+    public function test_scoped_recovery_mail_failure_retries_same_token_and_stops_at_five_attempts(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config([
+            'foundation.web_realm_separation_enabled' => true,
+            'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.frontend_url' => 'https://example.test',
+        ]);
+        $owner->beginTransaction();
+        try {
+            // Deferred unrelated rows and fixture writes are always rolled back.
+            $owner->table('scoped_recovery_requests')->update(['available_at' => now()->addHour()]);
+            $id = (string) Str::ulid();
+            $owner->table('scoped_recovery_requests')->insert([
+                'id' => $id, 'encrypted_payload' => Crypt::encryptString(json_encode([
+                    'email' => $u->email, 'realm' => 'organization',
+                ], JSON_THROW_ON_ERROR)), 'created_at' => now(), 'available_at' => now(),
+                'expires_at' => now()->addMinutes(30),
+            ]);
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $this->assertTrue($worker->prepareOne());
+            $mailer = \Mockery::mock(\Illuminate\Mail\Mailer::class);
+            $mailer->shouldReceive('raw')->times(5)->andThrow(new \RuntimeException('Synthetic transport failure'));
+            \Illuminate\Support\Facades\Mail::shouldReceive('mailer')->with('array')->times(5)->andReturn($mailer);
+            $token = null;
+            $leases = [];
+            for ($attempt = 1; $attempt <= 5; $attempt++) {
+                $claim = $worker->claimOne();
+                $this->assertNotNull($claim);
+                $this->assertSame($id, $claim['id']);
+                $token ??= $claim['token'];
+                $this->assertSame($token, $claim['token']);
+                $this->assertNotContains($claim['lease'], $leases);
+                $leases[] = $claim['lease'];
+                $worker->deliver($claim);
+                $row = $owner->table('scoped_recovery_requests')->where('id', $id)->first();
+                if ($attempt < 5) {
+                    $this->assertNotNull($row);
+                    $this->assertSame($attempt, (int) $row->attempts);
+                    $this->assertNull($row->lease_id);
+                    $this->assertNull($worker->claimOne(), 'Retry must wait for availability.');
+                    $owner->table('scoped_recovery_requests')->where('id', $id)->update(['available_at' => now()->subSecond()]);
+                } else {
+                    $this->assertNull($row);
+                }
+            }
+            $this->assertNull($worker->claimOne());
+            $this->assertSame(1, $owner->table('audit_events')->where('actor_id', $u->id)
+                ->where('event', 'identity.scoped_recovery_issued')->count());
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

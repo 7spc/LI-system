@@ -116,3 +116,6 @@ BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_plat
 
 ## H3a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_worker_skips_invalid_ready_row_and_fences_expired_acknowledgement, ::test_scoped_recovery_cleanup_is_bounded_and_preserves_current_tokens, ::test_scoped_recovery_issue_rejects_expired_request_deadline. Expiry regression corrected to isolate generation. NOT RUN.
+
+## H3b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_workers_skip_locked_rows_and_recover_rolled_back_preparation and ::test_scoped_recovery_mail_failure_retries_same_token_and_stops_at_five_attempts. NOT RUN.

@@ -132,3 +132,6 @@ Bootstrap refuses any existing platform role history, even when all roles are re
 
 ## H3a recovery expiry/cleanup
 Scoped pilot rechecks expiry after validation, ignores expired acknowledgements, skips up to ten invalid ready rows per claim and cleans expired tokens in bounded batches using SKIP LOCKED. Existing array-only transport and default-off policy unchanged. No cleanup or tests run; see docs/architecture/STAGE3_H3_RECOVERY_RELIABILITY.md.
+
+## H3b recovery failure rehearsal
+Two-connection PostgreSQL regression and mock array-mail retry regression added; synthetic sender uses reserved example.test. No real crash/failover or SMTP evidence; tests NOT RUN. See docs/architecture/STAGE3_H3_CONCURRENCY_FAILURE.md.

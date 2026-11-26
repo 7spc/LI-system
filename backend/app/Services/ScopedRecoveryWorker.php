@@ -198,7 +198,7 @@ final class ScopedRecoveryWorker
         $delivered = false;
         try {
             Mail::mailer('array')->raw("LI-System password recovery. This test link is not a production service.\n".$url,
-                fn ($message) => $message->to($data['email'])->subject('LI-System password recovery'));
+                fn ($message) => $message->from('recovery@example.test', 'LI-System')->to($data['email'])->subject('LI-System password recovery'));
             $delivered = true;
         } catch (Throwable) {
             // No exception payload, recipient or token is printed/logged here.

@@ -82,3 +82,6 @@ Bootstrap cannot reopen after revocation of every platform assignment. Synthetic
 
 ## H3a
 Recheck recovery deadlines after costly validation, reject expired lease acknowledgements, bounded discard of invalid ready rows and expiry-only token cleanup. Residual send race, clock skew and at-least-once semantics remain. Test only, NOT RUN.
+
+## H3b
+Two-connection synthetic regression models lock contention and rollback; mail failure regression models bounded same-token retry. No real process-kill or ambiguous external delivery guarantee. NOT RUN; actual SMTP, fencing and workload isolation remain blocked.
