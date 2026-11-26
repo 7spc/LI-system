@@ -41,3 +41,5 @@ The roles above are proposed accountability functions, not assigned people or ap
 H8a source review identified and corrected ULID case mismatch, malformed/foreign scoped token hash handling and regression fixture issues; see STAGE3_H8A_SOURCE_REVIEW.md. H8 exit criteria still BLOCKED/NOT RUN.
 
 H8b extends database boundary catalog checks and stages a positive version constraint; see STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. H8 executable exit criteria remain BLOCKED/NOT RUN; no production or merge approval.
+
+H8c adds verification handoff and disposable browser harness safety corrections; see STAGE3_H8C_VERIFICATION_HANDOFF.md. All execution remains NOT RUN; Stage 3 closure, H5c and release are BLOCKED.

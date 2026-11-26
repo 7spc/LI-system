@@ -121,3 +121,6 @@ Correct identity ID validation and reject unknown/foreign scoped hash algorithms
 
 ## H8b
 Runtime catalog check now expects one tenant_scope policy per tenant table, no destructive tenant grants, and specified enabled security triggers. Catalog shape is not proof of correct function/policy bodies or defense against compromised runtime SQL. Positive version constraint staged. NOT RUN.
+
+## H8c
+Disposable browser fixture guard, private temp files, server cleanup and distinct synthetic CI owner/runtime credentials; no production control or verification claim. H5c and all outstanding recovery/authorization review gates retained. NOT RUN.

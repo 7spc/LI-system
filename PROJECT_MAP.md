@@ -264,3 +264,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H8b — database boundary review
 - Extend runtime catalog check to reject destructive tenant/provisioning grants, unexpected RLS policy shape and missing/disabled critical trigger shape. Add unapplied positive identity security_version constraint and three regression methods. NOT RUN. See docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. Policy/function semantics, workload roles, migration/lock costs and executable verification remain open; no merge or activation.
+
+## H8c — verification handoff (blocked)
+- Add exact-baseline verification register, observed workflow metadata and required evidence order; harden disposable browser fixture/cleanup and separate synthetic CI owner/runtime credentials. No executable verification. H5c and H8c remain BLOCKED; Stage 3 not closed. See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md. No merge/activation.

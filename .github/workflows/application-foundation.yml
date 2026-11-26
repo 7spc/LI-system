@@ -60,11 +60,12 @@ jobs:
         run: php artisan migrate --force
       - name: Create restricted runtime role
         run: |
-          psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -c "CREATE ROLE li_app LOGIN PASSWORD 'synthetic-ci-only' NOSUPERUSER NOBYPASSRLS;"
+          psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -c "CREATE ROLE li_app LOGIN PASSWORD 'synthetic-runtime-ci-only' NOSUPERUSER NOBYPASSRLS;"
           psql -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -f ../scripts/database/grant_runtime.sql
       - name: HTTP, identity, authorization and real-schema RLS regressions
         env:
           DB_USERNAME: li_app
+          DB_PASSWORD: synthetic-runtime-ci-only
         run: vendor/bin/phpunit --log-junit foundation-results.xml
       - uses: actions/setup-node@v4
         with:
@@ -77,11 +78,20 @@ jobs:
         env:
           DB_USERNAME: postgres
           SESSION_SECURE_COOKIE: 'false'
-          BROWSER_SEED_PATH: /tmp/li-browser-seed.json
-          BROWSER_SCREENSHOT_PATH: /tmp/li-identity-mobile.png
+          LI_WEB_REALM_SEPARATION_ENABLED: 'false'
         run: |
+          umask 077
+          export BROWSER_SEED_PATH="$(mktemp)"
+          server_pid=''
+          trap 'if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; fi; rm -f "$BROWSER_SEED_PATH"' EXIT
           php tests/Support/browser_seed.php > "$BROWSER_SEED_PATH"
-          DB_USERNAME=li_app php -S 127.0.0.1:58080 -t public tests/Support/router.php >/tmp/li-test-server.log 2>&1 &
+          env -u TEST_OWNER_USERNAME -u TEST_OWNER_PASSWORD -u PGPASSWORD DB_USERNAME=li_app DB_PASSWORD=synthetic-runtime-ci-only php -S 127.0.0.1:58080 -t public tests/Support/router.php >/tmp/li-test-server.log 2>&1 &
+          server_pid=$!
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:58080/up >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail --max-time 2 http://127.0.0.1:58080/up >/dev/null
           node tests/browser/identity.cjs
       - name: Real browser platform realm separation (scoped recovery disabled)
         env:
@@ -90,10 +100,11 @@ jobs:
         run: |
           umask 077
           export REALM_BROWSER_SEED_PATH="$(mktemp)"
+          server_pid=''
+          trap 'if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; fi; rm -f "$REALM_BROWSER_SEED_PATH"' EXIT
           DB_USERNAME=postgres php tests/Support/browser_realm_seed.php > "$REALM_BROWSER_SEED_PATH"
-          DB_USERNAME=li_app php -S 127.0.0.1:58081 -t public tests/Support/router.php >/tmp/li-realm-test-server.log 2>&1 &
+          env -u TEST_OWNER_USERNAME -u TEST_OWNER_PASSWORD -u PGPASSWORD DB_USERNAME=li_app DB_PASSWORD=synthetic-runtime-ci-only php -S 127.0.0.1:58081 -t public tests/Support/router.php >/tmp/li-realm-test-server.log 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true; rm -f "$REALM_BROWSER_SEED_PATH"' EXIT
           for attempt in $(seq 1 30); do
             if curl --silent --fail --max-time 2 http://127.0.0.1:58081/up >/dev/null; then break; fi
             sleep 1

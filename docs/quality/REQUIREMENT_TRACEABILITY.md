@@ -155,3 +155,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## H8b
 BR-001/002, BR-013–016, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_boundary_rejects_destructive_tenant_privileges_and_policy_drift, ::test_runtime_boundary_rejects_disabled_security_trigger, ::test_identity_security_version_must_be_positive_on_insert. NOT RUN.
+
+## H8c
+BR-001/002, BR-013–016, BR-025–028 and SEC-T04 remain partial/unverified. Existing test source retained; browser harness guard/cleanup staged. No new runtime test results. See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md.

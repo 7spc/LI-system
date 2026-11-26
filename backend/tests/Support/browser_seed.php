@@ -11,6 +11,10 @@ use Illuminate\Support\Str;
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+
+if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'li_test') {
+    throw new RuntimeException('Browser fixtures require a disposable test database.');
+}
 $u = new User;
 $u->email = Str::lower(Str::random(16)).'@example.test';
 $u->password = Hash::make('Synthetic!Password123');

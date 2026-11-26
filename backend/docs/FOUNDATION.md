@@ -172,3 +172,6 @@ Lower-case ULID compatibility and malformed/foreign scoped hash rejection; test 
 
 ## H8b database boundary review
 Runtime guard checks destructive privilege drift, expected tenant policy shape and required trigger metadata; positive identity version CHECK staged. No policy definition or new grant. See docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. NOT RUN; review and measure before use.
+
+## H8c verification handoff
+See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md for ordered exact-head evidence gates and disposable browser harness changes. All execution NOT RUN; H5c and release blocked. Do not use this as deployment authorization.
