@@ -55,7 +55,7 @@ final class ScopedRecoveryWorker
     {
         $this->requirePilot();
 
-        return DB::transaction(function (): bool {
+        return app(RecoveryModeFence::class)->scopedOperation(function (): bool {
             $row = DB::table('scoped_recovery_requests')->where('phase', 'queued')
                 ->where('available_at', '<=', now())->where('expires_at', '>', now())
                 ->orderBy('available_at')->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
@@ -85,7 +85,7 @@ final class ScopedRecoveryWorker
         // A malformed or invalidated row must not block a valid later item.
         // Cap discarded rows per call to avoid an unbounded poison-row scan.
         for ($i = 0; $i < 10; $i++) {
-            $result = DB::transaction(function (): array {
+            $result = app(RecoveryModeFence::class)->scopedOperation(function (): array {
                 $now = now();
                 $row = DB::table('scoped_recovery_requests')->where('phase', 'ready')
                     ->where('available_at', '<=', $now)->where('expires_at', '>', $now)->where('attempts', '<', 5)
@@ -122,7 +122,7 @@ final class ScopedRecoveryWorker
     public function finish(string $id, string $lease, bool $delivered): void
     {
         $this->requirePilot();
-        DB::transaction(function () use ($id, $lease, $delivered): void {
+        app(RecoveryModeFence::class)->scopedOperation(function () use ($id, $lease, $delivered): void {
             $query = DB::table('scoped_recovery_requests')->where('id', $id)->where('lease_id', $lease);
             $row = (clone $query)->lockForUpdate()->first();
             if ($row === null || $row->lease_until === null || Carbon::parse($row->lease_until)->lte(now())
@@ -140,7 +140,7 @@ final class ScopedRecoveryWorker
     public function cleanup(int $limit): void
     {
         $this->requirePilot();
-        DB::transaction(function () use ($limit): void {
+        app(RecoveryModeFence::class)->scopedOperation(function () use ($limit): void {
             $now = now();
             $ids = DB::table('scoped_recovery_requests')
                 ->where(fn ($q) => $q->where('expires_at', '<=', $now)->orWhere(fn ($q) => $q->where('attempts', '>=', 5)->where('lease_until', '<=', $now)))
@@ -156,7 +156,7 @@ final class ScopedRecoveryWorker
         $this->requirePilot();
         // Re-read the durable claim immediately before dispatch; never trust
         // the caller's copy of recipient, realm or token as delivery authority.
-        $data = DB::transaction(function () use ($claim): ?array {
+        $data = app(RecoveryModeFence::class)->scopedOperation(function () use ($claim): ?array {
             $row = DB::table('scoped_recovery_requests')->where('id', $claim['id'])
                 ->where('phase', 'ready')->where('lease_id', $claim['lease'])
                 ->where('lease_until', '>', now())->where('expires_at', '>', now())

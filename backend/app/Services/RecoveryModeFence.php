@@ -12,7 +12,7 @@ use LogicException;
 /**
  * Synthetic database-only rehearsal. Expected mode and epoch are trusted
  * process configuration, never request data. Do not run network calls inside
- * the fenced callback. Existing HTTP/worker paths are not wired here yet.
+ * the fenced callback. The configured scoped pilot calls this boundary.
  */
 final class RecoveryModeFence
 {
@@ -36,6 +36,23 @@ final class RecoveryModeFence
     }
 
     /**
+     * Default pilot behavior is preserved until the separate fence rehearsal
+     * is enabled. Never obtain the expected epoch from the current DB row.
+     */
+    public function scopedOperation(Closure $operation): mixed
+    {
+        if (config('foundation.recovery_mode_fence_test_enabled') !== true) {
+            return DB::transaction($operation);
+        }
+        $epoch = config('foundation.recovery_mode_expected_epoch');
+        if (! is_int($epoch) || $epoch < 1) {
+            throw new RecoveryModeMismatch('Recovery mode snapshot is not configured.');
+        }
+
+        return $this->run('scoped', $epoch, $operation);
+    }
+
+    /**
      * Hold a shared mode lock until the database operation commits.
      * Never refresh a stale process snapshot implicitly.
      */
@@ -49,7 +66,7 @@ final class RecoveryModeFence
             DB::statement("SET LOCAL statement_timeout = '5s'");
             $state = DB::table('recovery_mode_state')->where('id', 1)->sharedLock()->first();
             if ($state === null || $state->mode !== $mode || (int) $state->epoch !== $epoch) {
-                throw new LogicException('Stale recovery mode snapshot.');
+                throw new RecoveryModeMismatch('Stale recovery mode snapshot.');
             }
 
             return $operation();
@@ -70,7 +87,7 @@ final class RecoveryModeFence
             DB::statement("SET LOCAL statement_timeout = '5s'");
             $state = DB::table('recovery_mode_state')->where('id', 1)->lockForUpdate()->first();
             if ($state === null || $state->mode !== $expectedMode || (int) $state->epoch !== $expectedEpoch) {
-                throw new LogicException('Stale recovery mode snapshot.');
+                throw new RecoveryModeMismatch('Stale recovery mode snapshot.');
             }
 
             $nextMode = $expectedMode === 'legacy' ? 'scoped' : 'legacy';

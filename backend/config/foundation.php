@@ -13,6 +13,8 @@ return [
     'scoped_recovery_transition_test_enabled' => false,
     // Separate opt-in for the synthetic persistent-mode rehearsal.
     'recovery_mode_fence_test_enabled' => false,
+    // Synthetic process snapshot only; never read from user input or refreshed automatically.
+    'recovery_mode_expected_epoch' => null,
     // Offline synthetic role-change rehearsal; no public or console entry point.
     'platform_role_lifecycle_test_enabled' => false,
     'frontend_url' => env('FRONTEND_URL', env('APP_URL')),

@@ -122,3 +122,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## H4a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_mode_state_is_private_to_trusted_database_roles, ::test_recovery_mode_fence_requires_explicit_opt_in, ::test_recovery_mode_fence_rejects_stale_epoch_after_cutover_and_rollback. NOT RUN; integration and concurrency pending.
+
+## H4b1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_http_and_worker_reject_stale_process_epoch, ::test_fenced_recovery_requires_explicit_epoch_and_blocks_legacy_fallback. NOT RUN.

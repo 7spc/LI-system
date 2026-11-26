@@ -1678,10 +1678,11 @@ final class FoundationTest extends TestCase
             $epoch = (int) $state->epoch;
             $this->assertTrue($fence->run('legacy', $epoch, fn () => true));
             $this->assertSame($epoch + 1, $fence->switchMode('legacy', $epoch));
+            config(['foundation.recovery_mode_expected_epoch' => $epoch + 1]);
             $token = $fence->run('scoped', $epoch + 1, fn () => app(\App\Services\ScopedRecoveryTokens::class)->issue($u->email, 'organization'));
             $this->assertIsString($token);
             $this->assertSame($epoch + 2, $fence->switchMode('scoped', $epoch + 1));
-            $this->assertFalse(app(\App\Services\ScopedRecoveryTokens::class)->isCurrent($u->email, 'organization', $token));
+            $this->assertFalse($owner->table('scoped_recovery_tokens')->where('user_id', $u->id)->exists());
             foreach ([['legacy', $epoch], ['scoped', $epoch + 1]] as [$mode, $oldEpoch]) {
                 $called = false;
                 try {
@@ -1705,5 +1706,63 @@ final class FoundationTest extends TestCase
             $owner->rollBack();
             DB::setDefaultConnection($previous);
         }
+    }
+    public function test_scoped_http_and_worker_reject_stale_process_epoch(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
+        $owner->beginTransaction();
+        try {
+            $fence = app(\App\Services\RecoveryModeFence::class);
+            $state = $owner->table('recovery_mode_state')->where('id', 1)->first();
+            $this->assertSame('legacy', $state->mode);
+            $epoch = $fence->switchMode('legacy', (int) $state->epoch);
+            config(['foundation.recovery_mode_expected_epoch' => $epoch]);
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $this->assertTrue($worker->prepareOne());
+            $claim = $worker->claimOne();
+            $this->assertNotNull($claim);
+            $this->assertSame($u->email, $claim['email']);
+            $legacyEpoch = $fence->switchMode('scoped', $epoch);
+            $newEpoch = $fence->switchMode('legacy', $legacyEpoch);
+            // Old process still holds the earlier scoped generation, even
+            // though the authoritative mode is scoped again.
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(503);
+            $this->sendPost('auth/scoped-recovery/reset', [
+                'email' => $u->email, 'token' => $claim['token'], 'password' => 'NewSynthetic!Password456',
+                'password_confirmation' => 'NewSynthetic!Password456',
+            ])->assertStatus(503);
+            \Illuminate\Support\Facades\Mail::shouldReceive('mailer')->never();
+            try {
+                $worker->deliver($claim);
+                $this->fail('Stale worker was allowed to dispatch.');
+            } catch (\App\Services\RecoveryModeMismatch $denied) {
+                $this->assertSame('Stale recovery mode snapshot.', $denied->getMessage());
+            }
+            $this->assertSame(0, $owner->table('scoped_recovery_requests')->count());
+            $this->assertSame($u->password, $u->fresh()->password);
+            config(['foundation.recovery_mode_expected_epoch' => $newEpoch]);
+            Cache::flush();
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_fenced_recovery_requires_explicit_epoch_and_blocks_legacy_fallback(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
+        $this->sendPost('auth/scoped-recovery/request', ['email' => 'synthetic@example.test'])->assertStatus(503);
+        config(['foundation.scoped_recovery_test_enabled' => false]);
+        $this->sendPost('auth/forgot-password', ['email' => 'legacy@example.test'])->assertNotFound();
+        $this->artisan('identity:deliver-recovery')->assertExitCode(1);
     }
 }

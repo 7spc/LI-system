@@ -138,3 +138,6 @@ Two-connection PostgreSQL regression and mock array-mail retry regression added;
 
 ## H4a mode/epoch rehearsal
 Private recovery_mode_state and synthetic RecoveryModeFence compare-and-swap transition model stale-process rejection with both-store invalidation. No runtime read/write access. Existing endpoints and workers are not wired to it yet; see docs/architecture/STAGE3_H4_MODE_FENCE.md. NOT RUN.
+
+## H4b1 scoped fence integration
+Explicit synthetic process epoch gates scoped DB operations under state lock, generic 503 on mismatch. Legacy HTTP mutations/delivery blocked during rehearsal. No production wiring, grants or mail. H4b2 legacy lifecycle and transition concurrency pending; NOT RUN.

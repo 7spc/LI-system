@@ -90,3 +90,6 @@ Baseline 10e875aadcdb14f94f393f092b1384cb4d996c05. Source inspection only. Postg
 
 ## H4a
 Baseline 1b43c00e48b06dfe53f65389d286102372f9f5cc. Source inspection only; migration and grant script not applied. PHPUnit, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED. No production action.
+
+## H4b1
+Baseline a7b4424e9caa2e614556c8efe1c3b2caad995e4b. Source inspection only; PHPUnit, PostgreSQL, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED. No production action.

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Services\ScopedRecoveryTokens;
+use App\Services\RecoveryModeFence;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ final class ScopedRecoveryController
         // Do not query the identity or issue a token on this HTTP path.
         // Both the email and server-selected realm are authenticated ciphertext.
         $now = now();
-        DB::table('scoped_recovery_requests')->insert([
+        app(RecoveryModeFence::class)->scopedOperation(fn () => DB::table('scoped_recovery_requests')->insert([
             'id' => (string) Str::ulid(),
             'encrypted_payload' => Crypt::encryptString(json_encode([
                 'email' => strtolower($data['email']),
@@ -60,7 +61,7 @@ final class ScopedRecoveryController
             ], JSON_THROW_ON_ERROR)),
             'created_at' => $now,
             'expires_at' => $now->copy()->addMinutes(30),
-        ]);
+        ]));
 
         return response()->json(['message' => 'If the account is eligible, a recovery email will be sent.'], 202);
     }

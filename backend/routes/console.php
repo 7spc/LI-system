@@ -56,7 +56,7 @@ Artisan::command('identity:bootstrap {email}', function (): int {
 })->purpose('One-time operator provisioning using separate trusted database credentials');
 
 Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
-    if (ScopedRecoveryPilot::enabled()) {
+    if (ScopedRecoveryPilot::enabled() || config('foundation.recovery_mode_fence_test_enabled') === true) {
         $this->error('Legacy recovery delivery is paused during scoped recovery testing.');
 
         return 1;

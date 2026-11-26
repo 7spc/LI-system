@@ -28,7 +28,7 @@ final class ScopedRecoveryTokens
             return null;
         }
 
-        return DB::transaction(function () use ($email, $realm, $requestDeadline): ?string {
+        return app(RecoveryModeFence::class)->scopedOperation(function () use ($email, $realm, $requestDeadline): ?string {
             $user = $this->lockedEligibleUser($email, $realm);
             if ($user === null) {
                 return null;
@@ -73,7 +73,7 @@ final class ScopedRecoveryTokens
             return false;
         }
 
-        return DB::transaction(function () use ($email, $realm, $token, $password): bool {
+        return app(RecoveryModeFence::class)->scopedOperation(function () use ($email, $realm, $token, $password): bool {
             $user = $this->lockedEligibleUser($email, $realm);
             if ($user === null) {
                 return false;
@@ -112,7 +112,7 @@ final class ScopedRecoveryTokens
             return false;
         }
 
-        return DB::transaction(function () use ($email, $realm, $token): bool {
+        return app(RecoveryModeFence::class)->scopedOperation(function () use ($email, $realm, $token): bool {
             $user = $this->lockedEligibleUser($email, $realm);
             if ($user === null) {
                 return false;
@@ -132,7 +132,7 @@ final class ScopedRecoveryTokens
     {
         $this->requireStaging();
 
-        return DB::delete(<<<'SQL'
+        return app(RecoveryModeFence::class)->scopedOperation(fn (): int => DB::delete(<<<'SQL'
 WITH expired AS (
     SELECT user_id, realm
     FROM public.scoped_recovery_tokens
@@ -144,7 +144,7 @@ WITH expired AS (
 DELETE FROM public.scoped_recovery_tokens AS token
 USING expired
 WHERE token.user_id = expired.user_id AND token.realm = expired.realm
-SQL, [now(), max(1, min(100, $limit))]);
+SQL, [now(), max(1, min(100, $limit))]));
     }
 
     private function lockedEligibleUser(string $email, string $realm): ?User

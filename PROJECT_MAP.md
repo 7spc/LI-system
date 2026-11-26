@@ -231,3 +231,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H4a — persistent recovery mode fence rehearsal
 - Add private singleton mode/epoch schema and synthetic compare-and-swap transition + shared-lock operation fence; both-store invalidation atomic with epoch update. Runtime access explicitly denied. Three tests added, NOT RUN. See docs/architecture/STAGE3_H4_MODE_FENCE.md. Existing routes/workers not yet wired; H4b integration, legacy lifecycle, concurrent fencing and production approval remain pending.
+
+## H4b1 — scoped recovery fence integration
+- Default-off synthetic fence wraps scoped HTTP/token/worker DB operations with explicit process epoch; mismatch generic 503, legacy mutations/worker blocked during rehearsal. Two tests added and H4a fixture updated. NOT RUN. See docs/architecture/STAGE3_H4_FENCE_INTEGRATION.md. H4b2 legacy generation, transition concurrency and production enforcement remain open.

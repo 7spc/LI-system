@@ -88,3 +88,6 @@ Two-connection synthetic regression models lock contention and rollback; mail fa
 
 ## H4a
 Private recovery mode/epoch and test-only fence model rejection of stale process snapshots across cutover and rollback. Existing endpoints/workers do not participate yet; old binaries, owner DDL and external send remain bypass/race risks. NOT RUN; no runtime grant.
+
+## H4b1
+Scoped opted-in test operations check explicit epoch under shared state lock; stale HTTP requests return generic 503 and old worker dispatch check rejects. Legacy fallback blocked during rehearsal. Unopted processes, old binaries, owner SQL and post-check mail race remain. NOT RUN.
