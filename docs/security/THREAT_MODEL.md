@@ -61,3 +61,6 @@ Test-only transition primitive invalidates both recovery token stores and queues
 
 ## E3c integration review
 Malformed limiter keys normalized safely; worker rechecks durable claim before synthetic dispatch; residual post-check race remains. Platform recovery-code acknowledgment is UI-only, not an auth boundary. Independent security and real staging validation remain pending.
+
+## H1a
+Platform role history retained and role/status changes advance session/native security version; stale sessions cannot match restored identities under normal DML. Historical deleted assignments and owner DDL bypass remain risks. Middleware re-reads current identity; sensitive operations still require transactional locks. NOT RUN; privileges and independent review pending.

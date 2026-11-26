@@ -20,6 +20,7 @@ $u->email_verified_at = now();
 $u->save();
 DB::table('platform_role_assignments')->insert(['id' => (string) Str::ulid(), 'user_id' => $u->id, 'role_key' => 'super_admin']);
 $email = Str::lower(Str::random(16)).'@example.test';
+$u->refresh(); // Platform grant advances the security version.
 $org = app(Provisioning::class)->create($u, (string) Str::uuid(), 'Browser synthetic lab', $email);
 $row = DB::table('notification_outbox')->where('organization_id', $org)->first();
 $payload = json_decode(Crypt::decryptString($row->encrypted_payload), true);

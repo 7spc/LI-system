@@ -669,7 +669,7 @@ final class FoundationTest extends TestCase
         $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
         $this->sendPost('auth/reset-password', $d)->assertStatus(422);
         $this->assertSame($original, $u->fresh()->password);
-        $this->assertSame(1, (int) $u->fresh()->security_version);
+        $this->assertSame((int) $u->security_version + 1, (int) $u->fresh()->security_version);
         $this->assertSame('suspended', $u->fresh()->status);
     }
 
@@ -686,7 +686,7 @@ final class FoundationTest extends TestCase
         $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
         $this->sendPost('auth/reset-password', $d)->assertNoContent();
         $fresh = $u->fresh();
-        $this->assertSame(2, (int) $fresh->security_version);
+        $this->assertSame((int) $u->security_version + 1, (int) $fresh->security_version);
         $this->assertSame($secret, $fresh->mfa_secret);
         $this->assertSame($codes, $fresh->recovery_codes);
         $this->assertNotNull($fresh->mfa_confirmed_at);
@@ -757,7 +757,7 @@ final class FoundationTest extends TestCase
             $this->assertTrue($service->redeem($u->email, 'platform', $token, $password));
             $this->assertFalse($service->redeem($u->email, 'platform', $token, $password));
             $fresh = User::findOrFail($u->id);
-            $this->assertSame(2, (int) $fresh->security_version);
+            $this->assertSame((int) $u->security_version + 1, (int) $fresh->security_version);
             $this->assertSame($u->mfa_secret, $fresh->mfa_secret);
             $this->assertTrue(Hash::check($password, $fresh->password));
         } finally {
@@ -874,7 +874,7 @@ final class FoundationTest extends TestCase
             $this->sendPost('platform/auth/scoped-recovery/reset', $data)->assertNoContent();
             $fresh = User::findOrFail($u->id);
             $this->assertSame($u->mfa_secret, $fresh->mfa_secret);
-            $this->assertSame(2, (int) $fresh->security_version);
+            $this->assertSame((int) $u->security_version + 1, (int) $fresh->security_version);
             $this->assertGuest();
         } finally {
             DB::setDefaultConnection($previous);
@@ -1076,5 +1076,59 @@ final class FoundationTest extends TestCase
         } finally {
             DB::setDefaultConnection($previous);
         }
+    }
+    public function test_platform_session_never_revives_after_role_revocation_and_restore(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $this->signIn($platform);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->getJson('/api/v1/auth/me')->assertOk();
+
+        $roles = DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id);
+        $roles->update(['revoked_at' => now()]);
+        $roles->update(['revoked_at' => null]);
+        // No request occurred while revoked. The old session must still fail.
+        $this->assertSame((int) $platform->security_version + 2, (int) $platform->fresh()->security_version);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        $this->sendPost('platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
+            ->assertOk()->assertJson(['mfa_required' => true]);
+        $this->getJson('/platform/dashboard')->assertForbidden();
+    }
+
+    public function test_suspended_then_restored_account_never_revives_old_session(): void
+    {
+        $u = $this->user();
+        $this->signIn($u);
+        $this->getJson('/api/v1/auth/me')->assertOk();
+        $users = DB::connection('owner')->table('users')->where('id', $u->id);
+        $users->update(['status' => 'suspended']);
+        $users->update(['status' => 'active']);
+        $this->assertSame((int) $u->security_version + 2, (int) $u->fresh()->security_version);
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_platform_assignment_history_cannot_be_deleted(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $platform = $this->user(true);
+        $roles = DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id);
+        $roles->update(['revoked_at' => now()]);
+        try {
+            $roles->delete();
+            $this->fail('Retired platform role history was deleted');
+        } catch (QueryException $denied) {
+            $this->assertSame('P0001', (string) $denied->getCode());
+        }
+        $this->assertTrue($roles->exists());
+        $this->sendPost('auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])->assertStatus(422);
+    }
+
+    public function test_identity_security_version_cannot_decrease(): void
+    {
+        $u = $this->user(true);
+        $this->expectException(QueryException::class);
+        DB::connection('owner')->table('users')->where('id', $u->id)
+            ->update(['security_version' => (int) $u->security_version - 1]);
     }
 }

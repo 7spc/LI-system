@@ -204,3 +204,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## E3c — integration source review
 - Hardened malformed email limiter keys, revalidated durable worker claim/lease and token just before synthetic mail, hid platform dashboard link until recovery codes acknowledged or MFA challenge succeeds. Added two regression cases; NOT RUN. See docs/architecture/STAGE3_INTEGRATION_REVIEW.md. Stage 3 remains blocked on independent review, CI, real SMTP/grants and production cutover/fencing. No merge or activation.
+
+## H1a — identity lifecycle hardening
+- Added PostgreSQL migration advancing security_version for platform grant/revoke/restore and user status transitions, preserving recovery_generation, rejecting role-history deletion/TRUNCATE and version decrease. SessionIdentity reloads current user. Four regression tests and fixture expectation updates. NOT RUN; migration not applied. See docs/architecture/STAGE3_H1_IDENTITY_HARDENING.md. H1/H2 privilege, audit, concurrency and review remain open. No merge or activation.

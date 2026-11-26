@@ -111,3 +111,6 @@ Test-only ScopedRecoveryTransition is gated by the pilot, separate explicit conf
 
 ## E3c integration review
 Malformed limiter inputs guarded, durable synthetic delivery lease/token rechecked, dashboard link waits for recovery-code acknowledgment. See docs/architecture/STAGE3_INTEGRATION_REVIEW.md for unresolved release gates. Tests NOT RUN; no production changes.
+
+## H1a identity hardening
+Platform grants/revocations/restorations and user status transitions advance security_version; history cannot be deleted or truncated through normal DML. Existing platform snapshots invalidated when migration is applied; not applied yet. Fresh login/MFA required. No runtime grant change. NOT RUN. See docs/architecture/STAGE3_H1_IDENTITY_HARDENING.md.

@@ -14,7 +14,9 @@ final class SessionIdentity
 {
     public function handle(Request $request, Closure $next): mixed
     {
-        $user = Auth::user();
+        $snapshot = Auth::user();
+        // Re-read authoritative identity rather than trusting a cached guard model.
+        $user = $snapshot instanceof User ? User::find($snapshot->id) : null;
         if (! ($user instanceof User) || $user->status !== 'active' || (int) $request->session()->get('security_version', 0) !== (int) $user->security_version || time() - (int) $request->session()->get('authenticated_at', 0) > config('foundation.absolute_session_seconds')) {
             Auth::logout();
             $request->session()->invalidate();
@@ -30,6 +32,8 @@ final class SessionIdentity
             $request->session()->regenerateToken();
             abort(401, 'Authentication required.');
         }
+
+        Auth::setUser($user);
 
         return $next($request);
     }

@@ -95,3 +95,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_
 
 ## E3c
 SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_recovery_rate_limit_handles_malformed_email_and_shares_realms and ::test_scoped_recovery_worker_rechecks_claim_before_delivery. NOT RUN; browser and real concurrency pending.
+
+## H1a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_session_never_revives_after_role_revocation_and_restore, ::test_suspended_then_restored_account_never_revives_old_session, ::test_platform_assignment_history_cannot_be_deleted, ::test_identity_security_version_cannot_decrease. NOT RUN. Native/fixture compatibility and concurrency not verified.
