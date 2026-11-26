@@ -99,3 +99,6 @@ Baseline 349ae501952ac468f1fe7e9877638f2d305b1cb6. Source inspection only; migra
 
 ## H4c1
 Baseline 117afc0b1df147f60ff7a115837b363b9ae48acc. Source inspection found malformed SQL delimiter; corrected in unapplied migration. Two transition tests written, NOT RUN. No SQL, migrations, PHPUnit, lint, PHPStan, browser, scans or performance executed. Independent review NOT VERIFIED.
+
+## H4c2
+Baseline b6ff6e6be2cf097422e630882b2b22b1b3849b00. Source inspection only; migration, queue processing, notification, PHPUnit, lint, PHPStan, browser, scans and performance NOT RUN. Independent review NOT VERIFIED; no production action.

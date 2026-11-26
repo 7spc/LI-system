@@ -131,3 +131,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_recovery_
 
 ## H4c1
 BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_transition_times_out_while_other_connection_holds_shared_mode_lock, ::test_recovery_transition_audit_failure_rolls_back_both_stores_and_epoch. NOT RUN.
+
+## H4c2
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_queue_rejects_stale_identity_and_old_email_only_payload, ::test_legacy_queue_retries_durable_token_and_rejects_stale_acknowledgement, ::test_legacy_queue_cleanup_rejects_expired_request_and_preserves_current_request. NOT RUN.

@@ -240,3 +240,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H4c1 — transition lock and audit rollback regressions
 - Correct malformed SQL dollar delimiter in unapplied H4b2 migration; add two PostgreSQL regressions for shared/exclusive contention and audit-failure rollback of both stores and mode/epoch. NOT RUN. See docs/architecture/STAGE3_H4_TRANSITION_REGRESSIONS.md. H4c2 legacy queue binding/age/durable delivery pending.
+
+## H4c2 — legacy queue binding and durable delivery
+- Add legacy queue phase/lease schema, encrypted request identity snapshot, 30-minute request age, bounded cleanup, atomic broker preparation and same-token retry with mail outside transaction. Three regression methods added, NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_QUEUE_ISOLATION.md. Mixed binaries require quiesced rollout; timing, SMTP, production enforcement and role isolation pending. H5 next.

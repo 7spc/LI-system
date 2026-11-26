@@ -1892,4 +1892,94 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_legacy_queue_rejects_stale_identity_and_old_email_only_payload(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        $owner->beginTransaction();
+        try {
+            $owner->table('recovery_requests')->delete();
+            $queue = app(\App\Services\LegacyRecoveryQueue::class);
+            $queue->enqueue($u->email);
+            $owner->table('users')->where('id', $u->id)->update(['status' => 'suspended']);
+            $owner->table('users')->where('id', $u->id)->update(['status' => 'active']);
+            $owner->table('recovery_requests')->insert(['id' => (string) Str::ulid(),
+                'encrypted_email' => Crypt::encryptString($u->email), 'created_at' => now(), 'available_at' => now()]);
+            $this->assertTrue($queue->prepareOne());
+            $this->assertTrue($queue->prepareOne());
+            $this->assertFalse($queue->prepareOne());
+            $this->assertNull($queue->claimOne());
+            $this->assertFalse($owner->table('password_reset_tokens')->where('email', $u->email)->exists());
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_legacy_queue_retries_durable_token_and_rejects_stale_acknowledgement(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        $owner->beginTransaction();
+        try {
+            $owner->table('recovery_requests')->delete();
+            $queue = app(\App\Services\LegacyRecoveryQueue::class);
+            $queue->enqueue($u->email);
+            $this->assertTrue($queue->prepareOne());
+            $claim = $queue->claimOne();
+            $this->assertNotNull($claim);
+            $this->assertNull($queue->claimOne());
+            $row = $owner->table('recovery_requests')->where('id', $claim['id']);
+            $cipher = $row->value('encrypted_email');
+            $hash = $owner->table('password_reset_tokens')->where('email', $u->email)->value('token');
+            $queue->finish($claim, false);
+            $this->assertNull($queue->claimOne());
+            $row->update(['available_at' => now()->subSecond()]);
+            $second = $queue->claimOne();
+            $this->assertNotNull($second);
+            $this->assertNotSame($claim['lease'], $second['lease']);
+            $queue->finish($claim, true);
+            $this->assertSame($cipher, $row->value('encrypted_email'));
+            $this->assertSame($hash, $owner->table('password_reset_tokens')->where('email', $u->email)->value('token'));
+            \Illuminate\Support\Facades\Notification::fake();
+            $queue->deliver($second);
+            \Illuminate\Support\Facades\Notification::assertSentTo($u, \Illuminate\Auth\Notifications\ResetPassword::class);
+            $this->assertFalse($row->exists());
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_legacy_queue_cleanup_rejects_expired_request_and_preserves_current_request(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        $owner->beginTransaction();
+        try {
+            $owner->table('recovery_requests')->delete();
+            $queue = app(\App\Services\LegacyRecoveryQueue::class);
+            $queue->enqueue($u->email);
+            $old = $owner->table('recovery_requests')->value('id');
+            $owner->table('recovery_requests')->where('id', $old)->update(['created_at' => now()->subMinutes(31)]);
+            $queue->enqueue($u->email);
+            $queue->cleanup(1);
+            $this->assertFalse($owner->table('recovery_requests')->where('id', $old)->exists());
+            $this->assertSame(1, $owner->table('recovery_requests')->count());
+            $this->assertTrue($queue->prepareOne());
+            $this->assertNotNull($queue->claimOne());
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

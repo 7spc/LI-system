@@ -97,3 +97,6 @@ Legacy HTTP redemption requires token identity/version/generation matching under
 
 ## H4c1
 Synthetic transition regressions cover held shared lock and audit failure rollback; no real deployment or mail evidence. Corrected unapplied legacy binding trigger syntax. Legacy queue remains unbound. NOT RUN.
+
+## H4c2
+Legacy queue now binds encrypted identity snapshot and bounded age, durable broker token preparation, lease acknowledgement and retry. No network under normal CLI preparation transaction. Residual timing/dispatch races, mixed binaries and runtime credential risk remain. NOT RUN.

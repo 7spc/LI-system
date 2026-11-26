@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use LiSystem\Domain\Iam\LaravelTenantTransaction;
 
@@ -62,31 +61,19 @@ Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
         return 1;
     }
     $limit = max(1, min(100, (int) $this->option('limit')));
+    $queue = app(\App\Services\LegacyRecoveryQueue::class);
+    $queue->cleanup($limit);
     for ($i = 0; $i < $limit; $i++) {
-        $processed = DB::transaction(function (): bool {
-            $row = DB::table('recovery_requests')->where('available_at', '<=', now())->where('attempts', '<', 5)->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
-            if (! $row) {
-                return false;
-            }
-            try {
-                $email = Crypt::decryptString($row->encrypted_email);
-                // Unknown, inactive and unverified accounts are discarded
-                // without issuing a token or exposing eligibility to HTTP.
-                if (User::where('email', $email)->where('status', 'active')->whereNotNull('email_verified_at')->exists()) {
-                    Password::sendResetLink(['email' => $email, 'status' => 'active',
-                        static fn ($query) => $query->whereNotNull('email_verified_at')]);
-                }
-                DB::table('recovery_requests')->where('id', $row->id)->delete();
-            } catch (Throwable) {
-                DB::table('recovery_requests')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5)]);
-                $this->error('Recovery delivery failed; inspect transport health without logging payloads.');
-            }
-
-            return true;
-        });
-        if (! $processed) {
+        if (! $queue->prepareOne()) {
             break;
         }
+    }
+    for ($i = 0; $i < $limit; $i++) {
+        $claim = $queue->claimOne();
+        if ($claim === null) {
+            break;
+        }
+        $queue->deliver($claim);
     }
 
     return 0;

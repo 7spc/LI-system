@@ -171,7 +171,7 @@ final class AuthController
     {
         abort_if(ScopedRecoveryPilot::enabled() || config('foundation.recovery_mode_fence_test_enabled') === true, 404);
         $data = $r->validate(['email' => 'required|email|max:254']);
-        DB::table('recovery_requests')->insert(['id' => (string) Str::ulid(), 'encrypted_email' => Crypt::encryptString(strtolower($data['email'])), 'available_at' => now(), 'created_at' => now()]);
+        app(\App\Services\LegacyRecoveryQueue::class)->enqueue($data['email']);
 
         return response()->json(['message' => 'If the account is eligible, a recovery email will be sent.'], 202);
     }

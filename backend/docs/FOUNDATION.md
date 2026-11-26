@@ -147,3 +147,6 @@ New legacy broker tokens bind identity/version/generation at insertion; HTTP val
 
 ## H4c1 transition regressions
 Two synthetic PostgreSQL tests cover lock timeout and atomic audit failure rollback. Corrected unapplied H4b2 trigger SQL delimiter. Legacy queue lifecycle remains H4c2; see docs/architecture/STAGE3_H4_TRANSITION_REGRESSIONS.md. NOT RUN.
+
+## H4c2 legacy queue lifecycle
+Encrypted identity snapshot, 30-minute age, durable broker preparation, lease and retry; existing notification outside transaction. Coordinated migration/deployment required; old payloads rejected, no grants added. NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_QUEUE_ISOLATION.md.
