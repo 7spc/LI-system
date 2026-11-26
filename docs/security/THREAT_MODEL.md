@@ -103,3 +103,6 @@ Legacy queue now binds encrypted identity snapshot and bounded age, durable brok
 
 ## H5a
 Password-only enrollment cannot overwrite remaining confirmed factor metadata; privileged guard denies absent secret. Proposed independent designated recovery authorities, no bootstrap fallback; actual full-factor recovery not implemented. NOT RUN.
+
+## H5b
+Inactive recovery case/decision storage enforces structural separation, ordering, expiry and immutable history. Records do not prove actor authority or fresh MFA; no factor mutation. Owner/DDL bypass, policy, retention, concurrency and central audit linkage remain unresolved. NOT RUN.

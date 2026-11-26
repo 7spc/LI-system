@@ -2018,4 +2018,103 @@ final class FoundationTest extends TestCase
         $this->getJson('/platform/dashboard')->assertForbidden();
         $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertStatus(409);
     }
+    public function test_mfa_recovery_case_storage_is_private_to_trusted_roles(): void
+    {
+        foreach (['mfa_recovery_cases', 'mfa_recovery_decisions'] as $table) {
+            foreach (['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] as $privilege) {
+                $this->assertFalse((bool) DB::selectOne('SELECT has_table_privilege(current_user, ?, ?) AS allowed', ['public.'.$table, $privilege])->allowed);
+            }
+            $this->assertFalse((bool) DB::selectOne("SELECT has_any_column_privilege(current_user, ?, 'SELECT,INSERT,UPDATE,REFERENCES') AS allowed", ['public.'.$table])->allowed);
+        }
+    }
+
+    public function test_mfa_recovery_case_decision_history_rejects_self_approval_and_invalid_order(): void
+    {
+        $target = $this->user(true);
+        $verifier = $this->user(true);
+        $approver = $this->user(true);
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $owner->beginTransaction();
+        try {
+            $id = (string) Str::ulid();
+            $owner->table('mfa_recovery_cases')->insert([
+                'id' => $id, 'target_user_id' => $target->id, 'realm' => 'platform',
+                'security_version' => (int) $target->security_version,
+                'recovery_generation' => (int) $target->recovery_generation,
+                'created_at' => now(), 'expires_at' => now()->addMinutes(10),
+            ]);
+            $record = function (User $actor, string $decision) use ($owner, $id): void {
+                $owner->table('mfa_recovery_decisions')->insert([
+                    'case_id' => $id, 'decision' => $decision, 'actor_user_id' => $actor->id,
+                    'actor_security_version' => (int) $actor->security_version,
+                    'actor_recovery_generation' => (int) $actor->recovery_generation,
+                ]);
+            };
+            // Nested transactions isolate expected PostgreSQL trigger failures.
+            $deny = function (\Closure $operation) use ($owner): void {
+                try {
+                    $owner->transaction($operation);
+                    $this->fail('Invalid recovery decision/history mutation accepted.');
+                } catch (QueryException $denied) {
+                    $this->assertSame('P0001', (string) $denied->getCode());
+                }
+            };
+            $deny(fn () => $record($approver, 'approved'));
+            $deny(fn () => $record($target, 'verified'));
+            $record($verifier, 'verified');
+            $deny(fn () => $record($verifier, 'approved'));
+            $deny(fn () => $record($target, 'approved'));
+            $deny(fn () => $record($verifier, 'verified'));
+            $record($approver, 'approved');
+            $deny(fn () => $record($verifier, 'rejected'));
+            $deny(fn () => $owner->table('mfa_recovery_decisions')->where('case_id', $id)->delete());
+            $deny(fn () => $owner->table('mfa_recovery_cases')->where('id', $id)->update(['expires_at' => now()->addHour()]));
+            $deny(fn () => $owner->statement('TRUNCATE public.mfa_recovery_decisions'));
+            $this->assertSame(2, $owner->table('mfa_recovery_decisions')->where('case_id', $id)->count());
+            // Recording both decisions never mutates a factor or creates a session.
+            $fresh = $target->fresh();
+            $this->assertSame($target->mfa_secret, $fresh->mfa_secret);
+            $this->assertSame((int) $target->security_version, (int) $fresh->security_version);
+        } finally {
+            $owner->rollBack();
+        }
+    }
+
+    public function test_mfa_recovery_case_expiry_and_rejection_are_terminal(): void
+    {
+        $target = $this->user();
+        $actor = $this->user(true);
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $owner->beginTransaction();
+        try {
+            foreach ([true, false] as $expired) {
+                $id = (string) Str::ulid();
+                $owner->table('mfa_recovery_cases')->insert([
+                    'id' => $id, 'target_user_id' => $target->id, 'realm' => 'organization',
+                    'security_version' => (int) $target->security_version,
+                    'recovery_generation' => (int) $target->recovery_generation,
+                    'created_at' => now()->subMinutes(20),
+                    'expires_at' => $expired ? now()->subMinute() : now()->addMinute(),
+                ]);
+                $row = ['case_id' => $id, 'decision' => 'rejected', 'actor_user_id' => $actor->id,
+                    'actor_security_version' => (int) $actor->security_version,
+                    'actor_recovery_generation' => (int) $actor->recovery_generation];
+                if (! $expired) {
+                    $owner->table('mfa_recovery_decisions')->insert($row);
+                }
+                $row['decision'] = 'verified';
+                try {
+                    $owner->transaction(fn () => $owner->table('mfa_recovery_decisions')->insert($row));
+                    $this->fail('Expired or rejected case accepted verification.');
+                } catch (QueryException $denied) {
+                    $this->assertSame('P0001', (string) $denied->getCode());
+                }
+                $this->assertSame($expired ? 0 : 1, $owner->table('mfa_recovery_decisions')->where('case_id', $id)->count());
+            }
+        } finally {
+            $owner->rollBack();
+        }
+    }
 }

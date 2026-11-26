@@ -13,3 +13,5 @@ Password reset is not MFA recovery. Existing one-use recovery codes remain valid
 
 ## Verification and remaining gates
 Three regression methods cover password-only platform attempt, partial confirmed record and missing factor secret with stale/synthetic session assurance. Existing normal enrollment, recovery-code and password-reset tests retained. NOT RUN: PHPUnit, lint, PHPStan, browser, SQL, scans, performance. Independent review NOT VERIFIED. H5b approval/immutable case design and controlled replacement remain pending; no production execution permitted without approved policy and independent review. No merge or deployment.
+
+H5b stages inactive private append-only case and decision storage; see STAGE3_H5_RECOVERY_CASE_STORAGE.md. No approved authority or executable recovery process. H6 may proceed independently; H5 remains blocked on explicit policy/security approval.

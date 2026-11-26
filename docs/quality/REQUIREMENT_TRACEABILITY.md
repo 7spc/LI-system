@@ -137,3 +137,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_queue_rej
 
 ## H5a
 BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_password_only_platform_session_cannot_replace_confirmed_mfa, ::test_partial_confirmed_factor_cannot_be_overwritten_by_password_only_enrollment, ::test_missing_confirmed_factor_secret_denies_privileged_access_even_with_session_assurance. NOT RUN.
+
+## H5b
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_mfa_recovery_case_storage_is_private_to_trusted_roles, ::test_mfa_recovery_case_decision_history_rejects_self_approval_and_invalid_order, ::test_mfa_recovery_case_expiry_and_rejection_are_terminal. NOT RUN; no executable approval or recovery.

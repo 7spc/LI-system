@@ -246,3 +246,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H5a — full-factor-loss policy and fail-closed enrollment
 - Reject fresh MFA enrollment/confirmation if either confirmed secret or timestamp remains; privileged MFA guard requires secret as well. Three regression cases added; NOT RUN. Proposed independent verifier/approver and last-operator recovery policy in docs/architecture/STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. No factor-reset mechanism or production approval. H5b case lifecycle pending approved details.
+
+## H5b — inactive MFA recovery case storage
+- Private append-only case/decision tables with target and actor version snapshots, expiry, distinct verifier/approver, ordering and terminal rejection/approval constraints. Runtime ACL denied; three regression methods added, NOT RUN. See docs/architecture/STAGE3_H5_RECOVERY_CASE_STORAGE.md. No authority designation, actual approval service, audit integration or factor replacement. H5 execution blocked on approved policy; H6 may proceed independently.

@@ -19,7 +19,8 @@ GRANT INSERT (id, email, password, email_verified_at, created_at, updated_at) ON
 GRANT UPDATE (password, remember_token, mfa_secret, mfa_pending_secret, mfa_confirmed_at,
  mfa_last_step, recovery_codes, security_version, updated_at) ON users TO li_app;
 -- Scoped recovery is deliberately unavailable to the normal runtime.
-REVOKE ALL ON scoped_recovery_tokens, scoped_recovery_requests, recovery_mode_state FROM li_app, PUBLIC;
+REVOKE ALL ON scoped_recovery_tokens, scoped_recovery_requests, recovery_mode_state,
+ mfa_recovery_cases, mfa_recovery_decisions FROM li_app, PUBLIC;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, cache, cache_locks TO li_app;
 -- Laravel's database broker replaces tokens using DELETE + INSERT.
 -- UPDATE of token metadata would allow stale bindings to be rewritten.

@@ -153,3 +153,6 @@ Encrypted identity snapshot, 30-minute age, durable broker preparation, lease an
 
 ## H5a full-factor loss
 Fresh enrollment and confirmation reject existing confirmed secret or timestamp; privileged guard requires confirmed secret. Full-loss policy proposed separately; no reset route, CLI or grant. See docs/architecture/STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. NOT RUN.
+
+## H5b inactive recovery case storage
+Private immutable case/decision records only; no runtime grants or full-factor recovery execution. Structural checks do not prove authorized independent verification. See docs/architecture/STAGE3_H5_RECOVERY_CASE_STORAGE.md. NOT RUN; authority and replacement policy pending.
