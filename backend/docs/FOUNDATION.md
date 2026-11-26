@@ -123,3 +123,6 @@ After complete migrations, reviewed grant script replaces users table-wide INSER
 
 ## H2b runtime catalog boundary
 Production SafeRuntime checks current connection effective privileges and FORCE RLS flags with one fixed catalog query. Requires completed schema and restricted login without role memberships; failed check returns 503. No recovery role or grants introduced. Performance and real privilege tests NOT RUN; see docs/architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md.
+
+## H2c1 recovery workload contract
+Synthetic ACL fixture in tests/Support/scoped_recovery_role_fixture.sql defines distinct NOLOGIN intake/worker/redeem roles only inside a disposable rollback-only test. No runtime wiring or permissions applied. Existing ORM locking needs a reviewed narrow interface, not wider credentials. See docs/architecture/STAGE3_H2_RECOVERY_ROLE_CONTRACT.md; NOT RUN.

@@ -73,3 +73,6 @@ Restrict direct runtime writes of account status/email/verification and recovery
 
 ## H2b
 Production runtime now checks effective role membership/attributes, public ownership/CREATE, selected table/column ACLs and tenant FORCE RLS flags on current connection. Failed check denies protected request. Catalog checks do not prove policies, all ACLs or concurrent DDL safety. NOT RUN; no recovery role enabled.
+
+## H2c1
+Synthetic workload ACL fixture splits intake, issuer/worker and redemption; no production login or grants. Direct token insertion/password update are trusted capabilities, not proof of valid recovery. Narrow atomic interfaces, key custody, owner audit and effective permissions remain blockers. NOT RUN.

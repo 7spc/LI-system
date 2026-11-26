@@ -9,3 +9,5 @@ Checks are not a general PostgreSQL security audit: they do not prove RLS policy
 
 ## Tests / rollback
 Three integration tests cover expected restricted role vs owner, forbidden direct column grants, inherited broad read membership and loss of FORCE RLS; fixtures use synthetic owner DDL with finally restoration, never deploy/run against real records. Existing production config and all other tests retained. Add deployment failure/missing-schema, NOINHERIT/SET ROLE, ACL drift and concurrency cases before release. NOT RUN: PHPUnit, migration/grant script, lint, PHPStan, browser, scans, performance. Independent review/hosting protection NOT VERIFIED. Source rollback only before release; do not use rollback to bypass a failed privilege check. No merge or activation.
+
+H2c1 adds a rollback-only synthetic workload ACL contract; see STAGE3_H2_RECOVERY_ROLE_CONTRACT.md. No role deployment or service integration; audited owner operations and narrow transactional interfaces remain pending.

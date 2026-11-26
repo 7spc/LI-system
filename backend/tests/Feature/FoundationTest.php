@@ -1282,4 +1282,58 @@ final class FoundationTest extends TestCase
         }
         $this->assertTrue($boundary->allows());
     }
+    public function test_synthetic_recovery_role_contract_separates_intake_worker_and_redeem(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $sql = file_get_contents(__DIR__.'/../Support/scoped_recovery_role_fixture.sql');
+        $this->assertIsString($sql);
+        $owner->beginTransaction();
+        try {
+            $owner->unprepared($sql);
+            $roles = ['li_test_recovery_intake', 'li_test_recovery_worker', 'li_test_recovery_redeem'];
+            foreach ($roles as $role) {
+                $attributes = $owner->selectOne('SELECT rolcanlogin, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb, rolreplication FROM pg_roles WHERE rolname = ?', [$role]);
+                foreach ((array) $attributes as $value) {
+                    $this->assertFalse((bool) $value);
+                }
+                $this->assertFalse((bool) $owner->selectOne("SELECT pg_has_role('li_app', ?, 'MEMBER') AS allowed", [$role])->allowed);
+                $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.platform_role_assignments', 'INSERT,UPDATE') AS allowed", [$role])->allowed);
+                $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.audit_events', 'SELECT,UPDATE') AS allowed", [$role])->allowed);
+                $this->assertFalse((bool) $owner->selectOne("SELECT has_table_privilege(?, 'public.audit_events', 'DELETE,TRUNCATE') AS allowed", [$role])->allowed);
+                $this->assertFalse((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.users', 'status', 'UPDATE') AS allowed", [$role])->allowed);
+            }
+
+            $intake = $roles[0];
+            $worker = $roles[1];
+            $redeem = $roles[2];
+            $this->assertTrue((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.scoped_recovery_requests', 'encrypted_payload', 'INSERT') AS allowed", [$intake])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.scoped_recovery_requests', 'phase', 'INSERT') AS allowed", [$intake])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.scoped_recovery_requests', 'SELECT,UPDATE') AS allowed", [$intake])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.users', 'SELECT,UPDATE,INSERT') AS allowed", [$intake])->allowed);
+            $this->assertTrue((bool) $owner->selectOne("SELECT has_table_privilege(?, 'public.scoped_recovery_tokens', 'INSERT') AS allowed", [$worker])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.users', 'UPDATE') AS allowed", [$worker])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.users', 'password', 'SELECT') AS allowed", [$worker])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.scoped_recovery_requests', 'INSERT') AS allowed", [$worker])->allowed);
+            $this->assertTrue((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.users', 'password', 'UPDATE') AS allowed", [$redeem])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_column_privilege(?, 'public.users', 'mfa_secret', 'UPDATE') AS allowed", [$redeem])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.scoped_recovery_tokens', 'INSERT,UPDATE') AS allowed", [$redeem])->allowed);
+            $this->assertFalse((bool) $owner->selectOne("SELECT has_any_column_privilege(?, 'public.scoped_recovery_requests', 'SELECT,INSERT,UPDATE') AS allowed", [$redeem])->allowed);
+
+            // Demonstrate real append-only intake DML under the fixture role.
+            // SET ROLE is confined to this rollback-only test, never HTTP code.
+            $id = (string) Str::ulid();
+            $owner->statement('SET LOCAL ROLE li_test_recovery_intake');
+            $owner->table('public.scoped_recovery_requests')->insert([
+                'id' => $id,
+                'encrypted_payload' => Crypt::encryptString('synthetic fixture only'),
+                'created_at' => now(),
+                'expires_at' => now()->addMinutes(15),
+            ]);
+            $owner->statement('RESET ROLE');
+            $this->assertSame('queued', $owner->table('public.scoped_recovery_requests')->where('id', $id)->value('phase'));
+        } finally {
+            $owner->rollBack();
+        }
+    }
 }

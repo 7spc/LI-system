@@ -107,3 +107,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_user_col
 
 ## H2b
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_database_boundary_accepts_restricted_role_and_rejects_owner, ::test_runtime_database_boundary_rejects_effective_column_grants, ::test_runtime_database_boundary_rejects_role_membership_and_unforced_rls. NOT RUN.
+
+## H2c1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_synthetic_recovery_role_contract_separates_intake_worker_and_redeem. NOT RUN; no workload service integration or production role deployment.
