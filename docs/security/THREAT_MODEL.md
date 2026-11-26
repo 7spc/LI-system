@@ -64,3 +64,6 @@ Malformed limiter keys normalized safely; worker rechecks durable claim before s
 
 ## H1a
 Platform role history retained and role/status changes advance session/native security version; stale sessions cannot match restored identities under normal DML. Historical deleted assignments and owner DDL bypass remain risks. Middleware re-reads current identity; sensitive operations still require transactional locks. NOT RUN; privileges and independent review pending.
+
+## H1b
+Credential restoration cannot restore an old session under normal DML; MFA enrollment bound to initiating session ciphertext digest; confirmed enrollment updates exact version. Password rehash invalidates old sessions conservatively. Legacy unbound recovery and owner DDL remain residual risks. NOT RUN.

@@ -114,3 +114,6 @@ Malformed limiter inputs guarded, durable synthetic delivery lease/token recheck
 
 ## H1a identity hardening
 Platform grants/revocations/restorations and user status transitions advance security_version; history cannot be deleted or truncated through normal DML. Existing platform snapshots invalidated when migration is applied; not applied yet. Fresh login/MFA required. No runtime grant change. NOT RUN. See docs/architecture/STAGE3_H1_IDENTITY_HARDENING.md.
+
+## H1b credential lifecycle
+Email/verification/password hash/confirmed MFA changes advance security_version and clear unfinished enrollment; session-bound pending setup and exact version capture under lock. Conservative password rehash revokes old sessions. Legacy broker still unbound, H4 pending. Migration not applied, tests NOT RUN.

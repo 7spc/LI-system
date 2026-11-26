@@ -53,6 +53,8 @@ final class AuthController
             if (Hash::needsRehash($user->password)) {
                 $user->password = Hash::make($data['password']);
                 $user->save();
+                // Capture the trigger-updated version while still holding the row lock.
+                $user->refresh();
             }
             Audit::record('identity.password_verified', $user->id);
 
@@ -93,16 +95,18 @@ final class AuthController
     public function enroll(Request $r): mixed
     {
         $r->validate(['password' => 'required|string|max:1024']);
-        abort_unless(Hash::check($r->string('password')->toString(), $r->user()->password), 422, 'Invalid credentials.');
         $secret = (new Google2FA)->generateSecretKey(32);
-        DB::transaction(function () use ($r, $secret): void {
+        $binding = DB::transaction(function () use ($r, $secret): string {
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless($user->status === 'active' && (int) $user->security_version === (int) $r->session()->get('security_version'), 401);
+            abort_unless(Hash::check($r->string('password')->toString(), $user->password), 422, 'Invalid credentials.');
             abort_if($user->mfa_confirmed_at !== null, 409, 'MFA already enrolled.');
             $user->mfa_pending_secret = Crypt::encryptString($secret);
             $user->save();
+
+            return hash('sha256', $user->mfa_pending_secret);
         });
-        $r->session()->put('mfa_enrollment_at', time());
+        $r->session()->put(['mfa_enrollment_at' => time(), 'mfa_enrollment_binding' => $binding]);
 
         return response()->json(['secret' => $secret, 'uri' => 'otpauth://totp/'.rawurlencode('LI-System:'.$r->user()->email).'?secret='.$secret.'&issuer=LI-System&digits=6&period=30']);
     }
@@ -111,10 +115,12 @@ final class AuthController
     {
         $r->validate(['code' => 'required|digits:6']);
         abort_if(time() - (int) $r->session()->get('mfa_enrollment_at', 0) > 300, 403, 'Restart enrollment.');
-        $codes = DB::transaction(function () use ($r): array {
+        $result = DB::transaction(function () use ($r): array {
             $u = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless($u->status === 'active' && (int) $u->security_version === (int) $r->session()->get('security_version'), 401);
             abort_if($u->mfa_confirmed_at || ! $u->mfa_pending_secret, 409, 'Enrollment unavailable.');
+            $binding = $r->session()->get('mfa_enrollment_binding');
+            abort_unless(is_string($binding) && hash_equals(hash('sha256', $u->mfa_pending_secret), $binding), 403, 'Restart enrollment.');
             $step = (new Google2FA)->verifyKeyNewer(Crypt::decryptString($u->mfa_pending_secret), (string) $r->input('code'), 0, 1);
             abort_if($step === false, 422, 'Invalid MFA code.');
             $codes = array_map(fn () => bin2hex(random_bytes(16)), range(1, 8));
@@ -124,15 +130,16 @@ final class AuthController
             $u->mfa_confirmed_at = now();
             $u->recovery_codes = array_map(fn ($c) => hash('sha256', $c), $codes);
             $u->save();
+            $u->refresh();
             Audit::record('identity.mfa_enrolled', $u->id);
 
-            return $codes;
+            return ['codes' => $codes, 'security_version' => (int) $u->security_version];
         });
         $r->session()->regenerate();
-        $r->session()->put(['mfa_verified' => true, 'step_up_at' => time()]);
-        $r->session()->forget('mfa_enrollment_at');
+        $r->session()->put(['mfa_verified' => true, 'step_up_at' => time(), 'security_version' => $result['security_version']]);
+        $r->session()->forget(['mfa_enrollment_at', 'mfa_enrollment_binding']);
 
-        return response()->json(['recovery_codes' => $codes]);
+        return response()->json(['recovery_codes' => $result['codes']]);
     }
 
     public function challenge(Request $r, Mfa $mfa): mixed
@@ -148,9 +155,11 @@ final class AuthController
     public function revokeAll(Request $r): mixed
     {
         $r->validate(['password' => 'required|string|max:1024']);
-        abort_unless(Hash::check($r->string('password')->toString(), $r->user()->password), 422, 'Invalid credentials.');
         DB::transaction(function () use ($r): void {
-            User::whereKey($r->user()->id)->increment('security_version');
+            $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->status === 'active' && (int) $user->security_version === (int) $r->session()->get('security_version'), 401);
+            abort_unless(Hash::check($r->string('password')->toString(), $user->password), 422, 'Invalid credentials.');
+            $user->increment('security_version');
             DB::table('sessions')->where('user_id', $r->user()->id)->delete();
             Audit::record('identity.sessions_revoked', $r->user()->id);
         });

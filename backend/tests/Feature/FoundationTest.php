@@ -238,12 +238,16 @@ final class FoundationTest extends TestCase
         $u->mfa_confirmed_at = null;
         $u->mfa_secret = null;
         $u->save();
+        $u->refresh();
         $this->signIn($u, false);
         $secret = $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertOk()->json('secret');
         $code = (new Google2FA)->getCurrentOtp($secret);
         $codes = $this->sendPost('auth/mfa/confirm', ['code' => $code])->assertOk()->json('recovery_codes');
         $this->assertCount(8, $codes);
         $fresh = $u->fresh();
+        $this->assertSame((int) $u->security_version + 1, (int) $fresh->security_version);
+        $this->assertSame((int) $fresh->security_version, session()->get('security_version'));
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJson(['mfa_verified' => true]);
         $this->assertNotContains($codes[0], $fresh->recovery_codes);
         $this->assertFalse(app(Mfa::class)->verify($fresh, $code));
         $this->assertTrue(app(Mfa::class)->verify($fresh, $codes[0]));
@@ -270,6 +274,8 @@ final class FoundationTest extends TestCase
         $this->withSession(['authenticated_at' => time() - 30000]);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
         $u->status = 'suspended';
+        $u->save();
+        $u->refresh();
         $this->signIn($u);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
     }
@@ -1130,5 +1136,59 @@ final class FoundationTest extends TestCase
         $this->expectException(QueryException::class);
         DB::connection('owner')->table('users')->where('id', $u->id)
             ->update(['security_version' => (int) $u->security_version - 1]);
+    }
+    public function test_credential_changes_invalidate_old_sessions_even_after_restoration(): void
+    {
+        foreach (['email', 'email_verified_at', 'password', 'mfa_secret', 'mfa_confirmed_at'] as $field) {
+            $u = $this->user();
+            $this->signIn($u);
+            $this->getJson('/api/v1/auth/me')->assertOk();
+            $owner = DB::connection('owner')->table('users')->where('id', $u->id);
+            $original = $owner->value($field);
+            $replacement = match ($field) {
+                'email' => Str::lower(Str::random(16)).'@example.test',
+                'email_verified_at', 'mfa_confirmed_at' => null,
+                'password' => Hash::make('Replacement!Synthetic456'),
+                'mfa_secret' => Crypt::encryptString((new Google2FA)->generateSecretKey(32)),
+            };
+            $owner->update([$field => $replacement]);
+            $owner->update([$field => $original]);
+            $this->assertSame((int) $u->security_version + 2, (int) $u->fresh()->security_version);
+            $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+        }
+    }
+
+    public function test_mfa_confirmation_rejects_replaced_pending_enrollment(): void
+    {
+        $u = $this->user();
+        $u->mfa_confirmed_at = null;
+        $u->mfa_secret = null;
+        $u->save();
+        $u->refresh();
+        $this->signIn($u, false);
+        $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertOk();
+        $firstBinding = session()->get('mfa_enrollment_binding');
+        $secondSecret = $this->sendPost('auth/mfa/enroll', ['password' => self::PASSWORD])->assertOk()->json('secret');
+        $secondBinding = session()->get('mfa_enrollment_binding');
+        $this->assertNotSame($firstBinding, $secondBinding);
+        $this->withSession(['mfa_enrollment_binding' => $firstBinding]);
+        $code = (new Google2FA)->getCurrentOtp($secondSecret);
+        $this->sendPost('auth/mfa/confirm', ['code' => $code])->assertForbidden();
+        $this->assertNull($u->fresh()->mfa_confirmed_at);
+        $this->withSession(['mfa_enrollment_binding' => $secondBinding]);
+        $this->sendPost('auth/mfa/confirm', ['code' => $code])->assertOk();
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJson(['mfa_verified' => true]);
+    }
+
+    public function test_password_rehash_captures_current_security_version(): void
+    {
+        $u = $this->user();
+        DB::connection('owner')->table('users')->where('id', $u->id)
+            ->update(['password' => Hash::make(self::PASSWORD, ['time' => 2])]);
+        $before = (int) $u->fresh()->security_version;
+        $this->sendPost('auth/login', ['email' => $u->email, 'password' => self::PASSWORD])->assertOk();
+        $this->assertSame($before + 1, (int) $u->fresh()->security_version);
+        $this->assertSame($before + 1, session()->get('security_version'));
+        $this->getJson('/api/v1/auth/me')->assertOk();
     }
 }

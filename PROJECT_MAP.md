@@ -207,3 +207,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H1a — identity lifecycle hardening
 - Added PostgreSQL migration advancing security_version for platform grant/revoke/restore and user status transitions, preserving recovery_generation, rejecting role-history deletion/TRUNCATE and version decrease. SessionIdentity reloads current user. Four regression tests and fixture expectation updates. NOT RUN; migration not applied. See docs/architecture/STAGE3_H1_IDENTITY_HARDENING.md. H1/H2 privilege, audit, concurrency and review remain open. No merge or activation.
+
+## H1b — credential and MFA enrollment lifecycle
+- Add unapplied migration advancing security_version on email/verification/password hash/confirmed MFA change and clearing pending MFA on version change. Login and MFA confirmation capture version under lock; session-bound pending enrollment, locked password checks. Three new tests and existing fixture adjustments, NOT RUN. See docs/architecture/STAGE3_H1_CREDENTIAL_HARDENING.md. Legacy broker invalidation, role audit, DB privileges, concurrency and independent review still open.

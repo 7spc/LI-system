@@ -98,3 +98,6 @@ SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_recovery_rate_l
 
 ## H1a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_session_never_revives_after_role_revocation_and_restore, ::test_suspended_then_restored_account_never_revives_old_session, ::test_platform_assignment_history_cannot_be_deleted, ::test_identity_security_version_cannot_decrease. NOT RUN. Native/fixture compatibility and concurrency not verified.
+
+## H1b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_credential_changes_invalidate_old_sessions_even_after_restoration, ::test_mfa_confirmation_rejects_replaced_pending_enrollment, ::test_password_rehash_captures_current_security_version; extended enrollment assertion. NOT RUN.
