@@ -26,7 +26,7 @@ final class PlatformRoleLifecycle
         if ($owner->getDatabaseName() !== 'li_test') {
             throw new LogicException('Platform role lifecycle requires synthetic database.');
         }
-        if ($operator->id === $targetId || ! preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $targetId)) {
+        if ($operator->id === $targetId || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $targetId)) {
             throw new DomainException('Platform role change not authorized.');
         }
 

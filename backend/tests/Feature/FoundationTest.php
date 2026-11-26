@@ -396,7 +396,11 @@ final class FoundationTest extends TestCase
         $this->assertSame($a->json(), $b->json());
         $this->assertSame(2, DB::table('recovery_requests')->count());
         $this->assertStringNotContainsString($u->email, DB::table('recovery_requests')->first()->encrypted_email);
+        \Illuminate\Support\Facades\Notification::fake();
         $this->artisan('identity:deliver-recovery')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertSentTo($u, \Illuminate\Auth\Notifications\ResetPassword::class);
+        \Illuminate\Support\Facades\Notification::assertCount(1);
+        $this->assertTrue(DB::table('password_reset_tokens')->where('email', $u->email)->exists());
         $this->assertSame(0, DB::table('recovery_requests')->count());
     }
 
@@ -1733,7 +1737,9 @@ final class FoundationTest extends TestCase
             $newEpoch = $fence->switchMode('legacy', $legacyEpoch);
             // Old process still holds the earlier scoped generation, even
             // though the authoritative mode is scoped again.
-            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(503);
+            $this->sendPost('auth/scoped-recovery/request', ['email' => Str::lower(Str::random(16)).'@example.test'])->assertStatus(503);
+            // Preserve the shared two-per-account recovery limit: the original
+            // account has one intake and this redemption attempt.
             $this->sendPost('auth/scoped-recovery/reset', [
                 'email' => $u->email, 'token' => $claim['token'], 'password' => 'NewSynthetic!Password456',
                 'password_confirmation' => 'NewSynthetic!Password456',
@@ -1748,8 +1754,7 @@ final class FoundationTest extends TestCase
             $this->assertSame(0, $owner->table('scoped_recovery_requests')->count());
             $this->assertSame($u->password, $u->fresh()->password);
             config(['foundation.recovery_mode_expected_epoch' => $newEpoch]);
-            Cache::flush();
-            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $this->sendPost('auth/scoped-recovery/request', ['email' => Str::lower(Str::random(16)).'@example.test'])->assertStatus(202);
         } finally {
             $owner->rollBack();
             DB::setDefaultConnection($previous);
@@ -2115,6 +2120,78 @@ final class FoundationTest extends TestCase
             }
         } finally {
             $owner->rollBack();
+        }
+    }
+    public function test_scoped_recovery_corrupt_hash_denies_reset_and_does_not_poison_worker(): void
+    {
+        $badUser = $this->user();
+        $goodUser = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $owner->beginTransaction();
+        try {
+            $owner->table('scoped_recovery_requests')->delete();
+            $service = app(\App\Services\ScopedRecoveryTokens::class);
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            foreach ([$badUser, $goodUser] as $i => $u) {
+                $owner->table('scoped_recovery_requests')->insert([
+                    'id' => (string) Str::ulid(),
+                    'encrypted_payload' => Crypt::encryptString(json_encode(['email' => $u->email, 'realm' => 'organization'], JSON_THROW_ON_ERROR)),
+                    'created_at' => now()->subMinutes(3), 'available_at' => now()->subMinutes(2 - $i),
+                    'expires_at' => now()->addMinutes(10),
+                ]);
+                $this->assertTrue($worker->prepareOne());
+            }
+            $badRow = $owner->table('scoped_recovery_requests')->where('phase', 'ready')->orderBy('available_at')->first();
+            $payload = json_decode(Crypt::decryptString($badRow->encrypted_payload), true, 8, JSON_THROW_ON_ERROR);
+            $this->assertSame($badUser->email, $payload['email']);
+            $token = $payload['token'];
+            $this->assertTrue($service->isCurrent($badUser->email, 'organization', $token));
+            foreach (['invalid-hash', password_hash($token, PASSWORD_BCRYPT, ['cost' => 4])] as $badHash) {
+                $owner->table('scoped_recovery_tokens')->where('user_id', $badUser->id)->update(['token_hash' => $badHash]);
+                $this->assertFalse($service->isCurrent($badUser->email, 'organization', $token));
+                $this->assertFalse($service->redeem($badUser->email, 'organization', $token, 'NewSynthetic!Password456'));
+                $this->assertSame($badUser->password, $badUser->fresh()->password);
+            }
+            $claim = $worker->claimOne();
+            $this->assertNotNull($claim);
+            $this->assertSame($goodUser->email, $claim['email']);
+            $this->assertFalse($owner->table('scoped_recovery_requests')->where('id', $badRow->id)->exists());
+            $this->assertTrue($service->isCurrent($goodUser->email, 'organization', $claim['token']));
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_legacy_queue_preserves_lowercase_laravel_identity_id(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $this->assertSame(strtolower($u->id), $u->id);
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        $owner->beginTransaction();
+        try {
+            $owner->table('recovery_requests')->delete();
+            $queue = app(\App\Services\LegacyRecoveryQueue::class);
+            $queue->enqueue($u->email);
+            $this->assertTrue($queue->prepareOne());
+            $claim = $queue->claimOne();
+            $this->assertNotNull($claim);
+            $binding = $owner->table('password_reset_tokens')->where('email', $u->email)->first();
+            $this->assertNotNull($binding);
+            $this->assertSame($u->id, $binding->user_id);
+            \Illuminate\Support\Facades\Notification::fake();
+            $queue->deliver($claim);
+            \Illuminate\Support\Facades\Notification::assertSentTo($u, \Illuminate\Auth\Notifications\ResetPassword::class);
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
         }
     }
 }

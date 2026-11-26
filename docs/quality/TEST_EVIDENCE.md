@@ -119,3 +119,6 @@ Baseline 57b0d4e9950b24e43c5446a4ff10747de87c2d9c. Synthetic browser fixture/CI 
 
 ## H7 — baseline metadata observation
 Baseline 973458562c2260f197eeff134b486c4e5d4f6aa4: 11 completed workflows report failure; selected application/client/map workflows return zero artifacts and five selected jobs return zero steps. No submitted PR reviews. No confirmed assertion result or current failure cause; owner-reported budget constraint remains. All new execution NOT RUN; independent review and branch protection NOT VERIFIED. See docs/architecture/STAGE3_H7_READINESS_REGISTER.md. No test rerun or database/deployment action.
+
+## H8a
+Baseline 570c281150058a6a1948f7024d42bfe854c8675e. Source inspection corrections and regression authoring only; NOT RUN for all executable checks. No CI rerun, migration, mail or production action. Independent review NOT VERIFIED.

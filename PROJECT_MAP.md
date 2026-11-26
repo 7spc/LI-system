@@ -258,3 +258,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H7 — consolidated readiness and documentation consistency
 - Consolidate source scope, default-off flags, open risks, dependency order, baseline GitHub evidence and H8 exit gates in docs/architecture/STAGE3_H7_READINESS_REGISTER.md. H5c not implemented; Stage 3 merge and production activation BLOCKED. Historical evidence retained, no new execution. No runtime, schema, grant or CI change.
+
+## H8a — targeted source consistency corrections
+- Fix lower-case ULID compatibility in legacy queue and synthetic role lifecycle; reject malformed/foreign scoped token hashes before algorithm-verifying hash check; preserve rate limits in stale-epoch regression and strengthen delivery assertions. Two new tests and existing regression adjustments, NOT RUN. See docs/architecture/STAGE3_H8A_SOURCE_REVIEW.md. H8 remains open; no merge/activation.

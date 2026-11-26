@@ -115,3 +115,6 @@ Browser regression covers realm boundary, CSRF, MFA/replay, logout and disabled 
 
 ## H7
 Consolidated residual risks and gates: private recovery storage is not production workload isolation; optional epoch rehearsal is not universal process fencing; identity approval records do not prove authority; external dispatch remains at-least-once. See docs/architecture/STAGE3_H7_READINESS_REGISTER.md. All related security approvals remain open; no test execution or waiver.
+
+## H8a
+Correct identity ID validation and reject unknown/foreign scoped hash algorithms without weakening hash verification. Residual storage integrity, legacy broker corruption, production fencing and dispatch races remain open. NOT RUN.

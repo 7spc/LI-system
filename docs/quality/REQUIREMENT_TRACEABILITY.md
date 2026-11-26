@@ -149,3 +149,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: backend/tests/browser/realm.cjs, test
 
 ## H7
 Consolidated BR-001/002, BR-015/016, BR-025–028 and SEC-T04 partial scope; H5c full-factor authorization/replacement BLOCKED, H8 verification pending. No additional executable coverage claimed. BR-018–024 geography remains independent PR #52; BR-005–012 registration/subscription/delegation not delivered by this PR.
+
+## H8a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_corrupt_hash_denies_reset_and_does_not_poison_worker, ::test_legacy_queue_preserves_lowercase_laravel_identity_id; strengthened uniform legacy delivery and stale-epoch tests. NOT RUN.

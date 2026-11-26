@@ -83,7 +83,7 @@ final class ScopedRecoveryTokens
             $row = (clone $tokens)->where('realm', $realm)->where('security_version', (int) $user->security_version)
                 ->where('recovery_generation', (int) $user->recovery_generation)
                 ->where('expires_at', '>', now())->lockForUpdate()->first();
-            if ($row === null || ! Hash::check($token, $row->token_hash)) {
+            if ($row === null || ! $this->matchesHash($token, $row->token_hash)) {
                 return false;
             }
 
@@ -123,7 +123,7 @@ final class ScopedRecoveryTokens
                 ->where('recovery_generation', (int) $user->recovery_generation)
                 ->where('expires_at', '>', now())->first();
 
-            return $row !== null && Hash::check($token, $row->token_hash) && Carbon::parse($row->expires_at)->gt(now());
+            return $row !== null && $this->matchesHash($token, $row->token_hash) && Carbon::parse($row->expires_at)->gt(now());
         });
     }
 
@@ -145,6 +145,19 @@ DELETE FROM public.scoped_recovery_tokens AS token
 USING expired
 WHERE token.user_id = expired.user_id AND token.realm = expired.realm
 SQL, [now(), max(1, min(100, $limit))]));
+    }
+
+    private function matchesHash(string $token, string $hash): bool
+    {
+        // The scoped store is issued exclusively with the configured Argon2id
+        // hasher. Reject unknown or foreign algorithms before Laravel's
+        // algorithm-verification exception can poison a queue iteration.
+        // Do not disable algorithm verification or catch database failures.
+        if (password_get_info($hash)['algoName'] !== 'argon2id') {
+            return false;
+        }
+
+        return Hash::check($token, $hash);
     }
 
     private function lockedEligibleUser(string $email, string $realm): ?User

@@ -37,3 +37,5 @@ All new regression source is unexecuted for this baseline; historical test resul
 | Review and merge | Independent code/security reviewers, required protected branch checks, reproducible exact-head artifacts, explicit owner authorization | BLOCKED |
 
 The roles above are proposed accountability functions, not assigned people or approvals. No production change or waiver authorized. Keep #53 draft; do not merge, deploy, switch flags, grant owner access or discard existing tests. H8 can inspect and repair source without executing tests, but actual verification and closure remain blocked until required evidence exists. Stages 4–7 remain downstream; do not interpret H7 as permission to skip gates. Revisit H5c when policy approved.
+
+H8a source review identified and corrected ULID case mismatch, malformed/foreign scoped token hash handling and regression fixture issues; see STAGE3_H8A_SOURCE_REVIEW.md. H8 exit criteria still BLOCKED/NOT RUN.

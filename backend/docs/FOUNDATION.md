@@ -166,3 +166,6 @@ Separate test-only seed, loopback realm-enabled li_app server, Playwright checks
 
 ## H7 readiness handoff
 Stage 3 draft is blocked for merge/activation. Default realm/native flags remain false; test-only flags remain false and epoch null. No executable full-factor recovery, operational dashboard, public self-registration or subscription implementation. All required verification and independent approval outstanding; see docs/architecture/STAGE3_H7_READINESS_REGISTER.md. No runtime or configuration changes in H7.
+
+## H8a source review
+Lower-case ULID compatibility and malformed/foreign scoped hash rejection; test fixture rate-limit conflict corrected, legacy delivery assertions strengthened. No flag, migration, grant or production change. See docs/architecture/STAGE3_H8A_SOURCE_REVIEW.md. NOT RUN.

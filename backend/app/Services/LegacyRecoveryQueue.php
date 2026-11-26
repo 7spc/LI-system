@@ -52,7 +52,7 @@ final class LegacyRecoveryQueue
             return null;
         }
         if (! is_array($data) || ! is_string($data['email'] ?? null) || strlen($data['email']) > 254
-            || ! is_string($data['user_id'] ?? null) || ! preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $data['user_id'])
+            || ! is_string($data['user_id'] ?? null) || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $data['user_id'])
             || ! is_int($data['version'] ?? null) || $data['version'] < 1
             || ! is_int($data['generation'] ?? null) || $data['generation'] < 1
             || ($ready && (! is_string($data['token'] ?? null) || strlen($data['token']) < 1 || strlen($data['token']) > 256))) {
