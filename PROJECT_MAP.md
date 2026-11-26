@@ -222,3 +222,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H2c2 — audited platform assignment lifecycle rehearsal
 - Bootstrap rejects any historical super_admin assignment; test-only PlatformRoleLifecycle revokes/restores existing roles under ordered locks with version/session invalidation and atomic actor/target audit. Five regression cases added, NOT RUN. See docs/architecture/STAGE3_H2_ADMINISTRATIVE_AUDIT.md. No new grant or production interface; operator approvals, full-factor recovery, arbitrary owner DML and workload wiring remain blocked.
+
+## H3a — scoped recovery expiry and bounded cleanup
+- Deadline rechecks at issuance/redemption/claim/dispatch, expired acknowledgement fencing, bounded malformed ready-row scan and expiry-only token cleanup. Three regression methods plus isolated expiry assertion fix. NOT RUN. See docs/architecture/STAGE3_H3_RECOVERY_RELIABILITY.md. H3b concurrency/crash/mail evidence, production roles/SMTP and cutover pending.

@@ -7,3 +7,5 @@ Baseline 0e8378be4f3666df5a7cc8144b38d3ece5309cc3; BR-001/002, BR-025–028, SEC
 - NOT RUN: migration, PHPUnit, PHPStan, lint, browser, scans, concurrency/load. No migration applied. Rollback revert code before migration; after migration preserve additive schema until approved recovery. No production action or merge.
 
 E2d adds gated browser pages matching the synthetic reset URLs; see STAGE3_RECOVERY_UI_IMPACT.md. They remain unavailable outside the explicitly enabled test pilot; no real SMTP or cutover.
+
+H3a supersedes the single-invalid-row claim behavior: bounded scan, expiry fencing and token cleanup; see STAGE3_H3_RECOVERY_RELIABILITY.md. NOT RUN. Real delivery remains blocked.

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
 use JsonException;
 use LogicException;
 use Throwable;
@@ -63,7 +64,7 @@ final class ScopedRecoveryWorker
             }
 
             $data = $this->payload($row->encrypted_payload, false);
-            $token = $data === null ? null : $this->tokens->issue($data['email'], $data['realm']);
+            $token = $data === null ? null : $this->tokens->issue($data['email'], $data['realm'], Carbon::parse($row->expires_at));
             $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
             if ($token === null || $data === null) {
                 $query->delete();
@@ -81,28 +82,41 @@ final class ScopedRecoveryWorker
     {
         $this->requirePilot();
 
-        return DB::transaction(function (): ?array {
-            $now = now();
-            $row = DB::table('scoped_recovery_requests')->where('phase', 'ready')
-                ->where('available_at', '<=', $now)->where('expires_at', '>', $now)->where('attempts', '<', 5)
-                ->where(fn ($q) => $q->whereNull('lease_until')->orWhere('lease_until', '<=', $now))
-                ->orderBy('available_at')->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
-            if ($row === null) {
-                return null;
+        // A malformed or invalidated row must not block a valid later item.
+        // Cap discarded rows per call to avoid an unbounded poison-row scan.
+        for ($i = 0; $i < 10; $i++) {
+            $result = DB::transaction(function (): array {
+                $now = now();
+                $row = DB::table('scoped_recovery_requests')->where('phase', 'ready')
+                    ->where('available_at', '<=', $now)->where('expires_at', '>', $now)->where('attempts', '<', 5)
+                    ->where(fn ($q) => $q->whereNull('lease_until')->orWhere('lease_until', '<=', $now))
+                    ->orderBy('available_at')->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
+                if ($row === null) {
+                    return ['found' => false, 'claim' => null];
+                }
+                $data = $this->payload($row->encrypted_payload, true);
+                $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
+                if ($data === null || ! isset($data['token'])
+                    || ! $this->tokens->isCurrent($data['email'], $data['realm'], $data['token'])
+                    || Carbon::parse($row->expires_at)->lte(now())) {
+                    $query->delete();
+
+                    return ['found' => true, 'claim' => null];
+                }
+
+                // Start the lease after potentially expensive token validation.
+                $lease = (string) Str::uuid();
+                $query->update(['lease_id' => $lease, 'lease_until' => now()->addMinute(), 'attempts' => $row->attempts + 1]);
+
+                return ['found' => true, 'claim' => ['id' => $row->id, 'lease' => $lease, 'email' => $data['email'],
+                    'realm' => $data['realm'], 'token' => $data['token']]];
+            });
+            if (! $result['found'] || $result['claim'] !== null) {
+                return $result['claim'];
             }
-            $data = $this->payload($row->encrypted_payload, true);
-            $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
-            if ($data === null || ! isset($data['token']) || ! $this->tokens->isCurrent($data['email'], $data['realm'], $data['token'])) {
-                $query->delete();
+        }
 
-                return null;
-            }
-
-            $lease = (string) Str::uuid();
-            $query->update(['lease_id' => $lease, 'lease_until' => $now->copy()->addMinute(), 'attempts' => $row->attempts + 1]);
-
-            return ['id' => $row->id, 'lease' => $lease, 'email' => $data['email'], 'realm' => $data['realm'], 'token' => $data['token']];
-        });
+        return null;
     }
 
     public function finish(string $id, string $lease, bool $delivered): void
@@ -111,7 +125,8 @@ final class ScopedRecoveryWorker
         DB::transaction(function () use ($id, $lease, $delivered): void {
             $query = DB::table('scoped_recovery_requests')->where('id', $id)->where('lease_id', $lease);
             $row = (clone $query)->lockForUpdate()->first();
-            if ($row === null) {
+            if ($row === null || $row->lease_until === null || Carbon::parse($row->lease_until)->lte(now())
+                || Carbon::parse($row->expires_at)->lte(now())) {
                 return;
             }
             if ($delivered || $row->attempts >= 5) {
@@ -132,6 +147,7 @@ final class ScopedRecoveryWorker
                 ->orderBy('expires_at')->limit(max(1, min(100, $limit)))->lock('FOR UPDATE SKIP LOCKED')->pluck('id');
             DB::table('scoped_recovery_requests')->whereIn('id', $ids)->delete();
         });
+        $this->tokens->cleanupExpired($limit);
     }
 
     /** @param array{id:string,lease:string,email:string,realm:string,token:string} $claim */
@@ -153,6 +169,12 @@ final class ScopedRecoveryWorker
                 || ! $this->tokens->isCurrent($data['email'], $data['realm'], $data['token'])) {
                 DB::table('scoped_recovery_requests')->where('id', $row->id)->delete();
 
+                return null;
+            }
+
+            // Validation may have waited on the identity lock. An expired
+            // claim is not entitled to dispatch or erase a successor.
+            if (Carbon::parse($row->lease_until)->lte(now()) || Carbon::parse($row->expires_at)->lte(now())) {
                 return null;
             }
 

@@ -81,3 +81,6 @@ Baseline 7da0372b4992b700681d54528e1a1141e1cc6ab9. Source inspection only; synth
 
 ## H2c2
 Baseline 05a24eda492a5ca2d308e0a834d15aaf64d18552. Source inspection only; no role or audit failure fixtures executed. PHPUnit, migrations, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED; no production changes.
+
+## H3a
+Baseline d759f79bf5003316b05f7f8e05ee63b30d360e0e. Source inspection only. No cleanup executed. PostgreSQL, PHPUnit, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED; no production action.

@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
+use DateTimeInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -19,20 +21,23 @@ use LogicException;
  */
 final class ScopedRecoveryTokens
 {
-    public function issue(string $email, string $realm): ?string
+    public function issue(string $email, string $realm, ?DateTimeInterface $requestDeadline = null): ?string
     {
         $this->requireStaging();
         if (! $this->validRealm($realm)) {
             return null;
         }
 
-        return DB::transaction(function () use ($email, $realm): ?string {
+        return DB::transaction(function () use ($email, $realm, $requestDeadline): ?string {
             $user = $this->lockedEligibleUser($email, $realm);
             if ($user === null) {
                 return null;
             }
 
             $now = now();
+            if ($requestDeadline !== null && $now->gte($requestDeadline)) {
+                return null;
+            }
             $tokens = DB::table('scoped_recovery_tokens')->where('user_id', $user->id);
             if ((clone $tokens)->where('issued_at', '>', $now->copy()->subMinute())->exists()) {
                 return null;
@@ -40,6 +45,10 @@ final class ScopedRecoveryTokens
 
             $token = bin2hex(random_bytes(32));
             $hash = Hash::make($token);
+            $now = now();
+            if ($requestDeadline !== null && $now->gte($requestDeadline)) {
+                return null;
+            }
             $tokens->delete();
             DB::table('scoped_recovery_tokens')->insert([
                 'user_id' => $user->id,
@@ -78,7 +87,11 @@ final class ScopedRecoveryTokens
                 return false;
             }
 
-            $user->password = Hash::make($password);
+            $hash = Hash::make($password);
+            if (Carbon::parse($row->expires_at)->lte(now())) {
+                return false;
+            }
+            $user->password = $hash;
             $user->security_version++;
             $user->remember_token = Str::random(60);
             $user->mfa_pending_secret = null;
@@ -110,8 +123,28 @@ final class ScopedRecoveryTokens
                 ->where('recovery_generation', (int) $user->recovery_generation)
                 ->where('expires_at', '>', now())->first();
 
-            return $row !== null && Hash::check($token, $row->token_hash);
+            return $row !== null && Hash::check($token, $row->token_hash) && Carbon::parse($row->expires_at)->gt(now());
         });
+    }
+
+    /** Bounded expiry-only cleanup; never locks a user after a token row. */
+    public function cleanupExpired(int $limit): int
+    {
+        $this->requireStaging();
+
+        return DB::delete(<<<'SQL'
+WITH expired AS (
+    SELECT user_id, realm
+    FROM public.scoped_recovery_tokens
+    WHERE expires_at <= ?
+    ORDER BY expires_at, user_id, realm
+    LIMIT ?
+    FOR UPDATE SKIP LOCKED
+)
+DELETE FROM public.scoped_recovery_tokens AS token
+USING expired
+WHERE token.user_id = expired.user_id AND token.realm = expired.realm
+SQL, [now(), max(1, min(100, $limit))]);
     }
 
     private function lockedEligibleUser(string $email, string $realm): ?User

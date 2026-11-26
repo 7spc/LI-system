@@ -129,3 +129,6 @@ Synthetic ACL fixture in tests/Support/scoped_recovery_role_fixture.sql defines 
 
 ## H2c2 platform role lifecycle
 Bootstrap refuses any existing platform role history, even when all roles are revoked. Synthetic-only internal PlatformRoleLifecycle rehearses existing assignment revoke/restore, current operator check, ordered locks, session invalidation and atomic audit; no endpoint or new grant. See docs/architecture/STAGE3_H2_ADMINISTRATIVE_AUDIT.md. NOT RUN; production approval/recovery remains blocked.
+
+## H3a recovery expiry/cleanup
+Scoped pilot rechecks expiry after validation, ignores expired acknowledgements, skips up to ten invalid ready rows per claim and cleans expired tokens in bounded batches using SKIP LOCKED. Existing array-only transport and default-off policy unchanged. No cleanup or tests run; see docs/architecture/STAGE3_H3_RECOVERY_RELIABILITY.md.

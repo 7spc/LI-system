@@ -79,3 +79,6 @@ Synthetic workload ACL fixture splits intake, issuer/worker and redemption; no p
 
 ## H2c2
 Bootstrap cannot reopen after revocation of every platform assignment. Synthetic role lifecycle requires explicit opt-in, owner li_test, current enrolled actor and existing target history; atomic audit/session invalidation. External operator proof and arbitrary owner DML bypass remain unresolved. NOT RUN.
+
+## H3a
+Recheck recovery deadlines after costly validation, reject expired lease acknowledgements, bounded discard of invalid ready rows and expiry-only token cleanup. Residual send race, clock skew and at-least-once semantics remain. Test only, NOT RUN.

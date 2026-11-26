@@ -782,7 +782,8 @@ final class FoundationTest extends TestCase
             $password = 'NewSynthetic!Password456';
             $this->assertFalse($service->redeem($u->email, 'organization', $token, $password));
             DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->update([
-                'security_version' => 2, 'issued_at' => now()->subMinutes(31), 'expires_at' => now()->subMinute(),
+                'security_version' => 2, 'recovery_generation' => (int) User::findOrFail($u->id)->recovery_generation,
+                'issued_at' => now()->subMinutes(31), 'expires_at' => now()->subMinute(),
             ]);
             $this->assertFalse($service->redeem($u->email, 'organization', $token, $password));
             $this->assertSame($u->password, User::findOrFail($u->id)->password);
@@ -1420,6 +1421,88 @@ final class FoundationTest extends TestCase
                 ->assertExitCode(1);
         } finally {
             $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
+    public function test_scoped_worker_skips_invalid_ready_row_and_fences_expired_acknowledgement(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        try {
+            $this->assertSame('li_test', DB::connection()->getDatabaseName());
+            DB::table('scoped_recovery_requests')->delete();
+            $worker = app(\App\Services\ScopedRecoveryWorker::class);
+            $bad = (string) Str::ulid();
+            DB::table('scoped_recovery_requests')->insert([
+                'id' => $bad, 'phase' => 'ready', 'encrypted_payload' => 'invalid-ciphertext',
+                'created_at' => now()->subMinutes(2), 'available_at' => now()->subMinute(),
+                'expires_at' => now()->addMinutes(10),
+            ]);
+            $this->sendPost('auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
+            $this->assertTrue($worker->prepareOne());
+            $claim = $worker->claimOne();
+            $this->assertNotNull($claim);
+            $this->assertSame($u->email, $claim['email']);
+            $this->assertFalse(DB::table('scoped_recovery_requests')->where('id', $bad)->exists());
+            DB::table('scoped_recovery_requests')->where('id', $claim['id'])->update(['lease_until' => now()->subSecond()]);
+            $worker->finish($claim['id'], $claim['lease'], true);
+            $this->assertTrue(DB::table('scoped_recovery_requests')->where('id', $claim['id'])->exists());
+            $new = $worker->claimOne();
+            $this->assertNotNull($new);
+            $this->assertSame($claim['token'], $new['token']);
+            $this->assertNotSame($claim['lease'], $new['lease']);
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_cleanup_is_bounded_and_preserves_current_tokens(): void
+    {
+        $users = [$this->user(), $this->user(), $this->user()];
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $this->assertSame('li_test', DB::connection()->getDatabaseName());
+            $owner = DB::connection();
+            $owner->beginTransaction();
+            try {
+                // Isolate expiry ordering without retaining fixture changes.
+                DB::table('scoped_recovery_tokens')->delete();
+                $service = app(\App\Services\ScopedRecoveryTokens::class);
+                foreach ($users as $u) {
+                    $this->assertIsString($service->issue($u->email, 'organization'));
+                }
+                foreach (array_slice($users, 0, 2) as $i => $u) {
+                    DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->update([
+                        'issued_at' => now()->subMinutes(40 - $i), 'expires_at' => now()->subMinutes(10 - $i),
+                    ]);
+                }
+                $this->assertSame(1, $service->cleanupExpired(1));
+                $this->assertFalse(DB::table('scoped_recovery_tokens')->where('user_id', $users[0]->id)->exists());
+                $this->assertTrue(DB::table('scoped_recovery_tokens')->where('user_id', $users[1]->id)->exists());
+                $this->assertSame(1, $service->cleanupExpired(100));
+                $this->assertTrue(DB::table('scoped_recovery_tokens')->where('user_id', $users[2]->id)->exists());
+            } finally {
+                $owner->rollBack();
+            }
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_scoped_recovery_issue_rejects_expired_request_deadline(): void
+    {
+        $u = $this->user();
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $service = app(\App\Services\ScopedRecoveryTokens::class);
+            $this->assertNull($service->issue($u->email, 'organization', now()->subSecond()));
+            $this->assertFalse(DB::table('scoped_recovery_tokens')->where('user_id', $u->id)->exists());
+            $this->assertIsString($service->issue($u->email, 'organization', now()->addMinute()));
+        } finally {
             DB::setDefaultConnection($previous);
         }
     }
