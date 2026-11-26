@@ -143,3 +143,6 @@ BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_mfa_
 
 ## H6a
 BR-001/002, BR-025–028, SEC-T04 partial: tests/client-foundation.test.mjs internal browser IAM contract regression. NOT RUN; OpenAPI parser/runtime conformance and browser evidence pending.
+
+## H6b
+BR-001/002, BR-025–028, SEC-T04 partial: backend/tests/browser/realm.cjs, tests/Support/browser_realm_seed.php; NOT RUN. Enabled scoped recovery browser coverage pending.

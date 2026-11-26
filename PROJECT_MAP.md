@@ -252,3 +252,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H6a — internal browser IAM API contract
 - OpenAPI 0.2.0 describes 16 browser IAM/platform provisioning operations, CSRF/MFA/legacy and testing-only scoped recovery, corrected logout 204. Static route/method/status/reference regression added; client CI triggers on relevant Laravel changes. NOT RUN. See docs/architecture/STAGE3_H6_API_CONTRACT.md. H6b browser coverage and remaining contract scope pending; H5c blocked.
+
+## H6b — browser realm separation regression
+- Add synthetic seed and independent Playwright realm-enabled/scoped-disabled loopback scenario using li_app server; existing browser test retained, CI step added. Checks wrong realms, MFA, CSRF, dashboard boundary, one-use code replay, logout, headers and responsive widths. NOT RUN. See docs/architecture/STAGE3_H6_BROWSER_REALM_COVERAGE.md. Enabled scoped browser path and production evidence remain open; H7 next.

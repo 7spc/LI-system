@@ -159,3 +159,6 @@ Private immutable case/decision records only; no runtime grants or full-factor r
 
 ## H6a API contract
 Internal packages/contracts/openapi.yaml 0.2.0 documents browser IAM/platform provisioning, including synthetic scoped recovery and correct logout status. Not complete invitation/tenant/native contract; no production activation. See docs/architecture/STAGE3_H6_API_CONTRACT.md. NOT RUN.
+
+## H6b browser regression
+Separate test-only seed, loopback realm-enabled li_app server, Playwright checks; scoped pilot disabled, no owner HTTP connection. See docs/architecture/STAGE3_H6_BROWSER_REALM_COVERAGE.md. NOT RUN; enabled scoped browser coverage pending.

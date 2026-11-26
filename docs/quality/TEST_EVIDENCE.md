@@ -111,3 +111,6 @@ Baseline f3f65ee4a7851736a206c4c148eb92bc5636b3ee. Source inspection only; migra
 
 ## H6a
 Baseline 0692f5efecbdcd74b8b5e7899e7c62a54fb59ad9. Contract and static regression authored, NOT RUN. No YAML parser, Node, PHPUnit, browser, scans or CI execution. Independent review NOT VERIFIED.
+
+## H6b
+Baseline 57b0d4e9950b24e43c5446a4ff10747de87c2d9c. Synthetic browser fixture/CI step authored; NOT RUN. No seed, browser, PHP, SQL, lint, scans or CI executed. Independent review NOT VERIFIED.

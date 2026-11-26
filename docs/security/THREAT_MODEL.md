@@ -109,3 +109,6 @@ Inactive recovery case/decision storage enforces structural separation, ordering
 
 ## H6a
 Internal contract distinguishes test-only scoped recovery from production; no full-factor recovery execution endpoint. Static parity is not runtime conformance. NOT RUN.
+
+## H6b
+Browser regression covers realm boundary, CSRF, MFA/replay, logout and disabled scoped recovery without owner HTTP credentials. No actual browser or TLS evidence. NOT RUN.
