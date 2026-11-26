@@ -108,3 +108,6 @@ Baseline 37eb424da9c0c7c305c0b521323a6f87c1b0e030. Source inspection only, three
 
 ## H5b
 Baseline f3f65ee4a7851736a206c4c148eb92bc5636b3ee. Source inspection only; migration and grants not applied. PHPUnit, SQL, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED. No production action.
+
+## H6a
+Baseline 0692f5efecbdcd74b8b5e7899e7c62a54fb59ad9. Contract and static regression authored, NOT RUN. No YAML parser, Node, PHPUnit, browser, scans or CI execution. Independent review NOT VERIFIED.

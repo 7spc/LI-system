@@ -41,3 +41,32 @@ test('Laravel landing mirrors the canonical public preview with only URL changes
  assert.equal(deployed, html.replace('href="./styles.css"', 'href="/landing/styles.css"').replace('href="./index.html"', 'href="/"'));
  assert.equal(readFileSync('backend/public/landing/styles.css', 'utf8'), readFileSync('apps/web/styles.css', 'utf8'));
 });
+
+test('internal browser IAM contract describes implemented routes and scoped pilot gates', () => {
+ const contract = readFileSync('packages/contracts/openapi.yaml', 'utf8');
+ const routes = readFileSync('backend/routes/web.php', 'utf8');
+ const pathBlock = contract.split('\ncomponents:\n')[0];
+ const operations = new Map([...pathBlock.matchAll(/^  (\/[^\n]+):\n    (get|post|delete):\n([\s\S]*?)(?=^  \/|(?![\s\S]))/gm)].map(m => [m[1], {method:m[2], body:m[3]}]));
+ const expected = [...routes.matchAll(/Route::(get|post)\('(auth\/[^']+|platform\/auth\/[^']+|platform\/organizations)'/g)];
+ assert.equal(expected.length, 16);
+ assert.equal(operations.size, expected.length);
+ for(const [, method, route] of expected) {
+  const op = operations.get('/'+route);
+  assert.ok(op, 'Undocumented route: '+route);
+  assert.equal(op.method, method);
+  if(method==='post') assert.ok(op.body.includes("#/components/parameters/CsrfHeader"), route);
+  if(route.includes('scoped-recovery')) {
+   assert.ok(op.body.includes('x-li-availability: testing-only'), route);
+   assert.ok(op.body.includes("'404':"), route);
+   assert.ok(op.body.includes("'503':"), route);
+  }
+ }
+ assert.match(operations.get('/auth/logout').body, /'204':/);
+ assert.doesNotMatch(operations.get('/auth/logout').body, /'200':/);
+ assert.doesNotMatch(pathBlock, /\/mfa-recovery\/|\/mfa\/reset|\/mfa\/disable/);
+ const ids = [...pathBlock.matchAll(/operationId: (\S+)/g)].map(m=>m[1]);
+ assert.equal(new Set(ids).size, ids.length);
+ for(const [, , name] of contract.matchAll(/\$ref: '#\/components\/(schemas|parameters)\/([\w]+)'/g)) {
+  assert.ok(contract.includes('\n    '+name+':\n'), 'Unresolved component '+name);
+ }
+});

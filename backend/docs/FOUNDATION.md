@@ -156,3 +156,6 @@ Fresh enrollment and confirmation reject existing confirmed secret or timestamp;
 
 ## H5b inactive recovery case storage
 Private immutable case/decision records only; no runtime grants or full-factor recovery execution. Structural checks do not prove authorized independent verification. See docs/architecture/STAGE3_H5_RECOVERY_CASE_STORAGE.md. NOT RUN; authority and replacement policy pending.
+
+## H6a API contract
+Internal packages/contracts/openapi.yaml 0.2.0 documents browser IAM/platform provisioning, including synthetic scoped recovery and correct logout status. Not complete invitation/tenant/native contract; no production activation. See docs/architecture/STAGE3_H6_API_CONTRACT.md. NOT RUN.

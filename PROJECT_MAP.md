@@ -249,3 +249,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H5b — inactive MFA recovery case storage
 - Private append-only case/decision tables with target and actor version snapshots, expiry, distinct verifier/approver, ordering and terminal rejection/approval constraints. Runtime ACL denied; three regression methods added, NOT RUN. See docs/architecture/STAGE3_H5_RECOVERY_CASE_STORAGE.md. No authority designation, actual approval service, audit integration or factor replacement. H5 execution blocked on approved policy; H6 may proceed independently.
+
+## H6a — internal browser IAM API contract
+- OpenAPI 0.2.0 describes 16 browser IAM/platform provisioning operations, CSRF/MFA/legacy and testing-only scoped recovery, corrected logout 204. Static route/method/status/reference regression added; client CI triggers on relevant Laravel changes. NOT RUN. See docs/architecture/STAGE3_H6_API_CONTRACT.md. H6b browser coverage and remaining contract scope pending; H5c blocked.
