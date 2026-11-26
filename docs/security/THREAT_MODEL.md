@@ -70,3 +70,6 @@ Credential restoration cannot restore an old session under normal DML; MFA enrol
 
 ## H2a
 Restrict direct runtime writes of account status/email/verification and recovery generation, using column allowlists. Authentication column writes and broad SELECT still trusted; inherited privileges and compromised runtime risk remain. Scoped tables remain inaccessible to normal runtime. NOT RUN.
+
+## H2b
+Production runtime now checks effective role membership/attributes, public ownership/CREATE, selected table/column ACLs and tenant FORCE RLS flags on current connection. Failed check denies protected request. Catalog checks do not prove policies, all ACLs or concurrent DDL safety. NOT RUN; no recovery role enabled.

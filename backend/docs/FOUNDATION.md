@@ -120,3 +120,6 @@ Email/verification/password hash/confirmed MFA changes advance security_version 
 
 ## H2a runtime identity grants
 After complete migrations, reviewed grant script replaces users table-wide INSERT/UPDATE with explicit columns, leaving status, email changes, verification changes and recovery_generation owner/trigger-controlled. Registration uses default status/counters. Existing authentication writes and SELECT retained; scoped tables explicitly denied. Grant script not executed; effective privilege checks and isolated recovery role design pending.
+
+## H2b runtime catalog boundary
+Production SafeRuntime checks current connection effective privileges and FORCE RLS flags with one fixed catalog query. Requires completed schema and restricted login without role memberships; failed check returns 503. No recovery role or grants introduced. Performance and real privilege tests NOT RUN; see docs/architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md.

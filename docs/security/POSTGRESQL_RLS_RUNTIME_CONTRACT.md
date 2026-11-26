@@ -18,3 +18,6 @@ The draft IAM schema has nullable organization_id in roles, global tables (users
 
 ## Production release gates
 Bootstrap Laravel, provision restricted runtime DB role, apply schema and policies in a disposable PostgreSQL instance, verify all relevant tables via pg_policies and pg_class, test IDOR/mass-assignment, pooled transaction reuse, platform roles, background jobs and cross-tenant foreign keys. No PHI use until gates pass.
+
+## Stage 3 H2b — runtime effective check
+RuntimeDatabaseBoundary adds production HTTP catalog checks for role membership/ownership/CREATE, selected ACLs and ENABLE/FORCE RLS flags. This is a defensive check, not proof of policy correctness or runtime isolation; actual tests and performance NOT RUN. See ../architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md.

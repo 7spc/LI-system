@@ -1229,4 +1229,57 @@ final class FoundationTest extends TestCase
             }
         }
     }
+    public function test_runtime_database_boundary_accepts_restricted_role_and_rejects_owner(): void
+    {
+        $boundary = app(\App\Security\RuntimeDatabaseBoundary::class);
+        $this->assertTrue($boundary->allows());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            DB::setDefaultConnection($previous);
+        }
+    }
+
+    public function test_runtime_database_boundary_rejects_effective_column_grants(): void
+    {
+        $owner = DB::connection('owner');
+        $boundary = app(\App\Security\RuntimeDatabaseBoundary::class);
+        $this->assertTrue($boundary->allows());
+        // Committed grants on disposable CI schema; always restore in finally.
+        $owner->statement('GRANT UPDATE (status) ON public.users TO li_app');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('REVOKE UPDATE (status) ON public.users FROM li_app');
+        }
+        $owner->statement('GRANT SELECT (encrypted_payload) ON public.scoped_recovery_requests TO li_app');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('REVOKE SELECT (encrypted_payload) ON public.scoped_recovery_requests FROM li_app');
+        }
+        $this->assertTrue($boundary->allows());
+    }
+
+    public function test_runtime_database_boundary_rejects_role_membership_and_unforced_rls(): void
+    {
+        $owner = DB::connection('owner');
+        $boundary = app(\App\Security\RuntimeDatabaseBoundary::class);
+        $this->assertTrue($boundary->allows());
+        $owner->statement('GRANT pg_read_all_data TO li_app');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('REVOKE pg_read_all_data FROM li_app');
+        }
+        $owner->statement('ALTER TABLE public.organizations NO FORCE ROW LEVEL SECURITY');
+        try {
+            $this->assertFalse($boundary->allows());
+        } finally {
+            $owner->statement('ALTER TABLE public.organizations FORCE ROW LEVEL SECURITY');
+        }
+        $this->assertTrue($boundary->allows());
+    }
 }

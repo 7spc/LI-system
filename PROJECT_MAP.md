@@ -213,3 +213,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H2a — runtime identity column privileges
 - Replace broad users INSERT/UPDATE grant with explicit allowed columns in the post-migration grant script; registration uses default status/counters, administrative fixtures owner-only. Explicit scoped table denial, no new grants for recovery. Three permission tests added. NOT RUN; grant script not applied. See docs/architecture/STAGE3_H2_DATABASE_PRIVILEGES.md. Effective inherited privilege checks, owner operations audit and production recovery roles pending.
+
+## H2b — effective runtime database boundary
+- Added RuntimeDatabaseBoundary read-only catalog check to production SafeRuntime: direct restricted role, no memberships/CREATE/ownership, column ACL boundaries, private recovery denial, audit insert-only and tenant ENABLE/FORCE RLS. Three integration tests with synthetic restored ACL fixtures. NOT RUN; no grants applied. See docs/architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md. H2c isolated recovery roles and audited owner operations pending; policy/ACL review and latency evidence required.

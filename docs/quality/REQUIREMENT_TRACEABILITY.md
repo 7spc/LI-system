@@ -104,3 +104,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_credential_chang
 
 ## H2a
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_user_column_permissions_are_narrow, ::test_runtime_cannot_write_administrative_identity_columns, ::test_runtime_has_no_scoped_recovery_table_permissions. NOT RUN; effective role/trigger compatibility pending.
+
+## H2b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_database_boundary_accepts_restricted_role_and_rejects_owner, ::test_runtime_database_boundary_rejects_effective_column_grants, ::test_runtime_database_boundary_rejects_role_membership_and_unforced_rls. NOT RUN.
