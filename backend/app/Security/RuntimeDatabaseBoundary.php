@@ -30,7 +30,8 @@ read_only_tables(rel) AS (
 ),
 private_tables(rel) AS (
     VALUES ('public.scoped_recovery_tokens'::regclass),
-           ('public.scoped_recovery_requests'::regclass)
+           ('public.scoped_recovery_requests'::regclass),
+           ('public.recovery_mode_state'::regclass)
 ),
 tenant_tables(rel) AS (
     VALUES ('public.organizations'::regclass),

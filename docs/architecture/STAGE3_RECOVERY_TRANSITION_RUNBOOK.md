@@ -12,3 +12,5 @@ Use a disposable database named li_test with synthetic accounts only. Stop every
 
 ## Impact and evidence
 No migration, dependency, runtime grant, UI/API, production command or deployment change. Only a guarded synthetic service, configuration and tests. Delete workload is global and potentially expensive: no capacity claim; production must design reviewed bounded invalidation/epoch alternative. Source revert removes the test primitive; deletion itself cannot be undone without restore. Neither procedure nor tests executed. PHPUnit, lint, PHPStan, browser, scans, concurrency/performance and independent review NOT RUN/NOT VERIFIED.
+
+H4a adds the private persistent mode/epoch and synthetic fenced operation/transition primitive; see STAGE3_H4_MODE_FENCE.md. The existing runbook still requires external quiescence; no route/worker integration or production rollout authorized.

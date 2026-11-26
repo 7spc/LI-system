@@ -85,3 +85,6 @@ Recheck recovery deadlines after costly validation, reject expired lease acknowl
 
 ## H3b
 Two-connection synthetic regression models lock contention and rollback; mail failure regression models bounded same-token retry. No real process-kill or ambiguous external delivery guarantee. NOT RUN; actual SMTP, fencing and workload isolation remain blocked.
+
+## H4a
+Private recovery mode/epoch and test-only fence model rejection of stale process snapshots across cutover and rollback. Existing endpoints/workers do not participate yet; old binaries, owner DDL and external send remain bypass/race risks. NOT RUN; no runtime grant.

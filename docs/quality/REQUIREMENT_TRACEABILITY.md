@@ -119,3 +119,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_worker_sk
 
 ## H3b
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_workers_skip_locked_rows_and_recover_rolled_back_preparation and ::test_scoped_recovery_mail_failure_retries_same_token_and_stops_at_five_attempts. NOT RUN.
+
+## H4a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_mode_state_is_private_to_trusted_database_roles, ::test_recovery_mode_fence_requires_explicit_opt_in, ::test_recovery_mode_fence_rejects_stale_epoch_after_cutover_and_rollback. NOT RUN; integration and concurrency pending.

@@ -87,3 +87,6 @@ Baseline d759f79bf5003316b05f7f8e05ee63b30d360e0e. Source inspection only. No cl
 
 ## H3b
 Baseline 10e875aadcdb14f94f393f092b1384cb4d996c05. Source inspection only. PostgreSQL two-connection and mock mail regressions written, NOT RUN; migration, lint, PHPStan, browser, scans, failover/performance NOT RUN. Independent review NOT VERIFIED. No production action.
+
+## H4a
+Baseline 1b43c00e48b06dfe53f65389d286102372f9f5cc. Source inspection only; migration and grant script not applied. PHPUnit, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED. No production action.

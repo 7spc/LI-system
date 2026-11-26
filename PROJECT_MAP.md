@@ -228,3 +228,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H3b — concurrency and failure regression coverage
 - Added two independent PostgreSQL connection regression for locked-row skipping, unique claims and rollback/retry of uncommitted preparation; mock array-mail failure test for five attempts with same token, distinct leases and no duplicate issuance. Synthetic sender fixed to example.test. NOT RUN. See docs/architecture/STAGE3_H3_CONCURRENCY_FAILURE.md. Actual crash/failover, SMTP and independent review pending; H4 cutover next.
+
+## H4a — persistent recovery mode fence rehearsal
+- Add private singleton mode/epoch schema and synthetic compare-and-swap transition + shared-lock operation fence; both-store invalidation atomic with epoch update. Runtime access explicitly denied. Three tests added, NOT RUN. See docs/architecture/STAGE3_H4_MODE_FENCE.md. Existing routes/workers not yet wired; H4b integration, legacy lifecycle, concurrent fencing and production approval remain pending.

@@ -1645,4 +1645,65 @@ final class FoundationTest extends TestCase
             DB::setDefaultConnection($previous);
         }
     }
+    public function test_recovery_mode_state_is_private_to_trusted_database_roles(): void
+    {
+        foreach (['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] as $privilege) {
+            $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'public.recovery_mode_state', ?) AS allowed", [$privilege])->allowed);
+        }
+        $this->assertFalse((bool) DB::selectOne("SELECT has_any_column_privilege(current_user, 'public.recovery_mode_state', 'SELECT,INSERT,UPDATE') AS allowed")->allowed);
+    }
+
+    public function test_recovery_mode_fence_requires_explicit_opt_in(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true]);
+        $this->expectException(\LogicException::class);
+        app(\App\Services\RecoveryModeFence::class)->run('legacy', 1, fn () => true);
+    }
+
+    public function test_recovery_mode_fence_rejects_stale_epoch_after_cutover_and_rollback(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
+        $owner->beginTransaction();
+        try {
+            $fence = app(\App\Services\RecoveryModeFence::class);
+            $state = $owner->table('recovery_mode_state')->where('id', 1)->first();
+            $this->assertSame('legacy', $state->mode);
+            $epoch = (int) $state->epoch;
+            $this->assertTrue($fence->run('legacy', $epoch, fn () => true));
+            $this->assertSame($epoch + 1, $fence->switchMode('legacy', $epoch));
+            $token = $fence->run('scoped', $epoch + 1, fn () => app(\App\Services\ScopedRecoveryTokens::class)->issue($u->email, 'organization'));
+            $this->assertIsString($token);
+            $this->assertSame($epoch + 2, $fence->switchMode('scoped', $epoch + 1));
+            $this->assertFalse(app(\App\Services\ScopedRecoveryTokens::class)->isCurrent($u->email, 'organization', $token));
+            foreach ([['legacy', $epoch], ['scoped', $epoch + 1]] as [$mode, $oldEpoch]) {
+                $called = false;
+                try {
+                    $fence->run($mode, $oldEpoch, function () use (&$called): void {
+                        $called = true;
+                    });
+                    $this->fail('Stale mode snapshot accepted.');
+                } catch (\LogicException $denied) {
+                    $this->assertFalse($called);
+                }
+            }
+            try {
+                $fence->switchMode('legacy', $epoch);
+                $this->fail('Stale transition accepted.');
+            } catch (\LogicException $denied) {
+                $this->assertSame('Stale recovery mode snapshot.', $denied->getMessage());
+            }
+            $this->assertTrue($fence->run('legacy', $epoch + 2, fn () => true));
+            $this->assertSame((int) $u->security_version, (int) $u->fresh()->security_version);
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
 }
