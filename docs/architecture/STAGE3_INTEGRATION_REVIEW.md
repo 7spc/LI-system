@@ -10,3 +10,6 @@ Baseline cfd651de1588e380f1175e729021cd822c66fa8f. BR-001/002, BR-025–028, SEC
 - NOT RUN: PHPUnit, lint, PHPStan, Node, Playwright, migration, security scans, concurrency and performance. No production activity or merge. Source review is not independent review and does not close S0 or Stage 3.
 
 H1a addresses role/status session revival and platform role history through a new unapplied migration and current identity reload. See STAGE3_H1_IDENTITY_HARDENING.md; actual verification and independent review still required.
+
+## Consolidated follow-up (H7)
+Historical E3c observations are superseded where later source changes exist, not by executed evidence. See STAGE3_H7_READINESS_REGISTER.md for current source baseline, H1–H6 residual risks and H8 exit criteria. PR stays draft, merge/activation blocked.

@@ -3,6 +3,7 @@
 This implements the non-clinical identity and tenant administration foundation. It does not implement patient registration, clinical records, analyzer integration, or app installers. The independent `website/` marketing source and external hosting are unchanged.
 
 ## Implemented paths
+Historical baseline paths below coexist with staged changes documented in later sections. Current draft scope, flags and blocked rollout are indexed in [Stage 3 readiness register](../../docs/architecture/STAGE3_H7_READINESS_REGISTER.md); do not treat this guide as approval to deploy or migrate production.
 - `/identity`, `/invitation`, `/reset-password`: Arabic Bootstrap RTL account client with local CSS/JS, CSRF and no browser token persistence.
 - `POST /api/v1/auth/login`, `/logout`, `/forgot-password`, `/reset-password`.
 - `GET /api/v1/auth/csrf`, `/me`; `POST /api/v1/auth/mfa/enroll`, `/confirm`, `/challenge`, `/api/v1/auth/sessions/revoke-all`.
@@ -162,3 +163,6 @@ Internal packages/contracts/openapi.yaml 0.2.0 documents browser IAM/platform pr
 
 ## H6b browser regression
 Separate test-only seed, loopback realm-enabled li_app server, Playwright checks; scoped pilot disabled, no owner HTTP connection. See docs/architecture/STAGE3_H6_BROWSER_REALM_COVERAGE.md. NOT RUN; enabled scoped browser coverage pending.
+
+## H7 readiness handoff
+Stage 3 draft is blocked for merge/activation. Default realm/native flags remain false; test-only flags remain false and epoch null. No executable full-factor recovery, operational dashboard, public self-registration or subscription implementation. All required verification and independent approval outstanding; see docs/architecture/STAGE3_H7_READINESS_REGISTER.md. No runtime or configuration changes in H7.

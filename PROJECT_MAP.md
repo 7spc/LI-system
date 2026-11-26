@@ -1,6 +1,6 @@
 # LI-system — Living Project Map
 
-Last updated: 2026-11-14. Current implementation: non-clinical Laravel/PostgreSQL identity and tenant foundation; validation evidence below. No production deployment or clinical certification.
+Last updated: 2026-11-26 (Stage 3 draft PR #53). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
@@ -255,3 +255,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H6b — browser realm separation regression
 - Add synthetic seed and independent Playwright realm-enabled/scoped-disabled loopback scenario using li_app server; existing browser test retained, CI step added. Checks wrong realms, MFA, CSRF, dashboard boundary, one-use code replay, logout, headers and responsive widths. NOT RUN. See docs/architecture/STAGE3_H6_BROWSER_REALM_COVERAGE.md. Enabled scoped browser path and production evidence remain open; H7 next.
+
+## H7 — consolidated readiness and documentation consistency
+- Consolidate source scope, default-off flags, open risks, dependency order, baseline GitHub evidence and H8 exit gates in docs/architecture/STAGE3_H7_READINESS_REGISTER.md. H5c not implemented; Stage 3 merge and production activation BLOCKED. Historical evidence retained, no new execution. No runtime, schema, grant or CI change.

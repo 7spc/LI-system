@@ -1,5 +1,5 @@
 # Requirements-to-tests traceability
-**Status:** Planned mappings; no application tests implemented.
+**Status:** Historical planned mappings with later implemented regression source and revision-specific evidence appended. Stage 3 remains unverified; see docs/architecture/STAGE3_H7_READINESS_REGISTER.md.
 
 | Requirement / family | Planned executable evidence | Priority | Current state |
 |---|---|---|---|
@@ -146,3 +146,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: tests/client-foundation.test.mjs inte
 
 ## H6b
 BR-001/002, BR-025–028, SEC-T04 partial: backend/tests/browser/realm.cjs, tests/Support/browser_realm_seed.php; NOT RUN. Enabled scoped recovery browser coverage pending.
+
+## H7
+Consolidated BR-001/002, BR-015/016, BR-025–028 and SEC-T04 partial scope; H5c full-factor authorization/replacement BLOCKED, H8 verification pending. No additional executable coverage claimed. BR-018–024 geography remains independent PR #52; BR-005–012 registration/subscription/delegation not delivered by this PR.

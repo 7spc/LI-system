@@ -1,5 +1,7 @@
 # Foundation verification evidence — 2026-11-13
 
+**Historical results below are revision-specific, not PASS evidence for Stage 3 draft PR #53.** See the H7 readiness register and latest entries for current branch status.
+
 Scope: working branch implementing identity/tenant foundation, starting from main `529cf3f3d19182f00a9a724d3bd2944d38bfa1c7`. The PR commit SHA and GitHub Actions artifacts identify the remotely tested revision. Local environment: Debian 13, PHP 8.4.27, PostgreSQL 17.11, Composer 2.11.2; lockfile resolves for PHP 8.3. CI targets PHP 8.3/PostgreSQL 16 as a second environment. Synthetic data only.
 
 | Check / command | Local result | Evidence / limits |
@@ -114,3 +116,6 @@ Baseline 0692f5efecbdcd74b8b5e7899e7c62a54fb59ad9. Contract and static regressio
 
 ## H6b
 Baseline 57b0d4e9950b24e43c5446a4ff10747de87c2d9c. Synthetic browser fixture/CI step authored; NOT RUN. No seed, browser, PHP, SQL, lint, scans or CI executed. Independent review NOT VERIFIED.
+
+## H7 — baseline metadata observation
+Baseline 973458562c2260f197eeff134b486c4e5d4f6aa4: 11 completed workflows report failure; selected application/client/map workflows return zero artifacts and five selected jobs return zero steps. No submitted PR reviews. No confirmed assertion result or current failure cause; owner-reported budget constraint remains. All new execution NOT RUN; independent review and branch protection NOT VERIFIED. See docs/architecture/STAGE3_H7_READINESS_REGISTER.md. No test rerun or database/deployment action.

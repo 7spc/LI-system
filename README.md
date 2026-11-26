@@ -4,6 +4,7 @@ Multi-tenant laboratory system under development, using Laravel/PHP and **Postgr
 
 - [Foundation setup, API paths and security boundaries](backend/docs/FOUNDATION.md)
 - [Current project map](PROJECT_MAP.md)
+- [Stage 3 readiness and open gates (draft branch)](docs/architecture/STAGE3_H7_READINESS_REGISTER.md)
 - [Executed verification evidence](docs/quality/TEST_EVIDENCE.md)
 - [Engineering rules](AGENTS.md) and [change checklist](FEATURE_CHECKLIST.md)
 - [Master requirements](docs/specifications/Healthcare_Platform_Master_Specification_V1.md)

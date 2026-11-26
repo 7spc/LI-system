@@ -112,3 +112,6 @@ Internal contract distinguishes test-only scoped recovery from production; no fu
 
 ## H6b
 Browser regression covers realm boundary, CSRF, MFA/replay, logout and disabled scoped recovery without owner HTTP credentials. No actual browser or TLS evidence. NOT RUN.
+
+## H7
+Consolidated residual risks and gates: private recovery storage is not production workload isolation; optional epoch rehearsal is not universal process fencing; identity approval records do not prove authority; external dispatch remains at-least-once. See docs/architecture/STAGE3_H7_READINESS_REGISTER.md. All related security approvals remain open; no test execution or waiver.

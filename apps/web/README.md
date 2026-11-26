@@ -35,3 +35,6 @@ GET / serves backend/resources/views/landing.blade.php with /landing/styles.css 
 
 ## Increment E1 — account form hardening
 Before public login activation, legacy and platform forms are hardened against accidental GET submission if JavaScript fails. No public account links added; recovery cutover and security approvals remain pending. Tests NOT RUN.
+
+## Current Stage 3 scope (H7)
+The static apps/web preview still has disabled account actions. Laravel landing has an ordinary identity link only during the synthetic scoped pilot; no privileged public links. Gated platform sign-in/dashboard shell and staged recovery are not production-ready. No public registration or legacy-client retirement. See ../../docs/architecture/STAGE3_H7_READINESS_REGISTER.md for current scope and blockers; historical increment notes above are not latest verified behavior. NOT RUN.
