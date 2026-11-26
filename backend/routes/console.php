@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use LiSystem\Domain\Iam\LaravelTenantTransaction;
 
 Artisan::command('identity:bootstrap {email}', function (): int {
-    if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->whereNull('revoked_at')->exists()) {
+    if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->exists()) {
         $this->error('Bootstrap already completed; use the reviewed recovery process.');
 
         return 1;
@@ -38,7 +38,7 @@ Artisan::command('identity:bootstrap {email}', function (): int {
     }
     DB::transaction(function () use ($email, $password): void {
         DB::select('SELECT pg_advisory_xact_lock(872431001)');
-        if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->whereNull('revoked_at')->exists()) {
+        if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->exists()) {
             throw new RuntimeException('Bootstrap already completed.');
         }
         $u = new User;

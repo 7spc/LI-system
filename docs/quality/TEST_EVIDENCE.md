@@ -78,3 +78,6 @@ Baseline 083df6028aea7b8f6ec64efb58e841ae388c9d7d. Source inspection only; no AC
 
 ## H2c1
 Baseline 7da0372b4992b700681d54528e1a1141e1cc6ab9. Source inspection only; synthetic roles not created, ACL fixture not applied. PHPUnit, migrations, lint, PHPStan, scans and concurrency/performance NOT RUN. Independent review NOT VERIFIED; no production change.
+
+## H2c2
+Baseline 05a24eda492a5ca2d308e0a834d15aaf64d18552. Source inspection only; no role or audit failure fixtures executed. PHPUnit, migrations, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED; no production changes.

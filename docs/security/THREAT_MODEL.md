@@ -76,3 +76,6 @@ Production runtime now checks effective role membership/attributes, public owner
 
 ## H2c1
 Synthetic workload ACL fixture splits intake, issuer/worker and redemption; no production login or grants. Direct token insertion/password update are trusted capabilities, not proof of valid recovery. Narrow atomic interfaces, key custody, owner audit and effective permissions remain blockers. NOT RUN.
+
+## H2c2
+Bootstrap cannot reopen after revocation of every platform assignment. Synthetic role lifecycle requires explicit opt-in, owner li_test, current enrolled actor and existing target history; atomic audit/session invalidation. External operator proof and arbitrary owner DML bypass remain unresolved. NOT RUN.

@@ -1336,4 +1336,91 @@ final class FoundationTest extends TestCase
             $owner->rollBack();
         }
     }
+    public function test_platform_role_rehearsal_requires_explicit_opt_in(): void
+    {
+        $actor = $this->user(true);
+        $target = $this->user(true);
+        $this->expectException(\LogicException::class);
+        app(\App\Security\PlatformRoleLifecycle::class)->setRevoked($actor, $target->id, true);
+    }
+
+    public function test_platform_role_lifecycle_is_audited_idempotent_and_invalidates_versions(): void
+    {
+        config(['foundation.platform_role_lifecycle_test_enabled' => true]);
+        $actor = $this->user(true);
+        $target = $this->user(true);
+        $service = app(\App\Security\PlatformRoleLifecycle::class);
+        $this->assertTrue($service->setRevoked($actor, $target->id, true));
+        $this->assertFalse($service->setRevoked($actor, $target->id, true));
+        $this->assertSame((int) $target->security_version + 1, (int) $target->fresh()->security_version);
+        $this->assertTrue($service->setRevoked($actor, $target->id, false));
+        $this->assertFalse($service->setRevoked($actor, $target->id, false));
+        $this->assertSame((int) $target->security_version + 2, (int) $target->fresh()->security_version);
+        $events = DB::connection('owner')->table('audit_events')->where('actor_id', $actor->id)->where('target_id', $target->id);
+        $this->assertSame(1, (clone $events)->where('event', 'platform.role_revoked')->count());
+        $this->assertSame(1, (clone $events)->where('event', 'platform.role_restored')->count());
+    }
+
+    public function test_platform_role_lifecycle_rejects_self_tenant_promotion_and_stale_actor(): void
+    {
+        config(['foundation.platform_role_lifecycle_test_enabled' => true]);
+        $actor = $this->user(true);
+        $target = $this->user(true);
+        $tenant = $this->user();
+        $service = app(\App\Security\PlatformRoleLifecycle::class);
+        foreach ([[$actor, $actor->id, true], [$actor, $tenant->id, false], [$tenant, $target->id, true]] as [$operator, $id, $revoke]) {
+            try {
+                $service->setRevoked($operator, $id, $revoke);
+                $this->fail('Unauthorized role change accepted');
+            } catch (\DomainException $denied) {
+                $this->assertNotEmpty($denied->getMessage());
+            }
+        }
+        DB::connection('owner')->table('users')->where('id', $actor->id)->increment('security_version');
+        $this->expectException(\DomainException::class);
+        $service->setRevoked($actor, $target->id, true);
+    }
+
+    public function test_platform_role_lifecycle_rolls_back_when_audit_insert_fails(): void
+    {
+        config(['foundation.platform_role_lifecycle_test_enabled' => true]);
+        $actor = $this->user(true);
+        $target = $this->user(true);
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $owner->beginTransaction();
+        try {
+            $owner->statement("ALTER TABLE public.audit_events ADD CONSTRAINT synthetic_role_audit_failure CHECK (event <> 'platform.role_revoked') NOT VALID");
+            try {
+                app(\App\Security\PlatformRoleLifecycle::class)->setRevoked($actor, $target->id, true);
+                $this->fail('Role change survived failed audit');
+            } catch (QueryException $denied) {
+                $this->assertSame('23514', (string) $denied->getCode());
+            }
+            $this->assertNull($owner->table('platform_role_assignments')->where('user_id', $target->id)->value('revoked_at'));
+            $this->assertSame((int) $target->security_version, (int) $owner->table('users')->where('id', $target->id)->value('security_version'));
+        } finally {
+            $owner->rollBack();
+        }
+    }
+
+    public function test_bootstrap_cannot_restart_after_all_platform_roles_are_revoked(): void
+    {
+        $this->user(true);
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        $owner->beginTransaction();
+        try {
+            // Synthetic database only; roll back every change including trigger effects.
+            $owner->table('platform_role_assignments')->where('role_key', 'super_admin')->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            $this->artisan('identity:bootstrap', ['email' => 'synthetic-bootstrap-denied@example.test'])
+                ->expectsOutput('Bootstrap already completed; use the reviewed recovery process.')
+                ->assertExitCode(1);
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
 }

@@ -110,3 +110,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_database
 
 ## H2c1
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_synthetic_recovery_role_contract_separates_intake_worker_and_redeem. NOT RUN; no workload service integration or production role deployment.
+
+## H2c2
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_role_rehearsal_requires_explicit_opt_in, ::test_platform_role_lifecycle_is_audited_idempotent_and_invalidates_versions, ::test_platform_role_lifecycle_rejects_self_tenant_promotion_and_stale_actor, ::test_platform_role_lifecycle_rolls_back_when_audit_insert_fails, ::test_bootstrap_cannot_restart_after_all_platform_roles_are_revoked. NOT RUN.

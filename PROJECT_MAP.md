@@ -219,3 +219,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H2c1 — synthetic recovery workload ACL contract
 - Add rollback-only li_test SQL role fixture (intake, worker, redeem NOLOGIN) and one regression test for ACL separation/actual intake insert. No runtime grants or role provisioning; existing ORM cannot use this contract unchanged. See docs/architecture/STAGE3_H2_RECOVERY_ROLE_CONTRACT.md. NOT RUN. Narrow transaction interfaces, separate credentials, owner operation audit and H2c2 remain open.
+
+## H2c2 — audited platform assignment lifecycle rehearsal
+- Bootstrap rejects any historical super_admin assignment; test-only PlatformRoleLifecycle revokes/restores existing roles under ordered locks with version/session invalidation and atomic actor/target audit. Five regression cases added, NOT RUN. See docs/architecture/STAGE3_H2_ADMINISTRATIVE_AUDIT.md. No new grant or production interface; operator approvals, full-factor recovery, arbitrary owner DML and workload wiring remain blocked.

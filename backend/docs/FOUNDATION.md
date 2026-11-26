@@ -126,3 +126,6 @@ Production SafeRuntime checks current connection effective privileges and FORCE 
 
 ## H2c1 recovery workload contract
 Synthetic ACL fixture in tests/Support/scoped_recovery_role_fixture.sql defines distinct NOLOGIN intake/worker/redeem roles only inside a disposable rollback-only test. No runtime wiring or permissions applied. Existing ORM locking needs a reviewed narrow interface, not wider credentials. See docs/architecture/STAGE3_H2_RECOVERY_ROLE_CONTRACT.md; NOT RUN.
+
+## H2c2 platform role lifecycle
+Bootstrap refuses any existing platform role history, even when all roles are revoked. Synthetic-only internal PlatformRoleLifecycle rehearses existing assignment revoke/restore, current operator check, ordered locks, session invalidation and atomic audit; no endpoint or new grant. See docs/architecture/STAGE3_H2_ADMINISTRATIVE_AUDIT.md. NOT RUN; production approval/recovery remains blocked.

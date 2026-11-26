@@ -9,3 +9,5 @@ The fixture is a candidate ACL contract, not secure execution of all recovery op
 
 ## Verification and rollback
 New integration test checks no login/membership, forbidden administrative/secret access and cross-workload ACLs, plus synthetic intake append. No tests run; no schema, grant script, config, dependency, API or CI changes. PostgreSQL ACLs, DML, concurrency, PHPStan, PHPUnit, lint and independent review NOT RUN/NOT VERIFIED. Revert fixture/test/docs if necessary; no deployed state to roll back. No merge or activation.
+
+H2c2 stages audited existing platform role lifecycle and bootstrap history guard; see STAGE3_H2_ADMINISTRATIVE_AUDIT.md. Workload service wiring and external approvals remain pending.

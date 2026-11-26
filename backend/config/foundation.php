@@ -11,6 +11,8 @@ return [
     'scoped_recovery_test_enabled' => false,
     // Explicit synthetic transition rehearsal only; never an environment toggle.
     'scoped_recovery_transition_test_enabled' => false,
+    // Offline synthetic role-change rehearsal; no public or console entry point.
+    'platform_role_lifecycle_test_enabled' => false,
     'frontend_url' => env('FRONTEND_URL', env('APP_URL')),
 
     // Native API remains off until the realm, clients, assurance and network
