@@ -94,3 +94,6 @@ Scoped opted-in test operations check explicit epoch under shared state lock; st
 
 ## H4b2
 Legacy HTTP redemption requires token identity/version/generation matching under user/token locks; pre-migration unbound tokens rejected. Existing broker hashing/expiry retained. Runtime token binding/expiry rewrite restricted; compromised runtime, old binaries and delayed legacy queue remain risks. NOT RUN.
+
+## H4c1
+Synthetic transition regressions cover held shared lock and audit failure rollback; no real deployment or mail evidence. Corrected unapplied legacy binding trigger syntax. Legacy queue remains unbound. NOT RUN.

@@ -237,3 +237,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H4b2 — legacy broker identity binding
 - Add unapplied migration binding new legacy tokens to user ID/security_version/recovery_generation; HTTP checks binding before existing broker validation. Legacy worker verifies eligibility. Narrow legacy broker grants and reject token row updates; three tests added. NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_TOKEN_BINDING.md. Pre-migration links require re-request after rollout; coordinated deployment, legacy queue age, transition concurrency and production isolation pending.
+
+## H4c1 — transition lock and audit rollback regressions
+- Correct malformed SQL dollar delimiter in unapplied H4b2 migration; add two PostgreSQL regressions for shared/exclusive contention and audit-failure rollback of both stores and mode/epoch. NOT RUN. See docs/architecture/STAGE3_H4_TRANSITION_REGRESSIONS.md. H4c2 legacy queue binding/age/durable delivery pending.

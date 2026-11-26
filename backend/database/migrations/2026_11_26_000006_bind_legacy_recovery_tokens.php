@@ -48,11 +48,11 @@ FOR EACH ROW EXECUTE FUNCTION bind_legacy_recovery_token();
 -- A harmless column UPDATE privilege permits SELECT FOR UPDATE; reject
 -- actual UPDATE statements. The broker must replace rows by delete/insert.
 CREATE FUNCTION reject_legacy_recovery_update() RETURNS trigger
-LANGUAGE plpgsql SET search_path = pg_catalog, public AS $
+LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
     RAISE EXCEPTION 'Legacy recovery tokens must be replaced, not updated';
 END;
-$;
+$$;
 CREATE TRIGGER legacy_recovery_no_update
 BEFORE UPDATE ON password_reset_tokens
 FOR EACH ROW EXECUTE FUNCTION reject_legacy_recovery_update();

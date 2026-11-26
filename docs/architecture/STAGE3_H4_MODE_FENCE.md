@@ -11,3 +11,5 @@ This is a rehearsal primitive, not yet a production fence. Existing HTTP endpoin
 Three tests: no runtime ACL, explicit opt-in, cutover/rollback stale snapshot and token invalidation with outer rollback. Add multi-connection shared/exclusive timeout and audit failure tests during H4b. NOT RUN: migrations, grant script, PHPUnit, lint, PHPStan, browser, security scans, concurrency/performance. Independent review NOT VERIFIED. No database operations, production activation, merge or deployment. Source revert before migration only; after migration use reviewed forward recovery and never decrement epoch.
 
 H4b1 wires opted-in scoped HTTP/token/worker DB operations; see STAGE3_H4_FENCE_INTEGRATION.md. Legacy writes blocked during rehearsal, not yet generation-bound. No production enforcement; NOT RUN.
+
+H4c1 adds contention and audit-failure rollback regression methods; see STAGE3_H4_TRANSITION_REGRESSIONS.md. NOT RUN.

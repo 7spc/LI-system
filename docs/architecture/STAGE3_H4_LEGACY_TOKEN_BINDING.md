@@ -8,3 +8,5 @@ Runtime broker grants narrowed to SELECT/DELETE, INSERT only email/token/created
 
 ## Tests and rollback
 Three regression tests: platform role revoke/restore rejects old hash but fresh token works, email restoration rejects old token, runtime binding/expiry update denial. Existing reset and worker regressions retained. Need migration fixture for pre-existing NULL bindings, concurrent issuance/redemption, email reassignment, audit/transition failure and full integration evidence. NOT RUN: PostgreSQL, PHPUnit, grants, lint, PHPStan, browser, scans and concurrency/performance. Independent review NOT VERIFIED. Source rollback before migration only; do not re-enable unbound redemption. No actual data mutation, grants, deployment or merge.
+
+H4c1 corrects the malformed dollar quote in this unapplied migration. Transition regressions added; legacy queue isolation remains H4c2. NOT RUN.

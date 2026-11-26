@@ -144,3 +144,6 @@ Explicit synthetic process epoch gates scoped DB operations under state lock, ge
 
 ## H4b2 legacy token binding
 New legacy broker tokens bind identity/version/generation at insertion; HTTP validates binding before existing broker reset. Unbound historical links rejected after coordinated rollout. Restricted broker writes and update rejection trigger; no production application. Delayed legacy queue and concurrent transition review pending. NOT RUN.
+
+## H4c1 transition regressions
+Two synthetic PostgreSQL tests cover lock timeout and atomic audit failure rollback. Corrected unapplied H4b2 trigger SQL delimiter. Legacy queue lifecycle remains H4c2; see docs/architecture/STAGE3_H4_TRANSITION_REGRESSIONS.md. NOT RUN.

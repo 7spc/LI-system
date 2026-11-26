@@ -128,3 +128,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_http_and_
 
 ## H4b2
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_recovery_token_is_bound_to_identity_and_rejects_restored_account, ::test_legacy_recovery_token_rejects_email_change_then_restoration, ::test_legacy_recovery_runtime_cannot_rewrite_binding_or_expiry. NOT RUN.
+
+## H4c1
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_transition_times_out_while_other_connection_holds_shared_mode_lock, ::test_recovery_transition_audit_failure_rolls_back_both_stores_and_epoch. NOT RUN.

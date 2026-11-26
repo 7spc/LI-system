@@ -1815,4 +1815,81 @@ final class FoundationTest extends TestCase
         }
         $this->assertTrue(DB::table('password_reset_tokens')->where('email', $u->email)->exists());
     }
+    public function test_recovery_transition_times_out_while_other_connection_holds_shared_mode_lock(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        config(['database.connections.transition_peer' => config('database.connections.owner'),
+            'foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
+        $peer = DB::connection('transition_peer');
+        try {
+            $this->assertNotSame($owner->selectOne('SELECT pg_backend_pid() AS pid')->pid,
+                $peer->selectOne('SELECT pg_backend_pid() AS pid')->pid);
+            $owner->beginTransaction();
+            $state = $owner->table('recovery_mode_state')->where('id', 1)->sharedLock()->first();
+            $this->assertNotNull($state);
+            DB::setDefaultConnection('transition_peer');
+            try {
+                app(\App\Services\RecoveryModeFence::class)->switchMode($state->mode, (int) $state->epoch);
+                $this->fail('Transition acquired exclusive lock despite held shared lock.');
+            } catch (QueryException $denied) {
+                $this->assertSame('55P03', (string) $denied->getCode());
+            }
+            $this->assertSame(0, $peer->transactionLevel());
+            $this->assertSame($state->mode, $peer->table('recovery_mode_state')->where('id', 1)->value('mode'));
+            $this->assertSame((int) $state->epoch, (int) $peer->table('recovery_mode_state')->where('id', 1)->value('epoch'));
+        } finally {
+            if ($owner->transactionLevel() > 0) {
+                $owner->rollBack();
+            }
+            DB::setDefaultConnection($previous);
+            DB::purge('transition_peer');
+        }
+    }
+
+    public function test_recovery_transition_audit_failure_rolls_back_both_stores_and_epoch(): void
+    {
+        $u = $this->user();
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $previous = DB::getDefaultConnection();
+        DB::setDefaultConnection('owner');
+        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+            'foundation.scoped_recovery_transition_test_enabled' => true]);
+        $owner->beginTransaction();
+        try {
+            $state = $owner->table('recovery_mode_state')->where('id', 1)->first();
+            $this->assertSame('legacy', $state->mode);
+            $legacy = Password::createToken($u);
+            $scoped = app(\App\Services\ScopedRecoveryTokens::class)->issue($u->email, 'organization');
+            $this->assertIsString($scoped);
+            $legacyRequest = (string) Str::ulid();
+            $scopedRequest = (string) Str::ulid();
+            $owner->table('recovery_requests')->insert(['id' => $legacyRequest,
+                'encrypted_email' => Crypt::encryptString($u->email), 'created_at' => now(), 'available_at' => now()]);
+            $owner->table('scoped_recovery_requests')->insert(['id' => $scopedRequest,
+                'encrypted_payload' => Crypt::encryptString(json_encode(['email' => $u->email, 'realm' => 'organization'], JSON_THROW_ON_ERROR)),
+                'created_at' => now(), 'expires_at' => now()->addMinutes(30)]);
+            $owner->statement("ALTER TABLE public.audit_events ADD CONSTRAINT synthetic_transition_audit_failure CHECK (event <> 'identity.recovery_test_cutover') NOT VALID");
+            config(['foundation.recovery_mode_fence_test_enabled' => true]);
+            try {
+                app(\App\Services\RecoveryModeFence::class)->switchMode('legacy', (int) $state->epoch);
+                $this->fail('Transition survived failed audit.');
+            } catch (QueryException $denied) {
+                $this->assertSame('23514', (string) $denied->getCode());
+            }
+            $this->assertSame('legacy', $owner->table('recovery_mode_state')->where('id', 1)->value('mode'));
+            $this->assertSame((int) $state->epoch, (int) $owner->table('recovery_mode_state')->where('id', 1)->value('epoch'));
+            $this->assertTrue(Password::tokenExists($u, $legacy));
+            $this->assertTrue($owner->table('scoped_recovery_tokens')->where('user_id', $u->id)->exists());
+            $this->assertTrue($owner->table('recovery_requests')->where('id', $legacyRequest)->exists());
+            $this->assertTrue($owner->table('scoped_recovery_requests')->where('id', $scopedRequest)->exists());
+            $this->assertSame((int) $u->security_version, (int) $u->fresh()->security_version);
+        } finally {
+            $owner->rollBack();
+            DB::setDefaultConnection($previous);
+        }
+    }
 }
