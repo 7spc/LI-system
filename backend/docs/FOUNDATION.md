@@ -117,3 +117,6 @@ Platform grants/revocations/restorations and user status transitions advance sec
 
 ## H1b credential lifecycle
 Email/verification/password hash/confirmed MFA changes advance security_version and clear unfinished enrollment; session-bound pending setup and exact version capture under lock. Conservative password rehash revokes old sessions. Legacy broker still unbound, H4 pending. Migration not applied, tests NOT RUN.
+
+## H2a runtime identity grants
+After complete migrations, reviewed grant script replaces users table-wide INSERT/UPDATE with explicit columns, leaving status, email changes, verification changes and recovery_generation owner/trigger-controlled. Registration uses default status/counters. Existing authentication writes and SELECT retained; scoped tables explicitly denied. Grant script not executed; effective privilege checks and isolated recovery role design pending.

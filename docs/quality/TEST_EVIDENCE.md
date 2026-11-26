@@ -69,3 +69,6 @@ Baseline 4f2dfd6a50a3974c6d3c4a8a592cb68e48037361. Source inspection only; migra
 
 ## H1b
 Baseline 1b4980755be422c0ff5ea617cd3fdb903fc76fdd. Source inspection only; migrations, PHPUnit, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review NOT VERIFIED. No production action or merge.
+
+## H2a
+Baseline 49cfeaf2f09bd8fae889268b524137dc0343f1fd. Source inspection only; grant script not applied; PHPUnit, migration, lint, PHPStan, browser, scans, concurrency/performance NOT RUN. Independent review/hosting protection NOT VERIFIED. No production action.

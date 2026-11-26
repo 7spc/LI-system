@@ -52,7 +52,7 @@ final class FoundationController
             $u->email = strtolower($d['email']);
             $u->password = Hash::make($d['password']);
             $u->email_verified_at = now();
-            $u->status = 'active';
+            // The database supplies ordinary account status and initial counters.
             $u->save();
             Audit::record('identity.invitation_registration', $u->id);
         });

@@ -273,8 +273,7 @@ final class FoundationTest extends TestCase
         $this->signIn($u);
         $this->withSession(['authenticated_at' => time() - 30000]);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
-        $u->status = 'suspended';
-        $u->save();
+        DB::connection('owner')->table('users')->where('id', $u->id)->update(['status' => 'suspended']);
         $u->refresh();
         $this->signIn($u);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
@@ -670,8 +669,7 @@ final class FoundationTest extends TestCase
         $u = $this->user();
         $token = Password::createToken($u);
         $original = $u->password;
-        $u->status = 'suspended';
-        $u->save();
+        DB::connection('owner')->table('users')->where('id', $u->id)->update(['status' => 'suspended']);
         $d = ['email' => $u->email, 'token' => $token, 'password' => 'NewSynthetic!Password456', 'password_confirmation' => 'NewSynthetic!Password456'];
         $this->sendPost('auth/reset-password', $d)->assertStatus(422);
         $this->assertSame($original, $u->fresh()->password);
@@ -1190,5 +1188,45 @@ final class FoundationTest extends TestCase
         $this->assertSame($before + 1, (int) $u->fresh()->security_version);
         $this->assertSame($before + 1, session()->get('security_version'));
         $this->getJson('/api/v1/auth/me')->assertOk();
+    }
+    public function test_runtime_user_column_permissions_are_narrow(): void
+    {
+        foreach (['id', 'email', 'email_verified_at', 'status', 'recovery_generation', 'created_at'] as $column) {
+            $this->assertFalse((bool) DB::selectOne("SELECT has_column_privilege(current_user, 'users', ?, 'UPDATE') AS allowed", [$column])->allowed, $column);
+        }
+        foreach (['status', 'security_version', 'recovery_generation', 'mfa_secret', 'mfa_pending_secret', 'mfa_confirmed_at', 'mfa_last_step', 'recovery_codes', 'remember_token'] as $column) {
+            $this->assertFalse((bool) DB::selectOne("SELECT has_column_privilege(current_user, 'users', ?, 'INSERT') AS allowed", [$column])->allowed, $column);
+        }
+        foreach (['password', 'remember_token', 'mfa_secret', 'mfa_pending_secret', 'mfa_confirmed_at', 'mfa_last_step', 'recovery_codes', 'security_version', 'updated_at'] as $column) {
+            $this->assertTrue((bool) DB::selectOne("SELECT has_column_privilege(current_user, 'users', ?, 'UPDATE') AS allowed", [$column])->allowed, $column);
+        }
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'users', 'UPDATE') AS allowed")->allowed);
+        $this->assertFalse((bool) DB::selectOne("SELECT has_table_privilege(current_user, 'users', 'INSERT') AS allowed")->allowed);
+    }
+
+    public function test_runtime_cannot_write_administrative_identity_columns(): void
+    {
+        $u = $this->user();
+        foreach (['status' => 'suspended', 'email' => 'blocked@example.test', 'email_verified_at' => null, 'recovery_generation' => 99] as $column => $value) {
+            try {
+                DB::table('users')->where('id', $u->id)->update([$column => $value]);
+                $this->fail('Runtime wrote protected identity column: '.$column);
+            } catch (QueryException $denied) {
+                $this->assertSame('42501', (string) $denied->getCode());
+            }
+        }
+        $this->assertSame('active', $u->fresh()->status);
+        $this->assertSame($u->email, $u->fresh()->email);
+        $this->assertNotNull($u->fresh()->email_verified_at);
+        $this->assertSame((int) $u->recovery_generation, (int) $u->fresh()->recovery_generation);
+    }
+
+    public function test_runtime_has_no_scoped_recovery_table_permissions(): void
+    {
+        foreach (['scoped_recovery_requests', 'scoped_recovery_tokens'] as $table) {
+            foreach (['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] as $privilege) {
+                $this->assertFalse((bool) DB::selectOne('SELECT has_table_privilege(current_user, ?, ?) AS allowed', [$table, $privilege])->allowed, $table.':'.$privilege);
+            }
+        }
     }
 }

@@ -210,3 +210,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H1b — credential and MFA enrollment lifecycle
 - Add unapplied migration advancing security_version on email/verification/password hash/confirmed MFA change and clearing pending MFA on version change. Login and MFA confirmation capture version under lock; session-bound pending enrollment, locked password checks. Three new tests and existing fixture adjustments, NOT RUN. See docs/architecture/STAGE3_H1_CREDENTIAL_HARDENING.md. Legacy broker invalidation, role audit, DB privileges, concurrency and independent review still open.
+
+## H2a — runtime identity column privileges
+- Replace broad users INSERT/UPDATE grant with explicit allowed columns in the post-migration grant script; registration uses default status/counters, administrative fixtures owner-only. Explicit scoped table denial, no new grants for recovery. Three permission tests added. NOT RUN; grant script not applied. See docs/architecture/STAGE3_H2_DATABASE_PRIVILEGES.md. Effective inherited privilege checks, owner operations audit and production recovery roles pending.

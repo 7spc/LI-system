@@ -1,9 +1,25 @@
 -- Run as schema owner after migrations. Create li_app LOGIN with credentials
 -- supplied through your secret manager BEFORE applying this file.
 \set ON_ERROR_STOP on
+BEGIN;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO li_app;
-GRANT SELECT, INSERT, UPDATE ON users TO li_app;
+-- Replace old table-wide write permissions, not merely add column grants.
+-- Invitation registration creates an ordinary identity; status and counters
+-- use schema defaults. No runtime changes to email, verification or status.
+REVOKE INSERT, UPDATE ON users FROM li_app;
+REVOKE INSERT (id, status, security_version, created_at, updated_at, email, password,
+ email_verified_at, remember_token, mfa_secret, mfa_pending_secret, mfa_confirmed_at,
+ mfa_last_step, recovery_codes, recovery_generation),
+ UPDATE (id, status, security_version, created_at, updated_at, email, password,
+ email_verified_at, remember_token, mfa_secret, mfa_pending_secret, mfa_confirmed_at,
+ mfa_last_step, recovery_codes, recovery_generation) ON users FROM li_app;
+GRANT SELECT ON users TO li_app;
+GRANT INSERT (id, email, password, email_verified_at, created_at, updated_at) ON users TO li_app;
+GRANT UPDATE (password, remember_token, mfa_secret, mfa_pending_secret, mfa_confirmed_at,
+ mfa_last_step, recovery_codes, security_version, updated_at) ON users TO li_app;
+-- Scoped recovery is deliberately unavailable to the normal runtime.
+REVOKE ALL ON scoped_recovery_tokens, scoped_recovery_requests FROM li_app, PUBLIC;
 GRANT SELECT, INSERT, UPDATE, DELETE ON sessions, cache, cache_locks, password_reset_tokens TO li_app;
 GRANT SELECT ON platform_role_assignments, permissions, oidc_subject_links TO li_app;
 GRANT SELECT, INSERT, UPDATE ON organizations, organization_modules, organization_memberships,
@@ -20,3 +36,5 @@ ALTER ROLE li_app SET idle_in_transaction_session_timeout = '30s';
 
 -- Shared non-clinical geography reference catalog; owner-managed only.
 GRANT SELECT ON countries, governorates, districts, subdistricts TO li_app;
+
+COMMIT;

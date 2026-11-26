@@ -67,3 +67,6 @@ Platform role history retained and role/status changes advance session/native se
 
 ## H1b
 Credential restoration cannot restore an old session under normal DML; MFA enrollment bound to initiating session ciphertext digest; confirmed enrollment updates exact version. Password rehash invalidates old sessions conservatively. Legacy unbound recovery and owner DDL remain residual risks. NOT RUN.
+
+## H2a
+Restrict direct runtime writes of account status/email/verification and recovery generation, using column allowlists. Authentication column writes and broad SELECT still trusted; inherited privileges and compromised runtime risk remain. Scoped tables remain inaccessible to normal runtime. NOT RUN.

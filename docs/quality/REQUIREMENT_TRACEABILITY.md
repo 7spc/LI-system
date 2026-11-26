@@ -101,3 +101,6 @@ BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_session
 
 ## H1b
 BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_credential_changes_invalidate_old_sessions_even_after_restoration, ::test_mfa_confirmation_rejects_replaced_pending_enrollment, ::test_password_rehash_captures_current_security_version; extended enrollment assertion. NOT RUN.
+
+## H2a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_user_column_permissions_are_narrow, ::test_runtime_cannot_write_administrative_identity_columns, ::test_runtime_has_no_scoped_recovery_table_permissions. NOT RUN; effective role/trigger compatibility pending.
