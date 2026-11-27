@@ -124,3 +124,6 @@ Runtime catalog check now expects one tenant_scope policy per tenant table, no d
 
 ## H8c
 Disposable browser fixture guard, private temp files, server cleanup and distinct synthetic CI owner/runtime credentials; no production control or verification claim. H5c and all outstanding recovery/authorization review gates retained. NOT RUN.
+
+## Stage 4A planning risks
+Public registration introduces account enumeration/pre-hijacking, mail proof replay, duplicate ownership, stale applicant context, mass assignment, cross-case access and geography integrity risks. Candidate mitigations and approval gates in docs/architecture/STAGE4_REGISTRATION_DESIGN.md; not implemented or verified. Stage 4 must never activate identity/tenant/entitlement by email proof alone. Existing IAM, tenant and recovery blockers remain open.

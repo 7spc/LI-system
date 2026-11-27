@@ -1,6 +1,6 @@
 # LI-system — Living Project Map
 
-Last updated: 2026-11-26 (Stage 3 draft PR #53). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
+Last updated: 2026-11-27 (Stage 3 draft PR #53; Stage 4 planning only). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
@@ -267,3 +267,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## H8c — verification handoff (blocked)
 - Add exact-baseline verification register, observed workflow metadata and required evidence order; harden disposable browser fixture/cleanup and separate synthetic CI owner/runtime credentials. No executable verification. H5c and H8c remain BLOCKED; Stage 3 not closed. See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md. No merge/activation.
+
+## 2026-11-27 — agent handoff and Stage 4A planning
+- Baseline 0d4444aa0200f99ef935ebec180d61be7e176738. Add root AGENT_HANDOFF.md (linked from AGENTS/README), consolidate branch/status/owner directions and next safe task. Stage 4A BR-005 design in docs/architecture/STAGE4_REGISTRATION_DESIGN.md; separate pending application and email proof, no operational activation or public registration route. Proposals and dependencies not approved for implementation. All checks NOT RUN; H5c/H8 and geography remain open. No runtime/schema/CI changes or merge.

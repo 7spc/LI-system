@@ -1,0 +1,59 @@
+# LI-System — agent handoff and continuation index
+
+Last reviewed: 2026-11-27. Observed starting revision: 0d4444aa0200f99ef935ebec180d61be7e176738.
+This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
+
+## 1. Read before changing anything
+1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
+2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
+3. [ADR 0004](docs/decisions/0004-unified-platform-foundation.md) — governing dependency order and BR-001–028 product requirements.
+4. [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md), [master specification](docs/specifications/Healthcare_Platform_Master_Specification_V1.md), relevant module contracts, current source/migrations/tests and CI.
+5. [Readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md), [verification handoff](docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md), [test evidence](docs/quality/TEST_EVIDENCE.md), [traceability](docs/quality/REQUIREMENT_TRACEABILITY.md), [threat model](docs/security/THREAT_MODEL.md).
+6. [Stage 4 design](docs/architecture/STAGE4_REGISTRATION_DESIGN.md) — current planning task, not an implemented API.
+
+## 2. Remote snapshot and branch ownership
+| Ref | Observed SHA before this documentation increment | Meaning |
+|---|---|---|
+| PR #52 | 0ba979a6b8c0a7b97329631914a49a43174eb0b0 | Independent geography change; open, not merged |
+| PR #53 | 0d4444aa0200f99ef935ebec180d61be7e176738 | foundation/unified-web-shell, open DRAFT, Stage 3 staged hardening |
+| Common PR base | f59d575241e073b9db31799c679af02ad6665e9a | Observed PR base, not a guarantee of latest main |
+
+Do not force push, merge, activate flags or modify production. Do not mix geography into Stage 3 as a shortcut. Keep new Stage 4 runtime changes in a separately reviewable increment on an approved base after dependency gates clear. Planning-only documents may be added here for continuity; do not count them as Stage 4 implementation.
+
+## 3. Where we are
+| ADR stage | State | Next action |
+|---|---|---|
+| 1 Architecture | Requirements recorded; review still required | Follow ADR 0004 |
+| 2 Geography | Schema in base; PR #52 partial catalog and benchmark source | Complete authoritative lower-level directory, reconcile provenance, run PostgreSQL measurements and review |
+| 3 Unified web | Stage 3 source staged; PR #53 DRAFT; NOT RUN | Resolve remaining security defects, H5c policy/implementation, exact-head verification and independent review |
+| 4 Main admin registration | Design started, no runtime implementation | Review proposed identity proof and applicant-state contracts; resolve open decisions |
+| 5 Approval/subscriptions | Planned | Atomic activation, entitlement and rank policy; wait for dependencies |
+| 6 Local delegation | Planned | Main admin/subadmin/employee rules, deny indirect account creation |
+| 7 Audit read boundary | Planned; baseline audit writes exist | Separate bounded authorized read path, audit privileged reads |
+| 8 Super Admin dashboard | Placeholder shell staged only | Real metrics/actions after stages 4–7 |
+| 9 Lab workflows | Not delivered here | Clinical approvals and safe workflows |
+| 10 Patient-only mobile | Planned; native pilot stays disabled | Patient identity and relationship authorization |
+| 11 Legacy retirement | Deferred | Verified replacement, compatibility and reviewed rollback |
+| 12 Verification | Incremental and final gates open | Exact-head evidence, independent review and explicit approval |
+
+## 4. Durable owner direction
+- One web application/domain; public services for lab/pharmacy/doctor, unadvertised server-protected platform login; no public Super Admin registration. Pharmacy/doctor workflows deferred. Mobile patient-only.
+- One main admin per independent system, platform approval, local delegation boundaries. Subscription monthly/yearly term selected by platform admin; one active entitlement per system. Expiry blocks administrative operations but must not remove safe access to existing patient results.
+- Versioned subscription tiers and configurable features: proposed Bronze/Silver/Gold/Platinum/Diamond, monthly distinct-patient slots, staff/branch limits, add-ons, relevant search placement clearly disclosed as commercial (not clinical quality), explainable usage-based upgrade/keep/downgrade advice. No automatic charge or tier change. Prices, quotas and policy not approved. See [ranking requirements](docs/architecture/SUBSCRIPTION_RANKING_REQUIREMENTS.md).
+- PostgreSQL normalized geography, authoritative hierarchy and measured indexing, not separate DBs per governorate. No assumption of complete geographic data or measured capacity.
+- Owner-directed temporary pause on test execution/Actions reruns because of reported budget issue. Continue authoring tests, keep checks enabled, record NOT RUN; do not infer budget recovery from date. Confirm current owner authorization before resuming execution. Ordinary pushes may trigger configured workflows; no manual rerun or workflow suppression.
+- No release or sensitive merge without required verification/review. No MFA bypass, owner runtime credentials, PHI or real secrets in test fixtures. No user-specific approvals beyond what is recorded.
+
+## 5. Stage 3 source and open risks
+Public root and realm-gated sign-in/dashboard shell; IAM credential/session/version triggers; restricted runtime ACL/RLS checks; synthetic scoped recovery and epoch transition; legacy broker binding/durable queue; inactive append-only MFA case storage; internal OpenAPI and browser regressions. These are source changes, not verified results. Read actual implementation and migrations before any dependent edit.
+
+H5c full-factor replacement remains blocked: designate independent verifier/approver, evidence and retention policy, last-operator offline procedure and controlled replacement. No executable reset or bootstrap fallback.
+H8 remains blocked: actual migration/grants, PHP/Node/static/security tests, browser, concurrency, backup/restore and performance evidence; independent review and branch protection not verified. Remaining risks include production recovery fencing, least-privilege separate recovery roles, stale scoped intake, inviter lifecycle, policy/function semantic integrity, queue delivery races and full source/contract review. See H7/H8 documents for detail. Do not treat historical PASS results as applying to current head. No patient data or live billing.
+
+## 6. Resume instruction and documentation protocol
+Current safe next task: Stage 4A design review, not implementation. Resolve policy decisions in the Stage 4 document and record owner approval verbatim or with a traceable reference; do not invent an approval. Then wait for required upstream gates before runtime changes.
+
+For each increment, update this continuation index when the current task, branch, policy or blocker changes; update PROJECT_MAP and relevant traceability, threat, test evidence and architecture documents in the same commit. Add a dated log entry with parent SHA, requirements, scope, files/components, decisions and their approval state, test commands/results or NOT RUN, residual risks, rollback and next safe step. Preserve earlier entries and use Git history for exact committed changes. Use the parent SHA as observed baseline, not a guessed self-referential commit hash. Record only actual test execution. If a change is abandoned or blocked, record that state rather than marking completion.
+
+### Current log
+- 2026-11-27 — baseline 0d4444aa0200f99ef935ebec180d61be7e176738: owner asked for durable agent continuity and Stage 4 planning. Added handoff index and linked documentation, drafted BR-005 registration design. Documentation only; no runtime changes, approvals, test run, migration, grant, merge or deployment. Stage 4 implementation blocked on dependency gates and policy decisions. Recheck latest remote head on resume.

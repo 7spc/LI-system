@@ -28,3 +28,5 @@ A failed or missing job is not PASS. Preserve the failure evidence; fix the unde
 
 ## Handoff status
 H1–H8 source increments staged; H5c implementation and H8c executable verification remain open. Stage 3 is not closed. Do not mark PR #53 ready for review/merge or advance dependent production implementation as if verified. Independent planning/specification work for later stages is possible only without weakening this dependency gate. No tests, migrations, mail, DB changes, scans, performance checks, workflow rerun, deployment or merge performed here. Source revert of harness/doc changes is possible before release; do not remove required tests to resolve a failure.
+
+2026-11-27: Agent continuation index added at ../../AGENT_HANDOFF.md; Stage 4A documentation-only planning at STAGE4_REGISTRATION_DESIGN.md. This is not an upstream gate waiver or Stage 3 closure. All execution remains NOT RUN.

@@ -158,3 +158,6 @@ BR-001/002, BR-013–016, BR-025–028, SEC-T04 partial: FoundationTest::test_ru
 
 ## H8c
 BR-001/002, BR-013–016, BR-025–028 and SEC-T04 remain partial/unverified. Existing test source retained; browser harness guard/cleanup staged. No new runtime test results. See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md.
+
+## Stage 4A — planning
+BR-005 and associated BR-001/002, BR-003/004, BR-013–016, BR-018–028: proposed registration verification, applicant boundary, geography hierarchy, audit and concurrency cases in docs/architecture/STAGE4_REGISTRATION_DESIGN.md. Design only, no executable tests added for this increment; NOT RUN. Implementation blocked on approved design/upstream gates.

@@ -3,7 +3,9 @@
 Multi-tenant laboratory system under development, using Laravel/PHP and **PostgreSQL**. The non-clinical foundation now includes session authentication, MFA, invitation-based onboarding, tenant authorization/RLS, audit records and executable integration/recovery tests. Clinical modules are not implemented or approved for patient data.
 
 - [Foundation setup, API paths and security boundaries](backend/docs/FOUNDATION.md)
+- [Agent handoff — current status and next safe task](AGENT_HANDOFF.md)
 - [Current project map](PROJECT_MAP.md)
+- [Stage 4 main admin registration design (planning only)](docs/architecture/STAGE4_REGISTRATION_DESIGN.md)
 - [Stage 3 readiness and open gates (draft branch)](docs/architecture/STAGE3_H7_READINESS_REGISTER.md)
 - [Executed verification evidence](docs/quality/TEST_EVIDENCE.md)
 - [Engineering rules](AGENTS.md) and [change checklist](FEATURE_CHECKLIST.md)
