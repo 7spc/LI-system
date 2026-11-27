@@ -131,3 +131,6 @@ Baseline c92f455869e00bca43379159323e624a5a84b568: 11 completed workflows failur
 
 ## 2026-11-27 — agent handoff / Stage 4A
 Baseline 0d4444aa0200f99ef935ebec180d61be7e176738. Repository source and existing planning inspected; no executable checks, migrations, mail or database changes. NOT RUN; independent review NOT VERIFIED. Previous H8 evidence remains revision-specific. No manual workflow rerun or merge.
+
+## Stage 4A.2
+Baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f. Source and planning inspection; policy decision packet and handoff updated. Documentation only; no executable tests, migration, DB, CI rerun or deployment. NOT RUN; independent review NOT VERIFIED. Owner approval pending.

@@ -6,6 +6,7 @@ Multi-tenant laboratory system under development, using Laravel/PHP and **Postgr
 - [Agent handoff — current status and next safe task](AGENT_HANDOFF.md)
 - [Current project map](PROJECT_MAP.md)
 - [Stage 4 main admin registration design (planning only)](docs/architecture/STAGE4_REGISTRATION_DESIGN.md)
+- [Stage 4 registration policy decisions (proposed)](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md)
 - [Stage 3 readiness and open gates (draft branch)](docs/architecture/STAGE3_H7_READINESS_REGISTER.md)
 - [Executed verification evidence](docs/quality/TEST_EVIDENCE.md)
 - [Engineering rules](AGENTS.md) and [change checklist](FEATURE_CHECKLIST.md)

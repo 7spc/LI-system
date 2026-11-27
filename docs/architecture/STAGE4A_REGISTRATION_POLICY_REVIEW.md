@@ -1,0 +1,66 @@
+# Stage 4A.2 — Registration policy decision packet
+Date: 2026-11-27. Source baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f; draft PR #53. BR-005 and interfaces to BR-001/002, BR-003/004, BR-006–012, BR-013–016, BR-018–028. Companion to STAGE4_REGISTRATION_DESIGN.md and ADR 0004.
+
+Status: proposed for owner review. Continuing planning does not approve any new policy, runtime access or implementation. H5c and H8c remain blocked. No schema, API, UI, credentials, test execution or grants changed.
+
+## 1. Existing product direction (not new decisions)
+One independent system has one main admin; main admin registers and verifies email, then waits for Super Admin approval. Each independent system has one effective subscription with monthly/yearly term selected by platform admin. Local users share that subscription. Public registration must never create a Super Admin. Patient app is separate. Initial operational workflow is laboratory only; pharmacy/doctor deferred. No automatic billing, inferred geographic entries or clinical authority from email verification.
+
+## 2. Proposed decisions for owner review
+| ID | Recommended policy | Alternatives / unresolved issue | State |
+|---|---|---|---|
+| R4-01 | Initial lab-only intake; one live application per normalized email; do not create a second identity for an existing email. Existing-account applications require a separately designed authenticated ownership association later. | Multiple systems per ordinary identity may be legitimate; ownership is per organization, not permanently one organization per person. Do not silently prohibit future multi-system ownership. | PROPOSED |
+| R4-02 | Verify email first; store only a private applicant record. Defer reusable password and normal IAM identity creation until after approval, using a fresh single-use setup proof. | Earlier credential setup requires a dedicated pending-identity state and separate authentication policy; current active-only realm cannot be reused. | PROPOSED |
+| R4-03 | Minimal intake: contact name, confirmed email, laboratory display name, validated governorate/district/subdistrict. No patient data, national ID, license scans or attachments in initial intake. | Which professional/facility evidence is required to approve a real lab remains a separate legal/product/privacy decision; email alone insufficient. | PROPOSED |
+| R4-04 | Separate short-lived applicant context, bound to one application and proof version; status reads only for that case; fresh email proof to resume an expired context. No normal user session or membership. | Stronger status authentication may be needed depending on data shown and mail risk. Do not use public case-ID/email search. | PROPOSED |
+| R4-05 | Pending-review submissions immutable for review; changes require a reviewed replacement/revision process. Permit authenticated withdrawal before decision; no automatic reactivation on rejection. | Appeal/reapply cooldown, retention, reviewer reason visibility and legal obligations remain undecided. | PROPOSED |
+| R4-06 | Stage 5 approval records decision, one reserved ownership relationship and selected versioned subscription terms atomically; no operational tenant access until controlled password/MFA setup and effective entitlement checks pass. | Exact identity/tenant materialization and start-of-term timing require Stage 5 design. Never call current invitation accept to activate unapproved or unsubscribed applicant. | PROPOSED |
+| R4-07 | Fail closed on unavailable/inconsistent authoritative geography; no free-text substitute or guessed IDs. | Approved reconciliation route may be needed for incomplete lower-level catalog; PR #52 independent and incomplete. | PROPOSED |
+| R4-08 | Default-off, separate narrow registration interface and delivery workload, no owner credentials, no broad writes to users/organizations/audit. | Exact workload role and transaction API need security review and measurable capacity. | PROPOSED |
+
+Recommended initial release deliberately excludes existing-account application creation. This is a scope restriction, not a decision that an owner can never run multiple laboratories. Request an explicit owner decision before implementing R4-01 or the existing-account path. No changes to current ordinary identity or platform history rules.
+
+## 3. Candidate synthetic verification parameters (not production defaults)
+| Parameter | Proposed starting point for test design |
+|---|---|
+| Email proof | 30 minutes maximum lifetime, random opaque 256-bit token, one successful redemption |
+| Resend | 60-second cooldown; rotation invalidates prior proof |
+| Applicant context | 15 minutes idle, 60 minutes absolute; only own application |
+| Abuse controls | Start from existing recovery account/IP budgets (2/account/min and 5/IP/min) for review; registration-specific shared budget and global limits to be decided after NAT/accessibility and load measurements |
+| Delivery | Bounded attempts, lease and age checks, same valid proof retry, no mail under database locks |
+
+These numbers are proposed synthetic acceptance inputs. They are not set in config or approved production policy. Application expiry, retention, retry strategy, queue quotas and real mail/SLO policy remain open. Never retain raw tokens or proof secrets in audit. Use reviewed trusted HTTPS origin; GET/link scanners do not consume proofs.
+
+## 4. State separation and Stage 5 handoff
+Keep four independent dimensions; names below are logical, not final database enum values:
+- Applicant review: awaiting_email -> email_verified -> pending_review -> approved/rejected; withdrawn/expired where permitted. Terminal decisions cannot silently become pending or approved again.
+- Proof/context: issued -> consumed, expired or superseded; generation checks prevent resurrection.
+- IAM: no normal identity for initial pending applicant under R4-02; after approved setup, ordinary identity only, with confirmed MFA before any operational route. No reuse of active-only login/enrollment as an authorization shortcut; restricted setup context needs a separate reviewed contract.
+- Entitlement: no operational entitlement before approved Stage 5 action; exactly one effective subscription per system; assignment and effective start/end distinct. No membership/permission from review state alone.
+
+Approval input must include stable application ID and revision, intended versioned plan/term and idempotency key bound to authorized operator. Candidate approval transaction rechecks current platform authority, fresh MFA, application proof/revision and eligibility, geography, duplicate owner/system, audit and outbox. Failure leaves no partial active organization or entitlement. No payment API implied. Later setup must recheck current approval, eligibility, subscription and identity state; fresh password/MFA setup does not resurrect independently suspended identity. Stage 5 must settle whether term begins at approval, explicit scheduled start, or final activation; no billing time inferred now.
+
+Super Admin dashboard contract: pending-review queue uses bounded cursor on state/created_at/ID, administrative metadata only; status/count projections distinguish pending review, approved awaiting setup, active, rejected and suspended/expired. Sensitive email/contact metadata only through authorized read service with audit as required. No PHI, clinical claims, raw proof, hash, password or recovery codes. Dashboard shell stays disconnected until stages 4–7.
+
+## 5. Acceptance matrix for implementation handoff
+| Case | Expected invariant |
+|---|---|
+| Anonymous submits platform role, user ID, approval or plan | Reject forbidden fields; no mutation or privileged registration |
+| Same email is active ordinary, suspended, or has any platform history | Generic intake response; no overwrite or activation; existing-account flow excluded until approved |
+| Duplicate/parallel requests and resend/redeem race | At most one valid proof per live application generation; old proof denied; no account enumeration or notification flood |
+| Wrong case, old context, stolen application ID, expired/used proof | Deny without leaking data or creating session/membership |
+| GET from scanner or fragment copied into logs | No verification state change, no secrets in server URL or telemetry |
+| Unverified submits metadata or opens tenant/native/platform route | Deny; no tenant or admin creation |
+| Incorrect geo hierarchy or missing lower-level entry | Deny completion; no invented location |
+| Audit or outbox failure during committed transition | Entire transaction rolls back |
+| Withdrawal races review, concurrent approval, stale revision, replayed key | One consistent outcome with authorized idempotency; no duplicate owner/subscription |
+| Approved but setup incomplete, no MFA, future/expired subscription, suspended identity | No operational access; existing result safety not governed by commercial quota |
+| Legacy invitation paths | Preserve current valid behavior pending separately reviewed migration; no path into new approval gate by alternate route |
+| Load, mail failure, stale worker and expiry | Bounded queue, retry and cleanup; generic/timing response measurements; no network under account/tenant locks |
+
+Tests above are acceptance specifications only. No executable regression authored in this documentation increment. Actual coverage is required with each implementation increment and all existing tests retained.
+
+## 6. Approval checkpoint
+Proposed decisions R4-01–08 require explicit owner policy acceptance plus applicable security/privacy/operational review. Professional verification evidence, legal retention, production thresholds, multi-system ownership policy and Stage 5 term start remain open even if the initial design direction is accepted. H5c approval and upstream verification are separate gates. No implied production permission. Next safe step: record owner decision on the initial lab-only, one-live-application, email-first, deferred-password and restricted status flow; review remaining policies, then design schema/interfaces on approved base after applicable gates. Source rollback: revert this documentation increment as a unit before implementation, preserve historical decision record.
+
+All tests NOT RUN; independent review NOT VERIFIED. No runtime, CI, migration, grant, mail or data mutation. No merge or deployment.

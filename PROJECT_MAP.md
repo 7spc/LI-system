@@ -270,3 +270,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## 2026-11-27 — agent handoff and Stage 4A planning
 - Baseline 0d4444aa0200f99ef935ebec180d61be7e176738. Add root AGENT_HANDOFF.md (linked from AGENTS/README), consolidate branch/status/owner directions and next safe task. Stage 4A BR-005 design in docs/architecture/STAGE4_REGISTRATION_DESIGN.md; separate pending application and email proof, no operational activation or public registration route. Proposals and dependencies not approved for implementation. All checks NOT RUN; H5c/H8 and geography remain open. No runtime/schema/CI changes or merge.
+
+## 2026-11-27 — Stage 4A.2 policy decision packet
+- Baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f. Registration R4-01–08 proposed; email-first private application, deferred password/normal identity, limited status context, no approval/entitlement bypass, Stage 5 handoff and dashboard projection boundaries. See docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md. Policy acceptance pending, H5c/H8/geo gates open. No runtime changes; NOT RUN. AGENT_HANDOFF updated.

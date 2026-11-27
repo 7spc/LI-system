@@ -161,3 +161,6 @@ BR-001/002, BR-013–016, BR-025–028 and SEC-T04 remain partial/unverified. Ex
 
 ## Stage 4A — planning
 BR-005 and associated BR-001/002, BR-003/004, BR-013–016, BR-018–028: proposed registration verification, applicant boundary, geography hierarchy, audit and concurrency cases in docs/architecture/STAGE4_REGISTRATION_DESIGN.md. Design only, no executable tests added for this increment; NOT RUN. Implementation blocked on approved design/upstream gates.
+
+## Stage 4A.2
+BR-005 and associated requirements: proposed R4-01–08 negative/concurrency matrix (duplicate identity, proof race, applicant isolation, approval/setup/entitlement separation, geography, audit rollback, legacy compatibility) in docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md. Planned acceptance criteria, NOT RUN. No executable test coverage claimed.

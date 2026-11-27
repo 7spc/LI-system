@@ -1,6 +1,6 @@
 # LI-System — agent handoff and continuation index
 
-Last reviewed: 2026-11-27. Observed starting revision: 0d4444aa0200f99ef935ebec180d61be7e176738.
+Last reviewed: 2026-11-27. Observed starting revision: 0693c6f4aba1ad66a487c53b72125002c9b5c75f.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 
 ## 1. Read before changing anything
@@ -9,13 +9,13 @@ This is the current continuation index on the Stage 3 draft branch, not a releas
 3. [ADR 0004](docs/decisions/0004-unified-platform-foundation.md) — governing dependency order and BR-001–028 product requirements.
 4. [FEATURE_CHECKLIST.md](FEATURE_CHECKLIST.md), [master specification](docs/specifications/Healthcare_Platform_Master_Specification_V1.md), relevant module contracts, current source/migrations/tests and CI.
 5. [Readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md), [verification handoff](docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md), [test evidence](docs/quality/TEST_EVIDENCE.md), [traceability](docs/quality/REQUIREMENT_TRACEABILITY.md), [threat model](docs/security/THREAT_MODEL.md).
-6. [Stage 4 design](docs/architecture/STAGE4_REGISTRATION_DESIGN.md) — current planning task, not an implemented API.
+6. [Stage 4 design](docs/architecture/STAGE4_REGISTRATION_DESIGN.md) and [Stage 4A policy decision packet](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md) — current planning task, not an implemented API.
 
 ## 2. Remote snapshot and branch ownership
 | Ref | Observed SHA before this documentation increment | Meaning |
 |---|---|---|
 | PR #52 | 0ba979a6b8c0a7b97329631914a49a43174eb0b0 | Independent geography change; open, not merged |
-| PR #53 | 0d4444aa0200f99ef935ebec180d61be7e176738 | foundation/unified-web-shell, open DRAFT, Stage 3 staged hardening |
+| PR #53 | 0693c6f4aba1ad66a487c53b72125002c9b5c75f | foundation/unified-web-shell, open DRAFT, Stage 3 staged hardening |
 | Common PR base | f59d575241e073b9db31799c679af02ad6665e9a | Observed PR base, not a guarantee of latest main |
 
 Do not force push, merge, activate flags or modify production. Do not mix geography into Stage 3 as a shortcut. Keep new Stage 4 runtime changes in a separately reviewable increment on an approved base after dependency gates clear. Planning-only documents may be added here for continuity; do not count them as Stage 4 implementation.
@@ -51,9 +51,11 @@ H5c full-factor replacement remains blocked: designate independent verifier/appr
 H8 remains blocked: actual migration/grants, PHP/Node/static/security tests, browser, concurrency, backup/restore and performance evidence; independent review and branch protection not verified. Remaining risks include production recovery fencing, least-privilege separate recovery roles, stale scoped intake, inviter lifecycle, policy/function semantic integrity, queue delivery races and full source/contract review. See H7/H8 documents for detail. Do not treat historical PASS results as applying to current head. No patient data or live billing.
 
 ## 6. Resume instruction and documentation protocol
-Current safe next task: Stage 4A design review, not implementation. Resolve policy decisions in the Stage 4 document and record owner approval verbatim or with a traceable reference; do not invent an approval. Then wait for required upstream gates before runtime changes.
+Current safe next task: Stage 4A policy approval, not implementation. R4-01–08 are proposed in the policy decision packet, with open professional verification, retention, multi-system ownership, Stage 5 term start and production parameters. Record actual owner decisions with traceable reference; do not infer approval from 'continue'. Then wait for required upstream gates before runtime changes.
 
 For each increment, update this continuation index when the current task, branch, policy or blocker changes; update PROJECT_MAP and relevant traceability, threat, test evidence and architecture documents in the same commit. Add a dated log entry with parent SHA, requirements, scope, files/components, decisions and their approval state, test commands/results or NOT RUN, residual risks, rollback and next safe step. Preserve earlier entries and use Git history for exact committed changes. Use the parent SHA as observed baseline, not a guessed self-referential commit hash. Record only actual test execution. If a change is abandoned or blocked, record that state rather than marking completion.
 
 ### Current log
 - 2026-11-27 — baseline 0d4444aa0200f99ef935ebec180d61be7e176738: owner asked for durable agent continuity and Stage 4 planning. Added handoff index and linked documentation, drafted BR-005 registration design. Documentation only; no runtime changes, approvals, test run, migration, grant, merge or deployment. Stage 4 implementation blocked on dependency gates and policy decisions. Recheck latest remote head on resume.
+
+- 2026-11-27 — baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f: Stage 4A.2 proposed R4-01–08 registration policies, synthetic acceptance parameters, applicant/identity/entitlement separation and Stage 5/dashboard handoff. Owner authorized continuation of planning only; policy approval pending. Documentation only; all executable checks NOT RUN, no data/flags/CI/merge/deployment. Next: explicit policy review, then approved upstream gates before 4B. Source revert docs together if needed.

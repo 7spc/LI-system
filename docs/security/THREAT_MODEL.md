@@ -127,3 +127,6 @@ Disposable browser fixture guard, private temp files, server cleanup and distinc
 
 ## Stage 4A planning risks
 Public registration introduces account enumeration/pre-hijacking, mail proof replay, duplicate ownership, stale applicant context, mass assignment, cross-case access and geography integrity risks. Candidate mitigations and approval gates in docs/architecture/STAGE4_REGISTRATION_DESIGN.md; not implemented or verified. Stage 4 must never activate identity/tenant/entitlement by email proof alone. Existing IAM, tenant and recovery blockers remain open.
+
+## Stage 4A.2
+Proposed deferment of password/normal IAM identity until approval mitigates pre-hijacking; private one-case status context and review revision protect application isolation; Stage 5 setup/entitlement checks prevent premature activation. Policy and implementation not approved; production thresholds and professional verification/retention unresolved. NOT RUN. See docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md.
