@@ -66,7 +66,7 @@ final class Provisioning
         DB::table('organization_invitations')->where('organization_id', $org)->where('recipient_hash', $recipient)->whereNull('consumed_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
         $id = (string) Str::ulid();
         $token = bin2hex(random_bytes(32));
-        DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'inviter_security_version' => $actor->security_version, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);
         DB::table('notification_outbox')->insert(['id' => (string) Str::ulid(), 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         Audit::record('invitation.created', $actor->id, $org, $id);
 
@@ -75,17 +75,22 @@ final class Provisioning
 
     public function invitation(string $org, string $token, string $email): object
     {
-        DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
-        $invite = DB::table('organization_invitations')->where('organization_id', $org)->where('token_hash', hash('sha256', $token))->lockForUpdate()->first();
-        abort_unless($invite && ! $invite->consumed_at && ! $invite->revoked_at && now()->lt($invite->expires_at) && hash_equals($invite->recipient_hash, hash('sha256', strtolower($email))), 422, 'Invalid invitation.');
-        $inviter = User::find($invite->invited_by_user_id);
+        $candidate = DB::table('organization_invitations')->where('organization_id', $org)->where('token_hash', hash('sha256', $token));
+        // Discover the identity first so lifecycle writers serialize before the organization lock.
+        $issuerId = (clone $candidate)->value('invited_by_user_id');
+        abort_if($issuerId === null, 422, 'Invalid invitation.');
+        $inviter = User::whereKey($issuerId)->sharedLock()->first();
         abort_unless($inviter && $inviter->status === 'active', 422, 'Invalid invitation.');
+
+        $organization = DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
+        $invite = $candidate->where('invited_by_user_id', $issuerId)->lockForUpdate()->first();
+        abort_unless($invite && ! $invite->consumed_at && ! $invite->revoked_at && now()->lt($invite->expires_at) && hash_equals($invite->recipient_hash, hash('sha256', strtolower($email))), 422, 'Invalid invitation.');
+        abort_unless($invite->inviter_security_version !== null && (int) $invite->inviter_security_version === (int) $inviter->security_version, 422, 'Invalid invitation.');
         if ($invite->role_key === 'organization_admin') {
             abort_unless($this->isPlatform($inviter), 422, 'Invalid invitation.');
         } else {
             abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($inviter->id, $org, 'staff.invite', 'laboratory'), 422, 'Invalid invitation.');
         }
-        $organization = DB::table('organizations')->where('id', $org)->first();
         abort_unless(in_array($organization?->status, ['active', 'pending_activation'], true), 422, 'Invalid invitation.');
 
         return $invite;

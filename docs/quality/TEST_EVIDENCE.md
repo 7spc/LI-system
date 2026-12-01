@@ -141,3 +141,7 @@ Baseline 6d2bd193735d58086ff835fc075554c538406388. Source inspection only; stand
 ## 2026-12-01 — Dashboard session controls
 
 Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Browser regression source covers current operator email, missing-token denial, form submission and redirect, subsequent dashboard denial and wrong-realm denial. No tests executed by this change (owner budget pause). Parent Application foundation run 46591223404 stopped at composer audit --locked; no passing browser evidence for this increment. Verification: NOT RUN.
+
+## 2026-12-01 — Stage 3 invitation issuer binding
+
+Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Registration after issuer suspension/restoration and acceptance of an unbound invitation have regression cases in FoundationTest. Existing valid invitation cases retained. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.

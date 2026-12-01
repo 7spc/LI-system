@@ -179,3 +179,7 @@ Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff:
 ## 2026-12-01 — Initial subscription effective date
 
 The Super Admin selects the tier and monthly or yearly term at approval. The term starts once, when activation succeeds after password setup and MFA and the laboratory administrator gains operational access. Pending setup or failed activation consumes no subscription time. Retrying the same activation preserves its original effective timestamp. Owner-approved Stage 5 product requirement. Documentation only. Tests NOT RUN. Parent `9a8087ad2f1ce3dade9d5b69b079ee8562279920`.
+
+## 2026-12-01 — Stage 3 invitation issuer binding
+
+Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Registration after issuer suspension/restoration and acceptance of an unbound invitation have regression cases in FoundationTest. Existing valid invitation cases retained. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.

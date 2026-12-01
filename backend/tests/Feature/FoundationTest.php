@@ -448,6 +448,38 @@ final class FoundationTest extends TestCase
         $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
     }
 
+    public function test_invitation_cannot_register_an_account_after_issuer_suspension_and_restoration(): void
+    {
+        $issuer = $this->user(true);
+        $email = Str::lower(Str::random(16)).'@example.test';
+        $org = app(Provisioning::class)->create($issuer, (string) Str::uuid(), 'Laboratory', $email);
+        $owner = DB::connection('owner');
+        $out = $owner->table('notification_outbox')->where('organization_id', $org)->first();
+        $token = json_decode(Crypt::decryptString($out->encrypted_payload), true)['token'];
+        $owner->table('users')->where('id', $issuer->id)->update(['status' => 'suspended']);
+        $owner->table('users')->where('id', $issuer->id)->update(['status' => 'active']);
+
+        $this->sendPost('invitations/register', [
+            'organization_id' => $org, 'email' => $email, 'token' => $token,
+            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
+        ])->assertStatus(422);
+        $this->assertFalse($owner->table('users')->where('email', $email)->exists());
+    }
+
+    public function test_unbound_historical_invitation_cannot_activate_laboratory(): void
+    {
+        $issuer = $this->user(true);
+        $recipient = $this->user();
+        $org = app(Provisioning::class)->create($issuer, (string) Str::uuid(), 'Laboratory', $recipient->email);
+        $owner = DB::connection('owner');
+        $out = $owner->table('notification_outbox')->where('organization_id', $org)->first();
+        $token = json_decode(Crypt::decryptString($out->encrypted_payload), true)['token'];
+        $owner->table('organization_invitations')->where('organization_id', $org)->update(['inviter_security_version' => null]);
+        $this->signIn($recipient);
+        $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])->assertStatus(422);
+        $this->assertSame('pending_activation', $owner->table('organizations')->where('id', $org)->value('status'));
+    }
+
     public function test_expired_and_revoked_invites_are_rejected(): void
     {
         $p = $this->user(true);

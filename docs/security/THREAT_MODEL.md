@@ -137,3 +137,7 @@ Accept valid ULID casing at tenant/member boundary without normalizing stored id
 ## 2026-12-01 — Dashboard session controls
 
 Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Dashboard displays only the authenticated operator’s escaped email after the existing realm and MFA checks. Sign-out requires POST, CSRF, validated identity and platform realm with separation enabled. Uses existing logout audit and session invalidation; redirect target fixed. Existing API logout remains available. Verification: NOT RUN.
+
+## 2026-12-01 — Stage 3 invitation issuer binding
+
+Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Invitation issue records the issuer security version after identity revalidation. Registration and acceptance recheck the locked identity and the locked invitation under tenant scope. Account status and platform-role transitions invalidate prior invitations even after restoration. Historical unbound invitations require fresh authorized issuance; never backfill with the current version. Membership-only permission removal and regrant is a separate lifecycle concern. Before rollout, review an admin reissue path, schema-first deployment, lock contention and coordinated retirement of older writers/readers. Keep the migration forward-only; halt redemption if reverting the application would restore unbound acceptance. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.
