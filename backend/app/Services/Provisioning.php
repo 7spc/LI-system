@@ -70,7 +70,32 @@ final class Provisioning
             if ($issuer && $this->isPlatform($issuer) && $invitation->inviter_security_version !== null
                 && (int) $issuer->security_version === (int) $invitation->inviter_security_version
                 && now()->lt($invitation->expires_at)) {
-                return;
+                // Only an exhausted, unsent delivery calls for a replacement.
+                $failed = DB::table('notification_outbox')->where('organization_id', $org)
+                    ->whereNull('sent_at')->whereNull('discarded_at')->where('attempts', '>=', 5);
+                $delivery = (clone $failed)->where('id', $invitation->id)->first(['id']);
+                if ($delivery === null) {
+                    // Historical outbox IDs were generated independently. Only examine
+                    // exhausted rows for this tenant and match the original token hash.
+                    foreach ($failed->lazyById(50) as $candidate) {
+                        try {
+                            $payload = json_decode(Crypt::decryptString($candidate->encrypted_payload), true, 8, JSON_THROW_ON_ERROR);
+                        } catch (\Illuminate\Contracts\Encryption\DecryptException|\JsonException) {
+                            continue;
+                        }
+                        if (($payload['organization'] ?? null) === $org && is_string($payload['token'] ?? null)
+                            && hash_equals($invitation->token_hash, hash('sha256', $payload['token']))) {
+                            $delivery = $candidate;
+                            break;
+                        }
+                    }
+                }
+                if ($delivery === null) {
+                    return;
+                }
+                $failed->where('id', $delivery->id)->update([
+                    'discarded_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now(),
+                ]);
             }
 
             $this->invite($actor, $org, $email, 'organization_admin');
@@ -95,7 +120,7 @@ final class Provisioning
         $id = (string) Str::ulid();
         $token = bin2hex(random_bytes(32));
         DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'inviter_security_version' => $actor->security_version, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('notification_outbox')->insert(['id' => (string) Str::ulid(), 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('notification_outbox')->insert(['id' => $id, 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
         Audit::record('invitation.created', $actor->id, $org, $id);
 
         return $id;

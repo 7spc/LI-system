@@ -115,7 +115,9 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
                 $db->table('notification_outbox')->where('id', $row->id)->update(['sent_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now()]);
             } catch (Throwable) {
                 $db->table('notification_outbox')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5), 'updated_at' => now()]);
-                $this->error('Invitation delivery failed; retry retained.');
+                $this->error($row->attempts + 1 >= 5
+                    ? 'Invitation delivery attempts exhausted.'
+                    : 'Invitation delivery failed; retry retained.');
             }
 
             return true;

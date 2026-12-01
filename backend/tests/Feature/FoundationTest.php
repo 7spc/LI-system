@@ -493,6 +493,34 @@ final class FoundationTest extends TestCase
         $this->assertSame('pending_activation', $owner->table('organizations')->where('id', $org)->value('status'));
     }
 
+    public function test_pending_lab_admin_can_renew_exhausted_delivery_once_for_old_and_new_outbox_ids(): void
+    {
+        $operator = $this->user(true);
+        $owner = DB::connection('owner');
+        $service = app(Provisioning::class);
+        foreach ([false, true] as $historical) {
+            $recipient = $this->user();
+            $org = $service->create($operator, (string) Str::uuid(), 'Lab', $recipient->email);
+            $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+            $old = (clone $outbox)->value('id');
+            if ($historical) {
+                $legacyId = (string) Str::ulid();
+                (clone $outbox)->where('id', $old)->update(['id' => $legacyId]);
+                $old = $legacyId;
+            }
+            (clone $outbox)->update(['attempts' => 4]);
+            $service->renewAdminInvitation($operator, $org, $recipient->email);
+            $this->assertSame(1, (clone $outbox)->count());
+            (clone $outbox)->update(['attempts' => 5]);
+            $service->renewAdminInvitation($operator, $org, $recipient->email);
+            $service->renewAdminInvitation($operator, $org, $recipient->email);
+            $this->assertSame(2, (clone $outbox)->count());
+            $this->assertNotNull((clone $outbox)->where('id', $old)->value('discarded_at'));
+            $this->assertSame(1, (clone $outbox)->whereNull('discarded_at')->where('attempts', 0)->count());
+            $this->assertSame(1, $owner->table('organization_invitations')->where('organization_id', $org)->whereNull('revoked_at')->count());
+        }
+    }
+
     public function test_invitation_delivery_discards_superseded_link_and_dispatches_replacement(): void
     {
         config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
