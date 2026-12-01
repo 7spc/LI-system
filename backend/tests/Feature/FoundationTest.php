@@ -466,6 +466,32 @@ final class FoundationTest extends TestCase
         $this->assertFalse($owner->table('users')->where('email', $email)->exists());
     }
 
+    public function test_platform_renews_only_matching_pending_admin_invitation_once(): void
+    {
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $operator = $this->user(true);
+        $recipient = $this->user();
+        $org = app(Provisioning::class)->create($operator, (string) Str::uuid(), 'Lab', $recipient->email);
+        $owner = DB::connection('owner');
+        $invitations = $owner->table('organization_invitations')->where('organization_id', $org);
+        $old = $invitations->value('id');
+        $invitations->update(['inviter_security_version' => null]);
+        $this->signIn($operator);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $endpoint = 'platform/organizations/renew-admin-invitation';
+        $body = ['organization_id' => $org, 'email' => $recipient->email];
+        $this->sendPost($endpoint, ['organization_id' => $org, 'email' => 'other@example.test'])->assertStatus(409);
+        $this->withSession(['step_up_at' => 0]);
+        $this->sendPost($endpoint, $body)->assertForbidden();
+        $this->withSession(['step_up_at' => time()]);
+        $this->sendPost($endpoint, $body)->assertNoContent();
+        $this->sendPost($endpoint, $body)->assertNoContent();
+        $this->assertNotNull((clone $invitations)->where('id', $old)->value('revoked_at'));
+        $this->assertSame(1, (clone $invitations)->whereNull('revoked_at')->count());
+        $this->assertSame(2, $owner->table('notification_outbox')->where('organization_id', $org)->count());
+        $this->assertSame('pending_activation', $owner->table('organizations')->where('id', $org)->value('status'));
+    }
+
     public function test_unbound_historical_invitation_cannot_activate_laboratory(): void
     {
         $issuer = $this->user(true);

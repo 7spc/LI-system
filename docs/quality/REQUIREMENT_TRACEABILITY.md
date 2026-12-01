@@ -183,3 +183,7 @@ The Super Admin selects the tier and monthly or yearly term at approval. The ter
 ## 2026-12-01 — Stage 3 invitation issuer binding
 
 Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Registration after issuer suspension/restoration and acceptance of an unbound invitation have regression cases in FoundationTest. Existing valid invitation cases retained. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.
+
+## 2026-12-01 — Pending laboratory administrator invitation renewal
+
+Parent `c1759b1caa93f59e78db43b073542215350ed05b`. Platform provisioning API now supports renewal for the original email of an outstanding administrator invitation on a pending laboratory. Fresh MFA, active platform authority, realm separation and CSRF apply. The locked organization serializes renewal and acceptance; replacement, outbox and audit commit together. Valid invitations are retained on retry. No subscription or account activation, new grants, schema or flags. Pending email delivery and real contention require verification. Regression source and API contract updated; tests NOT RUN (budget pause). Revert this increment to remove renewal while retaining issuer validation. Stage 4–8 gates remain open.

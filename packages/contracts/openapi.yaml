@@ -467,6 +467,49 @@ paths:
           description: Rate limited
         '503':
           description: Runtime unavailable
+  /platform/organizations/renew-admin-invitation:
+    post:
+      operationId: renewPendingLabAdminInvitation
+      summary: Renew a pending laboratory's original administrator invitation
+      description: Requires enabled platform realm, current Super Admin and fresh MFA. A usable invitation is kept on retry. Same recipient only.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, email]
+              properties:
+                organization_id:
+                  type: string
+                  description: Exact laboratory ULID
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+      responses:
+        '204':
+          description: A usable invitation already exists or its replacement was queued
+        '401':
+          description: Authentication required
+        '403':
+          description: Platform authority or fresh MFA required
+        '404':
+          description: Realm separation disabled
+        '409':
+          description: No matching renewable pending invitation
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
 components:
   parameters:
     CsrfHeader:

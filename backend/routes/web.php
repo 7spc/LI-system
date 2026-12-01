@@ -29,6 +29,7 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
         Route::post('auth/sessions/revoke-all', [AuthController::class, 'revokeAll'])->middleware('throttle:mfa');
         Route::middleware('mfa')->group(function (): void {
             Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
+            Route::post('platform/organizations/renew-admin-invitation', [FoundationController::class, 'renewAdminInvitation'])->middleware(RequireWebRealm::class.':platform');
             Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
                 Route::post('invitations/accept', [FoundationController::class, 'accept']);
                 Route::get('organizations/{organization}', [FoundationController::class, 'organization']);

@@ -47,8 +47,8 @@ test('internal browser IAM contract describes implemented routes and scoped pilo
  const routes = readFileSync('backend/routes/web.php', 'utf8');
  const pathBlock = contract.split('\ncomponents:\n')[0];
  const operations = new Map([...pathBlock.matchAll(/^  (\/[^\n]+):\n    (get|post|delete):\n([\s\S]*?)(?=^  \/|(?![\s\S]))/gm)].map(m => [m[1], {method:m[2], body:m[3]}]));
- const expected = [...routes.matchAll(/Route::(get|post)\('(auth\/[^']+|platform\/auth\/[^']+|platform\/organizations)'/g)];
- assert.equal(expected.length, 16);
+ const expected = [...routes.matchAll(/Route::(get|post)\('(auth\/[^']+|platform\/auth\/[^']+|platform\/organizations(?:\/renew-admin-invitation)?)'/g)];
+ assert.equal(expected.length, 17);
  assert.equal(operations.size, expected.length);
  for(const [, method, route] of expected) {
   const op = operations.get('/'+route);

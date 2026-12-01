@@ -50,6 +50,34 @@ final class Provisioning
         });
     }
 
+    public function renewAdminInvitation(User $actor, string $org, string $email): void
+    {
+        DB::transaction(function () use ($actor, $org, $email): void {
+            IdentityLock::check($actor);
+            abort_unless($this->isPlatform($actor), 403);
+            DB::select("SELECT set_config('li.organization_id',?,true)", [$org]);
+            $lab = DB::table('organizations')->where('id', $org)->where('type', 'laboratory')
+                ->where('status', 'pending_activation')->lockForUpdate()->first();
+            abort_unless($lab, 409, 'No renewable invitation.');
+
+            $invitation = DB::table('organization_invitations')->where('organization_id', $org)
+                ->where('role_key', 'organization_admin')->where('recipient_hash', hash('sha256', strtolower($email)))
+                ->whereNull('revoked_at')->whereNull('consumed_at')->lockForUpdate()->first();
+            abort_unless($invitation, 409, 'No renewable invitation.');
+
+            // A replay after a committed renewal finds the usable replacement.
+            $issuer = User::find($invitation->invited_by_user_id);
+            if ($issuer && $this->isPlatform($issuer) && $invitation->inviter_security_version !== null
+                && (int) $issuer->security_version === (int) $invitation->inviter_security_version
+                && now()->lt($invitation->expires_at)) {
+                return;
+            }
+
+            $this->invite($actor, $org, $email, 'organization_admin');
+            Audit::record('invitation.renewed', $actor->id, $org, $invitation->id);
+        });
+    }
+
     public function invite(User $actor, string $org, string $email, string $role): string
     {
         IdentityLock::check($actor);
