@@ -15,3 +15,7 @@ Password reset is not MFA recovery. Existing one-use recovery codes remain valid
 Three regression methods cover password-only platform attempt, partial confirmed record and missing factor secret with stale/synthetic session assurance. Existing normal enrollment, recovery-code and password-reset tests retained. NOT RUN: PHPUnit, lint, PHPStan, browser, SQL, scans, performance. Independent review NOT VERIFIED. H5b approval/immutable case design and controlled replacement remain pending; no production execution permitted without approved policy and independent review. No merge or deployment.
 
 H5b stages inactive private append-only case and decision storage; see STAGE3_H5_RECOVERY_CASE_STORAGE.md. No approved authority or executable recovery process. H6 may proceed independently; H5 remains blocked on explicit policy/security approval.
+
+## 2026-12-01 — Platform sign-in during factor loss
+
+Parent `8d8bedc979b3714aea29e58058ea62ff07117928`. Platform sign-in explains the existing one-use recovery-code path and the full-factor-loss lockout. The entered factor is masked and cleared on submission. A browser regression covers rejected factor, cleared field and denied dashboard access; tests NOT RUN. No recovery authority or factor replacement workflow is enabled. Next H5c owner decision: designate distinct verification and approval roles, including independent coverage if the sole Super Admin is the affected account. Security/privacy review and remaining policy choices are open.

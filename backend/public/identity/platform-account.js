@@ -23,6 +23,7 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => {
   const button = form.querySelector('button'); button.disabled = true; form.setAttribute('aria-busy','true');
   const data = Object.fromEntries(new FormData(form));
   delete data._token;
+  if (form.id === 'challenge') document.getElementById('challenge-code').value = '';
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),15000);
   try {
     const csrf = await fetch('/api/v1/auth/csrf',{credentials:'same-origin',headers:{Accept:'application/json'},signal:controller.signal});

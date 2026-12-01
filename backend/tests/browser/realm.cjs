@@ -72,7 +72,16 @@ async function main() {
         await page.locator('#challenge-code').waitFor({ state: 'visible' });
         assert.equal(await page.locator('#dashboard-link').isVisible(), false, 'Password-only link');
         await status(await platform.request.get(origin + '/platform/dashboard'), 403, 'Password-only dashboard denial');
-        await page.locator('#challenge-code').fill(seed.platform.code);
+        const factor = page.locator('#challenge-code');
+        assert.equal(await factor.getAttribute('type'), 'password');
+        await page.locator('#factor-help').waitFor({ state: 'visible' });
+        await factor.fill('invalid-synthetic-code');
+        const rejectedFactor = page.waitForResponse(response => response.url() === origin + '/api/v1/auth/mfa/challenge' && response.request().method() === 'POST');
+        await page.locator('#challenge button').click();
+        await status(await rejectedFactor, 422, 'Invalid factor');
+        assert.equal(await factor.inputValue(), '');
+        await status(await platform.request.get(origin + '/platform/dashboard'), 403, 'Invalid factor cannot open dashboard');
+        await factor.fill(seed.platform.code);
         await page.locator('#challenge button').click();
         await page.locator('#dashboard-link').waitFor({ state: 'visible' });
         await status(await platform.request.get(origin + '/api/v1/auth/me'), 200, 'Verified session');
