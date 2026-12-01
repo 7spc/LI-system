@@ -65,3 +65,7 @@ Phases: 4A design/policy review (current); 4B approved schema and restricted int
 
 ## Stage 4A.2 follow-up
 See [registration policy decision packet](STAGE4A_REGISTRATION_POLICY_REVIEW.md) for recommended R4-01–08, including the proposed refinement to defer reusable credentials and normal identity creation until approval rather than during verified intake. It is not yet approved and supersedes no existing implemented behavior. Stage 5 must settle controlled setup and term start; no route or schema implemented. All tests NOT RUN.
+
+## 2026-12-01 — Owner approval for laboratory application review
+
+Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff: see [approved manual review, decision fields and post-approval state](STAGE4A_REGISTRATION_POLICY_REVIEW.md). Remaining policy choices and upstream implementation gates stay open. Documentation only. Tests NOT RUN. Rollback: revert this documentation change and retain decision history.

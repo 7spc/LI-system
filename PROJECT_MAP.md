@@ -1,6 +1,6 @@
 # LI-system — Living Project Map
 
-Last updated: 2026-11-27 (Stage 3 draft PR #53; Stage 4 planning only). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
+Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
@@ -280,3 +280,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 ## 2026-12-01 — Dashboard session controls
 
 Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Stage 3 platform session controls: the protected dashboard renders the current operator email and a CSRF-protected browser logout form. The platform-only POST delegates to AuthController::logout then redirects to platform sign-in. Stage 4–8 business dependencies remain open. Verification: NOT RUN.
+
+## 2026-12-01 — Owner approval for laboratory application review
+
+Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff: see [approved manual review, decision fields and post-approval state](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md). Remaining policy choices and upstream implementation gates stay open. Documentation only. Tests NOT RUN. Rollback: revert this documentation change and retain decision history.

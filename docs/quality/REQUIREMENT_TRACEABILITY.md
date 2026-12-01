@@ -171,3 +171,7 @@ BR-013/014, BR-015/016, BR-025–028 partial: tests/iam/tenant_transaction_test.
 ## 2026-12-01 — Dashboard session controls
 
 Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. BR-015/016 partial: own-session identity and sign-out in the platform dashboard. Cross-organization reads and administrative actions remain gated. Verification: NOT RUN.
+
+## 2026-12-01 — Owner approval for laboratory application review
+
+Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff: see [approved manual review, decision fields and post-approval state](../architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md). Remaining policy choices and upstream implementation gates stay open. Documentation only. Tests NOT RUN. Rollback: revert this documentation change and retain decision history.

@@ -1,7 +1,21 @@
 # Stage 4A.2 — Registration policy decision packet
 Date: 2026-11-27. Source baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f; draft PR #53. BR-005 and interfaces to BR-001/002, BR-003/004, BR-006–012, BR-013–016, BR-018–028. Companion to STAGE4_REGISTRATION_DESIGN.md and ADR 0004.
 
-Status: proposed for owner review. Continuing planning does not approve any new policy, runtime access or implementation. H5c and H8c remain blocked. No schema, API, UI, credentials, test execution or grants changed.
+Status: the review-screen and manual verification scope below is owner-approved. The remaining proposals require their own decisions.
+
+## Owner decision — 2026-12-01: laboratory application review
+
+The owner confirmed the proposed review screen and workflow in the project conversation on 2026-12-01. This is product approval for the following scope.
+
+| Decision point | Approved behavior |
+|---|---|
+| Initial application | Collect contact name, email, laboratory name and validated governorate, district and subdistrict. Confirm email. Collect no identity or licence scans at initial registration. |
+| Review screen | Show application reference, submission date and state, laboratory and location, applicant name, verified email and capacity (owner or authorized manager). |
+| Manual review | Record the laboratory licence reference and issuing authority. Record how the reviewer verified the applicant's authority, including the delegation reference for a manager. Track email confirmation, laboratory verification and authority verification separately. All three must be confirmed for approval. |
+| Decision | On approval the Super Admin selects a tier and monthly or yearly term. On rejection record the reason. Record the deciding operator and time. |
+| After approval | Show approved awaiting account setup. Password setup and MFA precede operational access. |
+
+Subscription start date, retention period, appeal rules, existing-account/multi-system handling and technical implementation parameters remain open. Stage 3 security and independent verification gates still apply.
 
 ## 1. Existing product direction (not new decisions)
 One independent system has one main admin; main admin registers and verifies email, then waits for Super Admin approval. Each independent system has one effective subscription with monthly/yearly term selected by platform admin. Local users share that subscription. Public registration must never create a Super Admin. Patient app is separate. Initial operational workflow is laboratory only; pharmacy/doctor deferred. No automatic billing, inferred geographic entries or clinical authority from email verification.
