@@ -273,3 +273,6 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## 2026-11-27 — Stage 4A.2 policy decision packet
 - Baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f. Registration R4-01–08 proposed; email-first private application, deferred password/normal identity, limited status context, no approval/entitlement bypass, Stage 5 handoff and dashboard projection boundaries. See docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md. Policy acceptance pending, H5c/H8/geo gates open. No runtime changes; NOT RUN. AGENT_HANDOFF updated.
+
+## 2026-12-01 — H8d tenant identifier review
+- Four tenant/member validation paths accept valid lowercase/uppercase ULID syntax with strict end and range; stored ID unchanged, authorization unchanged. Two standalone suites extended and FoundationTest regression added. NOT RUN. See docs/architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md. Stage 4A approval and H5c/H8c remain blocked.

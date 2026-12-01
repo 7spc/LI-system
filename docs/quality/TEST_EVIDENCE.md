@@ -134,3 +134,6 @@ Baseline 0d4444aa0200f99ef935ebec180d61be7e176738. Repository source and existin
 
 ## Stage 4A.2
 Baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f. Source and planning inspection; policy decision packet and handoff updated. Documentation only; no executable tests, migration, DB, CI rerun or deployment. NOT RUN; independent review NOT VERIFIED. Owner approval pending.
+
+## H8d (2026-12-01)
+Baseline 6d2bd193735d58086ff835fc075554c538406388. Source inspection only; standalone test additions and real-schema fixture authored. All executable checks NOT RUN; no DB, migration, manual CI rerun or deployment. Independent review NOT VERIFIED.

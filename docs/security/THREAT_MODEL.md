@@ -130,3 +130,6 @@ Public registration introduces account enumeration/pre-hijacking, mail proof rep
 
 ## Stage 4A.2
 Proposed deferment of password/normal IAM identity until approval mitigates pre-hijacking; private one-case status context and review revision protect application isolation; Stage 5 setup/entitlement checks prevent premature activation. Policy and implementation not approved; production thresholds and professional verification/retention unresolved. NOT RUN. See docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md.
+
+## H8d
+Accept valid ULID casing at tenant/member boundary without normalizing stored identifier. Reject malformed/overflow/trailing newline. Existing authorization and RLS retained; cross-tenant and revocation tests authored, NOT RUN. Collation and exact-head evidence pending.

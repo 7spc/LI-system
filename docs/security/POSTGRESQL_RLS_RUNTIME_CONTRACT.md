@@ -24,3 +24,6 @@ RuntimeDatabaseBoundary adds production HTTP catalog checks for role membership/
 
 ## H8b catalog boundary (draft)
 Runtime guard rejects unexpected RLS policy count/name/shape, destructive tenant/provisioning grants and missing/disabled named lifecycle/audit triggers. This is not semantic verification of policy/function bodies. No actual migration/grant/test execution; see docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md.
+
+## H8d identifier compatibility
+Both transaction adapters accept valid lowercase/uppercase ULID syntax, strict end and first digit 0–7; use exact input in bound SET LOCAL context, not a case-folded alias. Authorization checks unchanged. Test source added, NOT RUN; see ../architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md.

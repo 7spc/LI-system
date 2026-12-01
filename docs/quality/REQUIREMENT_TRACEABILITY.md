@@ -164,3 +164,6 @@ BR-005 and associated BR-001/002, BR-003/004, BR-013–016, BR-018–028: propos
 
 ## Stage 4A.2
 BR-005 and associated requirements: proposed R4-01–08 negative/concurrency matrix (duplicate identity, proof race, applicant isolation, approval/setup/entitlement separation, geography, audit rollback, legacy compatibility) in docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md. Planned acceptance criteria, NOT RUN. No executable test coverage claimed.
+
+## H8d
+BR-013/014, BR-015/016, BR-025–028 partial: tests/iam/tenant_transaction_test.php, tests/iam/laravel_tenant_transaction_test.php and FoundationTest::test_lowercase_tenant_and_membership_ids_preserve_exact_scope_and_authorization. NOT RUN.

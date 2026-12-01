@@ -14,7 +14,7 @@ final class TenantAccess
 {
     public function run(User $actor, string $organization, string $permission, Closure $operation): mixed
     {
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $organization), 404);
+        abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $organization), 404);
 
         return (new LaravelTenantTransaction(DB::connection()))->run($organization, function ($db) use ($actor, $organization, $permission, $operation): mixed {
             IdentityLock::check($actor);

@@ -1,6 +1,6 @@
 # LI-System — agent handoff and continuation index
 
-Last reviewed: 2026-11-27. Observed starting revision: 0693c6f4aba1ad66a487c53b72125002c9b5c75f.
+Last reviewed: 2026-12-01. Observed starting revision: 6d2bd193735d58086ff835fc075554c538406388.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 
 ## 1. Read before changing anything
@@ -15,7 +15,7 @@ This is the current continuation index on the Stage 3 draft branch, not a releas
 | Ref | Observed SHA before this documentation increment | Meaning |
 |---|---|---|
 | PR #52 | 0ba979a6b8c0a7b97329631914a49a43174eb0b0 | Independent geography change; open, not merged |
-| PR #53 | 0693c6f4aba1ad66a487c53b72125002c9b5c75f | foundation/unified-web-shell, open DRAFT, Stage 3 staged hardening |
+| PR #53 | 6d2bd193735d58086ff835fc075554c538406388 | foundation/unified-web-shell, open DRAFT, Stage 3 staged hardening |
 | Common PR base | f59d575241e073b9db31799c679af02ad6665e9a | Observed PR base, not a guarantee of latest main |
 
 Do not force push, merge, activate flags or modify production. Do not mix geography into Stage 3 as a shortcut. Keep new Stage 4 runtime changes in a separately reviewable increment on an approved base after dependency gates clear. Planning-only documents may be added here for continuity; do not count them as Stage 4 implementation.
@@ -59,3 +59,5 @@ For each increment, update this continuation index when the current task, branch
 - 2026-11-27 — baseline 0d4444aa0200f99ef935ebec180d61be7e176738: owner asked for durable agent continuity and Stage 4 planning. Added handoff index and linked documentation, drafted BR-005 registration design. Documentation only; no runtime changes, approvals, test run, migration, grant, merge or deployment. Stage 4 implementation blocked on dependency gates and policy decisions. Recheck latest remote head on resume.
 
 - 2026-11-27 — baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f: Stage 4A.2 proposed R4-01–08 registration policies, synthetic acceptance parameters, applicant/identity/entitlement separation and Stage 5/dashboard handoff. Owner authorized continuation of planning only; policy approval pending. Documentation only; all executable checks NOT RUN, no data/flags/CI/merge/deployment. Next: explicit policy review, then approved upstream gates before 4B. Source revert docs together if needed.
+
+- 2026-12-01 — baseline 6d2bd193735d58086ff835fc075554c538406388: independent H8d source correction for exact lowercase tenant/member ULID handling and strict syntax; four validators aligned, two standalone test suites extended and one real-schema regression authored. See docs/architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md. Tests NOT RUN; no schema/grant/flag change, no manual rerun/merge/deployment. Stage 4A policy approval still pending, upstream security gates unchanged; do not infer approval.

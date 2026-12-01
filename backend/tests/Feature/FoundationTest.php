@@ -2263,4 +2263,67 @@ final class FoundationTest extends TestCase
             }
         }
     }
+    public function test_lowercase_tenant_and_membership_ids_preserve_exact_scope_and_authorization(): void
+    {
+        $owner = DB::connection('owner');
+        $this->assertSame('li_test', $owner->getDatabaseName());
+        $admin = $this->user();
+        $staff = $this->user();
+        $outsider = $this->user();
+        $platform = $this->user(true);
+        // Explicit lowercase fixtures exercise the supported storage format
+        // independently of the casing chosen by Str::ulid().
+        $org = strtolower((string) Str::ulid());
+        $adminMember = strtolower((string) Str::ulid());
+        $staffMember = strtolower((string) Str::ulid());
+        $this->assertNotSame(strtoupper($org), $org);
+        $owner->transaction(function () use ($owner, $admin, $staff, $platform, $org, $adminMember, $staffMember): void {
+            $owner->table('organizations')->insert([
+                'id' => $org, 'type' => 'laboratory', 'display_name' => 'Synthetic lowercase lab',
+                'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $owner->table('organization_modules')->insert([
+                'organization_id' => $org, 'module_key' => 'laboratory', 'status' => 'enabled',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            foreach ([[$admin, $adminMember, 'organization_admin', ['organization.read', 'staff.revoke']],
+                [$staff, $staffMember, 'staff', ['organization.read']]] as [$user, $member, $key, $permissions]) {
+                $role = strtolower((string) Str::ulid());
+                $owner->table('organization_memberships')->insert([
+                    'id' => $member, 'organization_id' => $org, 'user_id' => $user->id,
+                    'status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+                ]);
+                $owner->table('roles')->insert([
+                    'id' => $role, 'organization_id' => $org, 'key' => $key,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                foreach ($permissions as $permission) {
+                    $owner->table('role_permissions')->insert(['role_id' => $role, 'permission_key' => $permission]);
+                }
+                $owner->table('role_assignments')->insert([
+                    'id' => (string) Str::ulid(), 'organization_id' => $org,
+                    'membership_id' => $member, 'role_id' => $role, 'module_key' => 'laboratory',
+                    'granted_by_user_id' => $platform->id, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        });
+        [$otherOrg, $otherMember] = $this->provision($platform, $outsider);
+        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->signIn($admin);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->getJson('/api/v1/organizations/'.$org)->assertOk()->assertJson(['id' => $org]);
+        $this->getJson('/api/v1/organizations/'.strtoupper($org))->assertForbidden();
+        $this->getJson('/api/v1/organizations/'.$otherOrg)->assertForbidden();
+        $this->getJson('/api/v1/organizations/'.str_repeat('Z', 26))->assertNotFound();
+        $headers = ['X-CSRF-TOKEN' => 'synthetic-csrf-token'];
+        $this->deleteJson('/api/v1/organizations/'.$org.'/memberships/'.$otherMember, [], $headers)->assertNotFound();
+        $this->deleteJson('/api/v1/organizations/'.$org.'/memberships/'.$adminMember, [], $headers)->assertForbidden();
+        $this->deleteJson('/api/v1/organizations/'.$org.'/memberships/'.$staffMember, [], $headers)->assertNoContent();
+        $this->assertSame('active', $owner->table('organization_memberships')->where('id', $otherMember)->value('status'));
+        $this->assertSame('suspended', $owner->table('organization_memberships')->where('id', $staffMember)->value('status'));
+        $this->signIn($staff);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->getJson('/api/v1/organizations/'.$org)->assertForbidden();
+        $this->assertSame(0, DB::table('organization_memberships')->count());
+    }
 }

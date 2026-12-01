@@ -73,7 +73,7 @@ final class FoundationController
     public function revoke(Request $r, string $organization, string $membership, TenantAccess $access): mixed
     {
         $this->stepUp($r);
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $membership), 404);
+        abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $membership), 404);
 
         return $access->run($r->user(), $organization, 'staff.revoke', function () use ($r, $organization, $membership): mixed {
             DB::table('organizations')->where('id', $organization)->lockForUpdate()->first();
