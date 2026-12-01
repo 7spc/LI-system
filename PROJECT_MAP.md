@@ -334,3 +334,8 @@ Parent `6f980852c335ec736e57681da3a375e1c63cfa4c`. [Incident procedure outline a
 ## 2026-12-01 — Symfony security patch update
 
 Parent `bbdfd117582b0814066b291e18048723fe75eedc`. Application foundation job 142449253137 stopped at composer audit on HttpKernel, Mailer and Routing. Updated these three packages and the required HttpFoundation dependency to Symfony v7.4.24 in backend/composer.lock. Matched Packagist package metadata, archive references and upstream tag commits. The root manifest is unchanged. PHP/Composer was unavailable in the editing environment: the lock entries were synchronized from release metadata without running the solver. Composer validation, locked install, fresh audit and application tests remain outstanding; owner pause on test execution and Actions reruns remains in effect. Stage 3 is open.
+
+
+## 2026-12-01 — Additional laboratory from a manager account
+
+Parent `2b5c3701b8782698fc7d268d4c617214f3c243ea`. [Application flow and acceptance cases](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#additional-laboratory-from-an-existing-manager-account). Independent facility review, tenant membership and effective subscription for each laboratory, with a shared ordinary identity. Design only; no runtime implementation, migration or test execution. Stage 3 gates remain open.

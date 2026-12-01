@@ -17,7 +17,7 @@ The owner confirmed the proposed review screen and workflow in the project conve
 
 The Super Admin selects the tier and monthly or yearly term at approval. The term starts once, when activation succeeds after password setup and MFA and the laboratory administrator gains operational access. Pending setup or failed activation consumes no subscription time. Retrying the same activation preserves its original effective timestamp.
 
-Retention period, appeal rules, existing-account/multi-system handling and technical implementation parameters remain open. Stage 3 security and independent verification gates still apply.
+Retention period, appeal rules, duplicate-facility matching and technical implementation parameters remain open. Stage 3 security and independent verification gates still apply.
 
 ## 1. Existing product direction (not new decisions)
 One independent system has one main admin; main admin registers and verifies email, then waits for Super Admin approval. Each independent system has one effective subscription with monthly/yearly term selected by platform admin. Local users share that subscription. Public registration must never create a Super Admin. Patient app is separate. Initial operational workflow is laboratory only; pharmacy/doctor deferred. No automatic billing, inferred geographic entries or clinical authority from email verification.
@@ -25,7 +25,7 @@ One independent system has one main admin; main admin registers and verifies ema
 ## 2. Proposed decisions for owner review
 | ID | Recommended policy | Alternatives / unresolved issue | State |
 |---|---|---|---|
-| R4-01 | Initial lab-only intake; one live application per normalized email; do not create a second identity for an existing email. Existing-account applications require a separately designed authenticated ownership association later. | Multiple systems per ordinary identity may be legitimate; ownership is per organization, not permanently one organization per person. Do not silently prohibit future multi-system ownership. | PROPOSED |
+| R4-01 | Initial public intake remains laboratory-only. Reuse the authenticated ordinary identity for additional laboratories; review each laboratory separately. | Public email submissions cannot attach an existing identity. Duplicate-facility and concurrent pending application limits require design. | Existing-manager direction recorded; detailed rules proposed |
 | R4-02 | Verify email first; store only a private applicant record. Defer reusable password and normal IAM identity creation until after approval, using a fresh single-use setup proof. | Earlier credential setup requires a dedicated pending-identity state and separate authentication policy; current active-only realm cannot be reused. | PROPOSED |
 | R4-03 | Minimal intake: contact name, confirmed email, laboratory display name, validated governorate/district/subdistrict. No patient data, national ID, license scans or attachments in initial intake. | Which professional/facility evidence is required to approve a real lab remains a separate legal/product/privacy decision; email alone insufficient. | PROPOSED |
 | R4-04 | Separate short-lived applicant context, bound to one application and proof version; status reads only for that case; fresh email proof to resume an expired context. No normal user session or membership. | Stronger status authentication may be needed depending on data shown and mail risk. Do not use public case-ID/email search. | PROPOSED |
@@ -34,7 +34,20 @@ One independent system has one main admin; main admin registers and verifies ema
 | R4-07 | Fail closed on unavailable/inconsistent authoritative geography; no free-text substitute or guessed IDs. | Approved reconciliation route may be needed for incomplete lower-level catalog; PR #52 independent and incomplete. | PROPOSED |
 | R4-08 | Default-off, separate narrow registration interface and delivery workload, no owner credentials, no broad writes to users/organizations/audit. | Exact workload role and transaction API need security review and measurable capacity. | PROPOSED |
 
-Recommended initial release deliberately excludes existing-account application creation. This is a scope restriction, not a decision that an owner can never run multiple laboratories. Request an explicit owner decision before implementing R4-01 or the existing-account path. No changes to current ordinary identity or platform history rules.
+## Additional laboratory from an existing manager account
+
+The owner's direction is to continue with one ordinary manager identity and a separately reviewed application for each additional laboratory. Implementation remains gated by the Stage 3 review. The following acceptance cases describe the design for implementation.
+
+| Event | Expected result |
+|---|---|
+| Signed-in manager starts an application | Bind the applicant to the authenticated ordinary account on the server. Collect the new laboratory's details and location. Keep the existing password and MFA enrollment. |
+| Applicant submits | Create a separate application and revision for the new laboratory. Record submission once on retry. Pending review grants no access to the new laboratory. |
+| Super Admin reviews | Show the proposed laboratory and applicant capacity; verify the new facility licence and the applicant's authority for this facility. Existing laboratory approval supplies no proof for the new one. |
+| Super Admin approves | Select the new laboratory's tier and term. Recheck applicant eligibility and approval revision. Reuse the existing identity. Only successful activation starts this laboratory's subscription clock. |
+| Application is rejected, withdrawn or retried | Keep the first laboratory's membership, subscription dates, limits and permissions intact. Repeated approvals cannot create duplicate ownership or entitlements. |
+| Manager changes laboratory after activation | Authorize each request against the selected laboratory and its effective subscription. A shared identity alone does not authorize access. |
+
+Public intake continues to give a generic response for an existing email. The signed-in flow must not accept an email or actor ID as proof of ownership. Exact facility deduplication rules and the number of simultaneous pending applications remain policy/design questions; do not enforce a blanket one-laboratory-per-email rule.
 
 ## 3. Candidate synthetic verification parameters (not production defaults)
 | Parameter | Proposed starting point for test design |
@@ -62,7 +75,7 @@ Super Admin dashboard contract: pending-review queue uses bounded cursor on stat
 | Case | Expected invariant |
 |---|---|
 | Anonymous submits platform role, user ID, approval or plan | Reject forbidden fields; no mutation or privileged registration |
-| Same email is active ordinary, suspended, or has any platform history | Generic intake response; no overwrite or activation; existing-account flow excluded until approved |
+| Same email is active ordinary, suspended, or has any platform history | Generic intake response; no overwrite or activation; existing managers use the separate authenticated flow |
 | Duplicate/parallel requests and resend/redeem race | At most one valid proof per live application generation; old proof denied; no account enumeration or notification flood |
 | Wrong case, old context, stolen application ID, expired/used proof | Deny without leaking data or creating session/membership |
 | GET from scanner or fragment copied into logs | No verification state change, no secrets in server URL or telemetry |
@@ -77,6 +90,6 @@ Super Admin dashboard contract: pending-review queue uses bounded cursor on stat
 Tests above are acceptance specifications only. No executable regression authored in this documentation increment. Actual coverage is required with each implementation increment and all existing tests retained.
 
 ## 6. Approval checkpoint
-Proposed decisions R4-01–08 require explicit owner policy acceptance plus applicable security/privacy/operational review. Professional verification evidence, legal retention, production thresholds, and multi-system ownership policy remain open even if the initial design direction is accepted. H5c approval and upstream verification are separate gates. No implied production permission. Next safe step: record owner decision on the initial lab-only, one-live-application, email-first, deferred-password and restricted status flow; review remaining policies, then design schema/interfaces on approved base after applicable gates. Source rollback: revert this documentation increment as a unit before implementation, preserve historical decision record.
+Proposed decisions R4-01–08 require explicit owner policy acceptance plus applicable security/privacy/operational review. Professional verification evidence, legal retention, production thresholds, and facility deduplication rules remain open even if the initial design direction is accepted. H5c approval and upstream verification are separate gates. No implied production permission. Next safe step: record owner decision on the initial lab-only, one-live-application, email-first, deferred-password and restricted status flow; review remaining policies, then design schema/interfaces on approved base after applicable gates. Source rollback: revert this documentation increment as a unit before implementation, preserve historical decision record.
 
 All tests NOT RUN; independent review NOT VERIFIED. No runtime, CI, migration, grant, mail or data mutation. No merge or deployment.
