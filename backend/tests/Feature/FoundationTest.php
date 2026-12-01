@@ -744,7 +744,8 @@ final class FoundationTest extends TestCase
         $this->withSession(['web_login_realm' => 'platform']);
         $this->get('/platform/dashboard')->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
-            ->assertSee('Diamond')->assertSee('غير متصل بعد');
+            ->assertSee('Diamond')->assertSee('غير متصل بعد')
+            ->assertSeeText('مقبول بانتظار التفعيل')->assertSeeText('تبدأ مدة الاشتراك عند تفعيل وصول المدير');
         DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id)->update(['revoked_at' => now()]);
         $this->get('/platform/dashboard')->assertUnauthorized();
     }

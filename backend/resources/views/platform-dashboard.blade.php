@@ -39,14 +39,23 @@
 </aside>
 <main id="main" class="content">
 <header class="pagehead"><div><p class="eyebrow">لوحة الإدارة المركزية</p><h1>نظرة عامة</h1></div><span class="stage">نسخة تطويرية</span></header>
-<p class="notice" role="status">واجهة إدارية أولية؛ الإحصائيات والعمليات غير متصلة بعد. لا تعرض بيانات مرضى أو أرقاماً افتراضية على أنها حقيقية.</p>
+<p class="notice" role="status">تتوفر إدارة الجلسات وتجديد دعوات مديري المختبرات. مؤشرات المنصة وقائمة طلبات التسجيل قيد التطوير.</p>
 <section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">مؤشرات المنصة</h2><div class="metrics">
 @foreach (['المختبرات النشطة','الاشتراكات الفعالة','طلبات الموافقة','الإيرادات'] as $metric)
 <article class="panel"><h3>{{ $metric }}</h3><p class="metric">—</p><small>غير متصل بعد</small></article>
 @endforeach
 </div></section>
 <section id="organizations" class="panel"><h2>المؤسسات والأنظمة</h2><p>المختبرات والصيدليات والأطباء، وحالة كل نظام وحساباته الإدارية.</p><p class="muted">دليل المؤسسات غير متاح بعد.</p></section>
-<section id="approvals" class="panel"><h2>طلبات التسجيل والموافقات</h2><p>مراجعة الطلبات والتحقق من البريد وتفعيل الاشتراك بعد الموافقة.</p><p class="muted">إجراءات الموافقة غير متاحة بعد.</p></section>
+<section id="approvals" class="panel" aria-labelledby="approvals-title">
+<h2 id="approvals-title">طلبات التسجيل والموافقات</h2>
+<p class="muted">قائمة الطلبات قيد التطوير.</p>
+<ol>
+<li><strong>بانتظار المراجعة:</strong> راجع تأكيد البريد وإجازة المختبر وصفة مقدّم الطلب.</li>
+<li><strong>مقبول بانتظار التفعيل:</strong> عند الموافقة، اختر الباقة ومدة الاشتراك الشهرية أو السنوية.</li>
+<li><strong>نشط:</strong> تبدأ مدة الاشتراك عند تفعيل وصول المدير إلى المختبر بعد استيفاء متطلبات الحساب والتحقق بخطوتين.</li>
+</ol>
+<p>عند الرفض، يُسجّل سبب القرار. لكل مختبر إضافي طلب واشتراك مستقلان.</p>
+</section>
 <section id="plans" class="panel"><h2>الباقات والرانكات</h2><p>ترتيب تجاري مقترح للمختبرات، وليس تصنيفاً للجودة الطبية.</p>
 <div class="ranks">
 @foreach (['Diamond'=>'الماسي','Platinum'=>'البلاتيني','Gold'=>'الذهبي','Silver'=>'الفضي','Bronze'=>'البرونزي'] as $rank => $label)
