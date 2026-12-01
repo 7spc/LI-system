@@ -93,3 +93,17 @@ Tests above are acceptance specifications only. No executable regression authore
 Proposed decisions R4-01–08 require explicit owner policy acceptance plus applicable security/privacy/operational review. Professional verification evidence, legal retention, production thresholds, and facility deduplication rules remain open even if the initial design direction is accepted. H5c approval and upstream verification are separate gates. No implied production permission. Next safe step: record owner decision on the initial lab-only, one-live-application, email-first, deferred-password and restricted status flow; review remaining policies, then design schema/interfaces on approved base after applicable gates. Source rollback: revert this documentation increment as a unit before implementation, preserve historical decision record.
 
 All tests NOT RUN; independent review NOT VERIFIED. No runtime, CI, migration, grant, mail or data mutation. No merge or deployment.
+
+## Proposed duplicate-facility handling for the review queue
+
+Owner decision pending. Submission retries for one application reuse its application reference. Two independently submitted applications remain separate records even when they share an email, name or address.
+
+| Case | Proposed reviewer behavior |
+|---|---|
+| Same manager, genuinely different laboratory | Review the new licence and applicant authority independently. Keep the first organization, permissions and subscription unchanged. |
+| Similar name or address | Show a possible match to the authorized reviewer. The applicant receives the ordinary status for their own application. Similarity alone does not decide eligibility. |
+| Same verified issuing authority and licence reference | Put the approval on hold for manual reconciliation. Preserve both application histories. Check whether the authority permits a shared reference for branches or has reissued the number before treating the records as the same facility. |
+| Reviewer confirms it is the same laboratory | Record the reason against the application under review. A new submission cannot transfer ownership, create a second entitlement or disclose the existing manager. Ownership disputes require a separately authorized process. |
+| Two reviewers or tabs approve matching applications concurrently | Recheck the verified facility identity and latest review revision within the approval transaction. If another decision already committed, return a conflict for review without creating a second organization. |
+
+The licence is verified during review; public intake continues to collect the approved minimal fields. Keep issuer-specific identifiers as supplied, including significant zeros. Confirm matching rules and exceptions before adopting a database uniqueness constraint.
