@@ -19,6 +19,12 @@
 <input class="form-control mb-3" id="recipient" name="email" type="email" dir="ltr" required maxlength="254">
 <button class="btn btn-primary" disabled>تجديد الدعوة</button>
 </form>
+<form id="step-up" method="post" action="/api/v1/auth/mfa/challenge" class="mt-4" hidden>
+@csrf
+<label class="form-label" for="code">رمز تطبيق المصادقة أو رمز الاسترداد</label>
+<input class="form-control mb-3" id="code" name="code" type="password" dir="ltr" autocomplete="one-time-code" required maxlength="64">
+<button class="btn btn-primary" disabled>تأكيد الرمز</button>
+</form>
 <noscript>فعّل JavaScript لتجديد الدعوة.</noscript>
 <p class="mt-3" id="result" role="status" aria-live="polite"></p>
 <a href="/platform/sign-in" id="signin" hidden>الدخول والتحقق من جديد</a>

@@ -482,8 +482,9 @@ final class FoundationTest extends TestCase
         $body = ['organization_id' => $org, 'email' => $recipient->email];
         $this->sendPost($endpoint, ['organization_id' => $org, 'email' => 'other@example.test'])->assertStatus(409);
         $this->withSession(['step_up_at' => 0]);
-        $this->sendPost($endpoint, $body)->assertForbidden();
-        $this->withSession(['step_up_at' => time()]);
+        $this->sendPost($endpoint, $body)->assertForbidden()->assertHeader('X-LI-Step-Up', 'required');
+        $code = (new Google2FA)->getCurrentOtp(Crypt::decryptString($operator->mfa_secret));
+        $this->sendPost('auth/mfa/challenge', ['code' => $code])->assertNoContent();
         $this->sendPost($endpoint, $body)->assertNoContent();
         $this->sendPost($endpoint, $body)->assertNoContent();
         $this->assertNotNull((clone $invitations)->where('id', $old)->value('revoked_at'));

@@ -19,7 +19,7 @@ final class FoundationController
 {
     private function stepUp(Request $r): void
     {
-        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.');
+        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.', ['X-LI-Step-Up' => 'required']);
     }
 
     public function create(Request $r, Provisioning $service): mixed

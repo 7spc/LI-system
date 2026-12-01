@@ -498,6 +498,12 @@ paths:
           description: Authentication required
         '403':
           description: Platform authority or fresh MFA required
+          headers:
+            X-LI-Step-Up:
+              description: Present only when fresh MFA is required
+              schema:
+                type: string
+                enum: [required]
         '404':
           description: Realm separation disabled
         '409':
