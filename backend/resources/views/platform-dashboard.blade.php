@@ -6,6 +6,7 @@
 <title>LI-System | إدارة المنصة</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
+<script src="/identity/dashboard-sessions.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">تخطّ إلى المحتوى</a>
@@ -22,6 +23,18 @@
 @csrf
 <button class="btn btn-outline-light" type="submit">تسجيل الخروج</button>
 </form>
+<details class="mt-3">
+<summary>تسجيل الخروج من كل الأجهزة</summary>
+<p class="mt-2">ينهي كل جلسات حسابك، ومنها هذه الجلسة. الدعوات المعلّقة الصادرة منك تحتاج إلى تجديد.</p>
+<form id="revoke-sessions" method="post" action="/api/v1/auth/sessions/revoke-all">
+@csrf
+<label class="form-label" for="session-password">أكّد كلمة مرور حسابك</label>
+<input class="form-control mb-2" id="session-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+<button class="btn btn-outline-light" type="submit" disabled>إنهاء كل جلساتي</button>
+</form>
+<p role="status" aria-live="polite" id="session-result"></p>
+<noscript>فعّل JavaScript لإنهاء كل الجلسات من هنا.</noscript>
+</details>
 </section>
 </aside>
 <main id="main" class="content">

@@ -94,6 +94,14 @@ async function main() {
         await page.getByRole('link', { name: 'العودة إلى لوحة الإدارة' }).click();
         await page.waitForURL(origin + '/platform/dashboard');
         assert.equal(await page.getByText(seed.platform.email, { exact: true }).count(), 1, 'Current operator');
+        await page.getByText('تسجيل الخروج من كل الأجهزة', { exact: true }).click();
+        await page.getByLabel('أكّد كلمة مرور حسابك').fill('incorrect-synthetic-password');
+        const refused = page.waitForResponse(response => response.url() === origin + '/api/v1/auth/sessions/revoke-all');
+        await page.getByRole('button', { name: 'إنهاء كل جلساتي' }).click();
+        await status(await refused, 422, 'Incorrect password must preserve sessions');
+        await page.getByText('تحقّق من كلمة المرور وأعد المحاولة.').waitFor();
+        assert.equal(await page.locator('#session-password').inputValue(), '');
+        await status(await platform.request.get(origin + '/platform/dashboard'), 200, 'Session retained');
         await status(await platform.request.post(origin + '/platform/sign-out'), 419, 'Dashboard logout requires CSRF');
         const logout = page.waitForResponse(response => response.url() === origin + '/platform/sign-out' && response.request().method() === 'POST');
         await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
