@@ -64,7 +64,7 @@ Plan events registration.requested (redacted), verification.issued, verification
 Phases: 4A design/policy review (current); 4B approved schema and restricted interfaces; 4C verification/outbox/identity onboarding; 4D gated public UI/status and OpenAPI; 4E adverse/concurrent/browser/performance verification and independent review. 4B onward BLOCKED until applicable upstream gates and design decisions approved. Every behavior change must include tests without weakening existing tests. All tests NOT RUN; no code, CI, schema, grants, feature flags or actual data changes. No implementation or release claim.
 
 ## Stage 4A.2 follow-up
-See [registration policy decision packet](STAGE4A_REGISTRATION_POLICY_REVIEW.md) for recommended R4-01–08, including the proposed refinement to defer reusable credentials and normal identity creation until approval rather than during verified intake. It is not yet approved and supersedes no existing implemented behavior. Stage 5 must settle controlled setup and term start; no route or schema implemented. All tests NOT RUN.
+See [registration policy decision packet](STAGE4A_REGISTRATION_POLICY_REVIEW.md) for recommended R4-01–08, including the proposed refinement to defer reusable credentials and normal identity creation until approval rather than during verified intake. It is not yet approved and supersedes no existing implemented behavior. Stage 5 must implement controlled setup and apply the approved term start at successful activation; no route or schema implemented. All tests NOT RUN.
 
 ## 2026-12-01 — Owner approval for laboratory application review
 
