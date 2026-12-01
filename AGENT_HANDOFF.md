@@ -47,7 +47,7 @@ Do not force push, merge, activate flags or modify production. Do not mix geogra
 ## 5. Stage 3 source and open risks
 Public root and realm-gated sign-in/dashboard shell; IAM credential/session/version triggers; restricted runtime ACL/RLS checks; synthetic scoped recovery and epoch transition; legacy broker binding/durable queue; inactive append-only MFA case storage; internal OpenAPI and browser regressions. These are source changes, not verified results. Read actual implementation and migrations before any dependent edit.
 
-H5c full-factor replacement remains blocked: designate independent verifier/approver, evidence and retention policy, last-operator offline procedure and controlled replacement. No executable reset or bootstrap fallback.
+Sole-owner total factor loss follows the [offline operations and rehearsal outline](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md). The owner decided the policy. A reviewed replacement mechanism and a successful rehearsal are outstanding. Other realms retain their separate recovery gates.
 H8 remains blocked: actual migration/grants, PHP/Node/static/security tests, browser, concurrency, backup/restore and performance evidence; independent review and branch protection not verified. Remaining risks include production recovery fencing, least-privilege separate recovery roles, stale scoped intake, inviter lifecycle, policy/function semantic integrity, queue delivery races and full source/contract review. See H7/H8 documents for detail. Do not treat historical PASS results as applying to current head. No patient data or live billing.
 
 ## 6. Resume instruction and documentation protocol
@@ -109,3 +109,7 @@ The owner selected independent approval. Verification of the registered mailbox 
 ## 2026-12-01 — Sole platform owner and total factor loss
 
 The owner confirmed sole operation and selected manual infrastructure-level incident recovery for the sole Super Admin if every registered factor and recovery code is lost. This supersedes the earlier second-person designation request for this specific case. No in-app request or approval workflow or backup passkey is requested for this scenario. Normal authentication and recovery-code use continue. Administrative database access is an operational prerequisite claimed by the owner, not a verified recovery capability. The exact offline procedure, audit trail and recovery drill remain unverified before production. Other accounts and laboratory application approvals retain their existing policies. Documentation only; no database access, credential changes, tests or deployment.
+
+## 2026-12-01 — Sole-owner recovery handoff
+
+Parent `6f980852c335ec736e57681da3a375e1c63cfa4c`. [Incident procedure outline and rehearsal criteria](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md). Owner policy recorded; controlled replacement and drill evidence outstanding. Tests and drill NOT RUN. Documentation only.

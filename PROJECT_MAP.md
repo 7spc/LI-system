@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current branch includes staged non-clinical web/IAM hardening, test-only recovery rehearsals and unexecuted regression source. Historical evidence below refers to earlier revisions. See [Stage 3 readiness register](docs/architecture/STAGE3_H7_READINESS_REGISTER.md) for current release blockers. No production deployment or clinical certification.
 
+Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
@@ -324,3 +326,7 @@ The owner selected independent approval. Verification of the registered mailbox 
 ## 2026-12-01 — Sole platform owner and total factor loss
 
 The owner confirmed sole operation and selected manual infrastructure-level incident recovery for the sole Super Admin if every registered factor and recovery code is lost. This supersedes the earlier second-person designation request for this specific case. No in-app request or approval workflow or backup passkey is requested for this scenario. Normal authentication and recovery-code use continue. Administrative database access is an operational prerequisite claimed by the owner, not a verified recovery capability. The exact offline procedure, audit trail and recovery drill remain unverified before production. Other accounts and laboratory application approvals retain their existing policies. Documentation only; no database access, credential changes, tests or deployment.
+
+## 2026-12-01 — Sole-owner recovery handoff
+
+Parent `6f980852c335ec736e57681da3a375e1c63cfa4c`. [Incident procedure outline and rehearsal criteria](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md). Owner policy recorded; controlled replacement and drill evidence outstanding. Tests and drill NOT RUN. Documentation only.

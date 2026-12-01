@@ -21,7 +21,7 @@ Use fresh disposable PostgreSQL 16, PHP 8.3 and Node 22 and record the exact com
 | Client contract and builds | npm run check:structure; npm test; npm run test:api-client; npm run test:native-auth; existing workspace builds; separate standards-compliant OpenAPI 3.1 parse and live conformance review (not currently complete) | NOT RUN |
 | Browser | Both existing identity and realm scripts in the disposable workflow; verify UI, CSRF, realm/MFA, replay and logout; verify additional platform TOTP, enabled scoped browser and TLS/accessibility cases in reviewed isolated harness | NOT RUN / additional coverage pending |
 | Operations and capacity | Physical-recovery job, representative PostgreSQL query/lock measurements, staging TLS/SMTP, queue crash/retry and cutover/restore rehearsal with independent review | BLOCKED |
-| Full-factor loss | H5c requires approved authority/evidence policy and controlled replacement, adversarial tests, audit and last-operator recovery drill | BLOCKED |
+| Full-factor loss | Sole owner: [offline procedure and disposable rehearsal](STAGE3_SOLE_OWNER_RECOVERY_DRILL.md); controlled mechanism and drill evidence outstanding. Other account scopes require their own authority and evidence policies. | BLOCKED |
 | Release | All required checks on exact head, independent security and code review, protected branch status, reviewed rollout/rollback, explicit owner merge approval | BLOCKED |
 
 A failed or missing job is not PASS. Preserve the failure evidence; fix the underlying problem in source and reverify on a new exact head. No automatic bypass, waiver, data deletion, flag activation or merge. Current production recovery fencing, workload isolation, stale scoped intake identity snapshot, inviter lifecycle and source review completeness remain unresolved; passing existing tests alone would not resolve them. Geography PR #52 remains independent.
@@ -30,3 +30,7 @@ A failed or missing job is not PASS. Preserve the failure evidence; fix the unde
 H1–H8 source increments staged; H5c implementation and H8c executable verification remain open. Stage 3 is not closed. Do not mark PR #53 ready for review/merge or advance dependent production implementation as if verified. Independent planning/specification work for later stages is possible only without weakening this dependency gate. No tests, migrations, mail, DB changes, scans, performance checks, workflow rerun, deployment or merge performed here. Source revert of harness/doc changes is possible before release; do not remove required tests to resolve a failure.
 
 2026-11-27: Agent continuation index added at ../../AGENT_HANDOFF.md; Stage 4A documentation-only planning at STAGE4_REGISTRATION_DESIGN.md. This is not an upstream gate waiver or Stage 3 closure. All execution remains NOT RUN.
+
+## 2026-12-01 — Sole-owner recovery handoff
+
+Parent `6f980852c335ec736e57681da3a375e1c63cfa4c`. [Incident procedure outline and rehearsal criteria](STAGE3_SOLE_OWNER_RECOVERY_DRILL.md). Owner policy recorded; controlled replacement and drill evidence outstanding. Tests and drill NOT RUN. Documentation only.
