@@ -13,7 +13,15 @@
 <aside class="sidebar"><h2 dir="ltr">LI-System</h2><p>إدارة المنصة</p>
 <nav aria-label="أقسام الإدارة">
 <a href="#overview">نظرة عامة</a><a href="#organizations">المؤسسات</a><a href="#approvals">طلبات التسجيل</a><a href="#plans">الباقات والرانكات</a><a href="#usage">الاستهلاك والتوصيات</a><a href="#geography">المحافظات</a><a href="#audit">التدقيق والأمان</a>
-</nav><a href="/platform/sign-in">إدارة الجلسة</a>
+</nav>
+<section aria-labelledby="session-heading">
+<h2 id="session-heading">الحساب الحالي</h2>
+<p><bdi class="text-break">{{ request()->user()->email }}</bdi></p>
+<form method="post" action="/platform/sign-out">
+@csrf
+<button class="btn btn-outline-light" type="submit">تسجيل الخروج</button>
+</form>
+</section>
 </aside>
 <main id="main" class="content">
 <header class="pagehead"><div><p class="eyebrow">لوحة الإدارة المركزية</p><h1>نظرة عامة</h1></div><span class="stage">نسخة تطويرية</span></header>

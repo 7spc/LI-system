@@ -81,7 +81,12 @@ async function main() {
         await page.waitForURL(origin + '/platform/dashboard');
         assert.equal(await page.locator('main#main').count(), 1, 'Dashboard shell');
         await widths(page, 'Platform dashboard');
-        await status(await post(platform, 'auth/logout', {}), 204, 'Logout');
+        assert.equal(await page.getByText(seed.platform.email, { exact: true }).count(), 1, 'Current operator');
+        await status(await platform.request.post(origin + '/platform/sign-out'), 419, 'Dashboard logout requires CSRF');
+        const logout = page.waitForResponse(response => response.url() === origin + '/platform/sign-out' && response.request().method() === 'POST');
+        await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+        await status(await logout, 303, 'Dashboard form logout');
+        await page.waitForURL(origin + '/platform/sign-in');
         await status(await platform.request.get(origin + '/platform/dashboard'), 401, 'Dashboard after logout');
         assert.equal(pageErrors, 0, 'Unexpected platform page errors');
         await platform.close();
@@ -92,6 +97,10 @@ async function main() {
         await status(await post(ordinary, 'auth/mfa/challenge', { code: seed.organization.code }), 204, 'Ordinary MFA');
         await status(await ordinary.request.get(origin + '/platform/dashboard'), 403, 'MFA-verified ordinary session on dashboard');
         await status(await post(ordinary, 'platform/organizations', {}), 403, 'Ordinary session on provisioning');
+        const csrfResponse = await ordinary.request.get(origin + '/api/v1/auth/csrf');
+        await status(csrfResponse, 200, 'Ordinary CSRF bootstrap');
+        const { csrf_token } = await csrfResponse.json();
+        await status(await ordinary.request.post(origin + '/platform/sign-out', { form: { _token: csrf_token } }), 403, 'Ordinary session on platform logout');
         await status(await post(ordinary, 'auth/logout', {}), 204, 'Ordinary logout');
         await ordinary.close();
         console.log('PASS: real browser platform login, MFA, realm isolation, CSRF, disabled scoped recovery, logout and responsive widths.');

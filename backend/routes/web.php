@@ -64,6 +64,14 @@ Route::get('/platform/dashboard', function () {
     return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
+// Browser form completion uses the same audited invalidation as the JSON API.
+Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {
+    abort_unless(WebLoginRealm::enabled(), 404);
+    $auth->logout($request);
+
+    return redirect('/platform/sign-in', 303);
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform']);
+
 // Isolated synthetic recovery pages. Never linked from the public landing.
 foreach ([
     '/recovery/request' => ['organization', false],

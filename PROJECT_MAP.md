@@ -276,3 +276,7 @@ Remaining product work: patient registry, test catalog, orders/specimens, result
 
 ## 2026-12-01 — H8d tenant identifier review
 - Four tenant/member validation paths accept valid lowercase/uppercase ULID syntax with strict end and range; stored ID unchanged, authorization unchanged. Two standalone suites extended and FoundationTest regression added. NOT RUN. See docs/architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md. Stage 4A approval and H5c/H8c remain blocked.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Stage 3 platform session controls: the protected dashboard renders the current operator email and a CSRF-protected browser logout form. The platform-only POST delegates to AuthController::logout then redirects to platform sign-in. Stage 4–8 business dependencies remain open. Verification: NOT RUN.

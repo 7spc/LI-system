@@ -133,3 +133,7 @@ Proposed deferment of password/normal IAM identity until approval mitigates pre-
 
 ## H8d
 Accept valid ULID casing at tenant/member boundary without normalizing stored identifier. Reject malformed/overflow/trailing newline. Existing authorization and RLS retained; cross-tenant and revocation tests authored, NOT RUN. Collation and exact-head evidence pending.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Dashboard displays only the authenticated operator’s escaped email after the existing realm and MFA checks. Sign-out requires POST, CSRF, validated identity and platform realm with separation enabled. Uses existing logout audit and session invalidation; redirect target fixed. Existing API logout remains available. Verification: NOT RUN.

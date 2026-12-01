@@ -61,3 +61,7 @@ For each increment, update this continuation index when the current task, branch
 - 2026-11-27 — baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f: Stage 4A.2 proposed R4-01–08 registration policies, synthetic acceptance parameters, applicant/identity/entitlement separation and Stage 5/dashboard handoff. Owner authorized continuation of planning only; policy approval pending. Documentation only; all executable checks NOT RUN, no data/flags/CI/merge/deployment. Next: explicit policy review, then approved upstream gates before 4B. Source revert docs together if needed.
 
 - 2026-12-01 — baseline 6d2bd193735d58086ff835fc075554c538406388: independent H8d source correction for exact lowercase tenant/member ULID handling and strict syntax; four validators aligned, two standalone test suites extended and one real-schema regression authored. See docs/architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md. Tests NOT RUN; no schema/grant/flag change, no manual rerun/merge/deployment. Stage 4A policy approval still pending, upstream security gates unchanged; do not infer approval.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Continuation branch foundation/platform-dashboard-session from PR #53. Own-session UI and sign-out implemented. Stage 4A policy decisions and upstream H5c/H8 gates still pending. No grants, migrations, flags or production changes. Rollback: revert this increment. Verification: NOT RUN.

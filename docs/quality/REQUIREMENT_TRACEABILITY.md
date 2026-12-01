@@ -167,3 +167,7 @@ BR-005 and associated requirements: proposed R4-01–08 negative/concurrency mat
 
 ## H8d
 BR-013/014, BR-015/016, BR-025–028 partial: tests/iam/tenant_transaction_test.php, tests/iam/laravel_tenant_transaction_test.php and FoundationTest::test_lowercase_tenant_and_membership_ids_preserve_exact_scope_and_authorization. NOT RUN.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. BR-015/016 partial: own-session identity and sign-out in the platform dashboard. Cross-organization reads and administrative actions remain gated. Verification: NOT RUN.

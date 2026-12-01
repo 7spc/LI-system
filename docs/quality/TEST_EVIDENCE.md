@@ -137,3 +137,7 @@ Baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f. Source and planning inspectio
 
 ## H8d (2026-12-01)
 Baseline 6d2bd193735d58086ff835fc075554c538406388. Source inspection only; standalone test additions and real-schema fixture authored. All executable checks NOT RUN; no DB, migration, manual CI rerun or deployment. Independent review NOT VERIFIED.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Browser regression source covers current operator email, missing-token denial, form submission and redirect, subsequent dashboard denial and wrong-realm denial. No tests executed by this change (owner budget pause). Parent Application foundation run 46591223404 stopped at composer audit --locked; no passing browser evidence for this increment. Verification: NOT RUN.
