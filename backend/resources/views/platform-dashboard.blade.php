@@ -17,6 +17,7 @@
 <section aria-labelledby="session-heading">
 <h2 id="session-heading">الحساب الحالي</h2>
 <p><bdi class="text-break">{{ request()->user()->email }}</bdi></p>
+<a href="/platform/invitations/renew">تجديد دعوة مدير مختبر</a>
 <form method="post" action="/platform/sign-out">
 @csrf
 <button class="btn btn-outline-light" type="submit">تسجيل الخروج</button>

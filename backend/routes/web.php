@@ -65,6 +65,12 @@ Route::get('/platform/dashboard', function () {
     return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
+Route::get('/platform/invitations/renew', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-invitation-renewal')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
 // Browser form completion uses the same audited invalidation as the JSON API.
 Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {
     abort_unless(WebLoginRealm::enabled(), 404);

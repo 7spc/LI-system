@@ -51,6 +51,7 @@ async function main() {
         await status(await page.goto(origin + '/'), 200, 'Public landing');
         assert.equal(await page.locator('a[href*="/platform/"]').count(), 0);
         await status(await platform.request.get(origin + '/platform/dashboard'), 401, 'Guest dashboard denial');
+        await status(await platform.request.get(origin + '/platform/invitations/renew'), 401, 'Guest renewal page denial');
         for (const path of ['/recovery/request', '/recovery/reset', '/platform/recovery/request', '/platform/recovery/reset']) {
             await status(await platform.request.get(origin + path), 404, 'Disabled scoped page ' + path);
         }
@@ -81,6 +82,17 @@ async function main() {
         await page.waitForURL(origin + '/platform/dashboard');
         assert.equal(await page.locator('main#main').count(), 1, 'Dashboard shell');
         await widths(page, 'Platform dashboard');
+        await page.getByRole('link', { name: 'تجديد دعوة مدير مختبر' }).click();
+        await page.waitForURL(origin + '/platform/invitations/renew');
+        await widths(page, 'Renew invitation');
+        await page.getByLabel('معرّف المختبر').fill('00000000000000000000000000');
+        await page.getByLabel('البريد الأصلي').fill('renew@example.test');
+        const renewal = page.waitForResponse(response => response.url() === origin + '/api/v1/platform/organizations/renew-admin-invitation');
+        await page.getByRole('button', { name: 'تجديد الدعوة' }).click();
+        await status(await renewal, 409, 'Unknown pending laboratory');
+        await page.getByText('لا توجد دعوة قابلة للتجديد تطابق معرّف المختبر والبريد.').waitFor();
+        await page.getByRole('link', { name: 'العودة إلى لوحة الإدارة' }).click();
+        await page.waitForURL(origin + '/platform/dashboard');
         assert.equal(await page.getByText(seed.platform.email, { exact: true }).count(), 1, 'Current operator');
         await status(await platform.request.post(origin + '/platform/sign-out'), 419, 'Dashboard logout requires CSRF');
         const logout = page.waitForResponse(response => response.url() === origin + '/platform/sign-out' && response.request().method() === 'POST');
