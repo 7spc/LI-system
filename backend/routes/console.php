@@ -82,15 +82,21 @@ Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
 Artisan::command('identity:deliver-invitations {organization} {--limit=50}', function (): int {
     $org = $this->argument('organization');
     $limit = max(1, min(100, (int) $this->option('limit')));
-    (new LaravelTenantTransaction(DB::connection()))->run($org, function () use ($org, $limit): void {
-        $rows = DB::table('notification_outbox')->where('organization_id', $org)->whereNull('sent_at')->whereNull('discarded_at')->where('available_at', '<=', now())->where('attempts', '<', 5)->orderBy('id')->limit($limit)->lock('FOR UPDATE SKIP LOCKED')->get();
-        foreach ($rows as $row) {
+    $tenant = new LaravelTenantTransaction(DB::connection());
+    for ($i = 0; $i < $limit; $i++) {
+        $processed = $tenant->run($org, function ($db) use ($org): bool {
+            $row = $db->table('notification_outbox')->where('organization_id', $org)
+                ->whereNull('sent_at')->whereNull('discarded_at')->where('available_at', '<=', now())
+                ->where('attempts', '<', 5)->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
+            if ($row === null) {
+                return false;
+            }
             try {
                 $data = json_decode(Crypt::decryptString($row->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
                 $validPayload = is_array($data) && ($data['organization'] ?? null) === $org
                     && is_string($data['email'] ?? null) && filter_var($data['email'], FILTER_VALIDATE_EMAIL)
                     && is_string($data['token'] ?? null) && preg_match('/^[a-f0-9]{64}$/D', $data['token']);
-                $current = $validPayload && DB::table('organization_invitations as i')
+                $current = $validPayload && $db->table('organization_invitations as i')
                     ->join('users as issuer', 'issuer.id', '=', 'i.invited_by_user_id')
                     ->where('i.organization_id', $org)->where('i.token_hash', hash('sha256', $data['token']))
                     ->where('i.recipient_hash', hash('sha256', strtolower($data['email'])))
@@ -98,21 +104,26 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
                     ->where('issuer.status', 'active')->whereColumn('issuer.security_version', 'i.inviter_security_version')
                     ->exists();
                 if (! $current) {
-                    DB::table('notification_outbox')->where('id', $row->id)->update([
+                    $db->table('notification_outbox')->where('id', $row->id)->update([
                         'discarded_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now(),
                     ]);
-                    continue;
+                    return true;
                 }
 
                 $url = rtrim((string) config('foundation.frontend_url'), '/').'/invitation#'.http_build_query(['organization_id' => $data['organization'], 'token' => $data['token']]);
                 Mail::raw("You have been invited to LI-System. Use this link before the invitation expires.\n".$url, fn ($message) => $message->to($data['email'])->subject('LI-System invitation'));
-                DB::table('notification_outbox')->where('id', $row->id)->update(['sent_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now()]);
+                $db->table('notification_outbox')->where('id', $row->id)->update(['sent_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now()]);
             } catch (Throwable) {
-                DB::table('notification_outbox')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5), 'updated_at' => now()]);
+                $db->table('notification_outbox')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5), 'updated_at' => now()]);
                 $this->error('Invitation delivery failed; retry retained.');
             }
+
+            return true;
+        });
+        if (! $processed) {
+            break;
         }
-    });
+    }
 
     return 0;
 })->purpose('Deliver tenant-scoped encrypted invitation outbox; at-least-once delivery');

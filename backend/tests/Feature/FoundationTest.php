@@ -506,10 +506,21 @@ final class FoundationTest extends TestCase
         $old = (clone $outbox)->value('id');
         $owner->table('organization_invitations')->where('organization_id', $org)->update(['expires_at' => now()->subMinute()]);
         $service->renewAdminInvitation($issuer, $org, $recipient->email);
+        // Order the superseded fixture first, independent of generator timing.
+        // Keep the original random suffix while sorting before current-time ULIDs.
+        $firstId = '0000000000'.substr($old, 10);
+        (clone $outbox)->where('id', $old)->update(['id' => $firstId]);
+        $old = $firstId;
+        $committedBeforeSend = false;
+        app('events')->listen(\Illuminate\Mail\Events\MessageSending::class, function () use ($outbox, $old, &$committedBeforeSend): void {
+            // The owner connection sees only committed changes from the worker.
+            $committedBeforeSend = (clone $outbox)->where('id', $old)->value('discarded_at') !== null;
+        });
         $transport = app('mail.manager')->mailer('array')->getSymfonyTransport();
         $before = $transport->messages()->count();
         $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
         $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->assertTrue($committedBeforeSend);
         $this->assertSame($before + 1, $transport->messages()->count());
         $discarded = (clone $outbox)->where('id', $old)->first();
         $this->assertNotNull($discarded->discarded_at);
