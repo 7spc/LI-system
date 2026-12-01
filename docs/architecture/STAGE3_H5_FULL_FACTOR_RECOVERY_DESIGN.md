@@ -19,3 +19,7 @@ H5b stages inactive private append-only case and decision storage; see STAGE3_H5
 ## 2026-12-01 — Platform sign-in during factor loss
 
 Parent `8d8bedc979b3714aea29e58058ea62ff07117928`. Platform sign-in explains the existing one-use recovery-code path and the full-factor-loss lockout. The entered factor is masked and cleared on submission. A browser regression covers rejected factor, cleared field and denied dashboard access; tests NOT RUN. No recovery authority or factor replacement workflow is enabled. Next H5c owner decision: designate distinct verification and approval roles, including independent coverage if the sole Super Admin is the affected account. Security/privacy review and remaining policy choices are open.
+
+## 2026-12-01 — Recovery verification channel
+
+The owner specified email verification for full-factor-loss recovery. Record email as the requested verification channel. Whether the owner intends mailbox verification alone to authorize factor replacement is unresolved. The existing design requires independent proof and approval for replacement; no verifier or approver was designated. No email challenge, factor reset or production change is implemented by this decision.
