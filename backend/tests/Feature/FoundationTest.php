@@ -493,6 +493,31 @@ final class FoundationTest extends TestCase
         $this->assertSame('pending_activation', $owner->table('organizations')->where('id', $org)->value('status'));
     }
 
+    public function test_invitation_delivery_discards_superseded_link_and_dispatches_replacement(): void
+    {
+        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
+            'mail.from.address' => 'sender@example.test']);
+        $issuer = $this->user(true);
+        $recipient = $this->user();
+        $service = app(Provisioning::class);
+        $org = $service->create($issuer, (string) Str::uuid(), 'Laboratory', $recipient->email);
+        $owner = DB::connection('owner');
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        $old = (clone $outbox)->value('id');
+        $owner->table('organization_invitations')->where('organization_id', $org)->update(['expires_at' => now()->subMinute()]);
+        $service->renewAdminInvitation($issuer, $org, $recipient->email);
+        $transport = app('mail.manager')->mailer('array')->getSymfonyTransport();
+        $before = $transport->messages()->count();
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->assertSame($before + 1, $transport->messages()->count());
+        $discarded = (clone $outbox)->where('id', $old)->first();
+        $this->assertNotNull($discarded->discarded_at);
+        $this->assertNull($discarded->sent_at);
+        $this->assertSame('{}', Crypt::decryptString($discarded->encrypted_payload));
+        $this->assertSame(1, (clone $outbox)->whereNotNull('sent_at')->count());
+    }
+
     public function test_unbound_historical_invitation_cannot_activate_laboratory(): void
     {
         $issuer = $this->user(true);
