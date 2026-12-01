@@ -315,4 +315,8 @@ Parent `8d8bedc979b3714aea29e58058ea62ff07117928`. Platform sign-in explains the
 
 ## 2026-12-01 — Recovery verification channel
 
-The owner specified email verification for full-factor-loss recovery. Record email as the requested verification channel. Whether the owner intends mailbox verification alone to authorize factor replacement is unresolved. The existing design requires independent proof and approval for replacement; no verifier or approver was designated. No email challenge, factor reset or production change is implemented by this decision.
+The owner specified email verification for full-factor-loss recovery. Record email as the requested verification channel. The subsequent decision below resolves the approval flow. The existing design requires independent proof and approval for replacement; no verifier or approver was designated. No email challenge, factor reset or production change is implemented by this decision.
+
+## 2026-12-01 — Recovery approval decision
+
+The owner selected independent approval. Verification of the registered mailbox opens a recovery request. Independent proof and approval are required before controlled factor replacement. Authority designation and last-operator coverage remain open. Policy only; runtime implementation and review pending.
