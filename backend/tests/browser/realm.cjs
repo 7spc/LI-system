@@ -1,6 +1,7 @@
 'use strict';
 const { chromium } = require('playwright');
 const { readFileSync } = require('node:fs');
+const { createHmac } = require('node:crypto');
 const assert = require('node:assert/strict');
 
 const origin = 'http://127.0.0.1:58081';
@@ -27,7 +28,63 @@ async function widths(page, label) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, label + ' overflow ' + width);
     }
 }
+// Match the six-digit, SHA-1, 30-second authenticator profile used by the app.
+function authenticatorCode(seed, timeStep) {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const key = [];
+    let bits = 0;
+    let value = 0;
+    for (const character of seed) {
+        value = (value << 5) | alphabet.indexOf(character);
+        bits += 5;
+        if (bits >= 8) {
+            bits -= 8;
+            key.push((value >>> bits) & 0xff);
+        }
+    }
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(timeStep));
+    const digest = createHmac('sha1', Buffer.from(key)).update(counter).digest();
+    const offset = digest[digest.length - 1] & 0x0f;
+    return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+async function checkPlatformAuthenticator(browser, fixture) {
+    assert.ok(fixture.email.endsWith('@example.test'), 'Synthetic authenticator account only');
+    assert.ok(/^[A-Z2-7]{32}$/.test(fixture.authenticator_seed), 'Invalid synthetic authenticator seed');
+    const context = await browser.newContext();
+    const replay = await browser.newContext();
+    try {
+        context.setDefaultTimeout(timeout);
+        const page = await context.newPage();
+        await status(await page.goto(origin + '/platform/sign-in'), 200, 'Authenticator sign-in page');
+        await page.locator('#login-email').fill(fixture.email);
+        await page.locator('#login-password').fill(password);
+        await page.locator('#login button').click();
+        const factor = page.locator('#challenge-code');
+        await factor.waitFor({ state: 'visible' });
+        await status(await context.request.get(origin + '/platform/dashboard'), 403, 'Authenticator account before challenge');
+        const timeStep = Math.floor(Date.now() / 30000);
+        const code = authenticatorCode(fixture.authenticator_seed, timeStep);
+        await factor.fill(code);
+        const verified = page.waitForResponse(response => response.url() === origin + '/api/v1/auth/mfa/challenge' && response.request().method() === 'POST');
+        await page.locator('#challenge button').click();
+        await status(await verified, 204, 'Authenticator challenge accepted');
+        await page.locator('#dashboard-link').click();
+        await page.waitForURL(origin + '/platform/dashboard');
+        await status(await context.request.get(origin + '/platform/dashboard'), 200, 'Authenticator account after challenge');
+
+        await status(await post(replay, 'platform/auth/login', { email: fixture.email, password }), 200, 'Separate password-only session');
+        await status(await post(replay, 'auth/mfa/challenge', { code }), 422, 'Authenticator code replay denied');
+        assert.ok(Math.floor(Date.now() / 30000) - timeStep <= 1, 'Replay must be checked within the allowed time window');
+        await status(await replay.request.get(origin + '/platform/dashboard'), 403, 'Replay session remains unverified');
+    } finally {
+        await context.close();
+        await replay.close();
+    }
+}
 async function main() {
+    const args = process.argv.slice(2);
+    assert.ok(args.length === 0 || (args.length === 1 && args[0] === '--platform-authenticator-only'), 'Unknown realm regression option');
     const seed = JSON.parse(readFileSync(process.env.REALM_BROWSER_SEED_PATH, 'utf8'));
     for (const realm of ['platform', 'organization']) {
         assert.ok(seed[realm].email.endsWith('@example.test'), 'Synthetic identities only');
@@ -35,6 +92,11 @@ async function main() {
     }
     const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
     try {
+        if (args.length === 1) {
+            await checkPlatformAuthenticator(browser, seed.platform_totp);
+            console.log('PASS: targeted platform authenticator browser regression.');
+            return;
+        }
         const noJs = await browser.newContext({ javaScriptEnabled: false });
         const noJsPage = await noJs.newPage();
         await status(await noJsPage.goto(origin + '/platform/sign-in'), 200, 'Platform no-JS page');
@@ -132,6 +194,7 @@ async function main() {
         await status(await ordinary.request.post(origin + '/platform/sign-out', { form: { _token: csrf_token } }), 403, 'Ordinary session on platform logout');
         await status(await post(ordinary, 'auth/logout', {}), 204, 'Ordinary logout');
         await ordinary.close();
+        await checkPlatformAuthenticator(browser, seed.platform_totp);
         console.log('PASS: real browser platform login, MFA, realm isolation, CSRF, disabled scoped recovery, logout and responsive widths.');
     } finally {
         await browser.close();
