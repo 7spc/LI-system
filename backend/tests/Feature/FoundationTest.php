@@ -627,6 +627,40 @@ final class FoundationTest extends TestCase
     }
 
 
+
+    public function test_postmark_invitation_metadata_is_opt_in_and_never_added_in_production(): void
+    {
+        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
+            'mail.from.address' => 'sender@example.test']);
+        $issuer = $this->user(true);
+        $service = app(Provisioning::class);
+        $transport = app('mail.manager')->mailer('array')->getSymfonyTransport();
+        $original = app()->environment();
+        foreach ([['testing', false], ['testing', true], ['production', true]] as $i => [$environment, $enabled]) {
+            config(['mail.invitation_postmark_metadata' => $enabled]);
+            $org = $service->create($issuer, (string) Str::uuid(), 'Synthetic lab', "postmark-{$i}@example.test");
+            try {
+                app()->instance('env', $environment);
+                $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+            } finally {
+                app()->instance('env', $original);
+            }
+
+            $headers = $transport->messages()->last()->getOriginalMessage()->getHeaders();
+            $reference = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org)->value('delivery_reference');
+            $this->assertSame($reference, $headers->get('X-LI-Delivery-Reference')->getBodyAsString());
+            if ($enabled && $environment === 'testing') {
+                $this->assertSame($reference, $headers->get('X-PM-Metadata-li-delivery-ref')->getBodyAsString());
+                $this->assertSame('None', $headers->get('X-PM-TrackLinks')->getBodyAsString());
+                $this->assertSame('false', $headers->get('X-PM-TrackOpens')->getBodyAsString());
+            } else {
+                $this->assertFalse($headers->has('X-PM-Metadata-li-delivery-ref'));
+                $this->assertFalse($headers->has('X-PM-TrackLinks'));
+                $this->assertFalse($headers->has('X-PM-TrackOpens'));
+            }
+        }
+    }
+
     public function test_held_invitation_report_is_bounded_tenant_scoped_and_read_only(): void
     {
         $issuer = $this->user(true);

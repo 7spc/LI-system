@@ -70,7 +70,13 @@ final class InvitationDelivery
                 "You have been invited to LI-System. Use this link before the invitation expires.\n".$url,
                 function (Message $message) use ($claim, &$mayHaveSent): void {
                     $message->to($claim['email'])->subject('LI-System invitation');
-                    $message->getSymfonyMessage()->getHeaders()->addTextHeader('X-LI-Delivery-Reference', $claim['reference']);
+                    $headers = $message->getSymfonyMessage()->getHeaders();
+                    $headers->addTextHeader('X-LI-Delivery-Reference', $claim['reference']);
+                    if (config('mail.invitation_postmark_metadata') === true && app()->environment(['staging', 'testing'])) {
+                        $headers->addTextHeader('X-PM-Metadata-li-delivery-ref', $claim['reference']);
+                        $headers->addTextHeader('X-PM-TrackLinks', 'None');
+                        $headers->addTextHeader('X-PM-TrackOpens', 'false');
+                    }
                     // Laravel invokes this callback while preparing the message,
                     // before firing its sending event and calling the transport.
                     $mayHaveSent = true;

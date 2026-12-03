@@ -196,3 +196,34 @@ report. For an externally confirmed result, record the evidence through the
 approved operations process; this code does not provide a resolution write.
 Pause old workers before deploying the added column and keep report output out
 of public logs.
+
+### Postmark Sandbox candidate for invitation reconciliation
+
+The standard SMTP and generic correlation header are unchanged. The optional
+Postmark metadata header is off by default and can run only in staging or
+tests. The application will not use it in production even if configured.
+The header contains the same random reference only (no recipient, tenant ID
+or invite token). The optional path requests no link or open tracking so an invitation link
+is not routed through tracking. Turn both off at the Sandbox server as well;
+server-level open tracking can override a per-message opt-out. This code does not create a
+provider account, configure SMTP, call the provider API, or change held rows.
+
+For a separately authorized provider rehearsal, use a confirmed **Sandbox**
+server, an isolated application and synthetic fixtures only. Set
+`MAIL_INVITATION_POSTMARK_METADATA=true` in that staging environment and
+configure its sandbox SMTP credentials in the environment's secret store.
+After simulating a local acknowledgement interruption, read the held row
+with the existing reporting command. Query that sandbox server's outbound
+message history by `metadata_li-delivery-ref=<opaque reference>` and compare
+the returned message identity and events with the app's report. Never print
+credentials, raw message contents or recipient details in run logs. A
+sandbox "Delivered" event is synthetic and does not demonstrate receipt in an
+inbox. A missing or multiple match, an API failure, or expired history leaves
+the app's row held. A confirmed provider match is evidence for manual review,
+not permission to replay a message. Do not send clinical mail or live links
+until sender, retention, access, and data handling have been approved.
+
+Sources: [Postmark SMTP metadata](https://postmarkapp.com/developer/user-guide/send-email-with-smtp),
+[Custom metadata FAQ](https://postmarkapp.com/support/article/1125-custom-metadata-faq),
+[Messages API](https://postmarkapp.com/developer/api/messages-api), and
+[Sandbox server behavior](https://postmarkapp.com/developer/user-guide/sandbox-mode/server-sandbox-mode).
