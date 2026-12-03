@@ -60,6 +60,7 @@ final class ScopedRecoveryController
                 'realm' => $realm,
             ], JSON_THROW_ON_ERROR)),
             'created_at' => $now,
+            'available_at' => $now,
             'expires_at' => $now->copy()->addMinutes(30),
         ]));
 

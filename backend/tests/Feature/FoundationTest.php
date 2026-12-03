@@ -2065,7 +2065,8 @@ final class FoundationTest extends TestCase
             $this->assertNotNull($claim);
             $this->assertNull($queue->claimOne());
             $row = $owner->table('recovery_requests')->where('id', $claim['id']);
-            $cipher = $row->value('encrypted_email');
+            // Read on a clone: value() sets a limit and a subsequent PostgreSQL update can select ctid.
+            $cipher = (clone $row)->value('encrypted_email');
             $hash = $owner->table('password_reset_tokens')->where('email', $u->email)->value('token');
             $queue->finish($claim, false);
             $this->assertNull($queue->claimOne());
