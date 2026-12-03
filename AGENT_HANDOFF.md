@@ -196,3 +196,38 @@ audit/redaction and no mail replay. See [the operations guide](backend/docs/FOUN
 No schema change, new grants, app-user privilege, provider interaction, mail
 replay or production enablement. Prior exact-head CI evidence does not cover
 this change. Keep the Stage 3 gates and independent review open.
+
+## 2026-12-03 — Independent-review fixes: session epoch and held report paging
+
+Parent `db1e7131f774f0213294c98c64fa4d3a7410190d` (draft PR #54). A
+monotonic PostgreSQL login epoch binds new web sessions to the current mode
+generation and rejects old or unstamped sessions. Only the schema owner may
+advance the state; the application role can read it. Legacy remains the default.
+The held-invitation report now uses an opaque tenant-bound cursor and can move
+beyond the first 100 entries even when earlier holds remain open. It stays
+read-only. See [web login generations](docs/architecture/STAGE3_WEB_LOGIN_MODE_GENERATIONS.md)
+and [the report runbook](backend/docs/FOUNDATION.md#invitation-mail-unresolved-delivery-attempts).
+
+**Populated upgrade rehearsal:** on disposable loopback PostgreSQL 17.12, use
+actual `main` `f59d575241e073b9db31799c679af02ad6665e9a` and its four migrations,
+then create an active lab membership, pending lab invitation and queued old-format
+password recovery request with that code. After applying the candidate migrations,
+use the restricted runtime role and in-memory mail. Eleven checks passed: both
+baseline fixtures were valid, the platform security version advanced, the active
+membership survived, the old invitation and recovery queue entry were retired
+without sending, the re-request worked, and the renewed invitation was delivered
+once by repeated worker runs and accepted only once. The historical invitation
+outbox row was discarded, not marked sent. No SMTP/provider or live data.
+
+Local candidate checks: PHP 8.4.28 syntax and PHPStan passed; PostgreSQL 17.12
+(UTC) passed 155 PHPUnit tests with 1,250 assertions. Both repository browser
+journeys passed locally with Chromium 156.0.8078.114 and the restricted role.
+A first local run using the host-derived PostgreSQL timezone did not match the
+UTC CI fixture assumptions in the existing recovery suite; the clean UTC
+rerun is the reported result.
+
+This is forward-upgrade evidence, not a populated binary rollback, fleet
+transition or restore drill. Keep the invitation-worker stop/drain and owner
+session-transition gates, Postmark Sandbox verification, formal CODEOWNERS review
+and separate deployment approval open. Do not reuse older binaries against the
+upgraded queue/session state.

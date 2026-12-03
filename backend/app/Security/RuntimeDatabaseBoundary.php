@@ -23,6 +23,7 @@ read_only_tables(rel) AS (
     VALUES ('public.platform_role_assignments'::regclass),
            ('public.permissions'::regclass),
            ('public.oidc_subject_links'::regclass),
+           ('public.web_login_mode_state'::regclass),
            ('public.countries'::regclass),
            ('public.governorates'::regclass),
            ('public.districts'::regclass),
@@ -63,6 +64,8 @@ required_triggers(rel, trigger_name, function_name, trigger_type) AS (
         ('public.password_reset_tokens'::regclass, 'legacy_recovery_no_update', 'reject_legacy_recovery_update', 19),
         ('public.recovery_mode_state'::regclass, 'recovery_mode_transition_guard', 'guard_recovery_mode_state', 27),
         ('public.recovery_mode_state'::regclass, 'recovery_mode_no_truncate', 'guard_recovery_mode_state', 34),
+        ('public.web_login_mode_state'::regclass, 'web_login_mode_transition_guard', 'guard_web_login_mode_state', 27),
+        ('public.web_login_mode_state'::regclass, 'web_login_mode_no_truncate', 'guard_web_login_mode_state', 34),
         ('public.mfa_recovery_cases'::regclass, 'mfa_recovery_cases_immutable', 'reject_mfa_recovery_history_mutation', 27),
         ('public.mfa_recovery_cases'::regclass, 'mfa_recovery_cases_no_truncate', 'reject_mfa_recovery_history_mutation', 34),
         ('public.mfa_recovery_decisions'::regclass, 'mfa_recovery_decisions_immutable', 'reject_mfa_recovery_history_mutation', 27),
@@ -102,6 +105,7 @@ SELECT (
                AND has_column_privilege(current_user, a.attrelid, a.attnum, 'UPDATE'))
           )
     )
+    AND has_table_privilege(current_user, 'public.web_login_mode_state', 'SELECT')
     AND NOT EXISTS (
         SELECT 1 FROM read_only_tables t
         WHERE has_table_privilege(current_user, t.rel, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')

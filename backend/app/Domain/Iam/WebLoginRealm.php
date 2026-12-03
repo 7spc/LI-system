@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Iam;
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 final class WebLoginRealm
@@ -15,6 +16,27 @@ final class WebLoginRealm
     public static function enabled(): bool
     {
         return config('foundation.web_realm_separation_enabled') === true;
+    }
+
+    /**
+     * Read the authoritative mode generation from the write connection.
+     * Never accept a stale read replica or a local switch alone as cutover authority.
+     */
+    public static function currentEpoch(): string
+    {
+        try {
+            $state = DB::table('web_login_mode_state')->useWritePdo()->where('id', 1)->first(['mode', 'epoch']);
+        } catch (QueryException) {
+            abort(503, 'Sign-in is temporarily unavailable.');
+        }
+
+        $mode = self::enabled() ? 'separated' : 'legacy';
+        abort_unless($state !== null && $state->mode === $mode, 503, 'Sign-in is temporarily unavailable.');
+        $value = $state->epoch;
+        abort_unless((is_int($value) || is_string($value)) && preg_match('/^[1-9][0-9]{0,18}$/D', (string) $value) === 1,
+            503, 'Sign-in is temporarily unavailable.');
+
+        return (string) $value;
     }
 
     public static function allows(User $user, mixed $realm): bool

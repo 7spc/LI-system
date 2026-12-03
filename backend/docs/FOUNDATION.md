@@ -185,9 +185,16 @@ Rollout: pause old invitation workers, add the new column, and start only the ne
 **Read-only reconciliation:** an authorized operations user can run
 `php artisan identity:review-invitation-deliveries <organization-ulid> --limit=50`
 from the restricted worker environment. The report lists the oldest unresolved
-claims over one minute old (maximum 100 entries) for that tenant. It prints only
-reference, start time and attempt count. It never decrypts the queue or retries a
-message. New attempts carry the stored opaque header `X-LI-Delivery-Reference`
+claims over one minute old for that tenant. The default page size is 50 (maximum
+100); for another page, run the same command for the same organization with
+`--after='<Next cursor value>'`. Each page continues after the last claim time and
+row, even if that row was closed between pages. The opaque cursor is bound to
+the organization and is not a provider reference or authorization credential.
+Restart from page one after key rotation or to refresh the live view; pages do
+not form a snapshot. Between pages, resolved holds can disappear and new holds
+can appear. The report prints only delivery reference, start time, attempt
+count, and an opaque cursor when more results exist. It never decrypts the
+queue or retries a message. New attempts carry the stored opaque header `X-LI-Delivery-Reference`
 through confirmed pre-transport retries. Use that value for provider-side lookup
 only after verifying that the chosen provider preserves it and makes it
 searchable. A `legacy:<id>` reference is an internal queue handle only and is

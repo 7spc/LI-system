@@ -17,6 +17,9 @@ $app->make(Kernel::class)->bootstrap();
 if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'li_test') {
     throw new RuntimeException('Realm browser fixtures require a disposable test database.');
 }
+// CI provisions the authoritative mode as the owner before starting the restricted HTTP runtime.
+DB::table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'separated')
+    ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
 $fixtures = DB::transaction(function (): array {
     $result = [];
     foreach (['platform', 'organization', 'platform_totp'] as $realm) {

@@ -33,6 +33,11 @@ GRANT INSERT (email, token, created_at) ON password_reset_tokens TO li_app;
 -- denies every actual row update, including email.
 GRANT UPDATE (email) ON password_reset_tokens TO li_app;
 GRANT SELECT ON platform_role_assignments, permissions, oidc_subject_links TO li_app;
+-- The HTTP runtime only observes the authoritative login mode and generation.
+REVOKE ALL ON web_login_mode_state FROM li_app, PUBLIC;
+REVOKE INSERT (id, mode, epoch), UPDATE (id, mode, epoch), REFERENCES (id, mode, epoch)
+ ON web_login_mode_state FROM li_app, PUBLIC;
+GRANT SELECT ON web_login_mode_state TO li_app;
 -- These grants predate the Stage 3 runtime catalog check. Remove unexpected
 -- destructive table privileges before reapplying the existing allowlist.
 REVOKE DELETE, TRUNCATE, REFERENCES, TRIGGER ON organizations, organization_modules,

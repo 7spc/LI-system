@@ -25,8 +25,10 @@ final class SessionIdentity
         }
 
         $realm = $request->session()->get('web_login_realm');
-        // A cutover or rollback invalidates sessions created in a different mode.
-        if (WebLoginRealm::enabled() ? ! WebLoginRealm::allows($user, $realm) : $realm !== null) {
+        // Missing epochs (pre-upgrade) and all prior generations require sign-in.
+        // A session never becomes valid again even if the mode later repeats.
+        if ($request->session()->get('web_login_epoch') !== WebLoginRealm::currentEpoch()
+            || (WebLoginRealm::enabled() ? ! WebLoginRealm::allows($user, $realm) : $realm !== null)) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

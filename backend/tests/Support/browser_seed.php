@@ -15,6 +15,9 @@ $app->make(Kernel::class)->bootstrap();
 if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'li_test') {
     throw new RuntimeException('Browser fixtures require a disposable test database.');
 }
+// CI provisions the authoritative mode as the owner before starting the restricted HTTP runtime.
+DB::table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'legacy')
+    ->update(['mode' => 'legacy', 'epoch' => DB::raw('epoch + 1')]);
 $u = new User;
 $u->email = Str::lower(Str::random(16)).'@example.test';
 $u->password = Hash::make('Synthetic!Password123');

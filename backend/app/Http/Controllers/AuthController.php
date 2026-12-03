@@ -40,6 +40,7 @@ final class AuthController
 
     private function authenticate(Request $r, ?string $realm): mixed
     {
+        $realmEpoch = WebLoginRealm::currentEpoch();
         $data = $r->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:1024', 'remember' => 'prohibited', 'realm' => 'prohibited', 'role' => 'prohibited', 'platform_role' => 'prohibited']);
         $user = DB::transaction(function () use ($data, $realm): ?User {
             $user = User::where('email', strtolower($data['email']))->lockForUpdate()->first();
@@ -65,7 +66,8 @@ final class AuthController
         $r->session()->invalidate();
         Auth::login($user, false);
         $r->session()->regenerate();
-        $r->session()->put(['security_version' => (int) $user->security_version, 'authenticated_at' => time(), 'mfa_verified' => false]);
+        $r->session()->put(['security_version' => (int) $user->security_version, 'authenticated_at' => time(), 'mfa_verified' => false,
+            'web_login_epoch' => $realmEpoch]);
 
         if ($realm !== null) {
             $r->session()->put('web_login_realm', $realm);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'absolute_session_seconds' => 28800,
     'step_up_seconds' => 300,
+    // Must match owner-managed web_login_mode_state; changing this flag cannot advance the epoch.
     // Disabled until the separate login UI, rollout and independent review are complete.
     'web_realm_separation_enabled' => env('LI_WEB_REALM_SEPARATION_ENABLED', false),
     // Test harness may opt in via config(); never controlled by a deployment env variable.

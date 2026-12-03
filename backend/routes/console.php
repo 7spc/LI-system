@@ -100,20 +100,28 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
     return 0;
 })->purpose('Deliver tenant-scoped invitation mail; hold unresolved attempts for review');
 
-Artisan::command('identity:review-invitation-deliveries {organization} {--limit=50}', function (): int {
+Artisan::command('identity:review-invitation-deliveries {organization} {--limit=50} {--after= : Opaque cursor from the previous page}', function (): int {
     $org = (string) $this->argument('organization');
     if (!preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $org)) {
         $this->error('Invalid organization identifier.');
 
         return 1;
     }
-    $report = app(InvitationDelivery::class)->unresolvedReport($org, (int) $this->option('limit'));
+    $after = $this->option('after');
+    try {
+        $report = app(InvitationDelivery::class)->unresolvedReport($org, (int) $this->option('limit'), is_string($after) ? $after : null);
+    } catch (\InvalidArgumentException) {
+        $this->error('Invalid invitation report cursor.');
+
+        return 1;
+    }
     if ($report['rows'] === []) {
-        $this->info('No held invitation deliveries older than one minute.');
+        $this->info($after === null ? 'No held invitation deliveries older than one minute.' : 'No additional held invitation deliveries.');
     } else {
         $this->table(['Delivery reference', 'Started at', 'Attempts'], $report['rows']);
-        if ($report['has_more']) {
-            $this->warn('Additional held deliveries exist; this report shows only the oldest entries.');
+        if ($report['next_cursor'] !== null) {
+            $this->warn('Additional held deliveries exist; use --after for the next page.');
+            $this->line('Next cursor: '.$report['next_cursor']);
         }
     }
 

@@ -11,12 +11,15 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use InvalidArgumentException;
 use JsonException;
 use LiSystem\Domain\Iam\LaravelTenantTransaction;
 use Throwable;
 
 final class InvitationDelivery
 {
+    private const REPORT_CURSOR_PURPOSE = 'invitation-held-report-v1';
+
     public function deliverOne(string $organization): ?string
     {
         $tenant = new LaravelTenantTransaction(DB::connection());
@@ -103,23 +106,62 @@ final class InvitationDelivery
             fn (Connection $db): bool => $this->unresolved($db, $organization)->exists());
     }
 
-    /** @return array{rows:list<array{reference:string,started_at:string,attempts:int}>,has_more:bool} */
-    public function unresolvedReport(string $organization, int $limit): array
+    /** @return array{rows:list<array{reference:string,started_at:string,attempts:int}>,has_more:bool,next_cursor:?string} */
+    public function unresolvedReport(string $organization, int $limit, ?string $cursor = null): array
     {
         $limit = max(1, min(100, $limit));
+        $after = $cursor === null ? null : $this->decodeReportCursor($cursor, $organization);
 
-        return (new LaravelTenantTransaction(DB::connection()))->run($organization, function (Connection $db) use ($organization, $limit): array {
-            $records = $this->unresolved($db, $organization)->orderBy('delivery_started_at')->orderBy('id')
+        return (new LaravelTenantTransaction(DB::connection()))->run($organization, function (Connection $db) use ($organization, $limit, $after): array {
+            $query = $this->unresolved($db, $organization);
+            if ($after !== null) {
+                $query->whereRaw('(delivery_started_at, id) > (?, ?)', [$after['started_at'], $after['id']]);
+            }
+            $records = $query->orderBy('delivery_started_at')->orderBy('id')
                 ->limit($limit + 1)->get(['id', 'delivery_reference', 'delivery_started_at', 'attempts']);
 
+            $page = $records->take($limit);
             $rows = [];
-            foreach ($records->take($limit) as $record) {
+            foreach ($page as $record) {
                 $rows[] = ['reference' => $record->delivery_reference ?? 'legacy:'.$record->id,
                     'started_at' => (string) $record->delivery_started_at, 'attempts' => (int) $record->attempts];
             }
 
-            return ['rows' => $rows, 'has_more' => $records->count() > $limit];
+            $last = $page->last();
+            $hasMore = $records->count() > $limit;
+            $next = $hasMore && $last !== null ? Crypt::encryptString(json_encode([
+                'purpose' => self::REPORT_CURSOR_PURPOSE,
+                'organization' => $organization,
+                'started_at' => (string) $last->delivery_started_at,
+                'id' => (string) $last->id,
+            ], JSON_THROW_ON_ERROR)) : null;
+
+            return ['rows' => $rows, 'has_more' => $hasMore, 'next_cursor' => $next];
         });
+    }
+
+    /** @return array{started_at:string,id:string} */
+    private function decodeReportCursor(string $cursor, string $organization): array
+    {
+        if ($cursor === '' || strlen($cursor) > 2048) {
+            throw new InvalidArgumentException('Invalid invitation report cursor.');
+        }
+
+        try {
+            $decoded = json_decode(Crypt::decryptString($cursor), true, 8, JSON_THROW_ON_ERROR);
+        } catch (DecryptException|JsonException) {
+            throw new InvalidArgumentException('Invalid invitation report cursor.');
+        }
+
+        if (!is_array($decoded) || ($decoded['purpose'] ?? null) !== self::REPORT_CURSOR_PURPOSE
+            || ($decoded['organization'] ?? null) !== $organization
+            || !is_string($decoded['started_at'] ?? null)
+            || !preg_match('/\A\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,6})?[+-]\d{2}(?::\d{2}){0,2}\z/', $decoded['started_at'])
+            || !is_string($decoded['id'] ?? null) || !preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $decoded['id'])) {
+            throw new InvalidArgumentException('Invalid invitation report cursor.');
+        }
+
+        return ['started_at' => $decoded['started_at'], 'id' => $decoded['id']];
     }
 
     public static function closureEnabled(): bool

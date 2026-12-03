@@ -43,6 +43,26 @@ final class FoundationTest extends TestCase
         $owner['password'] = getenv('TEST_OWNER_PASSWORD') ?: '';
         config(['database.connections.owner' => $owner]);
         Cache::flush();
+        $this->setWebLoginRealm(false);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            if (config('foundation.web_realm_separation_enabled') === true) {
+                $this->setWebLoginRealm(false);
+            }
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    private function setWebLoginRealm(bool $enabled): void
+    {
+        $mode = $enabled ? 'separated' : 'legacy';
+        DB::connection('owner')->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', $mode)
+            ->update(['mode' => $mode, 'epoch' => DB::raw('epoch + 1')]);
+        config(['foundation.web_realm_separation_enabled' => $enabled]);
     }
 
     private function user(bool $platform = false): User
@@ -66,7 +86,8 @@ final class FoundationTest extends TestCase
 
     private function signIn(User $u, bool $mfa = true): void
     {
-        $this->actingAs($u)->withSession(['_token' => 'synthetic-csrf-token', 'security_version' => (int) $u->security_version, 'authenticated_at' => time(), 'mfa_verified' => $mfa, 'step_up_at' => time()]);
+        $this->actingAs($u)->withSession(['_token' => 'synthetic-csrf-token', 'security_version' => (int) $u->security_version, 'authenticated_at' => time(), 'mfa_verified' => $mfa, 'step_up_at' => time(),
+            'web_login_epoch' => \App\Domain\Iam\WebLoginRealm::currentEpoch()]);
     }
 
     private function sendPost(string $uri, array $data = []): TestResponse
@@ -125,7 +146,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_separation_is_disabled_by_default(): void
     {
-        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->setWebLoginRealm(false);
         $platform = $this->user(true);
         $this->sendPost('platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
             ->assertNotFound();
@@ -136,7 +157,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_login_rejects_wrong_identity_and_client_selected_realm(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $ordinary = $this->user();
         $wrongRealm = $this->sendPost('auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
@@ -153,7 +174,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_platform_login_requires_csrf_and_fresh_mfa(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $this->postJson('/api/v1/platform/auth/login', ['email' => $platform->email, 'password' => self::PASSWORD])
             ->assertStatus(419);
@@ -171,7 +192,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_route_boundaries_are_enforced_after_mfa(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $ordinary = $this->user();
         $this->signIn($ordinary);
@@ -190,7 +211,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_rejects_legacy_session_and_revoked_platform_identity(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $this->signIn($platform);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
@@ -209,7 +230,7 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_rejects_organization_session_after_platform_grant(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $ordinary = $this->user();
         $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD])
             ->assertOk();
@@ -224,11 +245,11 @@ final class FoundationTest extends TestCase
 
     public function test_web_realm_rollback_requires_a_new_session(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $ordinary = $this->user();
         $this->sendPost('auth/login', ['email' => $ordinary->email, 'password' => self::PASSWORD])
             ->assertOk();
-        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->setWebLoginRealm(false);
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();
     }
 
@@ -468,7 +489,7 @@ final class FoundationTest extends TestCase
 
     public function test_platform_renews_only_matching_pending_admin_invitation_once(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $operator = $this->user(true);
         $recipient = $this->user();
         $org = app(Provisioning::class)->create($operator, (string) Str::uuid(), 'Lab', $recipient->email);
@@ -694,9 +715,56 @@ final class FoundationTest extends TestCase
         $this->assertSame([$reference, 'legacy:'.$legacyId], array_column($full['rows'], 'reference'));
         $this->artisan('identity:review-invitation-deliveries', ['organization' => $org, '--limit' => 1])
             ->expectsTable(['Delivery reference', 'Started at', 'Attempts'], [array_values($expected)])
-            ->expectsOutput('Additional held deliveries exist; this report shows only the oldest entries.')
+            ->expectsOutput('Additional held deliveries exist; use --after for the next page.')
             ->assertExitCode(0);
         $this->assertEquals($original, (clone $outbox)->where('id', $original->id)->first());
+    }
+
+    public function test_held_invitation_report_can_reach_later_pages_with_tied_times(): void
+    {
+        $issuer = $this->user(true);
+        $service = app(Provisioning::class);
+        $org = $service->create($issuer, (string) Str::uuid(), 'Lab one', 'page-one@example.test');
+        $other = $service->create($issuer, (string) Str::uuid(), 'Lab two', 'page-two@example.test');
+        $owner = DB::connection('owner');
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        $original = (array) (clone $outbox)->first();
+        $heldSince = now()->subMinutes(5);
+        $fixtures = [];
+        $expected = [];
+        $idPrefix = substr((string) Str::ulid(), 0, 22);
+        for ($index = 0; $index < 103; $index++) {
+            // Deterministic distinct canonical ULIDs, sharing the same claim time.
+            $id = $idPrefix.sprintf('%04d', $index);
+            $reference = sprintf('%032x', $index);
+            $expected[] = $reference;
+            $fixtures[] = array_replace($original, ['id' => $id, 'delivery_started_at' => $heldSince, 'delivery_reference' => $reference]);
+        }
+        $owner->table('notification_outbox')->insert(array_reverse($fixtures));
+        $owner->table('notification_outbox')->where('organization_id', $other)->update([
+            'delivery_started_at' => $heldSince, 'delivery_reference' => str_repeat('f', 32),
+        ]);
+
+        $worker = app(\App\Services\InvitationDelivery::class);
+        $first = $worker->unresolvedReport($org, 1000);
+        $this->assertSame(array_slice($expected, 0, 100), array_column($first['rows'], 'reference'));
+        $this->assertTrue($first['has_more']);
+        $this->assertIsString($first['next_cursor']);
+
+        // Closing the cursor's boundary row must not make the next page unreachable.
+        (clone $outbox)->where('id', $fixtures[99]['id'])->update(['discarded_at' => now()]);
+        $next = $worker->unresolvedReport($org, 100, $first['next_cursor']);
+        $this->assertSame(array_slice($expected, 100), array_column($next['rows'], 'reference'));
+        $this->assertFalse($next['has_more']);
+        $this->assertNull($next['next_cursor']);
+
+        $this->artisan('identity:review-invitation-deliveries', ['organization' => $org, '--after' => $first['next_cursor']])
+            ->expectsTable(['Delivery reference', 'Started at', 'Attempts'], array_map('array_values', $next['rows']))
+            ->assertExitCode(0);
+        $this->artisan('identity:review-invitation-deliveries', ['organization' => $other, '--after' => $first['next_cursor']])
+            ->expectsOutput('Invalid invitation report cursor.')->assertExitCode(1);
+        $this->artisan('identity:review-invitation-deliveries', ['organization' => $org, '--after' => 'invalid-cursor'])
+            ->expectsOutput('Invalid invitation report cursor.')->assertExitCode(1);
     }
 
     public function test_terminal_invitation_hold_closure_is_audited_and_never_resends(): void
@@ -938,9 +1006,9 @@ final class FoundationTest extends TestCase
     }
     public function test_platform_sign_in_page_is_gated_and_separate(): void
     {
-        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->setWebLoginRealm(false);
         $this->get('/platform/sign-in')->assertNotFound();
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $response = $this->get('/platform/sign-in')->assertOk();
         $response->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('data-endpoint="platform/auth/login"', false)
@@ -955,7 +1023,7 @@ final class FoundationTest extends TestCase
     }
     public function test_platform_dashboard_requires_platform_realm_and_mfa(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $this->get('/platform/dashboard')->assertUnauthorized();
         $ordinary = $this->user();
         $this->signIn($ordinary);
@@ -977,14 +1045,14 @@ final class FoundationTest extends TestCase
 
     public function test_platform_dashboard_cannot_open_in_legacy_mode(): void
     {
-        config(['foundation.web_realm_separation_enabled' => false]);
+        $this->setWebLoginRealm(false);
         $this->signIn($this->user(true));
         $this->get('/platform/dashboard')->assertNotFound();
     }
     public function test_unified_landing_is_public_and_does_not_expose_administration(): void
     {
         foreach ([false, true] as $enabled) {
-            config(['foundation.web_realm_separation_enabled' => $enabled]);
+            $this->setWebLoginRealm($enabled);
             $response = $this->get('/')->assertOk()
                 ->assertSee('lang="ar" dir="rtl"', false)
                 ->assertSee('id="laboratory"', false)
@@ -1003,7 +1071,7 @@ final class FoundationTest extends TestCase
     }
     public function test_account_forms_fail_closed_without_javascript(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         foreach (['/identity', '/invitation', '/reset-password', '/platform/sign-in'] as $path) {
             $response = $this->get($path)->assertOk()->assertSee('<noscript>', false);
             $html = (string) $response->getContent();
@@ -1032,7 +1100,7 @@ final class FoundationTest extends TestCase
 
     public function test_platform_password_reset_preserves_confirmed_mfa_and_realm_boundary(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $u = $this->user(true);
         $u->mfa_pending_secret = Crypt::encryptString((new Google2FA)->generateSecretKey(32));
         $u->recovery_codes = [hash('sha256', Str::random(32))];
@@ -1189,7 +1257,7 @@ final class FoundationTest extends TestCase
     }
     public function test_scoped_recovery_api_is_disabled_by_default(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $this->sendPost('auth/scoped-recovery/request', ['email' => 'disabled@example.test'])->assertNotFound();
         $this->sendPost('platform/auth/scoped-recovery/reset', ['email' => 'disabled@example.test'])->assertNotFound();
     }
@@ -1199,7 +1267,8 @@ final class FoundationTest extends TestCase
         $u = $this->user(true);
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         try {
             $a = $this->sendPost('platform/auth/scoped-recovery/request', ['email' => $u->email])->assertStatus(202);
             $b = $this->sendPost('platform/auth/scoped-recovery/request', ['email' => Str::lower(Str::random(16)).'@example.test'])->assertStatus(202);
@@ -1223,7 +1292,8 @@ final class FoundationTest extends TestCase
         $u = $this->user(true);
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         try {
             $token = (new \App\Services\ScopedRecoveryTokens)->issue($u->email, 'platform');
             $this->assertIsString($token);
@@ -1243,7 +1313,8 @@ final class FoundationTest extends TestCase
         $u = $this->user();
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true, 'foundation.frontend_url' => 'https://example.test']);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true, 'foundation.frontend_url' => 'https://example.test']);
         try {
             // The scoped queue is synthetic and isolated from the legacy queue.
             DB::table('scoped_recovery_requests')->delete();
@@ -1274,7 +1345,8 @@ final class FoundationTest extends TestCase
         $u = $this->user(true);
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         try {
             DB::table('scoped_recovery_requests')->delete();
             $worker = app(\App\Services\ScopedRecoveryWorker::class);
@@ -1292,7 +1364,7 @@ final class FoundationTest extends TestCase
     }
     public function test_scoped_recovery_pages_are_disabled_by_default(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         foreach (['/recovery/request', '/recovery/reset', '/platform/recovery/request', '/platform/recovery/reset'] as $path) {
             $this->get($path)->assertNotFound();
         }
@@ -1300,7 +1372,8 @@ final class FoundationTest extends TestCase
 
     public function test_scoped_recovery_pages_keep_form_and_links_in_the_server_realm(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         foreach (['' => '/identity', '/platform' => '/platform/sign-in'] as $prefix => $login) {
             foreach (['request', 'reset'] as $mode) {
                 $response = $this->get($prefix.'/recovery/'.$mode)
@@ -1327,7 +1400,8 @@ final class FoundationTest extends TestCase
     }
     public function test_unified_recovery_pilot_links_only_the_correct_realm(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         $this->get('/')->assertOk()->assertSee('href="/identity"', false)
             ->assertDontSee('/platform/', false)->assertSee('التسجيل غير متاح حالياً');
         $this->get('/identity')->assertOk()->assertSee('href="/recovery/request"', false)
@@ -1344,7 +1418,8 @@ final class FoundationTest extends TestCase
     {
         $u = $this->user(true);
         $token = Password::createToken($u);
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         $this->get('/reset-password')->assertNotFound();
         $this->sendPost('auth/forgot-password', ['email' => $u->email])->assertNotFound();
         $this->sendPost('auth/reset-password', [
@@ -1358,7 +1433,8 @@ final class FoundationTest extends TestCase
     }
     public function test_scoped_recovery_transition_requires_explicit_test_opt_in(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         $this->expectException(\LogicException::class);
         app(\App\Services\ScopedRecoveryTransition::class)->invalidate('cutover');
     }
@@ -1368,7 +1444,8 @@ final class FoundationTest extends TestCase
         $u = $this->user();
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true]);
         try {
             $transition = app(\App\Services\ScopedRecoveryTransition::class);
@@ -1398,7 +1475,8 @@ final class FoundationTest extends TestCase
     }
     public function test_recovery_rate_limit_handles_malformed_email_and_shares_realms(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         $this->sendPost('auth/scoped-recovery/request', ['email' => ['invalid']])->assertStatus(422);
         Cache::flush();
         $email = Str::lower(Str::random(16)).'@example.test';
@@ -1413,7 +1491,8 @@ final class FoundationTest extends TestCase
         $u = $this->user();
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.frontend_url' => 'https://example.test']);
         try {
             DB::table('scoped_recovery_requests')->delete();
@@ -1437,7 +1516,7 @@ final class FoundationTest extends TestCase
     }
     public function test_platform_session_never_revives_after_role_revocation_and_restore(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $this->signIn($platform);
         $this->withSession(['web_login_realm' => 'platform']);
@@ -1468,7 +1547,7 @@ final class FoundationTest extends TestCase
 
     public function test_platform_assignment_history_cannot_be_deleted(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $platform = $this->user(true);
         $roles = DB::connection('owner')->table('platform_role_assignments')->where('user_id', $platform->id);
         $roles->update(['revoked_at' => now()]);
@@ -1782,7 +1861,8 @@ final class FoundationTest extends TestCase
         $u = $this->user();
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         try {
             $this->assertSame('li_test', DB::connection()->getDatabaseName());
             DB::table('scoped_recovery_requests')->delete();
@@ -1866,9 +1946,9 @@ final class FoundationTest extends TestCase
         $owner = DB::connection('owner');
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
+        $this->setWebLoginRealm(true);
         config([
             'database.connections.recovery_peer' => config('database.connections.owner'),
-            'foundation.web_realm_separation_enabled' => true,
             'foundation.scoped_recovery_test_enabled' => true,
         ]);
         $peer = DB::connection('recovery_peer');
@@ -1947,8 +2027,8 @@ final class FoundationTest extends TestCase
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
+        $this->setWebLoginRealm(true);
         config([
-            'foundation.web_realm_separation_enabled' => true,
             'foundation.scoped_recovery_test_enabled' => true,
             'foundation.frontend_url' => 'https://example.test',
         ]);
@@ -2008,7 +2088,8 @@ final class FoundationTest extends TestCase
 
     public function test_recovery_mode_fence_requires_explicit_opt_in(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true]);
         $this->expectException(\LogicException::class);
         app(\App\Services\RecoveryModeFence::class)->run('legacy', 1, fn () => true);
@@ -2021,7 +2102,8 @@ final class FoundationTest extends TestCase
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
         $owner->beginTransaction();
         try {
@@ -2067,7 +2149,8 @@ final class FoundationTest extends TestCase
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
         $owner->beginTransaction();
         try {
@@ -2112,7 +2195,8 @@ final class FoundationTest extends TestCase
 
     public function test_fenced_recovery_requires_explicit_epoch_and_blocks_legacy_fallback(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
         $this->sendPost('auth/scoped-recovery/request', ['email' => 'synthetic@example.test'])->assertStatus(503);
         config(['foundation.scoped_recovery_test_enabled' => false]);
@@ -2174,8 +2258,9 @@ final class FoundationTest extends TestCase
         $owner = DB::connection('owner');
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
+        $this->setWebLoginRealm(true);
         config(['database.connections.transition_peer' => config('database.connections.owner'),
-            'foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+             'foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true, 'foundation.recovery_mode_fence_test_enabled' => true]);
         $peer = DB::connection('transition_peer');
         try {
@@ -2210,7 +2295,8 @@ final class FoundationTest extends TestCase
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true,
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true,
             'foundation.scoped_recovery_transition_test_enabled' => true]);
         $owner->beginTransaction();
         try {
@@ -2339,7 +2425,7 @@ final class FoundationTest extends TestCase
     }
     public function test_password_only_platform_session_cannot_replace_confirmed_mfa(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $u = $this->user(true);
         $original = $u->mfa_secret;
         $this->sendPost('platform/auth/login', ['email' => $u->email, 'password' => self::PASSWORD])->assertOk();
@@ -2363,7 +2449,7 @@ final class FoundationTest extends TestCase
 
     public function test_missing_confirmed_factor_secret_denies_privileged_access_even_with_session_assurance(): void
     {
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $u = $this->user(true);
         DB::connection('owner')->table('users')->where('id', $u->id)->update(['mfa_secret' => null]);
         $fresh = $u->fresh();
@@ -2480,7 +2566,8 @@ final class FoundationTest extends TestCase
         $this->assertSame('li_test', $owner->getDatabaseName());
         $previous = DB::getDefaultConnection();
         DB::setDefaultConnection('owner');
-        config(['foundation.web_realm_separation_enabled' => true, 'foundation.scoped_recovery_test_enabled' => true]);
+        $this->setWebLoginRealm(true);
+        config(['foundation.scoped_recovery_test_enabled' => true]);
         $owner->beginTransaction();
         try {
             $owner->table('scoped_recovery_requests')->delete();
@@ -2658,7 +2745,7 @@ final class FoundationTest extends TestCase
             }
         });
         [$otherOrg, $otherMember] = $this->provision($platform, $outsider);
-        config(['foundation.web_realm_separation_enabled' => true]);
+        $this->setWebLoginRealm(true);
         $this->signIn($admin);
         $this->withSession(['web_login_realm' => 'organization']);
         $this->getJson('/api/v1/organizations/'.$org)->assertOk()->assertJson(['id' => $org]);
