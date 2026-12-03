@@ -3,14 +3,12 @@
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\InvitationDelivery;
 use App\Services\ScopedRecoveryWorker;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use LiSystem\Domain\Iam\LaravelTenantTransaction;
 
 Artisan::command('identity:bootstrap {email}', function (): int {
     if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->exists()) {
@@ -82,53 +80,25 @@ Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
 Artisan::command('identity:deliver-invitations {organization} {--limit=50}', function (): int {
     $org = $this->argument('organization');
     $limit = max(1, min(100, (int) $this->option('limit')));
-    $tenant = new LaravelTenantTransaction(DB::connection());
+    $worker = app(InvitationDelivery::class);
+    if ($worker->hasUnresolvedDelivery($org)) {
+        $this->warn('Unresolved invitation delivery requires operator reconciliation.');
+    }
     for ($i = 0; $i < $limit; $i++) {
-        $processed = $tenant->run($org, function ($db) use ($org): bool {
-            $row = $db->table('notification_outbox')->where('organization_id', $org)
-                ->whereNull('sent_at')->whereNull('discarded_at')->where('available_at', '<=', now())
-                ->where('attempts', '<', 5)->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
-            if ($row === null) {
-                return false;
-            }
-            try {
-                $data = json_decode(Crypt::decryptString($row->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
-                $validPayload = is_array($data) && ($data['organization'] ?? null) === $org
-                    && is_string($data['email'] ?? null) && filter_var($data['email'], FILTER_VALIDATE_EMAIL)
-                    && is_string($data['token'] ?? null) && preg_match('/^[a-f0-9]{64}$/D', $data['token']);
-                $current = $validPayload && $db->table('organization_invitations as i')
-                    ->join('users as issuer', 'issuer.id', '=', 'i.invited_by_user_id')
-                    ->where('i.organization_id', $org)->where('i.token_hash', hash('sha256', $data['token']))
-                    ->where('i.recipient_hash', hash('sha256', strtolower($data['email'])))
-                    ->whereNull('i.consumed_at')->whereNull('i.revoked_at')->where('i.expires_at', '>', now())
-                    ->where('issuer.status', 'active')->whereColumn('issuer.security_version', 'i.inviter_security_version')
-                    ->exists();
-                if (! $current) {
-                    $db->table('notification_outbox')->where('id', $row->id)->update([
-                        'discarded_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now(),
-                    ]);
-                    return true;
-                }
-
-                $url = rtrim((string) config('foundation.frontend_url'), '/').'/invitation#'.http_build_query(['organization_id' => $data['organization'], 'token' => $data['token']]);
-                Mail::raw("You have been invited to LI-System. Use this link before the invitation expires.\n".$url, fn ($message) => $message->to($data['email'])->subject('LI-System invitation'));
-                $db->table('notification_outbox')->where('id', $row->id)->update(['sent_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now()]);
-            } catch (Throwable) {
-                $db->table('notification_outbox')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5), 'updated_at' => now()]);
-                $this->error($row->attempts + 1 >= 5
-                    ? 'Invitation delivery attempts exhausted.'
-                    : 'Invitation delivery failed; retry retained.');
-            }
-
-            return true;
-        });
-        if (! $processed) {
+        $outcome = $worker->deliverOne($org);
+        if ($outcome === null) {
             break;
         }
+        match ($outcome) {
+            'uncertain' => $this->warn('Invitation delivery could not be confirmed; automatic retry suppressed.'),
+            'exhausted' => $this->warn('Invitation delivery attempts exhausted before transport.'),
+            'retry' => $this->warn('Invitation not sent; retry retained.'),
+            default => null,
+        };
     }
 
     return 0;
-})->purpose('Deliver tenant-scoped encrypted invitation outbox; at-least-once delivery');
+})->purpose('Deliver tenant-scoped invitation mail; hold unresolved attempts for review');
 
 Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
     if (! ScopedRecoveryPilot::enabled()) {

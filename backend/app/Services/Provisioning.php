@@ -72,7 +72,7 @@ final class Provisioning
                 && now()->lt($invitation->expires_at)) {
                 // Only an exhausted, unsent delivery calls for a replacement.
                 $failed = DB::table('notification_outbox')->where('organization_id', $org)
-                    ->whereNull('sent_at')->whereNull('discarded_at')->where('attempts', '>=', 5);
+                    ->whereNull('sent_at')->whereNull('discarded_at')->whereNull('delivery_started_at')->where('attempts', '>=', 5);
                 $delivery = (clone $failed)->where('id', $invitation->id)->first(['id']);
                 if ($delivery === null) {
                     // Historical outbox IDs were generated independently. Only examine

@@ -557,6 +557,68 @@ final class FoundationTest extends TestCase
         $this->assertSame(1, (clone $outbox)->whereNotNull('sent_at')->count());
     }
 
+
+    public function test_invitation_delivery_holds_claim_when_accepted_mail_is_not_acknowledged(): void
+    {
+        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
+            'mail.from.address' => 'sender@example.test']);
+        $issuer = $this->user(true);
+        $recipient = $this->user();
+        $service = app(Provisioning::class);
+        $org = $service->create($issuer, (string) Str::uuid(), 'Laboratory', $recipient->email);
+        $owner = DB::connection('owner');
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        (clone $outbox)->update(['attempts' => 4]);
+        $transport = app('mail.manager')->mailer('array')->getSymfonyTransport();
+        $before = $transport->messages()->count();
+        $visibleClaim = false;
+        app('events')->listen(\Illuminate\Mail\Events\MessageSent::class, function () use ($outbox, &$visibleClaim): void {
+            $visibleClaim = DB::transactionLevel() === 0 && (clone $outbox)->whereNotNull('delivery_started_at')->exists();
+            throw new \RuntimeException('Synthetic acknowledgement interruption.');
+        });
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->assertTrue($visibleClaim);
+        $this->assertSame($before + 1, $transport->messages()->count());
+        $this->assertNull((clone $outbox)->value('sent_at'));
+        $this->assertNotNull((clone $outbox)->value('delivery_started_at'));
+        $this->assertSame(5, (int) (clone $outbox)->value('attempts'));
+        (clone $outbox)->update(['available_at' => now()->subMinute(), 'delivery_started_at' => now()->subMinutes(2)]);
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])
+            ->expectsOutput('Unresolved invitation delivery requires operator reconciliation.')->assertExitCode(0);
+        $service->renewAdminInvitation($issuer, $org, $recipient->email);
+        $this->assertSame($before + 1, $transport->messages()->count());
+        $this->assertSame(1, (clone $outbox)->count());
+        $this->assertSame(1, $owner->table('organization_invitations')->where('organization_id', $org)->count());
+    }
+
+    public function test_invitation_delivery_retries_only_when_mail_preparation_fails_before_transport(): void
+    {
+        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
+            'mail.from.address' => 'sender@example.test']);
+        $issuer = $this->user(true);
+        $recipient = $this->user();
+        $org = app(Provisioning::class)->create($issuer, (string) Str::uuid(), 'Laboratory', $recipient->email);
+        $outbox = DB::connection('owner')->table('notification_outbox')->where('organization_id', $org);
+        $manager = app('mail.manager');
+        // Invalid transport configuration fails before the message callback,
+        // so no transport could accept the message in this invocation.
+        config(['mail.mailers.array.transport' => 'invalid-synthetic-transport']);
+        $manager->purge('array');
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])
+            ->expectsOutput('Invitation not sent; retry retained.')->assertExitCode(0);
+        $this->assertSame(1, (int) (clone $outbox)->value('attempts'));
+        $this->assertNull((clone $outbox)->value('delivery_started_at'));
+        $this->assertNull((clone $outbox)->value('sent_at'));
+        (clone $outbox)->update(['available_at' => now()->subSecond()]);
+        config(['mail.mailers.array.transport' => 'array']);
+        $manager->purge('array');
+        $transport = $manager->mailer('array')->getSymfonyTransport();
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->assertSame(1, $transport->messages()->count());
+        $this->assertNotNull((clone $outbox)->value('sent_at'));
+        $this->assertNull((clone $outbox)->value('delivery_started_at'));
+    }
+
     public function test_unbound_historical_invitation_cannot_activate_laboratory(): void
     {
         $issuer = $this->user(true);
