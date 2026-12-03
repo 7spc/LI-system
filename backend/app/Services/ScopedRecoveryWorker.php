@@ -66,7 +66,7 @@ final class ScopedRecoveryWorker
             $data = $this->payload($row->encrypted_payload, false);
             $token = $data === null ? null : $this->tokens->issue($data['email'], $data['realm'], Carbon::parse($row->expires_at));
             $query = DB::table('scoped_recovery_requests')->where('id', $row->id);
-            if ($token === null || $data === null) {
+            if ($data === null || $token === null) {
                 $query->delete();
             } else {
                 $data['token'] = $token;

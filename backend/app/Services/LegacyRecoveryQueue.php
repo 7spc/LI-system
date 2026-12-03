@@ -72,6 +72,7 @@ final class LegacyRecoveryQueue
             && (int) $user->recovery_generation === $data['generation'] ? $user : null;
     }
 
+    /** @phpstan-impure Reads the current time; rechecks can differ. */
     private function fresh(object $row): bool
     {
         return Carbon::parse($row->created_at)->addMinutes(30)->gt(now());
@@ -93,7 +94,7 @@ final class LegacyRecoveryQueue
             $data = $this->payload($row->encrypted_email, false);
             $user = $data === null ? null : $this->currentUser($data);
             if ($data === null || $user === null || ! $this->fresh($row)
-                || Password::broker()->getRepository()->recentlyCreatedToken($user)) {
+                || Password::getRepository()->recentlyCreatedToken($user)) {
                 $query->delete();
 
                 return true;
@@ -148,7 +149,7 @@ final class LegacyRecoveryQueue
             }
             $data = $this->payload($row->encrypted_email, true);
             $user = $data === null ? null : $this->currentUser($data);
-            if ($user === null || $data === null || ! isset($data['token']) || ! $this->fresh($row)
+            if ($data === null || $user === null || ! isset($data['token']) || ! $this->fresh($row)
                 || ! Password::tokenExists($user, $data['token'])) {
                 $query->delete();
 

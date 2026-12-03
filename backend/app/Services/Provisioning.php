@@ -58,12 +58,12 @@ final class Provisioning
             DB::select("SELECT set_config('li.organization_id',?,true)", [$org]);
             $lab = DB::table('organizations')->where('id', $org)->where('type', 'laboratory')
                 ->where('status', 'pending_activation')->lockForUpdate()->first();
-            abort_unless($lab, 409, 'No renewable invitation.');
+            abort_unless($lab !== null, 409, 'No renewable invitation.');
 
             $invitation = DB::table('organization_invitations')->where('organization_id', $org)
                 ->where('role_key', 'organization_admin')->where('recipient_hash', hash('sha256', strtolower($email)))
                 ->whereNull('revoked_at')->whereNull('consumed_at')->lockForUpdate()->first();
-            abort_unless($invitation, 409, 'No renewable invitation.');
+            abort_unless($invitation !== null, 409, 'No renewable invitation.');
 
             // A replay after a committed renewal finds the usable replacement.
             $issuer = User::find($invitation->invited_by_user_id);
