@@ -186,3 +186,13 @@ Parent 6ce164f17acc39185eeccaf8d7c94e8a6f30b90f. Added an opaque correlation ref
 ## 2026-12-03 — Postmark candidate and staging-only correlation
 
 Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP configuration; no live provider was verified. Prepared an opt-in Postmark Sandbox metadata mapping and documented how an authorized operator can search Postmark by opaque reference. Default off, restricted to staging/testing, link/open tracking disabled on this path. Added in-memory regression for opt-in and no production metadata. Provider lookup and live delivery remain NOT RUN. No identity changes, credentials, real messages, new dependencies, or production configuration. Disable the staging option to revert metadata without altering queue rows.
+
+
+## 2026-12-03 — Staging-only terminal invitation hold closure
+
+Adds an opt-in restricted Artisan command and regressions for expired/revoked
+invitation cleanup, tenant isolation, fresh and duplicate holds, repeat closure,
+audit/redaction and no mail replay. See [the operations guide](backend/docs/FOUNDATION.md#invitation-mail-unresolved-delivery-attempts).
+No schema change, new grants, app-user privilege, provider interaction, mail
+replay or production enablement. Prior exact-head CI evidence does not cover
+this change. Keep the Stage 3 gates and independent review open.

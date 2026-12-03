@@ -677,8 +677,9 @@ final class FoundationTest extends TestCase
 
         // An older held row without a reference is still visible; a fresh claim is not.
         $copy = (array) $original;
+        $legacyId = (string) Str::ulid();
         $owner->table('notification_outbox')->insert(array_replace($copy, [
-            'id' => (string) Str::ulid(), 'delivery_started_at' => now()->subMinutes(3), 'delivery_reference' => null,
+            'id' => $legacyId, 'delivery_started_at' => now()->subMinutes(3), 'delivery_reference' => null,
         ]));
         $owner->table('notification_outbox')->insert(array_replace($copy, [
             'id' => (string) Str::ulid(), 'delivery_started_at' => now(), 'delivery_reference' => str_repeat('c', 32),
@@ -690,12 +691,95 @@ final class FoundationTest extends TestCase
         $this->assertSame([$expected], $short['rows']);
         $full = $worker->unresolvedReport($org, 1000);
         $this->assertFalse($full['has_more']);
-        $this->assertSame([$reference, 'not-recorded'], array_column($full['rows'], 'reference'));
+        $this->assertSame([$reference, 'legacy:'.$legacyId], array_column($full['rows'], 'reference'));
         $this->artisan('identity:review-invitation-deliveries', ['organization' => $org, '--limit' => 1])
             ->expectsTable(['Delivery reference', 'Started at', 'Attempts'], [array_values($expected)])
             ->expectsOutput('Additional held deliveries exist; this report shows only the oldest entries.')
             ->assertExitCode(0);
         $this->assertEquals($original, (clone $outbox)->where('id', $original->id)->first());
+    }
+
+    public function test_terminal_invitation_hold_closure_is_audited_and_never_resends(): void
+    {
+        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array',
+            'mail.from.address' => 'sender@example.test', 'mail.invitation_hold_closure' => true]);
+        $issuer = $this->user(true);
+        $service = app(Provisioning::class);
+        $org = $service->create($issuer, (string) Str::uuid(), 'Lab one', 'closure-one@example.test');
+        $other = $service->create($issuer, (string) Str::uuid(), 'Lab two', 'closure-two@example.test');
+        $owner = DB::connection('owner');
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        $reference = str_repeat('a', 32);
+        $hold = ['delivery_started_at' => now()->subMinutes(5), 'delivery_reference' => $reference, 'attempts' => 2];
+        (clone $outbox)->update($hold);
+        $original = (clone $outbox)->first();
+        $expectedMailCount = app('mail.manager')->mailer('array')->getSymfonyTransport()->messages()->count();
+        $audit = $owner->table('audit_events')->where('organization_id', $org)->where('target_id', $original->id)
+            ->where('event', 'invitation.delivery_hold_closed_terminal');
+        $worker = app(\App\Services\InvitationDelivery::class);
+        $this->assertFalse($worker->closeTerminalHold($other, $reference));
+        $this->assertFalse($worker->closeTerminalHold($org, $reference)); // Still active.
+        $this->assertEquals($original, (clone $outbox)->first());
+        $this->assertFalse((clone $audit)->exists());
+
+        $owner->table('organization_invitations')->where('organization_id', $org)->update(['expires_at' => now()->subMinutes(2)]);
+        $this->assertFalse($worker->closeTerminalHold($org, "legacy:".$original->id));
+        (clone $outbox)->update(['delivery_started_at' => now()]);
+        $this->assertFalse($worker->closeTerminalHold($org, $reference)); // Too recent.
+        (clone $outbox)->update($hold);
+
+        $args = ['organization' => $org, 'reference' => $reference];
+        $this->artisan('identity:close-invitation-hold', $args + ['--no-interaction' => true])->assertExitCode(1);
+        $this->artisan('identity:close-invitation-hold', $args)
+            ->expectsConfirmation('Close this terminal invitation hold without claiming delivery or resending?', 'no')->assertExitCode(1);
+        $this->assertNull((clone $outbox)->value('discarded_at'));
+
+        $this->artisan('identity:close-invitation-hold', $args)
+            ->expectsConfirmation('Close this terminal invitation hold without claiming delivery or resending?', 'yes')
+            ->expectsOutput('Invitation hold closed and audited. No mail was sent.')->assertExitCode(0);
+        $closed = (clone $outbox)->first();
+        $this->assertNotNull($closed->discarded_at);
+        $this->assertSame($original->delivery_started_at, $closed->delivery_started_at);
+        $this->assertSame($reference, $closed->delivery_reference);
+        $this->assertNull($closed->sent_at);
+        $this->assertSame('{}', Crypt::decryptString($closed->encrypted_payload));
+        $this->assertFalse($worker->closeTerminalHold($org, $reference));
+        $this->assertSame(1, (clone $audit)->count());
+        $this->assertSame([], $worker->unresolvedReport($org, 50)['rows']);
+        $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
+        $this->assertSame($expectedMailCount, app('mail.manager')->mailer('array')->getSymfonyTransport()->messages()->count());
+    }
+
+    public function test_invitation_hold_closure_gates_legacy_and_ambiguous_references(): void
+    {
+        $issuer = $this->user(true);
+        $org = app(Provisioning::class)->create($issuer, (string) Str::uuid(), 'Lab legacy', 'closure-legacy@example.test');
+        $owner = DB::connection('owner');
+        $owner->table('organization_invitations')->where('organization_id', $org)->update(['revoked_at' => now()]);
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        $reference = str_repeat('b', 32);
+        (clone $outbox)->update(['delivery_started_at' => now()->subMinutes(5), 'delivery_reference' => $reference]);
+        $row = (clone $outbox)->first();
+        $otherId = (string) Str::ulid();
+        $owner->table('notification_outbox')->insert(array_replace((array) $row, ['id' => $otherId]));
+        $worker = app(\App\Services\InvitationDelivery::class);
+
+        $this->assertFalse($worker->closeTerminalHold($org, $reference)); // Off by default.
+        config(['mail.invitation_hold_closure' => true]);
+        $this->assertFalse($worker->closeTerminalHold($org, $reference)); // Two matches.
+        (clone $outbox)->where('id', $otherId)->update(['delivery_started_at' => now()]);
+        $this->assertFalse($worker->closeTerminalHold($org, $reference)); // A fresh duplicate is still ambiguous.
+        (clone $outbox)->where('id', $row->id)->update(['delivery_reference' => null]);
+        $legacy = 'legacy:'.$row->id;
+        $originalEnv = app()->environment();
+        try {
+            app()->instance('env', 'production');
+            $this->assertFalse($worker->closeTerminalHold($org, $legacy));
+        } finally {
+            app()->instance('env', $originalEnv);
+        }
+        $this->assertTrue($worker->closeTerminalHold($org, $legacy));
+        $this->assertNull((clone $outbox)->where('id', $otherId)->value('discarded_at'));
     }
 
     public function test_unbound_historical_invitation_cannot_activate_laboratory(): void

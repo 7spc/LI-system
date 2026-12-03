@@ -120,6 +120,27 @@ Artisan::command('identity:review-invitation-deliveries {organization} {--limit=
     return 0;
 })->purpose('List held invitation delivery references for one organization without changing state');
 
+Artisan::command('identity:close-invitation-hold {organization} {reference}', function (): int {
+    if (!InvitationDelivery::closureEnabled()) {
+        $this->error('Invitation hold closure is disabled in this environment.');
+
+        return 1;
+    }
+    if (!$this->input->isInteractive()
+        || !$this->confirm('Close this terminal invitation hold without claiming delivery or resending?', false)) {
+        return 1;
+    }
+
+    if (!app(InvitationDelivery::class)->closeTerminalHold((string) $this->argument('organization'), (string) $this->argument('reference'))) {
+        $this->error('No eligible terminal invitation hold was found.');
+
+        return 1;
+    }
+    $this->info('Invitation hold closed and audited. No mail was sent.');
+
+    return 0;
+})->purpose('Close an expired, revoked or consumed invitation hold in opted-in staging only');
+
 Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
     if (! ScopedRecoveryPilot::enabled()) {
         $this->error('Scoped recovery pilot is disabled.');

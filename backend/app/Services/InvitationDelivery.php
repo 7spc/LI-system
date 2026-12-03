@@ -110,11 +110,11 @@ final class InvitationDelivery
 
         return (new LaravelTenantTransaction(DB::connection()))->run($organization, function (Connection $db) use ($organization, $limit): array {
             $records = $this->unresolved($db, $organization)->orderBy('delivery_started_at')->orderBy('id')
-                ->limit($limit + 1)->get(['delivery_reference', 'delivery_started_at', 'attempts']);
+                ->limit($limit + 1)->get(['id', 'delivery_reference', 'delivery_started_at', 'attempts']);
 
             $rows = [];
             foreach ($records->take($limit) as $record) {
-                $rows[] = ['reference' => $record->delivery_reference ?? 'not-recorded',
+                $rows[] = ['reference' => $record->delivery_reference ?? 'legacy:'.$record->id,
                     'started_at' => (string) $record->delivery_started_at, 'attempts' => (int) $record->attempts];
             }
 
@@ -122,11 +122,78 @@ final class InvitationDelivery
         });
     }
 
+    public static function closureEnabled(): bool
+    {
+        return config('mail.invitation_hold_closure') === true && app()->environment(['staging', 'testing']);
+    }
+
+    /** Close only a stale hold linked to an expired, revoked or consumed invitation. */
+    public function closeTerminalHold(string $organization, string $reference): bool
+    {
+        if (!self::closureEnabled() || !preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $organization)) {
+            return false;
+        }
+
+        $legacy = preg_match('/^legacy:[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $reference) === 1;
+        if (!$legacy && !preg_match('/^[a-f0-9]{32}$/D', $reference)) {
+            return false;
+        }
+
+        $tenant = new LaravelTenantTransaction(DB::connection());
+
+        return $tenant->run($organization, function (Connection $db) use ($organization, $reference, $legacy): bool {
+            // Match the organization-first order used by acceptance and renewal.
+            if ($db->table('organizations')->where('id', $organization)->lockForUpdate()->first(['id']) === null) {
+                return false;
+            }
+            $holds = $this->openHolds($db, $organization);
+            if ($legacy) {
+                $holds->where('id', substr($reference, 7))->whereNull('delivery_reference');
+            } else {
+                $holds->where('delivery_reference', $reference);
+            }
+            $rows = $holds->orderBy('id')->limit(2)->lockForUpdate()->get(['id', 'encrypted_payload']);
+            if ($rows->count() !== 1) {
+                return false;
+            }
+
+            $row = $rows[0];
+            if (!$this->unresolved($db, $organization)->where('id', $row->id)->exists()) {
+                return false;
+            }
+            $data = $this->payload($row->encrypted_payload, $organization);
+            if ($data === null) {
+                return false;
+            }
+            $closedAt = now();
+            $terminal = $db->table('organization_invitations')->where('organization_id', $organization)
+                ->where('token_hash', hash('sha256', $data['token']))
+                ->where('recipient_hash', hash('sha256', strtolower($data['email'])))
+                ->where(function (Builder $query) use ($closedAt): void {
+                    $query->whereNotNull('revoked_at')->orWhereNotNull('consumed_at')->orWhere('expires_at', '<=', $closedAt);
+                })->exists();
+            if (!$terminal) {
+                return false;
+            }
+
+            $db->table('notification_outbox')->where('organization_id', $organization)->where('id', $row->id)
+                ->update(['discarded_at' => $closedAt, 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => $closedAt]);
+            // Same transaction as redaction. No user session or provider outcome is asserted.
+            Audit::record('invitation.delivery_hold_closed_terminal', null, $organization, $row->id);
+
+            return true;
+        });
+    }
+
     private function unresolved(Connection $db, string $organization): Builder
     {
+        return $this->openHolds($db, $organization)->where('delivery_started_at', '<=', now()->subMinute());
+    }
+
+    private function openHolds(Connection $db, string $organization): Builder
+    {
         return $db->table('notification_outbox')->where('organization_id', $organization)
-            ->whereNotNull('delivery_started_at')->whereNull('sent_at')->whereNull('discarded_at')
-            ->where('delivery_started_at', '<=', now()->subMinute());
+            ->whereNotNull('delivery_started_at')->whereNull('sent_at')->whereNull('discarded_at');
     }
 
     private function finish(LaravelTenantTransaction $tenant, string $organization, string $id, int $attempt, bool $sent): string

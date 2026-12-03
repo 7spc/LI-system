@@ -190,12 +190,31 @@ reference, start time and attempt count. It never decrypts the queue or retries 
 message. New attempts carry the stored opaque header `X-LI-Delivery-Reference`
 through confirmed pre-transport retries. Use that value for provider-side lookup
 only after verifying that the chosen provider preserves it and makes it
-searchable. An absent provider result or `not-recorded` reference does not prove
-the message was unsent. Keep those claims held; do not clear them from this
-report. For an externally confirmed result, record the evidence through the
-approved operations process; this code does not provide a resolution write.
-Pause old workers before deploying the added column and keep report output out
-of public logs.
+searchable. A `legacy:<id>` reference is an internal queue handle only and is
+not searchable with the provider. A missing provider match never proves that
+a message was unsent. Keep report output out of public logs.
+
+**Terminal closure rehearsal:** after pausing and draining invitation workers,
+use an authorized, individually logged operator session on isolated staging
+with the restricted runtime database role and synthetic records. Opt in via
+`MAIL_INVITATION_HOLD_CLOSURE=true`, which is off by default and ignored in
+production. Run `php artisan identity:close-invitation-hold <organization-ulid> <reference>`
+and confirm interactively. Do not schedule it. The command closes exactly one
+tenant-scoped hold at least one minute old, only if its matching invitation is
+expired, revoked or consumed. Active or unmatched invitations, fresh holds and
+ambiguous references are rejected. No provider response is used as permission
+to change state. The command does not send mail, mint a replacement, change the
+invitation, or assert whether mail was delivered.
+
+The queue payload is redacted and the hold is marked discarded in the same
+transaction as an append-only audit entry. It retains the delivery reference,
+claim time and attempt count. The audit event records tenant and queue row, not
+recipient, token or a claimed application user. Correlate it with the trusted
+operator session log; do not put credentials or mail bodies in that log.
+Repeating the command makes no further change. There are no new grants,
+migrations or web routes. Roll back by disabling the flag or removing the
+command; do not undo redaction, clear holds for retry or start old workers.
+Stage-only rehearsal does not approve a production operator workflow.
 
 ### Postmark Sandbox candidate for invitation reconciliation
 
