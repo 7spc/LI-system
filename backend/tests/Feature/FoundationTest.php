@@ -579,6 +579,10 @@ final class FoundationTest extends TestCase
         $this->artisan('identity:deliver-invitations', ['organization' => $org])->assertExitCode(0);
         $this->assertTrue($visibleClaim);
         $this->assertSame($before + 1, $transport->messages()->count());
+        $reference = (clone $outbox)->value('delivery_reference');
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/D', $reference);
+        $message = $transport->messages()->last()->getOriginalMessage();
+        $this->assertSame($reference, $message->getHeaders()->get('X-LI-Delivery-Reference')->getBodyAsString());
         $this->assertNull((clone $outbox)->value('sent_at'));
         $this->assertNotNull((clone $outbox)->value('delivery_started_at'));
         $this->assertSame(5, (int) (clone $outbox)->value('attempts'));
@@ -607,6 +611,8 @@ final class FoundationTest extends TestCase
         $this->artisan('identity:deliver-invitations', ['organization' => $org])
             ->expectsOutput('Invitation not sent; retry retained.')->assertExitCode(0);
         $this->assertSame(1, (int) (clone $outbox)->value('attempts'));
+        $reference = (clone $outbox)->value('delivery_reference');
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{32}$/D', $reference);
         $this->assertNull((clone $outbox)->value('delivery_started_at'));
         $this->assertNull((clone $outbox)->value('sent_at'));
         (clone $outbox)->update(['available_at' => now()->subSecond()]);
@@ -617,6 +623,45 @@ final class FoundationTest extends TestCase
         $this->assertSame(1, $transport->messages()->count());
         $this->assertNotNull((clone $outbox)->value('sent_at'));
         $this->assertNull((clone $outbox)->value('delivery_started_at'));
+        $this->assertSame($reference, (clone $outbox)->value('delivery_reference'));
+    }
+
+
+    public function test_held_invitation_report_is_bounded_tenant_scoped_and_read_only(): void
+    {
+        $issuer = $this->user(true);
+        $service = app(Provisioning::class);
+        $org = $service->create($issuer, (string) Str::uuid(), 'Lab one', 'hold-one@example.test');
+        $other = $service->create($issuer, (string) Str::uuid(), 'Lab two', 'hold-two@example.test');
+        $owner = DB::connection('owner');
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $org);
+        $reference = str_repeat('a', 32);
+        (clone $outbox)->update(['delivery_started_at' => now()->subMinutes(5), 'delivery_reference' => $reference, 'attempts' => 2]);
+        $original = (clone $outbox)->first();
+        $owner->table('notification_outbox')->where('organization_id', $other)
+            ->update(['delivery_started_at' => now()->subMinutes(10), 'delivery_reference' => str_repeat('b', 32), 'attempts' => 1]);
+
+        // An older held row without a reference is still visible; a fresh claim is not.
+        $copy = (array) $original;
+        $owner->table('notification_outbox')->insert(array_replace($copy, [
+            'id' => (string) Str::ulid(), 'delivery_started_at' => now()->subMinutes(3), 'delivery_reference' => null,
+        ]));
+        $owner->table('notification_outbox')->insert(array_replace($copy, [
+            'id' => (string) Str::ulid(), 'delivery_started_at' => now(), 'delivery_reference' => str_repeat('c', 32),
+        ]));
+        $worker = app(\App\Services\InvitationDelivery::class);
+        $short = $worker->unresolvedReport($org, 1);
+        $this->assertTrue($short['has_more']);
+        $expected = ['reference' => $reference, 'started_at' => (string) $original->delivery_started_at, 'attempts' => 2];
+        $this->assertSame([$expected], $short['rows']);
+        $full = $worker->unresolvedReport($org, 1000);
+        $this->assertFalse($full['has_more']);
+        $this->assertSame([$reference, 'not-recorded'], array_column($full['rows'], 'reference'));
+        $this->artisan('identity:review-invitation-deliveries', ['organization' => $org, '--limit' => 1])
+            ->expectsTable(['Delivery reference', 'Started at', 'Attempts'], [array_values($expected)])
+            ->expectsOutput('Additional held deliveries exist; this report shows only the oldest entries.')
+            ->assertExitCode(0);
+        $this->assertEquals($original, (clone $outbox)->where('id', $original->id)->first());
     }
 
     public function test_unbound_historical_invitation_cannot_activate_laboratory(): void

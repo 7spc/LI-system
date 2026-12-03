@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -43,9 +45,12 @@ final class InvitationDelivery
             }
 
             $attempt = (int) $row->attempts + 1;
-            $outbox->update(['delivery_started_at' => now(), 'attempts' => $attempt, 'updated_at' => now()]);
+            $reference = $row->delivery_reference ?? bin2hex(random_bytes(16));
+            $outbox->update(['delivery_started_at' => now(), 'delivery_reference' => $reference,
+                'attempts' => $attempt, 'updated_at' => now()]);
 
-            return ['id' => $row->id, 'attempt' => $attempt, 'email' => $data['email'], 'token' => $data['token']];
+            return ['id' => $row->id, 'attempt' => $attempt, 'email' => $data['email'],
+                'token' => $data['token'], 'reference' => $reference];
         });
         if ($claim === null) {
             return null;
@@ -65,6 +70,7 @@ final class InvitationDelivery
                 "You have been invited to LI-System. Use this link before the invitation expires.\n".$url,
                 function (Message $message) use ($claim, &$mayHaveSent): void {
                     $message->to($claim['email'])->subject('LI-System invitation');
+                    $message->getSymfonyMessage()->getHeaders()->addTextHeader('X-LI-Delivery-Reference', $claim['reference']);
                     // Laravel invokes this callback while preparing the message,
                     // before firing its sending event and calling the transport.
                     $mayHaveSent = true;
@@ -87,10 +93,34 @@ final class InvitationDelivery
 
     public function hasUnresolvedDelivery(string $organization): bool
     {
-        return (new LaravelTenantTransaction(DB::connection()))->run($organization, fn ($db): bool => $db->table('notification_outbox')
-            ->where('organization_id', $organization)->whereNotNull('delivery_started_at')
-            ->whereNull('sent_at')->whereNull('discarded_at')
-            ->where('delivery_started_at', '<=', now()->subMinute())->exists());
+        return (new LaravelTenantTransaction(DB::connection()))->run($organization,
+            fn (Connection $db): bool => $this->unresolved($db, $organization)->exists());
+    }
+
+    /** @return array{rows:list<array{reference:string,started_at:string,attempts:int}>,has_more:bool} */
+    public function unresolvedReport(string $organization, int $limit): array
+    {
+        $limit = max(1, min(100, $limit));
+
+        return (new LaravelTenantTransaction(DB::connection()))->run($organization, function (Connection $db) use ($organization, $limit): array {
+            $records = $this->unresolved($db, $organization)->orderBy('delivery_started_at')->orderBy('id')
+                ->limit($limit + 1)->get(['delivery_reference', 'delivery_started_at', 'attempts']);
+
+            $rows = [];
+            foreach ($records->take($limit) as $record) {
+                $rows[] = ['reference' => $record->delivery_reference ?? 'not-recorded',
+                    'started_at' => (string) $record->delivery_started_at, 'attempts' => (int) $record->attempts];
+            }
+
+            return ['rows' => $rows, 'has_more' => $records->count() > $limit];
+        });
+    }
+
+    private function unresolved(Connection $db, string $organization): Builder
+    {
+        return $db->table('notification_outbox')->where('organization_id', $organization)
+            ->whereNotNull('delivery_started_at')->whereNull('sent_at')->whereNull('discarded_at')
+            ->where('delivery_started_at', '<=', now()->subMinute());
     }
 
     private function finish(LaravelTenantTransaction $tenant, string $organization, string $id, int $attempt, bool $sent): string

@@ -100,6 +100,26 @@ Artisan::command('identity:deliver-invitations {organization} {--limit=50}', fun
     return 0;
 })->purpose('Deliver tenant-scoped invitation mail; hold unresolved attempts for review');
 
+Artisan::command('identity:review-invitation-deliveries {organization} {--limit=50}', function (): int {
+    $org = (string) $this->argument('organization');
+    if (!preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $org)) {
+        $this->error('Invalid organization identifier.');
+
+        return 1;
+    }
+    $report = app(InvitationDelivery::class)->unresolvedReport($org, (int) $this->option('limit'));
+    if ($report['rows'] === []) {
+        $this->info('No held invitation deliveries older than one minute.');
+    } else {
+        $this->table(['Delivery reference', 'Started at', 'Attempts'], $report['rows']);
+        if ($report['has_more']) {
+            $this->warn('Additional held deliveries exist; this report shows only the oldest entries.');
+        }
+    }
+
+    return 0;
+})->purpose('List held invitation delivery references for one organization without changing state');
+
 Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
     if (! ScopedRecoveryPilot::enabled()) {
         $this->error('Scoped recovery pilot is disabled.');

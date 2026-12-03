@@ -181,3 +181,18 @@ See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md for ordered exact-head 
 The invitation worker commits a tenant-scoped claim before handing a message to the mailer and releases the database lock before transport. If preparation fails before transport can run, the worker keeps the bounded five-minute retry. An unconfirmed send or interrupted worker leaves the claim in place, so the next worker never replays that outbox entry. The command emits a generic warning for claims older than one minute. Treat this as an observed reconciliation condition, not proof of delivery or a resend signal. Do not clear unresolved claims to retry blindly. Before activating this worker, establish a provider-side acknowledgement and restricted reconciliation procedure; otherwise leave uncertain attempts held. No migration or command reconnects an old invitation or sends retrospectively.
 
 Rollout: pause old invitation workers, add the new column, and start only the new worker version. Never restart workers that ignore the delivery claim after the new worker has begun; doing so can resend held messages. Preserve unresolved states if pausing or moving forward with a repair. No exactly-once guarantee is made.
+
+**Read-only reconciliation:** an authorized operations user can run
+`php artisan identity:review-invitation-deliveries <organization-ulid> --limit=50`
+from the restricted worker environment. The report lists the oldest unresolved
+claims over one minute old (maximum 100 entries) for that tenant. It prints only
+reference, start time and attempt count. It never decrypts the queue or retries a
+message. New attempts carry the stored opaque header `X-LI-Delivery-Reference`
+through confirmed pre-transport retries. Use that value for provider-side lookup
+only after verifying that the chosen provider preserves it and makes it
+searchable. An absent provider result or `not-recorded` reference does not prove
+the message was unsent. Keep those claims held; do not clear them from this
+report. For an externally confirmed result, record the evidence through the
+approved operations process; this code does not provide a resolution write.
+Pause old workers before deploying the added column and keep report output out
+of public logs.
