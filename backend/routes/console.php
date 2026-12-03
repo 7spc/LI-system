@@ -1,18 +1,17 @@
 <?php
 
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Models\User;
 use App\Services\Audit;
+use App\Services\InvitationDelivery;
+use App\Services\ScopedRecoveryWorker;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use LiSystem\Domain\Iam\LaravelTenantTransaction;
 
 Artisan::command('identity:bootstrap {email}', function (): int {
-    if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->whereNull('revoked_at')->exists()) {
+    if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->exists()) {
         $this->error('Bootstrap already completed; use the reviewed recovery process.');
 
         return 1;
@@ -36,7 +35,7 @@ Artisan::command('identity:bootstrap {email}', function (): int {
     }
     DB::transaction(function () use ($email, $password): void {
         DB::select('SELECT pg_advisory_xact_lock(872431001)');
-        if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->whereNull('revoked_at')->exists()) {
+        if (DB::table('platform_role_assignments')->where('role_key', 'super_admin')->exists()) {
             throw new RuntimeException('Bootstrap already completed.');
         }
         $u = new User;
@@ -54,26 +53,25 @@ Artisan::command('identity:bootstrap {email}', function (): int {
 })->purpose('One-time operator provisioning using separate trusted database credentials');
 
 Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
-    $limit = max(1, min(100, (int) $this->option('limit')));
-    for ($i = 0; $i < $limit; $i++) {
-        $processed = DB::transaction(function (): bool {
-            $row = DB::table('recovery_requests')->where('available_at', '<=', now())->where('attempts', '<', 5)->orderBy('id')->lock('FOR UPDATE SKIP LOCKED')->first();
-            if (! $row) {
-                return false;
-            }
-            try {
-                Password::sendResetLink(['email' => Crypt::decryptString($row->encrypted_email), 'status' => 'active']);
-                DB::table('recovery_requests')->where('id', $row->id)->delete();
-            } catch (Throwable) {
-                DB::table('recovery_requests')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5)]);
-                $this->error('Recovery delivery failed; inspect transport health without logging payloads.');
-            }
+    if (ScopedRecoveryPilot::enabled() || config('foundation.recovery_mode_fence_test_enabled') === true) {
+        $this->error('Legacy recovery delivery is paused during scoped recovery testing.');
 
-            return true;
-        });
-        if (! $processed) {
+        return 1;
+    }
+    $limit = max(1, min(100, (int) $this->option('limit')));
+    $queue = app(\App\Services\LegacyRecoveryQueue::class);
+    $queue->cleanup($limit);
+    for ($i = 0; $i < $limit; $i++) {
+        if (! $queue->prepareOne()) {
             break;
         }
+    }
+    for ($i = 0; $i < $limit; $i++) {
+        $claim = $queue->claimOne();
+        if ($claim === null) {
+            break;
+        }
+        $queue->deliver($claim);
     }
 
     return 0;
@@ -82,20 +80,96 @@ Artisan::command('identity:deliver-recovery {--limit=50}', function (): int {
 Artisan::command('identity:deliver-invitations {organization} {--limit=50}', function (): int {
     $org = $this->argument('organization');
     $limit = max(1, min(100, (int) $this->option('limit')));
-    (new LaravelTenantTransaction(DB::connection()))->run($org, function () use ($org, $limit): void {
-        $rows = DB::table('notification_outbox')->where('organization_id', $org)->whereNull('sent_at')->where('available_at', '<=', now())->where('attempts', '<', 5)->orderBy('id')->limit($limit)->lock('FOR UPDATE SKIP LOCKED')->get();
-        foreach ($rows as $row) {
-            try {
-                $data = json_decode(Crypt::decryptString($row->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
-                $url = rtrim((string) config('foundation.frontend_url'), '/').'/invitation#'.http_build_query(['organization_id' => $data['organization'], 'token' => $data['token']]);
-                Mail::raw("You have been invited to LI-System. This link expires in 24 hours.\n".$url, fn ($message) => $message->to($data['email'])->subject('LI-System invitation'));
-                DB::table('notification_outbox')->where('id', $row->id)->update(['sent_at' => now(), 'encrypted_payload' => Crypt::encryptString('{}'), 'updated_at' => now()]);
-            } catch (Throwable) {
-                DB::table('notification_outbox')->where('id', $row->id)->update(['attempts' => $row->attempts + 1, 'available_at' => now()->addMinutes(5), 'updated_at' => now()]);
-                $this->error('Invitation delivery failed; retry retained.');
-            }
+    $worker = app(InvitationDelivery::class);
+    if ($worker->hasUnresolvedDelivery($org)) {
+        $this->warn('Unresolved invitation delivery requires operator reconciliation.');
+    }
+    for ($i = 0; $i < $limit; $i++) {
+        $outcome = $worker->deliverOne($org);
+        if ($outcome === null) {
+            break;
         }
-    });
+        match ($outcome) {
+            'uncertain' => $this->warn('Invitation delivery could not be confirmed; automatic retry suppressed.'),
+            'exhausted' => $this->warn('Invitation delivery attempts exhausted before transport.'),
+            'retry' => $this->warn('Invitation not sent; retry retained.'),
+            default => null,
+        };
+    }
 
     return 0;
-})->purpose('Deliver tenant-scoped encrypted invitation outbox; at-least-once delivery');
+})->purpose('Deliver tenant-scoped invitation mail; hold unresolved attempts for review');
+
+Artisan::command('identity:review-invitation-deliveries {organization} {--limit=50} {--after= : Opaque cursor from the previous page}', function (): int {
+    $org = (string) $this->argument('organization');
+    if (!preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $org)) {
+        $this->error('Invalid organization identifier.');
+
+        return 1;
+    }
+    $after = $this->option('after');
+    try {
+        $report = app(InvitationDelivery::class)->unresolvedReport($org, (int) $this->option('limit'), is_string($after) ? $after : null);
+    } catch (\InvalidArgumentException) {
+        $this->error('Invalid invitation report cursor.');
+
+        return 1;
+    }
+    if ($report['rows'] === []) {
+        $this->info($after === null ? 'No held invitation deliveries older than one minute.' : 'No additional held invitation deliveries.');
+    } else {
+        $this->table(['Delivery reference', 'Started at', 'Attempts'], $report['rows']);
+        if ($report['next_cursor'] !== null) {
+            $this->warn('Additional held deliveries exist; use --after for the next page.');
+            $this->line('Next cursor: '.$report['next_cursor']);
+        }
+    }
+
+    return 0;
+})->purpose('List held invitation delivery references for one organization without changing state');
+
+Artisan::command('identity:close-invitation-hold {organization} {reference}', function (): int {
+    if (!InvitationDelivery::closureEnabled()) {
+        $this->error('Invitation hold closure is disabled in this environment.');
+
+        return 1;
+    }
+    if (!$this->input->isInteractive()
+        || !$this->confirm('Close this terminal invitation hold without claiming delivery or resending?', false)) {
+        return 1;
+    }
+
+    if (!app(InvitationDelivery::class)->closeTerminalHold((string) $this->argument('organization'), (string) $this->argument('reference'))) {
+        $this->error('No eligible terminal invitation hold was found.');
+
+        return 1;
+    }
+    $this->info('Invitation hold closed and audited. No mail was sent.');
+
+    return 0;
+})->purpose('Close an expired, revoked or consumed invitation hold in opted-in staging only');
+
+Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): int {
+    if (! ScopedRecoveryPilot::enabled()) {
+        $this->error('Scoped recovery pilot is disabled.');
+
+        return 1;
+    }
+    $worker = app(ScopedRecoveryWorker::class);
+    $limit = max(1, min(100, (int) $this->option('limit')));
+    $worker->cleanup($limit);
+    for ($i = 0; $i < $limit; $i++) {
+        if (! $worker->prepareOne()) {
+            break;
+        }
+    }
+    for ($i = 0; $i < $limit; $i++) {
+        $claim = $worker->claimOne();
+        if ($claim === null) {
+            break;
+        }
+        $worker->deliver($claim);
+    }
+
+    return 0;
+})->purpose('Process scoped recovery using synthetic array mail only');

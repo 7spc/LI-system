@@ -1,14 +1,24 @@
 <?php
 
+use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
+use App\Http\Controllers\ScopedRecoveryController;
+use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
     Route::get('auth/csrf', [AuthController::class, 'csrf']);
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('platform/auth/login', [AuthController::class, 'platformLogin'])->middleware('throttle:login');
     Route::post('auth/forgot-password', [AuthController::class, 'forgot'])->middleware('throttle:recovery');
     Route::post('auth/reset-password', [AuthController::class, 'reset'])->middleware('throttle:recovery');
+    // Test-only pilot; the controller also rejects all non-testing environments.
+    Route::post('auth/scoped-recovery/request', [ScopedRecoveryController::class, 'organizationRequest'])->middleware('throttle:recovery');
+    Route::post('auth/scoped-recovery/reset', [ScopedRecoveryController::class, 'organizationReset'])->middleware('throttle:recovery');
+    Route::post('platform/auth/scoped-recovery/request', [ScopedRecoveryController::class, 'platformRequest'])->middleware('throttle:recovery');
+    Route::post('platform/auth/scoped-recovery/reset', [ScopedRecoveryController::class, 'platformReset'])->middleware('throttle:recovery');
     Route::post('invitations/register', [FoundationController::class, 'registerInvite'])->middleware('throttle:recovery');
     Route::middleware('identity')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout']);
@@ -18,15 +28,75 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
         Route::post('auth/mfa/challenge', [AuthController::class, 'challenge'])->middleware('throttle:mfa');
         Route::post('auth/sessions/revoke-all', [AuthController::class, 'revokeAll'])->middleware('throttle:mfa');
         Route::middleware('mfa')->group(function (): void {
-            Route::post('platform/organizations', [FoundationController::class, 'create']);
-            Route::post('invitations/accept', [FoundationController::class, 'accept']);
-            Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
-            Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
-            Route::delete('organizations/{organization}/memberships/{membership}', [FoundationController::class, 'revoke']);
+            Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
+            Route::post('platform/organizations/renew-admin-invitation', [FoundationController::class, 'renewAdminInvitation'])->middleware(RequireWebRealm::class.':platform');
+            Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
+                Route::post('invitations/accept', [FoundationController::class, 'accept']);
+                Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
+                Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
+                Route::delete('organizations/{organization}/memberships/{membership}', [FoundationController::class, 'revoke']);
+            });
         });
     });
 });
 
+// Public presentation only; account actions stay disabled pending realm review.
+Route::view('/', 'landing');
+
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
-Route::view('/reset-password', 'identity');
+Route::get('/reset-password', function () {
+    abort_if(ScopedRecoveryPilot::enabled(), 404);
+
+    return view('identity');
+});
+
+// Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
+Route::get('/platform/sign-in', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-sign-in')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware('throttle:identity');
+
+// No administrative data is returned until the separate audited read boundary exists.
+Route::get('/platform/dashboard', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::get('/platform/invitations/renew', function () {
+    abort_unless(WebLoginRealm::enabled(), 404);
+
+    return response()->view('platform-invitation-renewal')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+// Browser form completion uses the same audited invalidation as the JSON API.
+Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {
+    abort_unless(WebLoginRealm::enabled(), 404);
+    $auth->logout($request);
+
+    return redirect('/platform/sign-in', 303);
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform']);
+
+// Isolated synthetic recovery pages. Never linked from the public landing.
+foreach ([
+    '/recovery/request' => ['organization', false],
+    '/recovery/reset' => ['organization', true],
+    '/platform/recovery/request' => ['platform', false],
+    '/platform/recovery/reset' => ['platform', true],
+] as $path => [$realm, $reset]) {
+    Route::get($path, function () use ($realm, $reset) {
+        abort_unless(ScopedRecoveryPilot::enabled(), 404);
+        $prefix = $realm === WebLoginRealm::PLATFORM ? '/platform' : '';
+        $api = '/api/v1'.$prefix.'/auth/scoped-recovery/';
+
+        return response()->view('scoped-recovery', [
+            'platform' => $realm === WebLoginRealm::PLATFORM,
+            'reset' => $reset,
+            'endpoint' => $api.($reset ? 'reset' : 'request'),
+            'requestPath' => $prefix.'/recovery/request',
+            'loginPath' => $realm === WebLoginRealm::PLATFORM ? '/platform/sign-in' : '/identity',
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
+    })->middleware('throttle:identity');
+}

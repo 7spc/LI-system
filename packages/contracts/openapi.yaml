@@ -1,54 +1,696 @@
 openapi: 3.1.0
 info:
   title: LI SYSTEM Foundation API
-  version: 0.1.0
+  version: 0.2.0
   description: |
-    Initial descriptive contract for existing browser-session endpoints.
-    Native OAuth/OIDC authentication is NOT implemented. This is not a complete API specification.
+    Internal descriptive contract for browser IAM and platform provisioning.
+    Not a complete API specification or production availability statement.
+    Scoped recovery operations are synthetic-only; no full-factor recovery execution endpoint.
+    Invitation, tenant and native pilot contracts remain outside this increment.
 servers:
   - url: /api/v1
 paths:
+  /auth/csrf:
+    get:
+      operationId: getCsrfToken
+      summary: Obtain CSRF token and browser session cookie
+      description: Public session initialization; use the same cookie on subsequent requests.
+      security: []
+      responses:
+        '200':
+          description: CSRF token issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/login:
+    post:
+      operationId: browserLogin
+      summary: Verify ordinary web credentials
+      description: Server selects organization realm when separation is enabled; legacy shared login remains when disabled. No MFA assurance.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserLogin'
+      responses:
+        '200':
+          description: Password verified; MFA required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /platform/auth/login:
+    post:
+      operationId: platformBrowserLogin
+      summary: Verify platform credentials
+      description: Unadvertised platform route, disabled by default; active platform assignment required. No MFA assurance.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BrowserLogin'
+      responses:
+        '200':
+          description: Password verified; MFA required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+        '404':
+          description: Realm separation disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
   /auth/me:
     get:
       operationId: getCurrentUser
-      summary: Read the authenticated user
+      summary: Read authenticated identity
+      description: May return an authenticated password-only session without MFA assurance.
       security:
         - browserSession: []
       responses:
         '200':
-          description: Authenticated identity; response schema pending verification
+          description: Authenticated identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
         '401':
-          description: Not authenticated
+          description: Authentication required
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
   /auth/logout:
     post:
       operationId: logout
-      summary: Invalidate browser session (CSRF required)
+      summary: Invalidate browser session
+      description: Invalidates the current session.
       security:
         - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
       responses:
-        '200':
+        '204':
           description: Session invalidated
         '401':
-          description: Not authenticated
+          description: Authentication required
+        '419':
+          description: Invalid or missing CSRF token
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/mfa/enroll:
+    post:
+      operationId: beginMfaEnrollment
+      summary: Begin initial MFA enrollment
+      description: Password-only enrollment is allowed only without existing confirmed factor metadata; pending secret is bound to the session.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+      responses:
+        '200':
+          description: Pending factor secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentResult'
+        '401':
+          description: Authentication required
+        '409':
+          description: Enrollment unavailable
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/mfa/confirm:
+    post:
+      operationId: confirmMfaEnrollment
+      summary: Confirm initial MFA enrollment
+      description: Requires session-bound pending enrollment within five minutes. Recovery codes are returned once.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TotpInput'
+      responses:
+        '200':
+          description: MFA confirmed; one-time recovery code display
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        '401':
+          description: Authentication required
+        '403':
+          description: Restart enrollment
+        '409':
+          description: Enrollment unavailable
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid code or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/mfa/challenge:
+    post:
+      operationId: challengeMfa
+      summary: Verify TOTP or single-use recovery code
+      description: Uses confirmed factor; replayed codes rejected.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaCodeInput'
+      responses:
+        '204':
+          description: MFA verified
+        '401':
+          description: Authentication required
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid code or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/sessions/revoke-all:
+    post:
+      operationId: revokeAllSessions
+      summary: Revoke all sessions for current identity
+      description: Rechecks password and current security version, then logs out.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+      responses:
+        '204':
+          description: Sessions revoked
+        '401':
+          description: Authentication required
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid credentials or input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/forgot-password:
+    post:
+      operationId: requestLegacyRecovery
+      summary: Request legacy password recovery
+      description: Shared legacy path; disabled during scoped pilot or fence rehearsal. Response does not disclose account eligibility.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailInput'
+      responses:
+        '202':
+          description: Generic accepted response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryAccepted'
+        '404':
+          description: Legacy recovery disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/reset-password:
+    post:
+      operationId: resetLegacyPassword
+      summary: Redeem a legacy password reset token
+      description: Requires current identity binding; unbound old tokens rejected. Preserves confirmed MFA; does not log in.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LegacyReset'
+      responses:
+        '204':
+          description: Password changed
+        '404':
+          description: Legacy recovery disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid request or expired token
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /auth/scoped-recovery/request:
+    post:
+      operationId: organizationScopedRecoveryRequest
+      summary: organization scoped password recovery request
+      description: Testing-only, default off. Server selects realm; requires explicit pilot configuration. No runtime grants or production activation. Generic acceptance does not disclose eligibility.
+      x-li-availability: testing-only
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScopedRequest'
+      responses:
+        '202':
+          description: Generic accepted response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryAccepted'
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input or recovery request
+        '429':
+          description: Rate limited
+        '503':
+          description: Unavailable or stale recovery epoch
+  /auth/scoped-recovery/reset:
+    post:
+      operationId: organizationScopedRecoveryReset
+      summary: organization scoped password recovery reset
+      description: Testing-only, default off. Server selects realm; requires explicit pilot configuration. No runtime grants or production activation. Single-use token bound to identity and realm; preserves confirmed MFA.
+      x-li-availability: testing-only
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScopedReset'
+      responses:
+        '204':
+          description: Password changed
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input or recovery request
+        '429':
+          description: Rate limited
+        '503':
+          description: Unavailable or stale recovery epoch
+  /platform/auth/scoped-recovery/request:
+    post:
+      operationId: platformScopedRecoveryRequest
+      summary: platform scoped password recovery request
+      description: Testing-only, default off. Server selects realm; requires explicit pilot configuration. No runtime grants or production activation. Generic acceptance does not disclose eligibility.
+      x-li-availability: testing-only
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScopedRequest'
+      responses:
+        '202':
+          description: Generic accepted response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryAccepted'
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input or recovery request
+        '429':
+          description: Rate limited
+        '503':
+          description: Unavailable or stale recovery epoch
+  /platform/auth/scoped-recovery/reset:
+    post:
+      operationId: platformScopedRecoveryReset
+      summary: platform scoped password recovery reset
+      description: Testing-only, default off. Server selects realm; requires explicit pilot configuration. No runtime grants or production activation. Single-use token bound to identity and realm; preserves confirmed MFA.
+      x-li-availability: testing-only
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScopedReset'
+      responses:
+        '204':
+          description: Password changed
+        '404':
+          description: Pilot disabled
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input or recovery request
+        '429':
+          description: Rate limited
+        '503':
+          description: Unavailable or stale recovery epoch
   /platform/organizations:
     post:
       operationId: createOrganization
-      summary: Provision organization; requires platform Super Admin and recent MFA
+      summary: Provision organization
+      description: Platform Super Admin, fresh MFA and platform realm when enabled; idempotent request key.
       security:
         - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvisionOrganization'
       responses:
         '201':
-          description: Organization provisioned; response schema pending verification
+          description: Organization provisioned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationCreated'
         '401':
-          description: Not authenticated
+          description: Authentication required
         '403':
-          description: Forbidden
+          description: Forbidden or fresh MFA required
         '409':
           description: Idempotency key conflict
+        '419':
+          description: Invalid or missing CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
+  /platform/organizations/renew-admin-invitation:
+    post:
+      operationId: renewPendingLabAdminInvitation
+      summary: Renew a pending laboratory's original administrator invitation
+      description: Requires enabled platform realm, current Super Admin and fresh MFA. A usable invitation is kept on retry. Same recipient only.
+      security:
+        - browserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, email]
+              properties:
+                organization_id:
+                  type: string
+                  description: Exact laboratory ULID
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+      responses:
+        '204':
+          description: A usable invitation already exists or its replacement was queued
+        '401':
+          description: Authentication required
+        '403':
+          description: Platform authority or fresh MFA required
+          headers:
+            X-LI-Step-Up:
+              description: Present only when fresh MFA is required
+              schema:
+                type: string
+                enum: [required]
+        '404':
+          description: Realm separation disabled
+        '409':
+          description: No matching renewable pending invitation
+        '419':
+          description: Invalid CSRF token
+        '422':
+          description: Invalid input
+        '429':
+          description: Rate limited
+        '503':
+          description: Runtime unavailable
 components:
+  parameters:
+    CsrfHeader:
+      in: header
+      name: X-CSRF-TOKEN
+      required: true
+      description: Obtain via GET /auth/csrf and send with the same browser session cookie. Refresh after session rotation.
+      schema:
+        type: string
+  schemas:
+    EmailInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    PasswordInput:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+          format: password
+          maxLength: 1024
+    BrowserLogin:
+      allOf:
+        - $ref: '#/components/schemas/EmailInput'
+        - $ref: '#/components/schemas/PasswordInput'
+        - not:
+            anyOf:
+              - required: [remember]
+              - required: [realm]
+              - required: [role]
+              - required: [platform_role]
+    ScopedRequest:
+      allOf:
+        - $ref: '#/components/schemas/EmailInput'
+        - $ref: '#/components/schemas/NoRealmSelection'
+    NoRealmSelection:
+      type: object
+      not:
+        anyOf:
+          - required: [realm]
+          - required: [role]
+          - required: [platform_role]
+    NewPassword:
+      type: object
+      required: [password, password_confirmation]
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 1024
+          description: Requires upper and lowercase letters, numbers and symbols; server validates policy.
+        password_confirmation:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 1024
+          description: Must equal password.
+    LegacyReset:
+      allOf:
+        - $ref: '#/components/schemas/EmailInput'
+        - $ref: '#/components/schemas/NewPassword'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+              maxLength: 256
+    ScopedReset:
+      allOf:
+        - $ref: '#/components/schemas/ScopedRequest'
+        - $ref: '#/components/schemas/NewPassword'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+              pattern: '^[a-f0-9]{64}$'
+    TotpInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+    MfaCodeInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          maxLength: 64
+    CsrfToken:
+      type: object
+      required: [csrf_token]
+      properties:
+        csrf_token:
+          type: string
+    LoginResult:
+      type: object
+      required: [mfa_required, mfa_enrolled]
+      properties:
+        mfa_required:
+          const: true
+        mfa_enrolled:
+          type: boolean
+    CurrentUser:
+      type: object
+      required: [id, email, mfa_verified]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        mfa_verified:
+          type: boolean
+    EnrollmentResult:
+      type: object
+      required: [secret, uri]
+      properties:
+        secret:
+          type: string
+        uri:
+          type: string
+          format: uri
+    RecoveryCodes:
+      type: object
+      required: [recovery_codes]
+      properties:
+        recovery_codes:
+          type: array
+          minItems: 8
+          maxItems: 8
+          items:
+            type: string
+            pattern: '^[a-f0-9]{32}$'
+    RecoveryAccepted:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          const: If the account is eligible, a recovery email will be sent.
+    ProvisionOrganization:
+      allOf:
+        - $ref: '#/components/schemas/EmailInput'
+        - type: object
+          required: [name, request_key]
+          properties:
+            name:
+              type: string
+              maxLength: 200
+            request_key:
+              type: string
+              format: uuid
+          not:
+            anyOf:
+              - required: [role]
+              - required: [modules]
+              - required: [status]
+    OrganizationCreated:
+      type: object
+      required: [organization_id]
+      properties:
+        organization_id:
+          type: string
   securitySchemes:
     browserSession:
       type: apiKey
       in: cookie
       name: li_session
-      description: Laravel browser session cookie configured in backend/config/session.php; CSRF protection applies to state-changing requests. CSRF protection applies to state-changing requests.
+      description: Same browser session cookie used with CSRF protection for state-changing requests.

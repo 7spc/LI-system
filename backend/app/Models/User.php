@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/** @property int $recovery_generation */
 final class User extends Authenticatable
 {
     use HasUlids, Notifiable;

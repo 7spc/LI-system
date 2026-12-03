@@ -1,5 +1,5 @@
 'use strict';
-const panels = ['login','challenge','enroll','confirm','forgot','reset','invite','account'];
+const panels = ['login','challenge','enroll','confirm','forgot','reset','invite','account'].filter(id => document.getElementById(id));
 const notice = document.getElementById('notice');
 const invitation = new URLSearchParams(location.hash.slice(1));
 const resetLink = location.pathname === '/reset-password';
@@ -21,7 +21,6 @@ if (resetLink) {
   for (const form of ['invite','accept']) {
     fill(form,'token',invitation.get('token')); fill(form,'organization_id',invitation.get('organization_id'));
   }
-  document.getElementById('accept-button').disabled = !(invitation.get('token') && invitation.get('organization_id'));
   show('invite');
 }
 // Keep bearer material only in this page's memory, never history/localStorage.
@@ -30,10 +29,12 @@ document.querySelectorAll('[data-panel]').forEach(button => button.addEventListe
 document.getElementById('clear-recovery').addEventListener('click',() => {
   document.getElementById('recovery-codes').textContent = ''; document.getElementById('recovery-box').hidden = true;
 });
-document.querySelectorAll('form[data-endpoint]').forEach(form => form.addEventListener('submit',async event => {
+document.querySelectorAll('form[data-endpoint]').forEach(form => {
+ form.addEventListener('submit',async event => {
   event.preventDefault();
   const button = form.querySelector('button'); button.disabled = true; form.setAttribute('aria-busy','true');
   const data = Object.fromEntries(new FormData(form));
+  delete data._token;
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),15000);
   try {
     const csrf = await fetch('/api/v1/auth/csrf',{credentials:'same-origin',headers:{Accept:'application/json'},signal:controller.signal});
@@ -55,5 +56,8 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => form.addEventLi
     if (form.id === 'accept') { tell('تم تفعيل عضويتك في المختبر.'); form.reset(); document.getElementById('accept-button').disabled = true; }
     if (form.id === 'logout') { location.replace('/identity'); }
   } catch(error) { tell(error.name === 'AbortError' ? 'انتهت مهلة الاتصال. تحقق من الاتصال قبل المحاولة.' : error.message,true); }
-  finally { clearTimeout(timer); if (form.id !== 'accept' || form.elements.namedItem('token').value) button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }
-}));
+  finally { clearTimeout(timer); if (form.id !== 'accept' || (form.elements.namedItem('token').value && form.elements.namedItem('organization_id').value)) button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }
+ });
+ const button = form.querySelector('button');
+ button.disabled = form.id === 'accept' && !(form.elements.namedItem('token').value && form.elements.namedItem('organization_id').value);
+});

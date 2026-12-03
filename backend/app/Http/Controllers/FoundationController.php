@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Provisioning;
@@ -18,7 +19,7 @@ final class FoundationController
 {
     private function stepUp(Request $r): void
     {
-        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.');
+        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.', ['X-LI-Step-Up' => 'required']);
     }
 
     public function create(Request $r, Provisioning $service): mixed
@@ -27,6 +28,16 @@ final class FoundationController
         $d = $r->validate(['name' => 'required|string|max:200', 'email' => 'required|email|max:254', 'request_key' => 'required|uuid', 'role' => 'prohibited', 'modules' => 'prohibited', 'status' => 'prohibited']);
 
         return response()->json(['organization_id' => $service->create($r->user(), $d['request_key'], $d['name'], strtolower($d['email']))], 201);
+    }
+
+    public function renewAdminInvitation(Request $r, Provisioning $service): mixed
+    {
+        abort_unless(WebLoginRealm::enabled(), 404);
+        $this->stepUp($r);
+        $data = $r->validate(['organization_id' => 'required|ulid', 'email' => 'required|email|max:254']);
+        $service->renewAdminInvitation($r->user(), $data['organization_id'], strtolower($data['email']));
+
+        return response()->noContent();
     }
 
     public function organization(Request $r, string $organization, TenantAccess $access): mixed
@@ -52,7 +63,7 @@ final class FoundationController
             $u->email = strtolower($d['email']);
             $u->password = Hash::make($d['password']);
             $u->email_verified_at = now();
-            $u->status = 'active';
+            // The database supplies ordinary account status and initial counters.
             $u->save();
             Audit::record('identity.invitation_registration', $u->id);
         });
@@ -73,7 +84,7 @@ final class FoundationController
     public function revoke(Request $r, string $organization, string $membership, TenantAccess $access): mixed
     {
         $this->stepUp($r);
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $membership), 404);
+        abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $membership), 404);
 
         return $access->run($r->user(), $organization, 'staff.revoke', function () use ($r, $organization, $membership): mixed {
             DB::table('organizations')->where('id', $organization)->lockForUpdate()->first();

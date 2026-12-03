@@ -420,7 +420,7 @@ final class OidcSubjectLinkTest extends TestCase
         $operator = $this->user(true);
         $this->link($user);
         $link = DB::connection('owner')->table('oidc_subject_links')->where('user_id', $user->id)->first();
-        DB::connection('owner')->table('users')->where('id', $operator->id)->update(['security_version' => 2]);
+        DB::connection('owner')->table('users')->where('id', $operator->id)->increment('security_version');
 
         $this->expectException(DomainException::class);
         app(OidcSubjectLinkRevocation::class)->revoke($link->id, $operator);

@@ -3,6 +3,7 @@
 This implements the non-clinical identity and tenant administration foundation. It does not implement patient registration, clinical records, analyzer integration, or app installers. The independent `website/` marketing source and external hosting are unchanged.
 
 ## Implemented paths
+Historical baseline paths below coexist with staged changes documented in later sections. Current draft scope, flags and blocked rollout are indexed in [Stage 3 readiness register](../../docs/architecture/STAGE3_H7_READINESS_REGISTER.md); do not treat this guide as approval to deploy or migrate production.
 - `/identity`, `/invitation`, `/reset-password`: Arabic Bootstrap RTL account client with local CSS/JS, CSRF and no browser token persistence.
 - `POST /api/v1/auth/login`, `/logout`, `/forgot-password`, `/reset-password`.
 - `GET /api/v1/auth/csrf`, `/me`; `POST /api/v1/auth/mfa/enroll`, `/confirm`, `/challenge`, `/api/v1/auth/sessions/revoke-all`.
@@ -78,3 +79,177 @@ Tests require a migrated disposable `li_test` database, restricted `li_app` runt
 No production deployment has occurred. Before real use: configure external TLS, SMTP, worker supervision, encrypted immutable offsite physical/WAL backups, key custody, monitoring and alerts; run a restore and fenced failover drill on the selected infrastructure; establish protected branches/CODEOWNERS and accountable clinical/privacy/security approval. GitHub previously reported plan restrictions for protections on this private repository; no billing or visibility change was made.
 
 The migration is forward-only. Do not drop identity/audit tables to roll back. Roll back application traffic only to a schema-compatible build, or use an approved tested backup/restore plan. No production RTO/RPO or high-availability claim is made.
+
+## Staged web login realm separation (ADR 0004, stage 3 increment B)
+
+Keep `LI_WEB_REALM_SEPARATION_ENABLED=false` until reviewed coordinated cutover. In enabled mode, the existing `POST /api/v1/auth/login` accepts only identities with no present or historical Super Admin assignment, and `POST /api/v1/platform/auth/login` accepts only active Super Admin assignments. The selected realm comes from the server route; role/realm fields from clients are prohibited. The new platform endpoint returns 404 when disabled. Both entry points reuse password verification, audit, CSRF and the same account/IP login throttles. Successful login clears prior session state, rotates the session, and starts without MFA assurance. Shared identity/MFA/recovery infrastructure remains; this is logical server-side separation within one browser session guard, not distinct identity stores or separate cookies. Protected routes recheck role assignment and session realm; platform provisioning requires platform realm plus existing MFA/step-up and service authorization. Organization actions require organization realm plus existing authorization and RLS. A historically revoked platform identity is not automatically converted into a tenant account (conservative design pending owner review). Ordinary accounts still require the existing membership and permission checks for operations. Role changes must follow the existing trusted administrative boundary; review serialization of future role writes with identity security-version revocation before enabling this mode.
+
+The static unified landing does not expose a privileged link or enable any login form. Separate privileged UI, realm-aware recovery design, session/account lifecycle review, native-scope review, browser verification and independent security approval remain blockers for activation. No schema, grants, RLS, dependencies, PHI or production changes. On cutover existing sessions without a realm fail closed; rollback to disabled mode invalidates realm-tagged sessions on subsequent protected requests. Coordinate deployment and config cache across every instance; do not switch modes in a mixed fleet. Disabling restores the explicitly legacy shared-auth behavior, not the desired final separation. No production flag activation performed. Seven new PHPUnit cases in FoundationTest cover feature-off compatibility, wrong realm/client override, CSRF and MFA reset, protected route boundaries, legacy sessions/revoked platform identities, promotion of an ordinary account, and rollback. New tests, PHPStan, browser and CI results pending at time of writing. Designated security review required.
+
+## Stage 3 staged public landing
+GET / is a fixed Arabic RTL public landing (local /landing/styles.css). Login and registration controls remain disabled; the legacy identity and recovery URLs remain unchanged. The privileged realm flag remains false in deployments pending review. No production cutover or new data access. See apps/web/README.md and the feature impact record. Tests NOT RUN.
+
+## Account form transport hardening (E1)
+Legacy and platform account forms use fixed POST actions with CSRF and initially disabled submit buttons; JavaScript installs handlers before enabling. No-JS shows a notice. Existing API, recovery and realm policy unchanged; public landing login remains disabled. NOT RUN; no production cutover.
+
+## E2a password recovery eligibility
+Redemption requires active identity under the existing transaction lock; successful reset clears pending MFA enrollment but preserves confirmed MFA and recovery codes. Existing shared broker and links remain compatible; separate realm recovery and cutover require review. No new routes or schema. Tests NOT RUN.
+
+## E2c3a scoped recovery pilot
+Four POST scoped-recovery request/reset endpoints are gated to testing with explicit test config and realm flag; default off. Separate owner-only encrypted request queue; no mail worker yet. Legacy recovery unchanged, no runtime access grants. Never deploy owner credentials to HTTP runtime. NOT RUN.
+
+## E2c3b scoped recovery worker
+Test-only identity:deliver-scoped-recovery command uses bounded queue preparation, claim, retry and cleanup, with array-only synthetic email and fixed HTTPS origin. Default disabled; no SMTP or runtime grants. Test links target future reset pages. Tests NOT RUN; never use owner connection in production HTTP/worker deployment.
+
+## E2d scoped recovery pages
+Testing-only request/reset pages at /recovery/request, /recovery/reset and corresponding /platform/recovery paths. Default off; no public links. Local JavaScript removes fragment before submission and uses fixed same-realm API, fresh CSRF and no token storage. HTTP tests added, NOT RUN. Browser verification pending; legacy recovery remains available.
+
+## E3a unified test pilot
+The explicit testing-only ScopedRecoveryPilot gate enables ordinary landing login and same-realm recovery navigation, blocks legacy request/reset/page/worker only while pilot active. Legacy rows retained; disabling pilot is not a production-safe cutover rollback. Real transition requires approved drain/invalidation, operator recovery, grants, SMTP, concurrency and verification. NOT RUN.
+
+## E3b synthetic recovery transition
+Test-only ScopedRecoveryTransition is gated by the pilot, separate explicit configuration and li_test database name; no HTTP/CLI entry point. Both transitions invalidate both queues/token stores atomically after externally ensured process quiescence. Never run on real data. Procedure and production blockers in docs/architecture/STAGE3_RECOVERY_TRANSITION_RUNBOOK.md. NOT RUN.
+
+## E3c integration review
+Malformed limiter inputs guarded, durable synthetic delivery lease/token rechecked, dashboard link waits for recovery-code acknowledgment. See docs/architecture/STAGE3_INTEGRATION_REVIEW.md for unresolved release gates. Tests NOT RUN; no production changes.
+
+## H1a identity hardening
+Platform grants/revocations/restorations and user status transitions advance security_version; history cannot be deleted or truncated through normal DML. Existing platform snapshots invalidated when migration is applied; not applied yet. Fresh login/MFA required. No runtime grant change. NOT RUN. See docs/architecture/STAGE3_H1_IDENTITY_HARDENING.md.
+
+## H1b credential lifecycle
+Email/verification/password hash/confirmed MFA changes advance security_version and clear unfinished enrollment; session-bound pending setup and exact version capture under lock. Conservative password rehash revokes old sessions. Legacy broker still unbound, H4 pending. Migration not applied, tests NOT RUN.
+
+## H2a runtime identity grants
+After complete migrations, reviewed grant script replaces users table-wide INSERT/UPDATE with explicit columns, leaving status, email changes, verification changes and recovery_generation owner/trigger-controlled. Registration uses default status/counters. Existing authentication writes and SELECT retained; scoped tables explicitly denied. Grant script not executed; effective privilege checks and isolated recovery role design pending.
+
+## H2b runtime catalog boundary
+Production SafeRuntime checks current connection effective privileges and FORCE RLS flags with one fixed catalog query. Requires completed schema and restricted login without role memberships; failed check returns 503. No recovery role or grants introduced. Performance and real privilege tests NOT RUN; see docs/architecture/STAGE3_H2_EFFECTIVE_BOUNDARY.md.
+
+## H2c1 recovery workload contract
+Synthetic ACL fixture in tests/Support/scoped_recovery_role_fixture.sql defines distinct NOLOGIN intake/worker/redeem roles only inside a disposable rollback-only test. No runtime wiring or permissions applied. Existing ORM locking needs a reviewed narrow interface, not wider credentials. See docs/architecture/STAGE3_H2_RECOVERY_ROLE_CONTRACT.md; NOT RUN.
+
+## H2c2 platform role lifecycle
+Bootstrap refuses any existing platform role history, even when all roles are revoked. Synthetic-only internal PlatformRoleLifecycle rehearses existing assignment revoke/restore, current operator check, ordered locks, session invalidation and atomic audit; no endpoint or new grant. See docs/architecture/STAGE3_H2_ADMINISTRATIVE_AUDIT.md. NOT RUN; production approval/recovery remains blocked.
+
+## H3a recovery expiry/cleanup
+Scoped pilot rechecks expiry after validation, ignores expired acknowledgements, skips up to ten invalid ready rows per claim and cleans expired tokens in bounded batches using SKIP LOCKED. Existing array-only transport and default-off policy unchanged. No cleanup or tests run; see docs/architecture/STAGE3_H3_RECOVERY_RELIABILITY.md.
+
+## H3b recovery failure rehearsal
+Two-connection PostgreSQL regression and mock array-mail retry regression added; synthetic sender uses reserved example.test. No real crash/failover or SMTP evidence; tests NOT RUN. See docs/architecture/STAGE3_H3_CONCURRENCY_FAILURE.md.
+
+## H4a mode/epoch rehearsal
+Private recovery_mode_state and synthetic RecoveryModeFence compare-and-swap transition model stale-process rejection with both-store invalidation. No runtime read/write access. Existing endpoints and workers are not wired to it yet; see docs/architecture/STAGE3_H4_MODE_FENCE.md. NOT RUN.
+
+## H4b1 scoped fence integration
+Explicit synthetic process epoch gates scoped DB operations under state lock, generic 503 on mismatch. Legacy HTTP mutations/delivery blocked during rehearsal. No production wiring, grants or mail. H4b2 legacy lifecycle and transition concurrency pending; NOT RUN.
+
+## H4b2 legacy token binding
+New legacy broker tokens bind identity/version/generation at insertion; HTTP validates binding before existing broker reset. Unbound historical links rejected after coordinated rollout. Restricted broker writes and update rejection trigger; no production application. Delayed legacy queue and concurrent transition review pending. NOT RUN.
+
+## H4c1 transition regressions
+Two synthetic PostgreSQL tests cover lock timeout and atomic audit failure rollback. Corrected unapplied H4b2 trigger SQL delimiter. Legacy queue lifecycle remains H4c2; see docs/architecture/STAGE3_H4_TRANSITION_REGRESSIONS.md. NOT RUN.
+
+## H4c2 legacy queue lifecycle
+Encrypted identity snapshot, 30-minute age, durable broker preparation, lease and retry; existing notification outside transaction. Coordinated migration/deployment required; old payloads rejected, no grants added. NOT RUN. See docs/architecture/STAGE3_H4_LEGACY_QUEUE_ISOLATION.md.
+
+## H5a full-factor loss
+Fresh enrollment and confirmation reject existing confirmed secret or timestamp; privileged guard requires confirmed secret. Full-loss policy proposed separately; no reset route, CLI or grant. See docs/architecture/STAGE3_H5_FULL_FACTOR_RECOVERY_DESIGN.md. NOT RUN.
+
+## H5b inactive recovery case storage
+Private immutable case/decision records only; no runtime grants or full-factor recovery execution. Structural checks do not prove authorized independent verification. See docs/architecture/STAGE3_H5_RECOVERY_CASE_STORAGE.md. NOT RUN; authority and replacement policy pending.
+
+## H6a API contract
+Internal packages/contracts/openapi.yaml 0.2.0 documents browser IAM/platform provisioning, including synthetic scoped recovery and correct logout status. Not complete invitation/tenant/native contract; no production activation. See docs/architecture/STAGE3_H6_API_CONTRACT.md. NOT RUN.
+
+## H6b browser regression
+Separate test-only seed, loopback realm-enabled li_app server, Playwright checks; scoped pilot disabled, no owner HTTP connection. See docs/architecture/STAGE3_H6_BROWSER_REALM_COVERAGE.md. NOT RUN; enabled scoped browser coverage pending.
+
+## H7 readiness handoff
+Stage 3 draft is blocked for merge/activation. Default realm/native flags remain false; test-only flags remain false and epoch null. No executable full-factor recovery, operational dashboard, public self-registration or subscription implementation. All required verification and independent approval outstanding; see docs/architecture/STAGE3_H7_READINESS_REGISTER.md. No runtime or configuration changes in H7.
+
+## H8a source review
+Lower-case ULID compatibility and malformed/foreign scoped hash rejection; test fixture rate-limit conflict corrected, legacy delivery assertions strengthened. No flag, migration, grant or production change. See docs/architecture/STAGE3_H8A_SOURCE_REVIEW.md. NOT RUN.
+
+## H8b database boundary review
+Runtime guard checks destructive privilege drift, expected tenant policy shape and required trigger metadata; positive identity version CHECK staged. No policy definition or new grant. See docs/architecture/STAGE3_H8B_DATABASE_BOUNDARY_REVIEW.md. NOT RUN; review and measure before use.
+
+## H8c verification handoff
+See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md for ordered exact-head evidence gates and disposable browser harness changes. All execution NOT RUN; H5c and release blocked. Do not use this as deployment authorization.
+
+### Invitation mail: unresolved delivery attempts
+
+The invitation worker commits a tenant-scoped claim before handing a message to the mailer and releases the database lock before transport. If preparation fails before transport can run, the worker keeps the bounded five-minute retry. An unconfirmed send or interrupted worker leaves the claim in place, so the next worker never replays that outbox entry. The command emits a generic warning for claims older than one minute. Treat this as an observed reconciliation condition, not proof of delivery or a resend signal. Do not clear unresolved claims to retry blindly. Before activating this worker, establish a provider-side acknowledgement and restricted reconciliation procedure; otherwise leave uncertain attempts held. No migration or command reconnects an old invitation or sends retrospectively.
+
+Rollout: pause old invitation workers, add the new column, and start only the new worker version. Never restart workers that ignore the delivery claim after the new worker has begun; doing so can resend held messages. Preserve unresolved states if pausing or moving forward with a repair. No exactly-once guarantee is made.
+
+**Read-only reconciliation:** an authorized operations user can run
+`php artisan identity:review-invitation-deliveries <organization-ulid> --limit=50`
+from the restricted worker environment. The report lists the oldest unresolved
+claims over one minute old for that tenant. The default page size is 50 (maximum
+100); for another page, run the same command for the same organization with
+`--after='<Next cursor value>'`. Each page continues after the last claim time and
+row, even if that row was closed between pages. The opaque cursor is bound to
+the organization and is not a provider reference or authorization credential.
+Restart from page one after key rotation or to refresh the live view; pages do
+not form a snapshot. Between pages, resolved holds can disappear and new holds
+can appear. The report prints only delivery reference, start time, attempt
+count, and an opaque cursor when more results exist. It never decrypts the
+queue or retries a message. New attempts carry the stored opaque header `X-LI-Delivery-Reference`
+through confirmed pre-transport retries. Use that value for provider-side lookup
+only after verifying that the chosen provider preserves it and makes it
+searchable. A `legacy:<id>` reference is an internal queue handle only and is
+not searchable with the provider. A missing provider match never proves that
+a message was unsent. Keep report output out of public logs.
+
+**Terminal closure rehearsal:** after pausing and draining invitation workers,
+use an authorized, individually logged operator session on isolated staging
+with the restricted runtime database role and synthetic records. Opt in via
+`MAIL_INVITATION_HOLD_CLOSURE=true`, which is off by default and ignored in
+production. Run `php artisan identity:close-invitation-hold <organization-ulid> <reference>`
+and confirm interactively. Do not schedule it. The command closes exactly one
+tenant-scoped hold at least one minute old, only if its matching invitation is
+expired, revoked or consumed. Active or unmatched invitations, fresh holds and
+ambiguous references are rejected. No provider response is used as permission
+to change state. The command does not send mail, mint a replacement, change the
+invitation, or assert whether mail was delivered.
+
+The queue payload is redacted and the hold is marked discarded in the same
+transaction as an append-only audit entry. It retains the delivery reference,
+claim time and attempt count. The audit event records tenant and queue row, not
+recipient, token or a claimed application user. Correlate it with the trusted
+operator session log; do not put credentials or mail bodies in that log.
+Repeating the command makes no further change. There are no new grants,
+migrations or web routes. Roll back by disabling the flag or removing the
+command; do not undo redaction, clear holds for retry or start old workers.
+Stage-only rehearsal does not approve a production operator workflow.
+
+### Postmark Sandbox candidate for invitation reconciliation
+
+The standard SMTP and generic correlation header are unchanged. The optional
+Postmark metadata header is off by default and can run only in staging or
+tests. The application will not use it in production even if configured.
+The header contains the same random reference only (no recipient, tenant ID
+or invite token). The optional path requests no link or open tracking so an invitation link
+is not routed through tracking. Turn both off at the Sandbox server as well;
+server-level open tracking can override a per-message opt-out. This code does not create a
+provider account, configure SMTP, call the provider API, or change held rows.
+
+For a separately authorized provider rehearsal, use a confirmed **Sandbox**
+server, an isolated application and synthetic fixtures only. Set
+`MAIL_INVITATION_POSTMARK_METADATA=true` in that staging environment and
+configure its sandbox SMTP credentials in the environment's secret store.
+After simulating a local acknowledgement interruption, read the held row
+with the existing reporting command. Query that sandbox server's outbound
+message history by `metadata_li-delivery-ref=<opaque reference>` and compare
+the returned message identity and events with the app's report. Never print
+credentials, raw message contents or recipient details in run logs. A
+sandbox "Delivered" event is synthetic and does not demonstrate receipt in an
+inbox. A missing or multiple match, an API failure, or expired history leaves
+the app's row held. A confirmed provider match is evidence for manual review,
+not permission to replay a message. Do not send clinical mail or live links
+until sender, retention, access, and data handling have been approved.
+
+Sources: [Postmark SMTP metadata](https://postmarkapp.com/developer/user-guide/send-email-with-smtp),
+[Custom metadata FAQ](https://postmarkapp.com/support/article/1125-custom-metadata-faq),
+[Messages API](https://postmarkapp.com/developer/api/messages-api), and
+[Sandbox server behavior](https://postmarkapp.com/developer/user-guide/sandbox-mode/server-sandbox-mode).

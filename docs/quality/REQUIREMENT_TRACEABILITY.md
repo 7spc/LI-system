@@ -1,5 +1,5 @@
 # Requirements-to-tests traceability
-**Status:** Planned mappings; no application tests implemented.
+**Status:** Historical planned mappings with later implemented regression source and revision-specific evidence appended. Stage 3 remains unverified; see docs/architecture/STAGE3_H7_READINESS_REGISTER.md.
 
 | Requirement / family | Planned executable evidence | Priority | Current state |
 |---|---|---|---|
@@ -44,3 +44,179 @@ Every P0 requirement needs explicit test IDs, expected outcome, clinical/securit
 | PLT / reproducibility | Committed Composer lock, `application-foundation.yml`, PHPStan | App bootstrap and dependency checks |
 
 Patient links, clinical workflows, production infrastructure, broad load/security assessments and human release approvals remain NOT RUN or BLOCKED as recorded in TEST_EVIDENCE.md.
+
+## Unified web shell increment A
+BR-001/002, BR-025–028 partial presentation: `tests/client-foundation.test.mjs` covers three public services, no privileged links or credential collection, valid anchors, RTL and responsive/keyboard style declarations. Four equivalent static assertions executed against fetched source; CI/Node/browser not yet verified. Single-origin deployment, server realm separation, actual MFA/registration and platform access remain unimplemented in this increment.
+
+## Unified web stage 3 increment B
+BR-001/002 and BR-025–028 partial; SEC-T04/T12: seven added FoundationTest cases cover realm selection, denial of cross-realm credentials/routes, CSRF, MFA reset, legacy-session invalidation, platform grant/revocation and rollback. Feature flag default off; actual execution not yet verified. Realm-aware UI/recovery and independent security review pending; no launch claim.
+
+## Unified web increment C
+BR-001/002 and BR-025–028 partial: `FoundationTest::test_platform_sign_in_page_is_gated_and_separate` covers disabled route, noindex, POST form, separate endpoints and absent privileged links from legacy identity. NOT RUN; browser testing and independent review pending.
+
+## Super Admin dashboard shell
+FoundationTest dashboard cases cover guest, ordinary realm, missing MFA, revoked platform role, disabled realm flag and authorized presentation. NOT RUN. Live directory, audit reads, subscription and quota workflows require separate evidence.
+
+## Stage 3 increment D — same-origin public landing
+BR-001/002, BR-025–028 partial: FoundationTest::test_unified_landing_is_public_and_does_not_expose_administration, client-foundation source parity and existing browser identity suite extended for root response, local CSS, no credential/privileged navigation, disabled account controls and mobile widths. NOT RUN; no live login integration, deployment or release approval.
+
+## Stage 3 increment E1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_account_forms_fail_closed_without_javascript and no-JS checks in identity.cjs. Existing invitation/MFA browser workflow preserved. NOT RUN; no realm activation.
+
+## Stage 3 E2a
+BR-001/002, BR-025–028 and SEC-T04 partial: FoundationTest::test_password_reset_rejects_suspended_identity_even_with_valid_token and ::test_platform_password_reset_preserves_confirmed_mfa_and_realm_boundary. NOT RUN; realm-specific recovery not implemented.
+
+## Stage 3 E2b proposed
+BR-001/002, BR-025–028, SEC-T04: planned realm-bound token, role/version change, concurrent redemption, legacy cutover/rollback and MFA tests in STAGE3_RECOVERY_REALM_DESIGN.md. BLOCKED pending policy review; tests NOT RUN.
+
+## E2c1 scoped storage
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_storage_is_inactive_and_runtime_cannot_read_it and ::test_scoped_recovery_storage_rejects_invalid_binding_and_lifetime. NOT RUN. No token lifecycle evidence.
+
+## E2c2a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_service_binds_realm_and_consumes_token_once and ::test_scoped_recovery_service_rejects_stale_version_and_expired_token. NOT RUN; real concurrency and lifecycle writer coverage pending.
+
+## E2c2b
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_generation_invalidates_restored_account_state and ::test_scoped_recovery_generation_invalidates_revoked_then_restored_platform_role. NOT RUN; concurrent writer tests pending.
+
+## E2c3a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_api_is_disabled_by_default, ::test_scoped_recovery_request_is_uniform_and_realm_is_server_selected, ::test_scoped_recovery_api_rejects_wrong_realm_and_preserves_mfa. NOT RUN; worker/SMTP/cutover not implemented.
+
+## E2c3b
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_scoped_recovery_worker_retries_same_token_and_fences_old_lease and ::test_scoped_recovery_worker_discards_ineligible_and_stale_delivery. NOT RUN; real concurrent workers, lease expiry and SMTP evidence pending.
+
+## E2d
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_pages_are_disabled_by_default and ::test_scoped_recovery_pages_keep_form_and_links_in_the_server_realm. NOT RUN. Real browser and end-to-end verification pending.
+
+## E3a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_unified_recovery_pilot_links_only_the_correct_realm and ::test_unified_recovery_pilot_denies_legacy_redemption_and_delivery; static landing preview parity updated. NOT RUN. Actual cutover remains blocked.
+
+## E3b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_transition_requires_explicit_test_opt_in and ::test_scoped_recovery_transition_invalidates_both_stores_without_changing_identity. NOT RUN. Production cutover and rollback evidence pending.
+
+## E3c
+SEC-T04 / BR-001/002, BR-025–028 partial: FoundationTest::test_recovery_rate_limit_handles_malformed_email_and_shares_realms and ::test_scoped_recovery_worker_rechecks_claim_before_delivery. NOT RUN; browser and real concurrency pending.
+
+## H1a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_session_never_revives_after_role_revocation_and_restore, ::test_suspended_then_restored_account_never_revives_old_session, ::test_platform_assignment_history_cannot_be_deleted, ::test_identity_security_version_cannot_decrease. NOT RUN. Native/fixture compatibility and concurrency not verified.
+
+## H1b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_credential_changes_invalidate_old_sessions_even_after_restoration, ::test_mfa_confirmation_rejects_replaced_pending_enrollment, ::test_password_rehash_captures_current_security_version; extended enrollment assertion. NOT RUN.
+
+## H2a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_user_column_permissions_are_narrow, ::test_runtime_cannot_write_administrative_identity_columns, ::test_runtime_has_no_scoped_recovery_table_permissions. NOT RUN; effective role/trigger compatibility pending.
+
+## H2b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_database_boundary_accepts_restricted_role_and_rejects_owner, ::test_runtime_database_boundary_rejects_effective_column_grants, ::test_runtime_database_boundary_rejects_role_membership_and_unforced_rls. NOT RUN.
+
+## H2c1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_synthetic_recovery_role_contract_separates_intake_worker_and_redeem. NOT RUN; no workload service integration or production role deployment.
+
+## H2c2
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_platform_role_rehearsal_requires_explicit_opt_in, ::test_platform_role_lifecycle_is_audited_idempotent_and_invalidates_versions, ::test_platform_role_lifecycle_rejects_self_tenant_promotion_and_stale_actor, ::test_platform_role_lifecycle_rolls_back_when_audit_insert_fails, ::test_bootstrap_cannot_restart_after_all_platform_roles_are_revoked. NOT RUN.
+
+## H3a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_worker_skips_invalid_ready_row_and_fences_expired_acknowledgement, ::test_scoped_recovery_cleanup_is_bounded_and_preserves_current_tokens, ::test_scoped_recovery_issue_rejects_expired_request_deadline. Expiry regression corrected to isolate generation. NOT RUN.
+
+## H3b
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_workers_skip_locked_rows_and_recover_rolled_back_preparation and ::test_scoped_recovery_mail_failure_retries_same_token_and_stops_at_five_attempts. NOT RUN.
+
+## H4a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_mode_state_is_private_to_trusted_database_roles, ::test_recovery_mode_fence_requires_explicit_opt_in, ::test_recovery_mode_fence_rejects_stale_epoch_after_cutover_and_rollback. NOT RUN; integration and concurrency pending.
+
+## H4b1
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_http_and_worker_reject_stale_process_epoch, ::test_fenced_recovery_requires_explicit_epoch_and_blocks_legacy_fallback. NOT RUN.
+
+## H4b2
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_recovery_token_is_bound_to_identity_and_rejects_restored_account, ::test_legacy_recovery_token_rejects_email_change_then_restoration, ::test_legacy_recovery_runtime_cannot_rewrite_binding_or_expiry. NOT RUN.
+
+## H4c1
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_recovery_transition_times_out_while_other_connection_holds_shared_mode_lock, ::test_recovery_transition_audit_failure_rolls_back_both_stores_and_epoch. NOT RUN.
+
+## H4c2
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_legacy_queue_rejects_stale_identity_and_old_email_only_payload, ::test_legacy_queue_retries_durable_token_and_rejects_stale_acknowledgement, ::test_legacy_queue_cleanup_rejects_expired_request_and_preserves_current_request. NOT RUN.
+
+## H5a
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_password_only_platform_session_cannot_replace_confirmed_mfa, ::test_partial_confirmed_factor_cannot_be_overwritten_by_password_only_enrollment, ::test_missing_confirmed_factor_secret_denies_privileged_access_even_with_session_assurance. NOT RUN.
+
+## H5b
+BR-001/002, BR-015/016, BR-025–028, SEC-T04 partial: FoundationTest::test_mfa_recovery_case_storage_is_private_to_trusted_roles, ::test_mfa_recovery_case_decision_history_rejects_self_approval_and_invalid_order, ::test_mfa_recovery_case_expiry_and_rejection_are_terminal. NOT RUN; no executable approval or recovery.
+
+## H6a
+BR-001/002, BR-025–028, SEC-T04 partial: tests/client-foundation.test.mjs internal browser IAM contract regression. NOT RUN; OpenAPI parser/runtime conformance and browser evidence pending.
+
+## H6b
+BR-001/002, BR-025–028, SEC-T04 partial: backend/tests/browser/realm.cjs, tests/Support/browser_realm_seed.php; NOT RUN. Enabled scoped recovery browser coverage pending.
+
+## H7
+Consolidated BR-001/002, BR-015/016, BR-025–028 and SEC-T04 partial scope; H5c full-factor authorization/replacement BLOCKED, H8 verification pending. No additional executable coverage claimed. BR-018–024 geography remains independent PR #52; BR-005–012 registration/subscription/delegation not delivered by this PR.
+
+## H8a
+BR-001/002, BR-025–028, SEC-T04 partial: FoundationTest::test_scoped_recovery_corrupt_hash_denies_reset_and_does_not_poison_worker, ::test_legacy_queue_preserves_lowercase_laravel_identity_id; strengthened uniform legacy delivery and stale-epoch tests. NOT RUN.
+
+## H8b
+BR-001/002, BR-013–016, BR-025–028, SEC-T04 partial: FoundationTest::test_runtime_boundary_rejects_destructive_tenant_privileges_and_policy_drift, ::test_runtime_boundary_rejects_disabled_security_trigger, ::test_identity_security_version_must_be_positive_on_insert. NOT RUN.
+
+## H8c
+BR-001/002, BR-013–016, BR-025–028 and SEC-T04 remain partial/unverified. Existing test source retained; browser harness guard/cleanup staged. No new runtime test results. See docs/architecture/STAGE3_H8C_VERIFICATION_HANDOFF.md.
+
+## Stage 4A — planning
+BR-005 and associated BR-001/002, BR-003/004, BR-013–016, BR-018–028: proposed registration verification, applicant boundary, geography hierarchy, audit and concurrency cases in docs/architecture/STAGE4_REGISTRATION_DESIGN.md. Design only, no executable tests added for this increment; NOT RUN. Implementation blocked on approved design/upstream gates.
+
+## Stage 4A.2
+BR-005 and associated requirements: proposed R4-01–08 negative/concurrency matrix (duplicate identity, proof race, applicant isolation, approval/setup/entitlement separation, geography, audit rollback, legacy compatibility) in docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md. Planned acceptance criteria, NOT RUN. No executable test coverage claimed.
+
+## H8d
+BR-013/014, BR-015/016, BR-025–028 partial: tests/iam/tenant_transaction_test.php, tests/iam/laravel_tenant_transaction_test.php and FoundationTest::test_lowercase_tenant_and_membership_ids_preserve_exact_scope_and_authorization. NOT RUN.
+
+## 2026-12-01 — Dashboard session controls
+
+Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. BR-015/016 partial: own-session identity and sign-out in the platform dashboard. Cross-organization reads and administrative actions remain gated. Verification: NOT RUN.
+
+## 2026-12-01 — Owner approval for laboratory application review
+
+Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff: see [approved manual review, decision fields and post-approval state](../architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md). Remaining policy choices and upstream implementation gates stay open. Documentation only. Tests NOT RUN. Rollback: revert this documentation change and retain decision history.
+
+## 2026-12-01 — Initial subscription effective date
+
+The Super Admin selects the tier and monthly or yearly term at approval. The term starts once, when activation succeeds after password setup and MFA and the laboratory administrator gains operational access. Pending setup or failed activation consumes no subscription time. Retrying the same activation preserves its original effective timestamp. Owner-approved Stage 5 product requirement. Documentation only. Tests NOT RUN. Parent `9a8087ad2f1ce3dade9d5b69b079ee8562279920`.
+
+## 2026-12-01 — Stage 3 invitation issuer binding
+
+Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Registration after issuer suspension/restoration and acceptance of an unbound invitation have regression cases in FoundationTest. Existing valid invitation cases retained. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.
+
+## 2026-12-01 — Pending laboratory administrator invitation renewal
+
+Parent `c1759b1caa93f59e78db43b073542215350ed05b`. Platform provisioning API now supports renewal for the original email of an outstanding administrator invitation on a pending laboratory. Fresh MFA, active platform authority, realm separation and CSRF apply. The locked organization serializes renewal and acceptance; replacement, outbox and audit commit together. Valid invitations are retained on retry. No subscription or account activation, new grants, schema or flags. Pending email delivery and real contention require verification. Regression source and API contract updated; tests NOT RUN (budget pause). Revert this increment to remove renewal while retaining issuer validation. Stage 4–8 gates remain open.
+
+## 2026-12-01 — Platform invitation renewal UI
+
+Parent `79804bb4b86a1b6e030339ed12c0562b9b9f8c42`. The platform shell links to the Stage 3 invitation maintenance page. Its GET uses the dashboard identity/realm/MFA gates. The Arabic form posts only to the existing renewal API with CSRF protection; fresh MFA and recipient matching are enforced server-side. No directory lookup, recipient disclosure, approval, entitlement or new permission. HTTP 204 acknowledges a usable invitation or a queued replacement, not mail delivery. Browser regression source covers guest denial, navigation and a real 409. Tests NOT RUN at owner request. Revert this UI increment independently. Stage 4–8 gates remain open.
+
+## 2026-12-01 — Fresh MFA during administrator invitation renewal
+
+Parent `1b649873cb9cca6e9c98912d082e1823cef2c41e`. The existing freshness denial carries a step-up marker. The renewal page offers the rate-limited existing MFA challenge only on that denial, clears the code, refreshes CSRF after session rotation and requires explicit resubmission. Recipient and laboratory input stay in page memory; no persistence or automatic renewal. HTTP regression source uses a real TOTP challenge for retry. Tests NOT RUN (budget pause); browser timing and session rotation require verification. No grants, migrations or flags changed. Revert this UI and response metadata increment together.
+
+## 2026-12-01 — End own sessions from the platform shell
+
+Parent `b98e81e0af08660a1d1cc2f31ff18e5f99aead93`. An explicit password-confirmed account control posts to the existing CSRF-protected, throttled revoke-all API. It clears the password field on submission and returns the operator to sign-in on success or expired identity. Security-version invalidation also affects outstanding issuer-bound invitations. No new API, grants, admin read path or migration. Browser regression source covers refusal, password clearing and retained session; existing backend regression covers successful all-session invalidation. Tests NOT RUN (budget pause). Revert this presentation increment independently. Stage 4–8 gates remain open.
+
+
+## 2026-12-01 — Additional laboratory from a manager account
+
+Parent `2b5c3701b8782698fc7d268d4c617214f3c243ea`. [Application flow and acceptance cases](../architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#additional-laboratory-from-an-existing-manager-account). Independent facility review, tenant membership and effective subscription for each laboratory, with a shared ordinary identity. Design only; no runtime implementation, migration or test execution. Stage 3 gates remain open.
+
+## 2026-12-01 — Invitation delivery after renewal
+
+Parent `1bbea39430efa0d15b7c17ca30332aca39c044b4`. The tenant-scoped invitation worker checks the stored invitation and issuer version before sending. Already revoked, expired, consumed, unbound or mismatched invitations are discarded with encrypted payload redaction and a separate terminal timestamp. Existing queue rows are checked through their token and recipient hashes. Apply the additive migration before the new worker and retire old workers together. Database checks precede mail dispatch; a concurrent state change after that check or a crash after send still requires redemption-side validation and at-least-once handling. Array-mail regression source covers renewal and repeated dispatch. Tests NOT RUN and migration not applied. No grants or activation. Rollback: stop dispatch and preserve terminal state before any source rollback.
+
+## 2026-12-01 — Commit each invitation delivery independently
+
+Parent `bed6e5c37061390835dccd47f28c79b8b0c7736b`. The invitation worker opens one tenant-scoped transaction per selected row, honoring the existing command limit, pending filters and SKIP LOCKED selection. Earlier sent, rejected and retry outcomes commit before the next item. A process failure after SMTP acceptance but before commit may still duplicate the current message, and transport I/O still holds that row lock. The regression observes a preceding discard from a second connection at the next mail event. Tests NOT RUN (owner budget pause); no schema, grants, deployment or merge. Rollback: revert this processing change without reverting stored delivery state.
+
+## 2026-12-01 — Renew after delivery attempts are exhausted
+
+Parent `9a95ec35d3b710e0492e698c9f85c968cd4ffa11`. A current invitation whose unsent outbox row reached five attempts can now be replaced through the existing authorized pending-lab renewal command. This transaction discards its payload, revokes the previous token and queues one replacement. A retry sees the pending replacement. Newly issued messages use the invitation ID as the outbox key. Historical independently keyed exhausted messages are matched by tenant and token hash in chunks; measure large tenant backlogs before rollout. SMTP acceptance before a reported failure can still produce obsolete mail. Existing discarded_at migration required; no additional migration. Regression source covers old and new keys, four vs five attempts and repeated requests. Tests NOT RUN. No production changes.
+
+## 2026-12-01 — Application duplicate review proposal
+
+Parent `48cdf245daae33269e762f03a77074680bbec74e`. Proposed matching and reviewer outcomes for duplicate facilities, branch exceptions, retries and concurrent approval in [Stage 4A registration policy](../architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#proposed-duplicate-facility-handling-for-the-review-queue). Owner acceptance pending. Documentation only; tests NOT RUN.

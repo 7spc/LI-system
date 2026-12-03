@@ -86,5 +86,19 @@ namespace {
         check(!$db->committed, 'unexpected commit');
     }
 
+    $db = new Connection();
+    $lower = strtolower($id);
+    (new LaravelTenantTransaction($db))->run($lower, static fn (Connection $conn) => null);
+    check($db->committed && $db->bindings === [$lower], 'lowercase ID must be preserved exactly');
+    foreach ([str_repeat('Z', 26), $id . "\n", '01ARZ3NDEKTSV4RRFFQ69G5FAI'] as $invalid) {
+        $db = new Connection();
+        try {
+            (new LaravelTenantTransaction($db))->run($invalid, static fn (Connection $conn) => null);
+            throw new \RuntimeException('Expected invalid ULID rejection');
+        } catch (\InvalidArgumentException $e) {
+            check(!$db->committed && $db->bindings === [], 'invalid ID reached transaction');
+        }
+    }
+
     echo "Laravel tenant transaction contract tests passed\n";
 }
