@@ -1,10 +1,14 @@
 \set ON_ERROR_STOP on
+\if :{?fixture_database}
+\else
+\set fixture_database li_stage5_setup_fixture
+\endif
 CREATE ROLE setup_exchange LOGIN;
 CREATE ROLE setup_issuer LOGIN;
 CREATE ROLE setup_fixture_owner NOLOGIN;
-REVOKE ALL ON DATABASE li_stage5_setup_fixture FROM PUBLIC;
-GRANT CONNECT ON DATABASE li_stage5_setup_fixture TO setup_exchange, setup_issuer;
-GRANT CREATE ON DATABASE li_stage5_setup_fixture TO setup_fixture_owner;
+REVOKE ALL ON DATABASE :"fixture_database" FROM PUBLIC;
+GRANT CONNECT ON DATABASE :"fixture_database" TO setup_exchange, setup_issuer;
+GRANT CREATE ON DATABASE :"fixture_database" TO setup_fixture_owner;
 SET ROLE setup_fixture_owner;
 CREATE SCHEMA setup_fixture;
 REVOKE ALL ON SCHEMA setup_fixture FROM PUBLIC;

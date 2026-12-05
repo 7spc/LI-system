@@ -287,3 +287,17 @@ Super Admin recovery remains deferred.
   workflow, merge or deployment. Revert this fixture increment separately.
   Next review the actual Laravel ordinary session/step-up contract against
   the verified fixture before making a disabled integration candidate.
+
+
+## 2026-12-05 — Stage 5 existing ordinary Laravel session rehearsal
+
+- Baseline `9ce3bfa6a236d4a81316d89518221e69f3656862`.
+  [Laravel verification](tests/verification/stage5-setup/README.md#laravel-session-adapter-rehearsal)
+  uses the real database-backed web session, CSRF, identity realm, first-lab
+  RLS privileges and TOTP before writing the synthetic second-lab receipt.
+  One explicit framework test passed with 60 assertions; the standalone
+  HTTP and PostgreSQL rehearsal also passed 64 checks without Chromium.
+- No public Laravel route, runtime migration, real second-lab grant,
+  deployment or merge. Revert the tests and fixture together. Review the
+  actual lifecycle/tenant boundaries independently before designing the
+  production-owned writer and rollout.

@@ -103,3 +103,41 @@ the needed identity-wide production throttle. A reviewer should verify
 those gates before runtime code or schema changes. Revert this increment
 to restore the new-manager-only activation rehearsal. No application schema migration,
 hosted workflow, merge, or deployment was run.
+
+
+## Laravel session adapter rehearsal
+
+From the repository root after `composer install` in `backend`:
+
+```sh
+python3 tests/verification/stage5-setup/laravel-rehearse.py
+python3 tests/verification/stage5-setup/laravel-rehearse.py --foundation
+```
+
+The harness starts a dedicated cluster with an owner and an unprivileged
+`li_app`, brings up the real Laravel schema, and registers the verification
+route **only from the explicitly invoked PHPUnit test**. The test uses the
+real login and MFA endpoints, an encrypted database-session cookie, actual
+CSRF middleware, and the organization realm. The request does not carry
+an actor, either lab's ID, the selected plan, the clock, or any MFA flag.
+The approved case determines the identity and first lab. The handler
+rechecks identity and the case under locks, and runs the existing RLS-scoped
+permission gate and the first-lab administrator assignment check. No
+standard route, app config, or migration is added by this increment.
+
+Only a fresh TOTP is accepted for the activation action. The real verifier's
+identity-wide replay state and audit use the same connection and transaction
+as the synthetic second-lab writes. Fault injection verifies that rollback
+also restores the TOTP step. A repeat on the same authorized session returns
+the same receipt. Missing CSRF, premature MFA, a mismatched applicant,
+platform realm, a held case, and sign-out deny activation. The actual
+first-lab membership/roles and password/factor are compared before and after.
+
+**Not production integration:** the destination consists of fixture-only
+membership and subscription rows. No real second-lab grant is written.
+The invoked framework test does not start a browser, and the fixture SQL
+trusts its test PHP runtime for the verified-factor result. Before a runtime
+candidate, review a production-owned application binding and placement of the
+authoritative writer, least-privilege grants, account/session revocation
+and lock order across writers, and independent evidence. Do not copy fixture
+grants or mount the verification endpoint in the application.

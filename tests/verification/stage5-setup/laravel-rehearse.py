@@ -1,0 +1,69 @@
+"""Run the Laravel session test and optionally its foundation regressions in a disposable cluster."""
+
+import argparse
+import base64
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import tempfile
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG') if k in os.environ}
+
+
+def run(*args, env=BASE, data=None, check=True):
+    return subprocess.run(args, cwd=ROOT / 'backend', env=env, input=data, text=True, check=check, timeout=240)
+
+
+def main(include_foundation):
+    if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
+        raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
+    with tempfile.TemporaryDirectory(prefix='li-stage5-laravel-') as temp:
+        folder = Path(temp)
+        pgdata = folder / 'pg'
+        pwd_file = folder / 'pgpw'
+        admin = secrets.token_hex(24)
+        runtime = secrets.token_hex(24)
+        pwd_file.write_text(admin + '\n')
+        with socket.socket() as bound:
+            bound.bind(('127.0.0.1', 0))
+            port = str(bound.getsockname()[1])
+
+        run('initdb', '-D', str(pgdata), '-U', 'fixture_admin', '--no-locale', '--encoding=UTF8',
+            '--auth=scram-sha-256', '--pwfile', str(pwd_file))
+        pwd_file.unlink()
+        run('pg_ctl', '-D', str(pgdata), '-l', str(folder / 'postgres.log'), '-w', '-o',
+            f"-h 127.0.0.1 -p {port} -k '' -c statement_timeout=10000 -c timezone=UTC -c log_min_error_statement=panic", 'start')
+        try:
+            base = dict(BASE, APP_ENV='testing', APP_DEBUG='false',
+                        APP_KEY='base64:' + base64.b64encode(secrets.token_bytes(32)).decode(),
+                        DB_HOST='127.0.0.1', DB_PORT=port, DB_DATABASE='li_test', DB_SSLMODE='disable',
+                        MAIL_MAILER='array', CACHE_STORE='array', SESSION_DRIVER='database',
+                        TEST_OWNER_USERNAME='fixture_admin', TEST_OWNER_PASSWORD=admin)
+            conn = ('psql', '-XAtq', '-h', '127.0.0.1', '-p', port, '-U', 'fixture_admin', '-v', 'ON_ERROR_STOP=1')
+            penv = dict(BASE, PGPASSWORD=admin, PGCONNECT_TIMEOUT='3')
+            run(*conn, '-d', 'postgres', env=penv, data="CREATE DATABASE li_test;\n"
+                f"CREATE ROLE li_app LOGIN PASSWORD '{runtime}' NOSUPERUSER NOBYPASSRLS;\n")
+            run('php', 'artisan', 'migrate', '--force', env=dict(base, DB_USERNAME='fixture_admin', DB_PASSWORD=admin))
+            run(*conn, '-d', 'li_test', '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
+
+            app_env = dict(base, DB_USERNAME='li_app', DB_PASSWORD=runtime)
+            if include_foundation:
+                # The existing concurrency workers expect the standard synthetic CI key.
+                run('php', 'vendor/bin/phpunit', env=dict(app_env, CACHE_STORE='database',
+                    APP_KEY='base64:' + base64.b64encode(bytes(32)).decode()))
+            for name in ('schema.sql', 'enrollment.sql', 'activation.sql', 'laravel-session.sql'):
+                run(*conn, '-d', 'li_test', '-v', 'fixture_database=li_test', '-f', str(HERE / name), env=penv)
+            run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5LaravelSessionTest.php', env=app_env)
+        finally:
+            run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--foundation', action='store_true', help='run the normal Laravel regression suite first')
+    main(cli.parse_args().foundation)

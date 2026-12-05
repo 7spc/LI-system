@@ -134,3 +134,12 @@ uses the same synthetic manager identity and existing factor, and leaves
 first-lab membership, subscription and credentials unchanged. A seeded
 ordinary fixture session stands in for real IAM; no Laravel login, actual
 tenant grants, or production deployment has been integrated or approved.
+
+
+## Local follow-up — Laravel session and actual first-lab access
+
+The [explicit verification run](../../tests/verification/stage5-setup/README.md#laravel-session-adapter-rehearsal)
+drives Laravel's real sign-in, cookie session, CSRF, realm, authenticator,
+and RLS-scoped authorization before the synthetic write. It preserves
+the existing first-lab permissions and rollback includes real TOTP replay
+state. This registers no runtime route or real second-lab membership.
