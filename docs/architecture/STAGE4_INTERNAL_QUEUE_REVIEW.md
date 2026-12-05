@@ -89,7 +89,7 @@ can prove the hosted controls.
 | Decision or evidence before runtime enablement | Current status |
 |---|---|
 | Approved staging owner, isolated environment, separate storage and named reviewers | Open; repository records a proposed Keycloak staging template, not a running Laravel staging pilot |
-| Scope and mapping approved for one synthetic Diyala reference chain; national catalog not claimed | Source and pinned repository IDs reconciled below; candidate approval and runtime verification open |
+| Scope and mapping approved for one synthetic Diyala reference chain; national catalog not claimed | Source and pinned repository IDs reconciled below; owner approved synthetic local mapping only. Runtime catalog verification remains open |
 | Relevant identity/session transition and queue-read design independently reviewed; existing production gates remain | Main post-merge checks and #55 rehearsal are evidence, not staging approval |
 | Exact staging candidate: correct MFA reviewer sees one verified row; guest, ordinary role, password-only or revoked session do not; cursor misuse denied; audit failure never renders data; no mail | Planned; not run on staging |
 | Verify false/off removes the panel without altering existing dashboard flows; data remains isolated and no schema rollback is required to disable | Planned; not run on staging |
@@ -163,11 +163,12 @@ not Ministry codes. Historical aliases in the change register must not
 silently substitute for the current hierarchy. #52 is unmerged; this check
 does not assert that the rows already exist on main.
 
-**Candidate acceptance:** approve this mapping for the synthetic local
-pilot only. Its read-only catalog preflight must verify exactly one match
+**Owner decision (2026-12-05):** the owner confirmed the three reviewed
+identifiers exclusively for the synthetic local pilot. This approves the
+mapping only, not hosted staging, national coverage, a runtime migration,
+or a release. Its read-only catalog preflight must verify exactly one match
 for the complete country → governorate → district → subdistrict parent
 chain, including the internal IDs, codes and exact provenance. Any missing
 or conflicting reference keeps the panel off; do not overwrite, re-parent,
-invent IDs or import the national proposal. No acceptance is inferred from
-this mapping review. Database preflight and application tests were not run
-in this documentation change.
+invent IDs or import the national proposal. Independent authorization review is still required. Database preflight
+and application tests were not run in this documentation change.
