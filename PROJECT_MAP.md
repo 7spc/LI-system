@@ -501,3 +501,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - One PHPUnit test / 67 assertions and four restart checks passed locally.
   Evidence: [role matrix](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--super-admin-only-role-evidence).
   No application route, grant, real data or deployment changed.
+
+## 2026-12-05 — Bounded synthetic registration review pages
+
+- The opt-in dashboard harness reads 51 persisted synthetic cases across two
+  pages with tied timestamps, 50 rows per page, and rechecks role, session
+  and audit. Invalid, expired and cross-reviewer page tokens are denied.
+- Local **1 test / 95 assertions** and four restart checks PASS.
+  [Evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--bounded-queue-pages-in-the-isolated-rehearsal).
+  No runtime route, staging configuration, data or deployment was changed.

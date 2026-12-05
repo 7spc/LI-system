@@ -147,6 +147,9 @@ unset bootstrap_pw owner_pw intake_pw reader_pw
 [[ $(redeem "$digest") == 0 ]]
 echo 'PASS: pending data survives PostgreSQL restart and confirmation is one-use'
 restart
-[[ $(scalar "$reader" "SELECT id || ':' || state FROM stage4_fixture.review_queue ORDER BY verified_at, id LIMIT 50") == "$id:pending_review" ]]
+[[ $(scalar "$reader" "SELECT id || ':' || state FROM stage4_fixture.review_queue WHERE id = '$id'") == "$id:pending_review" ]]
 [[ $(scalar "$intake" 'SELECT count(*) FROM stage4_fixture.applications WHERE proof_digest IS NOT NULL') == 0 ]]
-echo 'PASS: exactly one redacted review row persists after a second restart; proof cleared'
+expected=1
+if [[ $mode == --dashboard ]]; then expected=51; fi
+[[ $(scalar "$reader" 'SELECT count(*) FROM stage4_fixture.review_queue') == "$expected" ]]
+echo 'PASS: expected verified rows persist after a second restart; proof cleared'

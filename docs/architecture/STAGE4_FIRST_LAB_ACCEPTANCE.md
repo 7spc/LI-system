@@ -272,3 +272,23 @@ checks passed. This is authorization evidence for the disposable rehearsal,
 not evidence of an isolated hosted staging deployment, a new runtime
 permission, or registration enablement. The separate design in
 [draft #56](https://github.com/7spc/LI-system/pull/56) still requires review.
+
+## 2026-12-05 — Bounded queue pages in the isolated rehearsal
+
+The opt-in HTTP rehearsal now reads at most 50 cases per page (plus one
+database row to determine whether there is a next page), ordered by
+verification time and stable application ULID. The next-page token is
+encrypted/authenticated, expires after five minutes, and is bound to the
+current actor, browser session, environment and queue purpose. Every
+valid page goes through the existing platform/MFA checks and commits a
+redacted audit record. Denial, invalid or expired cursors and cursors from
+another authorized reviewer's session do not write a queue-read audit.
+
+Local PHP 8.4.28 / PostgreSQL 17.12: **1 PHPUnit test / 95 assertions** and
+four restart-harness checks PASS with 51 cases across two pages. The
+boundary splits a tied timestamp without duplicate or missing references.
+Read isolation, audit-down refusal and normal laboratory access still
+pass. Shell and PHP syntax checks and SQL-only restart mode also passed.
+The test-only helper is neither a production route nor a grant. Runtime
+binding, performance under load, key management, independent review and
+an approved isolated hosted staging deployment remain unverified.

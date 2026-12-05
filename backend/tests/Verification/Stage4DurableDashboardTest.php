@@ -87,6 +87,33 @@ final class Stage4DurableDashboardTest extends TestCase
         return $organization;
     }
 
+    /** @return list<string> */
+    private function seedTiedPageRows(): array
+    {
+        $intake = DB::connection('stage4_intake');
+        $rows = [];
+        for ($i = 0; $i < 50; $i++) {
+            $id = (string) Str::ulid();
+            // Each row has only synthetic data and the same allowlisted place.
+            $rows[] = [
+                'id' => $id, 'lab_name' => 'Synthetic page lab '.($i + 1), 'contact_name' => 'Synthetic page contact',
+                'contact_email' => 'page-'.$i.'@example.test', 'governorate_id' => '01KB0000000000000000000006',
+                'district_id' => '01KB0000000000000000000201', 'subdistrict_id' => '01KB0000000000000000000202',
+                'proof_digest' => hash('sha256', $id.' synthetic'), 'proof_expires_at' => now()->addMinutes(30),
+            ];
+        }
+        $ids = array_column($rows, 'id');
+        $intake->transaction(function () use ($intake, $rows, $ids): void {
+            $intake->table('stage4_fixture.applications')->insert($rows);
+            $changed = $intake->table('stage4_fixture.applications')->whereIn('id', $ids)
+                ->update(['verified_at' => DB::raw('statement_timestamp()'), 'proof_digest' => null]);
+            $this->assertSame(50, $changed);
+        });
+        sort($ids, SORT_STRING);
+
+        return $ids;
+    }
+
     public function test_durable_queue_is_private_and_audited_on_the_platform_dashboard(): void
     {
         $config = config('database.connections.pgsql');
@@ -131,14 +158,13 @@ final class Stage4DurableDashboardTest extends TestCase
             $actor = request()->user();
             abort_unless($actor instanceof User && request()->session()->get('mfa_verified') === true, 403);
             try {
-                $rows = DB::transaction(static function () use ($actor) {
+                [$rows, $next] = DB::transaction(static function () use ($actor) {
                     IdentityLock::check($actor);
                     abort_unless(WebLoginRealm::allows($actor, WebLoginRealm::PLATFORM), 403);
-                    $rows = DB::connection('stage4_reader')->table('stage4_fixture.review_queue')
-                        ->orderBy('verified_at')->orderBy('id')->limit(50)->get(['id', 'lab_name', 'state']);
+                    $page = Stage4ReviewPage::read(request(), $actor->id);
                     Audit::record(self::EVENT, $actor->id);
 
-                    return $rows;
+                    return $page;
                 });
             } catch (QueryException) {
                 // Refuse to render a queue if its read or the audit write failed.
@@ -150,7 +176,9 @@ final class Stage4DurableDashboardTest extends TestCase
                 $row->district = 'جلولاء';
                 $row->subdistrict = 'السعدية';
             });
-            $view->with(['stage4PilotApplications' => $rows, 'stage4PilotReadOnly' => true]);
+            $view->with([
+                'stage4PilotApplications' => $rows, 'stage4PilotReadOnly' => true, 'stage4PilotNextPage' => $next,
+            ]);
         });
 
         $audit = fn () => $owner->table('audit_events')->where('event', self::EVENT);
@@ -184,16 +212,45 @@ final class Stage4DurableDashboardTest extends TestCase
         $this->assertSame(1, substr_count((string) $page->getContent(), self::LAB));
         $this->assertSame(2, $audit()->where('actor_id', $operator->id)->whereNull('target_id')->count());
 
+        // A tied timestamp crosses the page boundary; every stable reference
+        // must be present once, with another permission and audit check.
+        $extra = $this->seedTiedPageRows();
+        $first = $this->get('/platform/dashboard')->assertOk();
+        $firstHtml = (string) $first->getContent();
+        $this->assertSame(50, preg_match_all('/data-stage4-ref="([0-9A-Z]+)"/', $firstHtml, $firstRefs));
+        $this->assertSame(['01KB0000000000000000000A01', ...array_slice($extra, 0, 49)], $firstRefs[1]);
+        $this->assertSame(1, preg_match('/href="(\/platform\/dashboard\?queue_after=[^"]+)"/', $firstHtml, $link));
+        $nextUrl = explode('#', html_entity_decode($link[1], ENT_QUOTES, 'UTF-8'), 2)[0];
+        // A browser returns the session cookie issued with the first page.
+        $cookieName = config('session.cookie');
+        $cookie = $first->getCookie($cookieName, false);
+        $this->assertNotNull($cookie);
+        $this->withUnencryptedCookie($cookieName, $cookie->getValue());
+        $nextPage = $this->get($nextUrl)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertDontSee('Synthetic page contact');
+        $nextHtml = (string) $nextPage->getContent();
+        $this->assertDoesNotMatchRegularExpression('/page-[0-9]+@example[.]test/', $nextHtml);
+        $this->assertSame(1, preg_match_all('/data-stage4-ref="([0-9A-Z]+)"/', $nextHtml, $nextRefs));
+        $this->assertSame([$extra[49]], $nextRefs[1]);
+        $nextPage->assertDontSee('queue_after=');
+        $this->getJson('/platform/dashboard?queue_after=invalid-fixture')->assertUnprocessable();
+        $this->assertSame(4, $audit()->where('actor_id', $operator->id)->whereNull('target_id')->count());
+        $this->travel(6)->minutes();
+        $this->getJson($nextUrl)->assertUnprocessable();
+        $this->travelBack();
+        $this->assertSame(4, $audit()->count());
+
         // Don't change audit permissions. Block only this synthetic event via a
         // validation constraint in the newly created disposable application DB.
         $operatorId = $owner->getPdo()->quote($operator->id);
         $owner->unprepared("ALTER TABLE audit_events ADD CONSTRAINT stage4_fixture_deny_read_audit
             CHECK (event <> 'registration.fixture.queue_viewed' OR actor_id <> {$operatorId}) NOT VALID");
         $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
-        $this->assertSame(2, $audit()->count());
+        $this->assertSame(4, $audit()->count());
         $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
+        unset($this->unencryptedCookies[$cookieName]);
         $this->getJson('/platform/dashboard')->assertUnauthorized();
-        $this->assertSame(2, $audit()->count());
+        $this->assertSame(4, $audit()->count());
 
         // Both users genuinely authenticate through the organization realm
         // with their own TOTP. These are not guest or pre-MFA denials.
@@ -209,11 +266,27 @@ final class Stage4DurableDashboardTest extends TestCase
             if ($org !== null) {
                 $this->getJson('/api/v1/organizations/'.$org)->assertOk()->assertJson(['id' => $org]);
             }
+            $this->getJson($nextUrl)->assertForbidden();
             $this->getJson('/platform/dashboard')->assertForbidden()
                 ->assertDontSee(self::LAB)->assertDontSee('01KB0000000000000000000A01');
             $this->assertSame(0, $audit()->where('actor_id', $actor->id)->count());
-            $this->assertSame(2, $audit()->count());
+            $this->assertSame(4, $audit()->count());
             $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
         }
+
+        $secondSecret = (new Google2FA)->generateSecretKey(32);
+        $secondOperator = $this->seedActor('another-reviewer@example.test', $password, $secondSecret);
+        $owner->table('platform_role_assignments')->insert([
+            'id' => (string) Str::ulid(), 'user_id' => $secondOperator->id, 'role_key' => 'super_admin',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->postWithCsrf('/api/v1/platform/auth/login', ['email' => $secondOperator->email, 'password' => $password])
+            ->assertOk();
+        $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code' => (new Google2FA)->getCurrentOtp($secondSecret)])
+            ->assertNoContent();
+        $this->getJson($nextUrl)->assertUnprocessable();
+        $this->assertSame(0, $audit()->where('actor_id', $secondOperator->id)->count());
+        $this->get('/platform/dashboard')->assertOk()->assertSee('الصفحة التالية');
+        $this->assertSame(1, $audit()->where('actor_id', $secondOperator->id)->whereNull('target_id')->count());
     }
 }
