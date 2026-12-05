@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/proof.php';
 require __DIR__ . '/enrollment.php';
+require __DIR__ . '/activation.php';
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
@@ -27,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $path === '/setup.js') {
     readfile(__DIR__ . '/setup.js');
     return;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($path, ['/setup/exchange', '/setup/password', '/setup/factor'], true)) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($path, ['/setup/exchange', '/setup/password', '/setup/factor', '/setup/activate'], true)) {
     http_response_code(404);
     return;
 }
@@ -44,6 +45,7 @@ $fields = match ($path) {
     '/setup/exchange' => ['proof'],
     '/setup/password' => ['context', 'password'],
     '/setup/factor' => ['context', 'code'],
+    '/setup/activate' => ['context'],
 };
 if (!is_array($input) || count($input) !== count($fields)) {
     http_response_code(400);
@@ -60,6 +62,7 @@ try {
         '/setup/exchange' => ['setup_context' => fixtureExchange($input['proof'])],
         '/setup/password' => ['authenticator_key' => fixturePassword($input['context'], $input['password'])],
         '/setup/factor' => ['setup_verified' => fixtureFactor($input['context'], $input['code'])],
+        '/setup/activate' => ['activation' => fixtureActivate($input['context'])],
     };
     if (!reset($result)) {
         http_response_code(403);

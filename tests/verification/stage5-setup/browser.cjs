@@ -15,13 +15,29 @@ async function verify() {
     const page = await browserContext.newPage();
     page.setDefaultTimeout(5000);
     const sent = [];
+    let activationReply;
     await page.route('**/*', async route => {
       const req = route.request();
       if (!req.url().startsWith(address + '/') || req.url().includes(proof)) {
         await route.abort();
         return;
       }
-      sent.push([req.method(), new URL(req.url()).pathname]);
+      const path = new URL(req.url()).pathname;
+      sent.push([req.method(), path]);
+      if (req.method() === 'POST' && path === '/setup/activate') {
+        // The backend commits on the first click; the browser loses only the response.
+        const reply = await route.fetch({ timeout: 5000, maxRedirects: 0 });
+        assert.equal(reply.status(), 200);
+        const body = await reply.text();
+        if (activationReply === undefined) {
+          activationReply = body;
+          await route.abort('connectionreset');
+        } else {
+          assert.equal(body, activationReply);
+          await route.fulfill({ response: reply, body });
+        }
+        return;
+      }
       await route.continue();
     });
 
@@ -52,6 +68,13 @@ async function verify() {
     await page.getByRole('button', { name: 'تأكيد التحقق' }).click();
     await status.getByText('تم إعداد كلمة المرور والتحقق بخطوتين.', { exact: false }).waitFor();
     assert.equal(await seedOutput.textContent(), '');
+    assert(!sent.some(([method, path]) => method === 'POST' && path === '/setup/activate'));
+    const activate = page.getByRole('button', { name: 'تأكيد التفعيل التجريبي' });
+    await activate.click();
+    await status.getByText('ما تأكد التفعيل.', { exact: false }).waitFor();
+    await activate.click();
+    await status.getByText('نجح التفعيل وبدأ الاشتراك التجريبي.', { exact: false }).waitFor();
+    assert.equal(sent.filter(([method, path]) => method === 'POST' && path === '/setup/activate').length, 2);
 
     assert.deepEqual(await browserContext.cookies(), []);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);

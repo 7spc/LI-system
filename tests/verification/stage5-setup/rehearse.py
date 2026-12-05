@@ -132,6 +132,7 @@ def rehearse(root, browser_path):
         sql(f'CREATE DATABASE {DB};', database='postgres')
         sql((HERE / 'schema.sql').read_text())
         sql((HERE / 'enrollment.sql').read_text())
+        sql((HERE / 'activation.sql').read_text())
         sql('\n'.join(f"ALTER ROLE {role} PASSWORD '{value}';" for role, value in passwords.items()))
         sql("""
             INSERT INTO setup_fixture.approval
@@ -140,6 +141,8 @@ def rehearse(root, browser_path):
               ('new', true, true, false, 'new'), ('race', true, true, false, 'new'),
               ('rollback', true, true, false, 'new'), ('expired', true, true, false, 'new'),
               ('browser', true, true, false, 'new'),
+              ('activate-revoked', true, true, false, 'new'),
+              ('activate-unknown-plan', true, true, false, 'new'),
               ('enroll', true, true, false, 'new'), ('locked', true, true, false, 'new'),
               ('enroll-revoked', true, true, false, 'new'), ('enroll-expired', true, true, false, 'new'),
               ('revised', true, true, false, 'new'), ('recipient', true, true, false, 'new'),
@@ -239,10 +242,11 @@ def rehearse(root, browser_path):
             lock.stdin.close()
             lock.wait(timeout=5)
         check(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema='setup_fixture'"
-                  " AND table_name IN ('approval','proof','context','enrollment');").stdout.strip() == '4' and
+                  " AND table_name IN ('approval','proof','context','enrollment','activation_plan',"
+                  "'lab_manager','subscription_start','activation_audit');").stdout.strip() == '8' and
               sql("SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN "
                   "('setup_fixture','information_schema','pg_catalog');").stdout.strip() == '0',
-              'No IAM, membership, or subscription tables exist in the rehearsal database')
+              'All tables are in the isolated fixture, not Laravel IAM or billing')
         run('pg_ctl', '-D', str(data), '-m', 'fast', '-w', 'stop')
         pg.wait(timeout=5)
         pg = child('postgres', '-D', str(data), '-h', '127.0.0.1', '-p', str(pgport),
@@ -257,8 +261,10 @@ def rehearse(root, browser_path):
             build = run('node', str(HERE / 'browser.cjs'), str(port), browser_path,
                         env=browser_env, input_data=browser_proof).stdout.strip()
             check(bool(re.fullmatch(r'[0-9.]+', build)) and counts().endswith('|4|4') and
-                  sql('SELECT count(*) FROM setup_fixture.enrollment WHERE verified_at IS NOT NULL;').stdout.strip() == '1',
-                  f'Chromium {build}, mobile width: password and authenticator setup only, no normal login')
+                  sql('SELECT count(*) FROM setup_fixture.enrollment WHERE verified_at IS NOT NULL;').stdout.strip() == '1'
+                  and sql("SELECT count(*) FROM setup_fixture.subscription_start WHERE application_id='browser';"
+                          ).stdout.strip() == '1',
+                  f'Chromium {build}, mobile width: lost activation reply retries once, still no normal login')
 
         def endpoint(bind, action, payload):
             return request(bind, '/setup/' + action, 'POST', payload)
@@ -286,11 +292,39 @@ def rehearse(root, browser_path):
                        "JOIN setup_fixture.context ON digest=context_digest "
                        f"WHERE application_id='{case}';").stdout.strip()
 
+        def activate(key, bind=port):
+            return endpoint(bind, 'activate', {'context': key})
+
+        def activation_counts(case):
+            # Cases are constants from the synthetic seed above, never user input.
+            return sql(f"""
+                SELECT
+                  (SELECT count(*) FROM setup_fixture.lab_manager WHERE application_id='{case}'),
+                  (SELECT count(*) FROM setup_fixture.subscription_start WHERE application_id='{case}'),
+                  (SELECT count(*) FROM setup_fixture.activation_audit WHERE application_id='{case}');
+            """).stdout.strip()
+
+        def activation_record(case):
+            return sql(f"""
+                SELECT m.granted_at=s.started_at AND s.started_at=a.event_at,
+                       m.approval_revision, m.recipient_ref, s.plan_revision, s.tier, s.period
+                FROM setup_fixture.lab_manager m JOIN setup_fixture.subscription_start s USING (application_id)
+                JOIN setup_fixture.activation_audit a USING (application_id) WHERE application_id='{case}';
+            """).stdout.strip()
+
+        def verified_context(case):
+            key = exchange(case)
+            status, _, secret = start_enrollment(key)
+            check(status == 200 and submit_factor(key, totp(secret, int(time.time()) // 30))[0] == 200,
+                  'Server verifies enrollment: ' + case)
+            return key
+
         reference = run('php', '-r',
                         'require $argv[1]; echo fixtureTotp("12345678901234567890", 1);',
                         '--', str(HERE / 'enrollment.php')).stdout
         check(reference == '287082', 'Six-digit verifier matches RFC 6238 SHA-1 vector suffix at t=59')
         password = secrets.token_urlsafe(24)
+        sql("UPDATE setup_fixture.approval SET revision=2, plan_revision=99 WHERE id='activate-unknown-plan';")
         binding = exchange('enroll')
         check(endpoint(port, 'password', {'context': binding, 'password': 'short'})[0] == 403 and
               submit_factor(binding, '123456')[0] == 403 and
@@ -314,6 +348,8 @@ def rehearse(root, browser_path):
               sql("SELECT setup_fixture.reserve_factor_attempt(repeat('a', 64));",
                   role='setup_issuer', check_error=False).returncode != 0,
               'Enrollment secrets are not table-readable by runtime and issuer cannot advance enrollment')
+        check(activate(binding)[0] == 403 and activate(token)[0] == 403 and activation_counts('enroll') == '0|0|0',
+              'Password-only or setup proof cannot grant access or start an entitlement')
         check(endpoint(port, 'factor', {'context': binding, 'code': '123456', 'setup_verified': True})[0] == 400 and
               context_state('enroll') == '0|f', 'A client cannot submit its own setup assurance')
         step = int(time.time()) // 30
@@ -330,6 +366,68 @@ def rehearse(root, browser_path):
               request(port, '/platform/dashboard')[0] == 404,
               'Correct authenticator code marks setup once across two requests and never opens normal access')
 
+        check(activation_counts('enroll') == '0|0|0' and request(port, '/setup/activate')[0] == 404 and
+              activate(binding, off)[0] == 404 and activation_counts('enroll') == '0|0|0',
+              'MFA completion alone, GET and disabled activation leave all rows untouched')
+        check(endpoint(port, 'activate', {'context': binding, 'plan_revision': 6, 'started_at': '2099-01-01'})[0] == 400 and
+              endpoint(port, 'activate', {'context': binding, 'verified': True})[0] == 400 and
+              activation_counts('enroll') == '0|0|0', 'Activation takes no plan, timestamp or assurance from the client')
+        check(sql('SELECT * FROM setup_fixture.lab_manager;', role='setup_exchange', check_error=False).returncode != 0 and
+              sql("SELECT * FROM setup_fixture.activate_lab(repeat('a', 64));",
+                  role='setup_issuer', check_error=False).returncode != 0,
+              'Exchange role cannot read activation rows directly and issuer cannot activate')
+
+        sql("""
+            CREATE FUNCTION setup_fixture.reject_activation_audit() RETURNS trigger LANGUAGE plpgsql
+            AS $$ BEGIN RAISE EXCEPTION 'synthetic audit failure'; END; $$;
+            CREATE TRIGGER fixture_audit_fault BEFORE INSERT ON setup_fixture.activation_audit
+            FOR EACH ROW EXECUTE FUNCTION setup_fixture.reject_activation_audit();
+        """)
+        check(activate(binding)[0] == 503 and activation_counts('enroll') == '0|0|0'
+              and context_state('enroll') == '2|t',
+              'Audit failure rolls back both access and subscription without invalidating setup')
+        sql('DROP TRIGGER fixture_audit_fault ON setup_fixture.activation_audit;')
+
+        lock_activation = child('psql', '-Xq', '-h', '127.0.0.1', '-p', str(pgport), '-U', 'fixture_admin',
+                                 '-d', DB, env=dict(ENV, PGPASSWORD=admin, PGAPPNAME='fixture-activation-lock'),
+                                 stdin=subprocess.PIPE)
+        try:
+            lock_activation.stdin.write("BEGIN; SELECT id FROM setup_fixture.approval WHERE id='enroll' FOR UPDATE;\n")
+            lock_activation.stdin.flush()
+            wait_for(lambda: sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='fixture-activation-lock'"
+                                 " AND state='idle in transaction';").stdout.strip() == '1',
+                     'activation barrier lock not acquired')
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                jobs = [pool.submit(activate, binding, addr) for addr in (port, other)]
+                try:
+                    wait_for(lambda: sql("SELECT count(*) FROM pg_stat_activity WHERE usename='setup_exchange'"
+                                         " AND wait_event_type='Lock';").stdout.strip() == '2',
+                             'two activation lock waiters not observed')
+                finally:
+                    lock_activation.stdin.write('COMMIT;\n')
+                    lock_activation.stdin.flush()
+                answers = [job.result() for job in jobs]
+        finally:
+            lock_activation.stdin.close()
+            lock_activation.wait(timeout=5)
+
+        check([answer[0] for answer in answers] == [200, 200] and answers[0][2] == answers[1][2]
+              and activation_counts('enroll') == '1|1|1',
+              'Two observed concurrent activation requests commit one membership, start and audit')
+        committed = answers[0][2]
+        result = json.loads(committed)['activation']
+        check(result['chosen_plan_revision'] == 5 and result['tier'] == 'gold' and result['period'] == 'yearly'
+              and activation_record('enroll') == 't|1|recipient-enroll|5|gold|yearly'
+              and 'Set-Cookie' not in answers[0][1],
+              'The three timestamps match and the approved Gold yearly revision is preserved')
+
+        unknown = verified_context('activate-unknown-plan')
+        check(activate(unknown)[0] == 403 and activation_counts('activate-unknown-plan') == '0|0|0',
+              'Missing authoritative plan cannot start a subscription')
+        removed = verified_context('activate-revoked')
+        sql("UPDATE setup_fixture.approval SET revision=2, held=true WHERE id='activate-revoked';")
+        check(activate(removed)[0] == 403 and activation_counts('activate-revoked') == '0|0|0',
+              'A hold imposed after complete setup prevents activation')
         locked = exchange('locked')
         status, _, locked_seed = start_enrollment(locked)
         step = int(time.time()) // 30
@@ -358,6 +456,15 @@ def rehearse(root, browser_path):
               start_enrollment(binding)[0] == 403 and
               submit_factor(locked, totp(locked_seed, int(time.time()) // 30))[0] == 403,
               'Database restart preserves completed enrollment and exhausted attempts')
+        retry = activate(binding)
+        check(retry[0] == 200 and retry[2] == committed and activation_counts('enroll') == '1|1|1',
+              'After a database restart, retry returns the exact original subscription start')
+        sql("UPDATE setup_fixture.approval SET revision=2, plan_revision=6 WHERE id='enroll';")
+        replacement = verified_context('enroll')
+        check(activate(binding)[0] == 403 and activate(replacement)[0] == 403 and
+              activation_record('enroll') == 't|1|recipient-enroll|5|gold|yearly' and
+              activation_counts('enroll') == '1|1|1',
+              'A fresh revision cannot replace or rediscover the previous subscription')
     finally:
         for proc in web:
             proc.terminate()

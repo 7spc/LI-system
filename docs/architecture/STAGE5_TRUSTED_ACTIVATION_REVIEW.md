@@ -115,3 +115,13 @@ continues the approved local-only experiment. It verifies a server-side
 authenticator code against the restricted setup context after password
 creation. It cannot enroll into normal IAM, open the dashboard, or start a
 subscription. Existing-manager and atomic operational activation remain open.
+
+
+## Local follow-up — atomic simulated activation
+
+The [rehearsal](../../tests/verification/stage5-setup/README.md) consumes the
+server-verified setup and commits simulated manager access, subscription
+start, and one audit event in the same PostgreSQL transaction. Overlap,
+audit rollback, restart, and loss of the first browser reply were verified.
+This fixture is not a Laravel runtime candidate. Existing-manager linkage,
+real tenant membership/entitlement transfer, and deployment gates remain open.

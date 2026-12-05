@@ -1,11 +1,11 @@
-# Stage 5 manager setup and enrollment rehearsal (BR-005/006/015)
+# Stage 5 manager setup and atomic activation rehearsal (BR-005/006/015)
 
 Hussein approved the [#62 design](../../../docs/architecture/STAGE5_TRUSTED_ACTIVATION_REVIEW.md)
-for local experimentation only on 2026-12-05. The baseline is
-`88c2f83a07b924c5364a2f55b4354d7e5e570640`. This slice implements the
-first-laboratory proof **exchange and enrollment** in a disposable fixture, not a Laravel
-route, normal account, or actual activation. It deliberately does not use
-the legacy invitation workflow.
+for local experimentation only on 2026-12-05. Based on
+`3efdad496567f54e705c1d16332806449e476fc8`, the fixture now connects
+first-laboratory proof exchange and enrollment to an explicit activation.
+It operates only on synthetic projections, not real Laravel IAM, a live
+account, billing, or the legacy invitation workflow.
 
 ## Run locally
 
@@ -20,6 +20,7 @@ provider. Browser mode uses the existing locked Playwright dependency.
 php -l tests/verification/stage5-setup/proof.php
 php -l tests/verification/stage5-setup/router.php
 php -l tests/verification/stage5-setup/enrollment.php
+php -l tests/verification/stage5-setup/activation.php
 node --check tests/verification/stage5-setup/setup.js
 node --check tests/verification/stage5-setup/browser.cjs
 python3 tests/verification/stage5-setup/rehearse.py
@@ -54,29 +55,28 @@ python3 tests/verification/stage5-setup/rehearse.py --chromium /path/to/chromium
   the approval and reserves an attempt before verification. Five incorrect
   guesses exhaust this fixture's context; a successful code cannot be used
   again. Hold, expiry and revision changes deny confirmation.
-- Evidence on PHP 8.4.28/PostgreSQL 17.12: 35 named local checks passed.
-  The optional 36th passed in Chromium 156.0.8078.114 at 375 px, covering
-  the explicit link click, password, generated authenticator code,
-  and denial of normal access. PHP/JS syntax passed.
+- Activation takes only the restricted context. In PostgreSQL it locks and
+  rechecks the case, verified enrollment, approval revision, and an
+  authoritative fixture plan. The synthetic membership grant, entitlement
+  start and audit event share one server-generated time and one transaction.
+  Neither MFA alone nor a GET starts a term. Test-plan rows contain no real
+  prices, quotas, payment data or expiry policy.
+- Evidence on PHP 8.4.28 and PostgreSQL 17.12: 52 HTTP/database checks plus
+  one Chromium 156.0.8078.114 check at 375 px. Two observed waiting requests
+  produced one start with the same response. Audit failure rolled back both
+  writes. PostgreSQL restart preserved the start. The mobile browser dropped
+  the first successful response after commit and recovered it on explicit
+  retry without issuing another entitlement. PHP/JS syntax also passed.
 
 ## Boundary, rollback and next step
 
-The loopback HTTP server uses separate synthetic data. It has no IAM
-accounts, tenant grants, billing clock, contact addresses or runtime
-schema and never sends email. A test-only password rule, clock skew and
-five-attempt budget are not production defaults. This only demonstrates
-provisional password and factor verification; no code was changed in
-Laravel and the ordinary login/enrollment service was not used.
-
-The test PHP runtime is the trusted verifier; the SQL role can call its
-narrow confirmation routine. A production role split, key custody,
-audit, clock/rate handling, reviewed reissue/recovery when browser memory
-is lost, and expiry cleanup of encrypted provisional material require
-separate review. No real email, existing-manager linkage or atomic
-membership/entitlement start was attempted. Next verify the activation
-transaction consumes verified setup rather than accepting a client flag;
-the existing-manager path must retain existing credentials and grants.
-
-No hosted workflow, deployment, or runtime migration was run. Revert this
-fixture-only increment and documentation to return to link-exchange-only
-verification; no runtime schema or setting is changed.
+These tables model one subscription per **synthetic application**, not
+a uniqueness constraint over real facilities or existing IAM identities.
+No password/factor transfer, normal account, tenant access, real email, or
+actual billing occurs. Source did not change in Laravel, and the test
+PHP runtime is still the trusted verifier. The fixture does not test the
+existing-manager second-lab flow, real tenant-map revocation, or production
+key custody, audit, versioning or retention. A reviewer should verify
+those gates before runtime code or schema changes. Revert this increment
+to restore the enrollment-only rehearsal. No application schema migration,
+hosted workflow, merge, or deployment was run.

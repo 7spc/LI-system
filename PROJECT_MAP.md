@@ -429,3 +429,17 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   or deployment. Revert fixture files and docs together. Next design and
   independently review the atomic handoff from verified setup to operational
   membership and entitlement; existing-manager linkage remains independent.
+
+
+## 2026-12-05 — Stage 5 atomic simulated activation
+
+- Baseline `3efdad496567f54e705c1d16332806449e476fc8`.
+  [Rehearsal](tests/verification/stage5-setup/README.md) now consumes verified
+  setup and writes synthetic manager access, subscription start and audit
+  together on the primary. 53 checks with PostgreSQL and Chromium passed;
+  overlap, audit rollback, restart and lost reply preserve a single start.
+- No runtime account, Laravel route, production schema, real email, CI,
+  merge or deployment. Revert the fixture change and docs together. Next
+  verify existing-manager linkage using the same ordinary identity and fresh
+  MFA without changing access to the manager's first laboratory. Real
+  membership/entitlement wiring needs independent review.

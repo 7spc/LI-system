@@ -1,6 +1,7 @@
 'use strict';
 
 const begin = document.getElementById('begin');
+const activate = document.getElementById('activate');
 const result = document.getElementById('result');
 const passwordForm = document.getElementById('password-form');
 const factorForm = document.getElementById('factor-form');
@@ -68,13 +69,29 @@ factorForm.addEventListener('submit', async event => {
   code.value = '';
   try {
     await send('factor', { context, code: pending });
-    context = '';
     seed.textContent = '';
     factorForm.hidden = true;
+    activate.hidden = false;
+    activate.focus();
     result.textContent = 'تم إعداد كلمة المرور والتحقق بخطوتين. الحساب والاشتراك بعدهم مو مفعّلين.';
   } catch {
     result.textContent = 'ما تم التحقق. راجع الرمز وصلاحية الإعداد.';
   } finally {
     button.disabled = false;
+  }
+});
+
+activate.addEventListener('click', async () => {
+  if (activate.disabled) return;
+  activate.disabled = true;
+  try {
+    await send('activate', { context });
+    context = '';
+    activate.hidden = true;
+    result.textContent = 'نجح التفعيل وبدأ الاشتراك التجريبي. ما تغيّر أي حساب حقيقي.';
+  } catch {
+    result.textContent = 'ما تأكد التفعيل. تگدر تعيد الطلب بدون ما يبدأ اشتراك ثاني.';
+  } finally {
+    activate.disabled = false;
   }
 });
