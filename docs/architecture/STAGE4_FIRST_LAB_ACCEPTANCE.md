@@ -52,3 +52,32 @@ Before moving to registration runtime on a separate reviewable branch:
 
 Full-loss Super Admin recovery is deferred per owner direction; deferral does
 not alter protections or constitute production approval.
+
+## 2026-12-05 — Narrow Diyala integration rehearsal
+
+Iraq's Ministry of Planning [announced on 23 February 2026](https://mop.gov.iq/archives/36762)
+that Jalawla is a district in Diyala (administrative code 21101) with Al-Saadiya
+subdistrict assigned 21102. Only this one parent chain is included in the
+disposable fixture. These are the codes stated by that announcement, not a
+nationwide directory, an independent update check, or a proposal to replace
+the project's stable reference IDs.
+
+`backend/tests/Feature/Stage4DiyalaPilotTest.php` registers three HTTP routes
+inside PHPUnit only. It uses the existing PostgreSQL geography tables,
+a connection-scoped temporary application table, the real platform login,
+realm checks, MFA and an isolated Arabic queue view styled with the existing
+dashboard stylesheet. Email goes to the Laravel in-memory transport and only
+to an `.example.test` fixture. The temporary proof is hashed at rest, expires,
+and is consumed atomically on the first confirmation in the rehearsal. No
+production flow or delivery guarantees are inferred from the fixture.
+
+**Local result:** PHP 8.4.28 / PostgreSQL 17.12 with separate owner and restricted
+`li_app`. `vendor/bin/phpunit --filter verified_diyala_application` passed
+one end-to-end HTTP rehearsal with 32 assertions: guest and password-only queue
+deny, wrong parent denial, duplicate submission and proof replay protection,
+no row before confirmation, one redacted queue entry afterwards, and no new
+applicant IAM user, organization, or membership. The visible queue is the
+fixture, not the ordinary `/platform/dashboard` production page. No live data,
+SMTP/provider calls, approvals, role grants, new runtime permissions, or
+schema migration are added. The test does not establish concurrent delivery,
+real proof lifecycle, or national geographic completeness.

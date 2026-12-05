@@ -414,3 +414,14 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - Next: review a restricted registration store and audited projection on an
   approved geography base. Full-loss platform recovery is deferred, not waived
   for production. Preserve the separate geography proposal and current IDs.
+
+## 2026-12-05 — Diyala pilot (HTTP/PG fixture, no runtime change)
+
+- The Stage 4 [acceptance document](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md)
+  now records the ministry-confirmed Diyala → Jalawla → Al-Saadiya source, and a
+  PHP/HTTP/PG rehearsal with a synthetic application. This is one reference
+  chain, not an import or a nationwide catalog.
+- New PHPUnit-only routes cover submission, simulated email proof and an
+  MFA-protected Arabic queue. Existing application routes are unchanged.
+  Local targeted PostgreSQL test: PASS, 32 assertions. Production registration
+  and the live dashboard queue remain inactive.
