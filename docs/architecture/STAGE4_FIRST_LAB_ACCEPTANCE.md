@@ -107,3 +107,32 @@ and both complete synthetic decisions. Included missing proof/reason, missing
 CSRF, stale MFA, repeat decision, one audit event, PII-free queue and no new
 applicant account/organization/membership. This does not establish full
 production security, capability, or launch readiness.
+
+## 2026-12-05 — Activation clock acceptance after the review decision
+
+The activation-clock fixture is a separate PostgreSQL rehearsal using temporary
+tables. It begins with the same `approved_pending_setup` state reached in the
+review trial, but does not attach a real setup URL, issue real email, create an
+IAM user or grant, provision an organization or enable a real subscription.
+
+- Only an unexpired, application-bound setup proof in the approved state
+  exchanges once for a short-lived setup context. Rejected, stale and mismatched
+  proof never gets a setup context.
+- In the fixture, Laravel hashes the password, encrypts the enrolled factor, and
+  checks the password and authenticator code. Before both pass, no entitlement
+  exists. The transaction records activation and one term starting at that
+  instant (not the review decision or password setup) with the selected plan.
+- The transaction consumes setup authority, clears the synthetic credential
+  data, and a repeated attempt cannot move the start date or add an entitlement.
+  The monthly and yearly samples use ordinary UTC dates; month-end/leap-day,
+  financial adjustments, renewals, production provisioning, recovery, and
+  concurrent browser and queue flows are not covered.
+- Actual cross-tenant permissions, approved directory scope, facility duplicate
+  decisions, applicant retention, data integration and operational activation
+  gates still require review. For a matching verified licence/issuer, recommend
+  holding for manual reconciliation rather than automatic approval or rejection.
+
+**Local verification:** PHP 8.4.28, disposable PostgreSQL 17.12, restricted
+`li_app`: five focused tests and 183 assertions passed, including both clock
+tests plus the preceding dashboard/review checks. No live account or
+subscription was created.

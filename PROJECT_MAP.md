@@ -436,3 +436,13 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   single audit event, and no account or organization creation verified.
 - No public or production activation, schema or permissions change. See
   [acceptance evidence and constraints](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
+
+## 2026-12-05 — Activation/start-date acceptance (test fixture only)
+
+- `backend/tests/Feature/Stage4ActivationClockFixtureTest.php`: approved-pending
+  fixture, one-use setup, password plus MFA before any term, monthly and yearly
+  dates, and unchanged subscription clock on retry. Temporary PostgreSQL tables,
+  no application routes, users, role grants, organizations, mail or billing.
+- See [Stage 4 acceptance evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
+  Full production registration, geography reconciliation and activation remain
+  separate; this test does not enable them.
