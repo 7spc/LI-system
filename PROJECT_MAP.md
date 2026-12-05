@@ -455,3 +455,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - The protected test-only queue shows the hold without deciding or changing
   the first application. Different issuer or reference remains distinct.
   No production matching schema, real applicants, mail or new privileges.
+
+## 2026-12-05 — Rejected-application retention (synthetic SQL rehearsal)
+
+- Approved pilot policy: 90 days from rejection, defer during an open objection,
+  and retain a non-contact decision summary. Isolated PostgreSQL fixture checks
+  cutoff, privacy, batching, retry, closure and transaction rollback.
+- Run only in a disposable local `li_retention_test` database as `li_app`:
+  `psql -X -f tests/verification/stage4-rejected-retention.sql`. Local PASS;
+  no production cleanup worker, persistent records or live deletion.

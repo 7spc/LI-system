@@ -159,3 +159,16 @@ mail are introduced.
 This includes the first application remaining byte-for-byte unchanged, the
 held state and distinct audit event, repeat-decision refusal, and distinct
 outcomes for a different issuer or a different exact reference.
+
+## 2026-12-05 — Retention and open-objection rehearsal
+
+The owner approved the pilot rule: 90 days from rejection, no redaction while
+an objection remains open, and a non-contact audit summary after redaction.
+`tests/verification/stage4-rejected-retention.sql` ran locally on disposable
+PostgreSQL 17.12 using a restricted local role and only temporary tables.
+All five checkpoints passed: bounded oldest-first batches; exact UTC cutoff
+with unrelated/open cases unchanged; clearing identifying fields including
+free text and preserving only decision metadata; idempotence and release
+after closure; complete rollback. No HTTP endpoint, repair command, worker,
+persistent migration or real applicant deletion was added. Concurrency,
+archives, production rollout and appeal channels were not verified.
