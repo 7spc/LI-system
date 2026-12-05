@@ -141,3 +141,35 @@ candidate, review a production-owned application binding and placement of the
 authoritative writer, least-privilege grants, account/session revocation
 and lock order across writers, and independent evidence. Do not copy fixture
 grants or mount the verification endpoint in the application.
+
+
+## Audited plan decision handoff on the same database
+
+The session test now requires a separately recorded, audited decision:
+an approved status alone cannot open a second-lab offer. The disposable
+review-writer role can record one choice for a case/revision but cannot read
+the decision table or activate. The Laravel runtime role cannot publish.
+The decision binds the manager, first lab, revision and plan; the activation
+reads the saved choice and rechecks it in the same transaction as the
+second-lab receipt. Audit failure rolls back the decision. Repeating the
+same decision returns unchanged, and a different choice conflicts. The
+fixture covers Silver/Gold and monthly/yearly canonical choices without
+introducing production prices, quotas or billing.
+
+[PR #61](https://github.com/7spc/LI-system/pull/61) at
+`5301d6214fce97f6ee199003a1fe420d046bc5aa` is a separate unmerged dashboard
+experiment for one synthetic case. Its read view exposes plan/term/state,
+not the same-primary manager/first-lab binding. Its write uses a different
+database connection from reviewer identity validation. Do not use that
+view, its fixture grant, or a copied choice as production activation
+authority. This increment rehearses the contract on one PostgreSQL primary;
+it does not wire #61 to the live app or claim an approved production store.
+
+PHP 8.4.28/PostgreSQL 17.12: the real Laravel session test passed with 88
+assertions, including missing/stale/unaudited decision denial before TOTP,
+review-role separation, rollback, conflict, and preservation of the approved
+Gold yearly choice. The older standalone rehearsal still passed its 64
+non-browser checks. Next review the authoritative registration writer and
+immutable approval, duplicate-case and tenant binding before any runtime
+migration. Removing this test increment restores the previous local
+session rehearsal without changing application state.

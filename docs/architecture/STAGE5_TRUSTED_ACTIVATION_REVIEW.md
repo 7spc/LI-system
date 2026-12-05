@@ -143,3 +143,12 @@ drives Laravel's real sign-in, cookie session, CSRF, realm, authenticator,
 and RLS-scoped authorization before the synthetic write. It preserves
 the existing first-lab permissions and rollback includes real TOTP replay
 state. This registers no runtime route or real second-lab membership.
+
+
+## Local follow-up — audited plan authority
+
+The [same-primary handoff](../../tests/verification/stage5-setup/README.md#audited-plan-decision-handoff-on-the-same-database)
+requires a current, separately recorded approval and its audit row before
+Laravel verifies the activation code. This is not an import or activation
+from #61's separate synthetic store. Role separation and exact plan
+preservation passed locally; the actual registration writer is not wired.

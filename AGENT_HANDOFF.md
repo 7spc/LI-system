@@ -301,3 +301,17 @@ Super Admin recovery remains deferred.
   deployment or merge. Revert the tests and fixture together. Review the
   actual lifecycle/tenant boundaries independently before designing the
   production-owned writer and rollout.
+
+
+## 2026-12-05 — Stage 5 audited plan handoff
+
+- Baseline `f0b049b367001efb68cabbe50012150c225eaaa9`.
+  [Local handoff](tests/verification/stage5-setup/README.md#audited-plan-decision-handoff-on-the-same-database)
+  binds activation to a current audited plan and a stable existing-manager
+  and first-lab assignment. Laravel passed 88 assertions and the standalone
+  flow passed 64 non-browser checks. No browser, hosted CI, or deployment
+  was run in this increment.
+- The #61 dashboard uses a separate synthetic database and remains
+  unmerged. No live registration authority, production grants, sensitive
+  data or real email touched. Revert the fixture and docs together;
+  review real registration/decision storage before runtime integration.

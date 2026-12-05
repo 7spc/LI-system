@@ -23,6 +23,7 @@ final class Stage5LaravelSessionTest extends TestCase
 {
     private const PASSWORD = 'Synthetic!Password123';
     private Connection $owner;
+    private Connection $reviewWriter;
     private User $manager;
     private User $platform;
     private string $seed;
@@ -49,6 +50,12 @@ final class Stage5LaravelSessionTest extends TestCase
         config(['database.connections.stage5_owner' => $owner, 'stage5.local_session_fixture' => true,
             'foundation.web_realm_separation_enabled' => true]);
         $this->owner = DB::connection('stage5_owner');
+        $writer = $owner;
+        $writer['username'] = 'stage5_review_writer';
+        $writer['password'] = getenv('STAGE5_REVIEWER_PASSWORD');
+        self::assertIsString($writer['password']);
+        config(['database.connections.stage5_review_writer' => $writer]);
+        $this->reviewWriter = DB::connection('stage5_review_writer');
         $this->owner->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'separated')
             ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
         Cache::flush();
@@ -70,6 +77,18 @@ final class Stage5LaravelSessionTest extends TestCase
         $this->seedCase('same-code-other-lab', $this->manager);
         $this->seedCase('different-person', $this->createUser());
         $this->seedCase('platform-only', $platform);
+        $this->seedCase('missing-review-audit', $this->manager);
+        $this->seedCase('stale-review', $this->manager);
+        foreach (['same-code-other-lab', 'different-person', 'stale-review'] as $case) {
+            self::assertSame('saved', $this->publishDecision($case));
+        }
+        // Test-owner conditioning of an incomplete historical state, not exposed to the runtime role.
+        $this->owner->table('setup_fixture.reviewed_plan')->insert([
+            'application_id' => 'missing-review-audit', 'approval_revision' => 1, 'plan_revision' => 5,
+            'manager_id' => $this->manager->id, 'first_lab' => $this->firstLab,
+            'reviewer_id' => $this->platform->id, 'approved_at' => now(),
+        ]);
+        $this->owner->table('setup_fixture.approval')->where('id', 'stale-review')->update(['revision' => 2]);
     }
 
     private function createUser(bool $platform = false): User
@@ -103,6 +122,14 @@ final class Stage5LaravelSessionTest extends TestCase
             'approved' => true, 'email_verified' => true, 'held' => false, 'identity_kind' => 'existing',
         ]);
         $this->owner->table('setup_fixture.laravel_lab_case')->insert(['application_id' => $case, 'first_lab' => $this->firstLab]);
+    }
+
+    private function publishDecision(string $case, int $planRevision = 5, ?string $reviewer = null): string
+    {
+        return (string) $this->reviewWriter->selectOne(
+            'SELECT setup_fixture.record_reviewed_plan(?, CAST(? AS integer), ?) AS status',
+            [$case, $planRevision, $reviewer ?? $this->platform->id],
+        )->status;
     }
 
     private function retainCookie(TestResponse $response): TestResponse
@@ -158,9 +185,48 @@ final class Stage5LaravelSessionTest extends TestCase
         $before = $this->snapshot();
         $totp = new Google2FA;
         $code = $totp->getCurrentOtp($this->seed);
+        // Separation: ordinary runtime can't publish; the publisher can't read or activate.
+        $runtime = DB::selectOne("SELECT has_function_privilege('setup_fixture.record_reviewed_plan(text,integer,text)', 'EXECUTE') AS allowed");
+        self::assertFalse($runtime->allowed);
+        $review = $this->reviewWriter->selectOne(<<<'SQL'
+            SELECT has_function_privilege('setup_fixture.laravel_finish(text,text,text,integer,text,boolean)', 'EXECUTE') AS can_activate,
+                   has_table_privilege('setup_fixture.reviewed_plan', 'SELECT') AS can_read
+        SQL);
+        self::assertFalse($review->can_activate);
+        self::assertFalse($review->can_read);
+
+        $oldStep = User::findOrFail($this->manager->id)->mfa_last_step;
+        $this->activate('second-lab', $code)->assertForbidden();
+        $this->activate('missing-review-audit', $code)->assertForbidden();
+        $this->activate('stale-review', $code)->assertForbidden();
+        self::assertSame($oldStep, User::findOrFail($this->manager->id)->mfa_last_step);
+        self::assertSame(0, $this->starts());
+        self::assertSame('denied', $this->publishDecision('second-lab', 6));
+        self::assertSame('denied', $this->publishDecision('second-lab', 5, $this->manager->id));
+        $this->owner->unprepared(<<<'SQL'
+            CREATE FUNCTION setup_fixture.fail_review_audit() RETURNS trigger LANGUAGE plpgsql
+            AS $$ BEGIN RAISE EXCEPTION 'synthetic review audit failure'; END; $$;
+            CREATE TRIGGER review_fault BEFORE INSERT ON setup_fixture.reviewed_plan_audit
+            FOR EACH ROW EXECUTE FUNCTION setup_fixture.fail_review_audit();
+        SQL);
+        try {
+            $this->publishDecision('second-lab');
+            self::fail('An audited decision must fail as a unit');
+        } catch (\Illuminate\Database\QueryException $expected) {
+            self::assertSame('P0001', $expected->getCode());
+        }
+        self::assertFalse($this->owner->table('setup_fixture.reviewed_plan')->where('application_id', 'second-lab')->exists());
+        self::assertFalse($this->owner->table('setup_fixture.reviewed_plan_audit')->where('application_id', 'second-lab')->exists());
+        $this->owner->unprepared('DROP TRIGGER review_fault ON setup_fixture.reviewed_plan_audit');
+        self::assertSame('saved', $this->publishDecision('second-lab'));
+        self::assertSame('unchanged', $this->publishDecision('second-lab'));
+        self::assertSame('conflict', $this->publishDecision('second-lab', 6));
+        self::assertSame(0, $this->starts());
+        $this->travel(61)->seconds();
         $this->postJson(Stage5ExistingManagerRoute::PATH, ['application' => 'second-lab', 'code' => $code])->assertStatus(419);
         $this->activate('different-person', $code)->assertForbidden();
         $this->activate('second-lab', $code, ['verified_here' => true])->assertUnprocessable();
+        $this->activate('second-lab', $code, ['plan_revision' => 6])->assertUnprocessable();
         $this->activate('second-lab', $this->recovery)->assertUnprocessable();
         $invalid = str_pad((string) (((int) $code + 1) % 1000000), 6, '0', STR_PAD_LEFT);
         while ($totp->verifyKey($this->seed, $invalid, 1)) {
@@ -185,7 +251,8 @@ final class Stage5LaravelSessionTest extends TestCase
         $this->owner->unprepared('DROP TRIGGER reject_stage5_audit ON setup_fixture.activation_audit');
 
         $receipt = $this->activate('second-lab', $code)->assertOk()
-            ->assertJsonPath('activation.chosen_plan_revision', 5)->json('activation');
+            ->assertJsonPath('activation.chosen_plan_revision', 5)->assertJsonPath('activation.tier', 'gold')
+            ->assertJsonPath('activation.period', 'yearly')->json('activation');
         $this->activate('second-lab', $code)->assertOk()->assertJsonPath('activation', $receipt);
         $this->activate('same-code-other-lab', $code)->assertForbidden();
         self::assertSame(1, $this->starts());

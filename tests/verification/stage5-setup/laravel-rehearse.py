@@ -28,6 +28,7 @@ def main(include_foundation):
         pwd_file = folder / 'pgpw'
         admin = secrets.token_hex(24)
         runtime = secrets.token_hex(24)
+        reviewer = secrets.token_hex(24)
         pwd_file.write_text(admin + '\n')
         with socket.socket() as bound:
             bound.bind(('127.0.0.1', 0))
@@ -56,9 +57,12 @@ def main(include_foundation):
                 # The existing concurrency workers expect the standard synthetic CI key.
                 run('php', 'vendor/bin/phpunit', env=dict(app_env, CACHE_STORE='database',
                     APP_KEY='base64:' + base64.b64encode(bytes(32)).decode()))
-            for name in ('schema.sql', 'enrollment.sql', 'activation.sql', 'laravel-session.sql'):
+            for name in ('schema.sql', 'enrollment.sql', 'activation.sql', 'laravel-session.sql', 'approval-handoff.sql'):
                 run(*conn, '-d', 'li_test', '-v', 'fixture_database=li_test', '-f', str(HERE / name), env=penv)
-            run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5LaravelSessionTest.php', env=app_env)
+            run(*conn, '-d', 'li_test', env=penv,
+                data=f"ALTER ROLE stage5_review_writer PASSWORD '{reviewer}';")
+            run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5LaravelSessionTest.php',
+                env=dict(app_env, STAGE5_REVIEWER_PASSWORD=reviewer))
         finally:
             run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
 
