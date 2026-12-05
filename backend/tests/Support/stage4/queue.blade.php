@@ -1,19 +1,13 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<meta charset="utf-8">
-<title>طلبات المختبرات | نموذج اختبار</title>
-<link rel="stylesheet" href="/identity/platform-dashboard.css">
-<main class="panel">
-    <h1>طلبات المختبرات</h1>
-    <p>بيانات اصطناعية لبيئة الاختبار فقط</p>
+<div data-stage4-verification>
+    <p>عرض اختباري لطلبات المختبرات، بدون تفعيل.</p>
     @forelse ($applications as $application)
         <article aria-label="طلب مختبر">
-            <h2>{{ $application->lab_name }}</h2>
+            <h3>{{ $application->lab_name }}</h3>
             <p>{{ $application->subdistrict }}، {{ $application->district }}، {{ $application->governorate }}</p>
-            <strong>بانتظار المراجعة</strong>
+            <p>بانتظار المراجعة</p>
+            <a href="/_verification/diyala-lab-pilot/review/{{ $application->id }}">مراجعة الطلب</a>
         </article>
     @empty
         <p>ماكو طلبات بانتظار المراجعة.</p>
     @endforelse
-</main>
-</html>
+</div>

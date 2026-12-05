@@ -81,3 +81,29 @@ fixture, not the ordinary `/platform/dashboard` production page. No live data,
 SMTP/provider calls, approvals, role grants, new runtime permissions, or
 schema migration are added. The test does not establish concurrent delivery,
 real proof lifecycle, or national geographic completeness.
+
+## 2026-12-05 — Dashboard and decision rehearsal
+
+The same synthetic PostgreSQL fixture now renders in the real
+`/platform/dashboard` registration section, using its existing protected
+route. The Blade slot requires Laravel's testing environment and a fixture
+collection only provided by a PHPUnit view composer. Staging/production
+and ordinary application requests keep the existing unconnected queue.
+
+The test-only review screen exercises the approved plan: after email proof
+and a fresh MFA step-up, an approval records synthetic licence issuer,
+licence and authority references, a test tier and monthly/yearly term. It
+leaves the case approved awaiting setup. A rejection requires a reason.
+Both record the reviewer and time and write one redacted audit event in the
+same transaction as the state change. Decisions are terminal in the fixture:
+a repeat is refused and an already decided application leaves the pending
+queue. There is no account activation, commercial entitlement, approval mail
+or production role/permission change. Duplicate facility and retention
+policy remain unresolved; no real registration or decision routes exist.
+
+**Local result:** PHP 8.4.28 and isolated PostgreSQL 17.12 using restricted
+`li_app`: three tests / 123 assertions for the existing dashboard boundary
+and both complete synthetic decisions. Included missing proof/reason, missing
+CSRF, stale MFA, repeat decision, one audit event, PII-free queue and no new
+applicant account/organization/membership. This does not establish full
+production security, capability, or launch readiness.

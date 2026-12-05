@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
+use App\Services\Audit;
+use App\Services\IdentityLock;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Request;
@@ -15,9 +18,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Isolated HTTP/DB proof of concept. Routes below never exist in the application. */
 final class Stage4DiyalaPilotTest extends TestCase
@@ -97,18 +102,70 @@ final class Stage4DiyalaPilotTest extends TestCase
 
             return response()->noContent();
         });
-        Route::middleware(['web','identity', 'App\\Http\\Middleware\\RequireWebRealm:platform', 'mfa'])
-            ->get(self::PREFIX.'/queue', function () {
-                $rows = DB::table('stage4_diyala_proof_fixture as a')->join('subdistricts as s','a.subdistrict_id','=','s.id')
-                    ->join('districts as d','s.district_id','=','d.id')->join('governorates as g','d.governorate_id','=','g.id')
-                    ->where('a.state','pending_review')->orderBy('a.id')->limit(50)
-                    ->get(['a.lab_name','s.name_ar as subdistrict','d.name_ar as district','g.name_ar as governorate']);
+        // Compose only the actual protected dashboard in this PHPUnit process.
+        View::composer('platform-dashboard', static function ($view): void {
+            $view->with('stage4PilotApplications', DB::table('stage4_diyala_proof_fixture as a')
+                ->join('subdistricts as s','a.subdistrict_id','=','s.id')
+                ->join('districts as d','s.district_id','=','d.id')
+                ->join('governorates as g','d.governorate_id','=','g.id')
+                ->where('a.state','pending_review')->orderBy('a.id')->limit(50)
+                ->get(['a.id','a.lab_name','s.name_ar as subdistrict','d.name_ar as district','g.name_ar as governorate']));
+        });
+        Route::middleware(['web','identity', \App\Http\Middleware\RequireWebRealm::class.':platform', 'mfa'])->group(static function (): void {
+            Route::get(self::PREFIX.'/review/{id}', static function (string $id) {
+                $application = DB::table('stage4_diyala_proof_fixture')->where('id', $id)
+                    ->first(['id', 'lab_name', 'state', 'decision_reason', 'plan', 'term']);
+                abort_unless($application !== null && $application->state !== 'awaiting_email', 404);
 
-                return response()->view('stage4-fixture::queue', ['applications'=>$rows])->header('Cache-Control', 'no-store, private');
-            });
+                return response()->view('stage4-fixture::review', ['application'=>$application])->header('Cache-Control', 'no-store, private');
+            })->whereUlid('id');
+            Route::post(self::PREFIX.'/review/{id}', static function (Request $request, string $id) {
+                $session = $request->session();
+                abort_unless((int) $session->get('step_up_at', 0) > 0
+                    && time() - (int) $session->get('step_up_at') <= config('foundation.step_up_seconds'), 403);
+                $inputs = $request->validate([
+                    'decision'=>'required|in:approve,reject',
+                    'licence_verified'=>'required_if:decision,approve|in:yes|prohibited_if:decision,reject',
+                    'authority_verified'=>'required_if:decision,approve|in:yes|prohibited_if:decision,reject',
+                    'issuer'=>'required_if:decision,approve|string|max:100|prohibited_if:decision,reject',
+                    'licence_reference'=>'required_if:decision,approve|string|max:80|prohibited_if:decision,reject',
+                    'authority_reference'=>'required_if:decision,approve|string|max:80|prohibited_if:decision,reject',
+                    'plan'=>'required_if:decision,approve|in:gold-test|prohibited_if:decision,reject',
+                    'term'=>'required_if:decision,approve|in:monthly,yearly|prohibited_if:decision,reject',
+                    'reason'=>'required_if:decision,reject|string|max:240|prohibited_if:decision,approve',
+                ]);
+                $accepted = $inputs['decision'] === 'approve';
+                DB::transaction(static function () use ($request, $id, $inputs, $accepted): void {
+                    $actor = $request->user();
+                    abort_unless($actor instanceof User, 403);
+                    IdentityLock::check($actor);
+                    abort_unless(WebLoginRealm::allows($actor, WebLoginRealm::PLATFORM), 403);
+                    $changed = DB::table('stage4_diyala_proof_fixture')->where('id', $id)->where('state', 'pending_review')
+                        ->update(['state' => $accepted ? 'approved_pending_setup' : 'rejected',
+                            'decided_by' => $request->user()->id, 'decided_at'=>now(),
+                            'plan'=>$inputs['plan'] ?? null, 'term'=>$inputs['term'] ?? null,
+                            'issuer'=>$inputs['issuer'] ?? null, 'licence_reference'=>$inputs['licence_reference'] ?? null,
+                            'authority_reference'=>$inputs['authority_reference'] ?? null,
+                            'decision_reason'=>$inputs['reason'] ?? null]);
+                    abort_unless($changed === 1, 409);
+                    Audit::record('registration.fixture.decision', $request->user()->id, null, $id);
+                });
+
+                return $request->expectsJson() ? response()->noContent() : redirect(self::PREFIX.'/review/'.$id, 303);
+            })->whereUlid('id');
+        });
     }
 
-    public function test_verified_diyala_application_appears_once_in_protected_queue(): void
+    public static function decisions(): array
+    {
+        return [
+            'approval remains pending setup' => ['approve', 'approved_pending_setup', 'مقبول بانتظار التفعيل'],
+            'rejection records its reason' => ['reject', 'rejected', 'مرفوض'],
+        ];
+    }
+
+    #[DataProvider('decisions')]
+    public function test_verified_diyala_application_appears_once_in_protected_queue(string $decision, string $expectedState, string $expectedLabel): void
     {
         $this->assertTrue(app()->environment('testing'));
         $this->assertSame('li_test', DB::connection()->getDatabaseName());
@@ -131,7 +188,9 @@ CREATE TEMP TABLE stage4_diyala_proof_fixture (
     contact_name text NOT NULL, governorate_id char(26) NOT NULL,
     district_id char(26) NOT NULL, subdistrict_id char(26) NOT NULL,
     digest char(64) UNIQUE, expires_at timestamptz NOT NULL,
-    state text NOT NULL CHECK (state IN ('awaiting_email','pending_review'))
+    state text NOT NULL CHECK (state IN ('awaiting_email','pending_review','approved_pending_setup','rejected')),
+    decided_by char(26), decided_at timestamptz,
+    plan text, term text, decision_reason text, issuer text, licence_reference text, authority_reference text
 )
 SQL);
         $this->installTestRoutes($chain);
@@ -157,7 +216,7 @@ SQL);
             $before = $counts();
             $input = ['name'=>'مختبر اختبار جلولاء', 'contact_name'=>'مقدّم تجريبي', 'email'=>self::EMAIL, ...$chain];
 
-            $this->getJson(self::PREFIX.'/queue')->assertUnauthorized();
+            $this->getJson('/platform/dashboard')->assertUnauthorized();
             $this->postWithCsrf(self::PREFIX.'/apply', [...$input, 'district_id'=>(string) Str::ulid()])->assertUnprocessable();
             $this->postWithCsrf(self::PREFIX.'/apply', $input)->assertStatus(202);
             $this->postWithCsrf(self::PREFIX.'/apply', $input)->assertStatus(202);
@@ -166,9 +225,9 @@ SQL);
             $proof = $transport->messages()->last()->getOriginalMessage()->getTextBody();
 
             $this->postWithCsrf('/api/v1/platform/auth/login', ['email'=>$operator->email,'password'=>self::PASSWORD])->assertOk();
-            $this->getJson(self::PREFIX.'/queue')->assertForbidden();
+            $this->getJson('/platform/dashboard')->assertForbidden();
             $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code'=>$backup])->assertNoContent();
-            $this->get(self::PREFIX.'/queue')->assertOk()->assertDontSee($input['name']);
+            $this->get('/platform/dashboard')->assertOk()->assertDontSee($input['name']);
             $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
 
             $this->postWithCsrf(self::PREFIX.'/confirm', ['proof'=>$proof])->assertNoContent();
@@ -176,9 +235,38 @@ SQL);
 
             $this->postWithCsrf('/api/v1/platform/auth/login', ['email'=>$operator->email,'password'=>self::PASSWORD])->assertOk();
             $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code'=>$secondCode])->assertNoContent();
-            $page = $this->get(self::PREFIX.'/queue')->assertOk()->assertSee($input['name'])->assertSee('بانتظار المراجعة')
+            $page = $this->get('/platform/dashboard')->assertOk()->assertSee($input['name'])->assertSee('بانتظار المراجعة')
                 ->assertSee('السعدية')->assertDontSee(self::EMAIL)->assertDontSee($input['contact_name']);
             $this->assertSame(1, substr_count((string) $page->getContent(), $input['name']));
+            $id = (string) DB::table('stage4_diyala_proof_fixture')->value('id');
+            $reviewPath = self::PREFIX.'/review/'.$id;
+            $this->get($reviewPath)->assertOk()->assertHeader('Cache-Control','no-store, private')
+                ->assertSee('تأكيد البريد')->assertSee('رفض الطلب');
+            $this->postJson($reviewPath, ['decision'=>$decision])->assertStatus(419);
+            $this->postWithCsrf($reviewPath, ['decision'=>$decision])->assertUnprocessable();
+            $payload = $decision === 'approve' ? [
+                'decision'=>'approve', 'licence_verified'=>'yes', 'authority_verified'=>'yes', 'plan'=>'gold-test', 'term'=>'monthly',
+                'issuer'=>'جهة اختبار', 'licence_reference'=>'TEST-LICENCE', 'authority_reference'=>'TEST-DELEGATION',
+            ] : ['decision'=>'reject', 'reason'=>'بيانات الاختبار غير كافية'];
+            $this->withSession(['step_up_at'=>time()-999]);
+            $this->postWithCsrf($reviewPath, $payload)->assertForbidden();
+            $this->withSession(['step_up_at'=>time()]);
+            $this->postWithCsrf($reviewPath, $payload)->assertNoContent();
+            $this->postWithCsrf($reviewPath, $payload)->assertConflict();
+
+            $final = DB::table('stage4_diyala_proof_fixture')->where('id',$id)->first();
+            $this->assertSame($expectedState, $final->state);
+            $this->assertSame($operator->id, $final->decided_by);
+            $this->assertNotNull($final->decided_at);
+            $this->assertSame($payload['reason'] ?? null, $final->decision_reason);
+            $this->assertSame($payload['term'] ?? null, $final->term);
+            $this->assertSame($payload['issuer'] ?? null, $final->issuer);
+            $this->assertSame($payload['licence_reference'] ?? null, $final->licence_reference);
+            $this->assertSame($payload['authority_reference'] ?? null, $final->authority_reference);
+            $this->assertSame(1, $trusted->table('audit_events')->where('event','registration.fixture.decision')
+                ->where('target_id',$id)->where('actor_id',$operator->id)->count());
+            $this->get($reviewPath)->assertOk()->assertSee($expectedLabel);
+            $this->get('/platform/dashboard')->assertOk()->assertDontSee($input['name']);
             $this->assertSame($before, $counts());
         } finally {
             $trusted->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'legacy')

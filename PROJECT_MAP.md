@@ -425,3 +425,14 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   MFA-protected Arabic queue. Existing application routes are unchanged.
   Local targeted PostgreSQL test: PASS, 32 assertions. Production registration
   and the live dashboard queue remain inactive.
+
+## 2026-12-05 — Dashboard registration review rehearsal
+
+- The actual protected dashboard has a testing-only fixture slot. PHPUnit
+  supplies one synthetic verified Diyala application and both decision paths;
+  all registration/decision endpoints and the application table are fixture-only.
+- Local PostgreSQL targeted result: three tests / 123 assertions. Approval remains
+  pending setup; rejection captures a reason. Fresh MFA, CSRF, no PII in the list,
+  single audit event, and no account or organization creation verified.
+- No public or production activation, schema or permissions change. See
+  [acceptance evidence and constraints](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
