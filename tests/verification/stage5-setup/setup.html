@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إعداد المدير</title>
+  <script src="/setup.js" defer></script>
+</head>
+<body>
+  <h1>إعداد مدير المختبر (تجربة محلية)</h1>
+  <button type="button" id="begin">متابعة الإعداد</button>
+  <form id="password-form" hidden>
+    <label for="password">كلمة المرور التجريبية</label>
+    <input id="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+    <button type="submit">حفظ كلمة المرور</button>
+  </form>
+  <form id="factor-form" hidden>
+    <p>أضف هذا المفتاح التجريبي إلى تطبيق المصادقة: <output id="seed" dir="ltr"></output></p>
+    <label for="code">رمز التحقق</label>
+    <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">تأكيد التحقق</button>
+  </form>
+  <p role="status" id="result"></p>
+</body>
+</html>

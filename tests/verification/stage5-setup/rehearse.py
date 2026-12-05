@@ -1,6 +1,7 @@
 """Run only against a fresh disposable loopback PostgreSQL cluster and PHP fixture servers."""
 
 import argparse
+import base64
 import concurrent.futures
 import hashlib
 import hmac
@@ -130,6 +131,7 @@ def rehearse(root, browser_path):
         print(run('php', '-v').stdout.splitlines()[0])
         sql(f'CREATE DATABASE {DB};', database='postgres')
         sql((HERE / 'schema.sql').read_text())
+        sql((HERE / 'enrollment.sql').read_text())
         sql('\n'.join(f"ALTER ROLE {role} PASSWORD '{value}';" for role, value in passwords.items()))
         sql("""
             INSERT INTO setup_fixture.approval
@@ -138,6 +140,8 @@ def rehearse(root, browser_path):
               ('new', true, true, false, 'new'), ('race', true, true, false, 'new'),
               ('rollback', true, true, false, 'new'), ('expired', true, true, false, 'new'),
               ('browser', true, true, false, 'new'),
+              ('enroll', true, true, false, 'new'), ('locked', true, true, false, 'new'),
+              ('enroll-revoked', true, true, false, 'new'), ('enroll-expired', true, true, false, 'new'),
               ('revised', true, true, false, 'new'), ('recipient', true, true, false, 'new'),
               ('plan', true, true, false, 'new'), ('held-later', true, true, false, 'new'),
               ('pending', false, true, false, 'new'), ('unverified', true, false, false, 'new'),
@@ -235,7 +239,7 @@ def rehearse(root, browser_path):
             lock.stdin.close()
             lock.wait(timeout=5)
         check(sql("SELECT count(*) FROM information_schema.tables WHERE table_schema='setup_fixture'"
-                  " AND table_name IN ('approval','proof','context');").stdout.strip() == '3' and
+                  " AND table_name IN ('approval','proof','context','enrollment');").stdout.strip() == '4' and
               sql("SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN "
                   "('setup_fixture','information_schema','pg_catalog');").stdout.strip() == '0',
               'No IAM, membership, or subscription tables exist in the rehearsal database')
@@ -252,8 +256,108 @@ def rehearse(root, browser_path):
             browser_env = {k: v for k, v in ENV.items() if k != 'LD_LIBRARY_PATH'}
             build = run('node', str(HERE / 'browser.cjs'), str(port), browser_path,
                         env=browser_env, input_data=browser_proof).stdout.strip()
-            check(bool(re.fullmatch(r'[0-9.]+', build)) and counts().endswith('|4|4'),
-                  f'Chromium {build}, mobile width: fragment stays local, click exchanges once, no new login')
+            check(bool(re.fullmatch(r'[0-9.]+', build)) and counts().endswith('|4|4') and
+                  sql('SELECT count(*) FROM setup_fixture.enrollment WHERE verified_at IS NOT NULL;').stdout.strip() == '1',
+                  f'Chromium {build}, mobile width: password and authenticator setup only, no normal login')
+
+        def endpoint(bind, action, payload):
+            return request(bind, '/setup/' + action, 'POST', payload)
+
+        def exchange(case):
+            proof = issue(case)
+            status, _, body = post(port, proof)
+            check(status == 200, 'Synthetic case exchanges successfully: ' + case)
+            return json.loads(body)['setup_context']
+
+        def totp(seed, step):
+            raw = hmac.new(base64.b32decode(seed), step.to_bytes(8, 'big'), hashlib.sha1).digest()
+            offset = raw[-1] & 15
+            return str((int.from_bytes(raw[offset:offset + 4], 'big') & 0x7fffffff) % 1000000).zfill(6)
+
+        def start_enrollment(binding):
+            status, headers, body = endpoint(port, 'password', {'context': binding, 'password': password})
+            return status, headers, json.loads(body)['authenticator_key'] if status == 200 else ''
+
+        def submit_factor(binding, code, bind=port):
+            return endpoint(bind, 'factor', {'context': binding, 'code': code})
+
+        def context_state(case):
+            return sql("SELECT attempts, verified_at IS NOT NULL FROM setup_fixture.enrollment "
+                       "JOIN setup_fixture.context ON digest=context_digest "
+                       f"WHERE application_id='{case}';").stdout.strip()
+
+        reference = run('php', '-r',
+                        'require $argv[1]; echo fixtureTotp("12345678901234567890", 1);',
+                        '--', str(HERE / 'enrollment.php')).stdout
+        check(reference == '287082', 'Six-digit verifier matches RFC 6238 SHA-1 vector suffix at t=59')
+        password = secrets.token_urlsafe(24)
+        binding = exchange('enroll')
+        check(endpoint(port, 'password', {'context': binding, 'password': 'short'})[0] == 403 and
+              submit_factor(binding, '123456')[0] == 403 and
+              start_enrollment(token)[0] == 403 and context_state('enroll') == '',
+              'No MFA before password, weak password denied, proof is not a restricted context')
+        status, headers, seed = start_enrollment(binding)
+        check(status == 200 and bool(re.fullmatch('[A-Z2-7]{32}', seed)) and 'Set-Cookie' not in headers and
+              context_state('enroll') == '0|f' and start_enrollment(binding)[0] == 403,
+              'Password creates one unverified enrollment and cannot be overwritten')
+        stored = sql("SELECT password_hash, sealed_seed FROM setup_fixture.enrollment "
+                     "JOIN setup_fixture.context ON digest=context_digest WHERE application_id='enroll';").stdout.strip()
+        stored_hash, cipher = stored.split('|')
+        verified_password = run('php', '-r',
+                                '$input=json_decode(file_get_contents("php://stdin"),true);'
+                                'echo password_verify($input[0],$input[1])?"ok":"bad";',
+                                input_data=json.dumps([password, stored_hash])).stdout
+        check(stored_hash.startswith('$argon2id$') and verified_password == 'ok' and
+              len(cipher) == 120 and base64.b32decode(seed).hex() not in cipher,
+              'Database stores an Argon2id hash and encrypted seed, not the raw values')
+        check(sql('SELECT sealed_seed FROM setup_fixture.enrollment;', role='setup_exchange', check_error=False).returncode != 0 and
+              sql("SELECT setup_fixture.reserve_factor_attempt(repeat('a', 64));",
+                  role='setup_issuer', check_error=False).returncode != 0,
+              'Enrollment secrets are not table-readable by runtime and issuer cannot advance enrollment')
+        check(endpoint(port, 'factor', {'context': binding, 'code': '123456', 'setup_verified': True})[0] == 400 and
+              context_state('enroll') == '0|f', 'A client cannot submit its own setup assurance')
+        step = int(time.time()) // 30
+        rejected = next(str(i).zfill(6) for i in range(10) if str(i).zfill(6) not in
+                        {totp(seed, step + offset) for offset in range(-2, 3)})
+        check(submit_factor(binding, rejected)[0] == 403 and context_state('enroll') == '1|f',
+              'A wrong authenticator code consumes one attempt but does not set verification')
+        live_code = totp(seed, int(time.time()) // 30)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            replies = [f.result() for f in [pool.submit(submit_factor, binding, live_code, addr)
+                                            for addr in (port, other)]]
+        check(sorted(reply[0] for reply in replies) == [200, 403] and
+              context_state('enroll') == '2|t' and submit_factor(binding, live_code)[0] == 403 and
+              request(port, '/platform/dashboard')[0] == 404,
+              'Correct authenticator code marks setup once across two requests and never opens normal access')
+
+        locked = exchange('locked')
+        status, _, locked_seed = start_enrollment(locked)
+        step = int(time.time()) // 30
+        invalid = next(str(i).zfill(6) for i in range(10) if str(i).zfill(6) not in
+                       {totp(locked_seed, step + offset) for offset in range(-2, 3)})
+        outcomes = [submit_factor(locked, invalid)[0] for _ in range(5)]
+        check(status == 200 and outcomes == [403] * 5 and
+              submit_factor(locked, totp(locked_seed, int(time.time()) // 30))[0] == 403 and
+              context_state('locked') == '5|f', 'Five failed attempts stop even a later correct code')
+
+        for case, query in {
+            'enroll-revoked': "UPDATE setup_fixture.approval SET revision=2, held=true WHERE id='enroll-revoked';",
+            'enroll-expired': "UPDATE setup_fixture.context SET expires_at=clock_timestamp() WHERE application_id='enroll-expired';",
+        }.items():
+            previous = exchange(case)
+            status, _, previous_seed = start_enrollment(previous)
+            sql(query)
+            check(status == 200 and submit_factor(previous, totp(previous_seed, int(time.time()) // 30))[0] == 403 and
+                  context_state(case) == '0|f', 'Correct code fails for invalidated setup: ' + case)
+        run('pg_ctl', '-D', str(data), '-m', 'fast', '-w', 'stop')
+        pg.wait(timeout=5)
+        pg = child('postgres', '-D', str(data), '-h', '127.0.0.1', '-p', str(pgport),
+                   '-k', '', '-c', 'statement_timeout=10000', '-c', 'log_min_error_statement=panic')
+        wait_for(lambda: sql('SELECT 1;', check_error=False).returncode == 0, 'enrollment restart failed')
+        check(context_state('enroll') == '2|t' and context_state('locked') == '5|f' and
+              start_enrollment(binding)[0] == 403 and
+              submit_factor(locked, totp(locked_seed, int(time.time()) // 30))[0] == 403,
+              'Database restart preserves completed enrollment and exhausted attempts')
     finally:
         for proc in web:
             proc.terminate()

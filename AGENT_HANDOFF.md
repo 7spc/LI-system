@@ -246,3 +246,16 @@ steps, after reviewing actual IAM enrollment and lifecycle constraints.
 The second-lab existing-manager proof, production delivery, operational
 membership, and billing commit are not covered by this rehearsal. Full-loss
 Super Admin recovery remains deferred.
+
+
+## 2026-12-05 — Stage 5 isolated password and MFA enrollment
+
+- Baseline `db01094f8dba95e1b060be76c604dcdce4645d2b`.
+  [Local rehearsal](tests/verification/stage5-setup/README.md) checks Argon2id
+  password setup, encrypted factor seed, five-attempt cap, revocation,
+  expiry, concurrency, and database restart. PHP/JS syntax and 36 named
+  checks passed, including Chromium 375 px; all data is synthetic.
+- No Laravel exposure, real IAM account, mail, subscription, CI, merge,
+  or deployment. Revert fixture files and docs together. Next design and
+  independently review the atomic handoff from verified setup to operational
+  membership and entitlement; existing-manager linkage remains independent.

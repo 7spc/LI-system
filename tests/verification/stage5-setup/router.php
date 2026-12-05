@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 require __DIR__ . '/proof.php';
+require __DIR__ . '/enrollment.php';
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
 header('X-Content-Type-Options: nosniff');
 $host = getenv('LI_SETUP_FIXTURE_HOST');
 $path = $_SERVER['REQUEST_URI'] ?? '';
@@ -18,9 +19,7 @@ if (PHP_SAPI !== 'cli-server' || getenv('LI_SETUP_FIXTURE') !== '1' ||
 }
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $path === '/setup') {
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>إعداد المدير</title>'
-        . '<h1>إعداد مدير المختبر (تجربة محلية)</h1><button type="button" id="begin">متابعة الإعداد</button>'
-        . '<p role="status" id="result"></p><script src="/setup.js" defer></script></html>';
+    readfile(__DIR__ . '/setup.html');
     return;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $path === '/setup.js') {
@@ -28,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $path === '/setup.js') {
     readfile(__DIR__ . '/setup.js');
     return;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $path !== '/setup/exchange') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($path, ['/setup/exchange', '/setup/password', '/setup/factor'], true)) {
     http_response_code(404);
     return;
 }
@@ -38,21 +37,37 @@ if (($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://' . $host ||
     http_response_code(403);
     return;
 }
-$raw = file_get_contents('php://input', false, null, 0, 257);
-$input = is_string($raw) && strlen($raw) <= 256 ? json_decode($raw, true, 4) : null;
-if (!is_array($input) || array_keys($input) !== ['proof'] || !is_string($input['proof'])) {
+$limit = $path === '/setup/exchange' ? 256 : 1024;
+$raw = file_get_contents('php://input', false, null, 0, $limit + 1);
+$input = is_string($raw) && strlen($raw) <= $limit ? json_decode($raw, true, 4) : null;
+$fields = match ($path) {
+    '/setup/exchange' => ['proof'],
+    '/setup/password' => ['context', 'password'],
+    '/setup/factor' => ['context', 'code'],
+};
+if (!is_array($input) || count($input) !== count($fields)) {
     http_response_code(400);
     return;
 }
+foreach ($fields as $field) {
+    if (!isset($input[$field]) || !is_string($input[$field])) {
+        http_response_code(400);
+        return;
+    }
+}
 try {
-    $context = fixtureExchange($input['proof']);
-    if ($context === null) {
+    $result = match ($path) {
+        '/setup/exchange' => ['setup_context' => fixtureExchange($input['proof'])],
+        '/setup/password' => ['authenticator_key' => fixturePassword($input['context'], $input['password'])],
+        '/setup/factor' => ['setup_verified' => fixtureFactor($input['context'], $input['code'])],
+    };
+    if (!reset($result)) {
         http_response_code(403);
         return;
     }
     header('Content-Type: application/json; charset=UTF-8');
-    echo json_encode(['setup_context' => $context], JSON_THROW_ON_ERROR);
+    echo json_encode($result, JSON_THROW_ON_ERROR);
 } catch (Throwable) {
-    // Never surface the proof, query, or connection error.
+    // Never surface credential, query, or connection error details.
     http_response_code(503);
 }

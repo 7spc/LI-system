@@ -106,3 +106,12 @@ It exercises a dedicated one-use proof and restricted context, with no actual
 password or MFA enrollment, existing-manager linkage, email, IAM permissions,
 or subscription activation. Production decisions and independent review remain
 open. The design-only draft was not a runtime approval.
+
+
+## Local follow-up — provisional password and verification
+
+The [isolated enrollment rehearsal](../../tests/verification/stage5-setup/README.md)
+continues the approved local-only experiment. It verifies a server-side
+authenticator code against the restricted setup context after password
+creation. It cannot enroll into normal IAM, open the dashboard, or start a
+subscription. Existing-manager and atomic operational activation remain open.
