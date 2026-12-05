@@ -31,6 +31,18 @@ mapping; the rest of Iraq remains out of scope. Use authoritative foreign keys
 when an approved subset is available. Do not silently onboard an unmapped label
 or change the IDs. No real applicant should be entered.
 
+## Owner direction: super-admin-only pilot scope
+
+On 2026-12-05 the owner directed continuation after the immediate proposal to
+limit the pilot list to the super admin only. Record this as direction for the
+permission design, not approval to publish, alter roles, or enable staging.
+A request must have the existing authenticated platform realm, verified MFA,
+and the active server-side `super_admin` assignment. Bind the dedicated
+queue-read permission only to that role in this pilot; do not infer it from
+the dashboard route, a client role claim, email, regular lab admin, or any
+other platform role. Revalidate the permission on every page. Adding other
+roles is out of scope. The list cannot edit or decide applications.
+
 ## Authorization and data boundary to review
 
 - Retain the existing identity, platform realm, verified MFA, session fences
@@ -57,11 +69,17 @@ or change the IDs. No real applicant should be entered.
 
 | Decision or evidence before runtime enablement | Current status |
 |---|---|
-| Approved staging owner, isolated environment, separate storage and named reviewers | Open; no environment provisioned or verified in this change |
+| Approved staging owner, isolated environment, separate storage and named reviewers | Open; repository records a proposed Keycloak staging template, not a running Laravel staging pilot |
 | Scope and mapping approved for one synthetic Diyala reference chain; national catalog not claimed | Ministry announcement located; project approval and staging mapping verification open |
 | Relevant identity/session transition and queue-read design independently reviewed; existing production gates remain | Main post-merge checks and #55 rehearsal are evidence, not staging approval |
 | Exact staging candidate: correct MFA reviewer sees one verified row; guest, ordinary role, password-only or revoked session do not; cursor misuse denied; audit failure never renders data; no mail | Planned; not run on staging |
 | Verify false/off removes the panel without altering existing dashboard flows; data remains isolated and no schema rollback is required to disable | Planned; not run on staging |
+
+A staging operator must identify the environment by a non-secret name or
+internal URL and provide evidence of its access boundary, distinct database
+and role grants, disabled mail and no production or clinical data. A GitHub
+environment or Compose template alone is not proof of an isolated running app.
+No credentials belong in review comments or this document.
 
 Proceed in order: record the dependency approvals on this design, implement
 the narrow read boundary on an approved base and review it, run the matrix
