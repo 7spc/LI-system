@@ -410,3 +410,9 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   setup proof, existing-manager separation, and a single audited start on
   successful activation. Distinguishes reviewed #61 from runtime activation.
 - Documentation only; no tests, schema, live activation or deployment.
+
+
+## 2026-12-05 — Stage 5 isolated setup-proof exchange
+
+- Parent `88c2f83a07b924c5364a2f55b4354d7e5e570640`; Hussein approved the local-only scope. [Rehearsal](tests/verification/stage5-setup/README.md) adds loopback PHP and disposable PostgreSQL proof exchange, no write on GET, and no account or subscription side effect.
+- PHP/JavaScript syntax and 20 named local checks passed, including browser, contention, rollback and restart. No application routes, production schema, mail, merge, or deployment. Independent review and password/MFA, existing-manager and operational activation integration are still open. Revert the fixture and documentation together.

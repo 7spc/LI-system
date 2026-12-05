@@ -1,6 +1,6 @@
 # Stage 5 — trusted laboratory-manager setup and activation review
 
-**Status: proposed design. No implementation or enablement authorized here.**
+**Status: design approved for isolated local experimentation only. No runtime enablement.**
 Base `63450eb0bd5f2a74ab42d697a131ac2cc69215ac`. The product rule is already approved: only the first
 successful activation after password setup and MFA starts the selected
 laboratory's subscription. An approval or a failed/incomplete setup consumes
@@ -96,3 +96,13 @@ The owner deferred full-loss super-admin recovery; do not change it.
 
 Source review only: documents, no app/schema/team permissions, messages,
 or production changes. No activation tests authored/run in this commit.
+
+
+## 2026-12-05 — Local approval and exchange rehearsal
+
+Hussein approved the design for isolated local experimentation only. See
+[the proof exchange rehearsal](../../tests/verification/stage5-setup/README.md).
+It exercises a dedicated one-use proof and restricted context, with no actual
+password or MFA enrollment, existing-manager linkage, email, IAM permissions,
+or subscription activation. Production decisions and independent review remain
+open. The design-only draft was not a runtime approval.

@@ -231,3 +231,18 @@ transition or restore drill. Keep the invitation-worker stop/drain and owner
 session-transition gates, Postmark Sandbox verification, formal CODEOWNERS review
 and separate deployment approval open. Do not reuse older binaries against the
 upgraded queue/session state.
+
+
+## 2026-12-05 — Stage 5 local setup continuation
+
+The Stage 5 decision candidate [#61](https://github.com/7spc/LI-system/pull/61)
+and trusted activation design [#62](https://github.com/7spc/LI-system/pull/62)
+remain distinct. Hussein approved the design for isolated local experimentation
+only. Baseline `88c2f83a07b924c5364a2f55b4354d7e5e570640`: the
+[setup-proof exchange fixture](tests/verification/stage5-setup/README.md)
+passed PostgreSQL and Chromium checks. Do not turn it on in the application.
+Next: design and review the restricted context's server-side password and MFA
+steps, after reviewing actual IAM enrollment and lifecycle constraints.
+The second-lab existing-manager proof, production delivery, operational
+membership, and billing commit are not covered by this rehearsal. Full-loss
+Super Admin recovery remains deferred.
