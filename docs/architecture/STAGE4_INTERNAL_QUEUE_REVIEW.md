@@ -89,7 +89,7 @@ can prove the hosted controls.
 | Decision or evidence before runtime enablement | Current status |
 |---|---|
 | Approved staging owner, isolated environment, separate storage and named reviewers | Open; repository records a proposed Keycloak staging template, not a running Laravel staging pilot |
-| Scope and mapping approved for one synthetic Diyala reference chain; national catalog not claimed | Ministry announcement located; project approval and staging mapping verification open |
+| Scope and mapping approved for one synthetic Diyala reference chain; national catalog not claimed | Source and pinned repository IDs reconciled below; candidate approval and runtime verification open |
 | Relevant identity/session transition and queue-read design independently reviewed; existing production gates remain | Main post-merge checks and #55 rehearsal are evidence, not staging approval |
 | Exact staging candidate: correct MFA reviewer sees one verified row; guest, ordinary role, password-only or revoked session do not; cursor misuse denied; audit failure never renders data; no mail | Planned; not run on staging |
 | Verify false/off removes the panel without altering existing dashboard flows; data remains isolated and no schema rollback is required to disable | Planned; not run on staging |
@@ -137,3 +137,37 @@ clear; then test the actual runtime entry point, not a PHPUnit-only
 composer, with the enable flag initially off. Existing hosted CI does
 not run the opt-in harness. No change to the release boundary or to the
 deferred full-loss recovery item.
+
+## 2026-12-05 — Diyala mapping reconciliation for review
+
+Source check passed for this one chain. The [Ministry of Planning notice
+dated 2026-02-23](https://mop.gov.iq/archives/36762) announces the creation of
+Jalawla district in Diyala, code 21101, and lists Al-Saadiya as its
+subdistrict, code 21102. No later change surfaced in the limited check of
+the Ministry's indexed announcements, which does not prove there has been
+no later order. The notice does not provide a separate governorate code.
+The notice date is not an independently verified effective date.
+
+| Level and parent | Announced code | Existing LI-System key | Existing LI-System ULID |
+|---|---|---|---|
+| Diyala governorate in Iraq | Not stated in this notice | `LI-IQ-DIYALA` | `01KB0000000000000000000006` |
+| Jalawla district → Diyala | `21101` | `LI-IQ-DIYALA-JALAWLA` | `01KB0000000000000000000201` |
+| Al-Saadiya subdistrict → Jalawla | `21102` | `LI-IQ-DIYALA-SAADIYA` | `01KB0000000000000000000202` |
+
+Checked against the pinned [#52 governorate seed](https://github.com/7spc/LI-system/blob/0ba979a6b8c0a7b97329631914a49a43174eb0b0/backend/database/migrations/2026_11_24_000002_seed_iraq_governorates.php),
+[Ministry hierarchy migration](https://github.com/7spc/LI-system/blob/0ba979a6b8c0a7b97329631914a49a43174eb0b0/backend/database/migrations/2026_11_24_000004_seed_ministry_geography_updates.php)
+and [change register](https://github.com/7spc/LI-system/blob/0ba979a6b8c0a7b97329631914a49a43174eb0b0/docs/data/iraq-geography-change-register-2026-11-24.json),
+then compared all three internal IDs to the pinned [#55 rehearsal schema](https://github.com/7spc/LI-system/blob/5a89781c22af7627075c9d6632e6a3b61be931bf/tests/verification/stage4-persistence/001-applications.sql).
+All three match. Current LI keys and ULIDs are application identifiers,
+not Ministry codes. Historical aliases in the change register must not
+silently substitute for the current hierarchy. #52 is unmerged; this check
+does not assert that the rows already exist on main.
+
+**Candidate acceptance:** approve this mapping for the synthetic local
+pilot only. Its read-only catalog preflight must verify exactly one match
+for the complete country → governorate → district → subdistrict parent
+chain, including the internal IDs, codes and exact provenance. Any missing
+or conflicting reference keeps the panel off; do not overwrite, re-parent,
+invent IDs or import the national proposal. No acceptance is inferred from
+this mapping review. Database preflight and application tests were not run
+in this documentation change.
