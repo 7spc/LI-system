@@ -125,3 +125,12 @@ start, and one audit event in the same PostgreSQL transaction. Overlap,
 audit rollback, restart, and loss of the first browser reply were verified.
 This fixture is not a Laravel runtime candidate. Existing-manager linkage,
 real tenant membership/entitlement transfer, and deployment gates remain open.
+
+
+## Local follow-up — existing-manager linkage
+
+The [second-lab rehearsal](../../tests/verification/stage5-setup/README.md)
+uses the same synthetic manager identity and existing factor, and leaves
+first-lab membership, subscription and credentials unchanged. A seeded
+ordinary fixture session stands in for real IAM; no Laravel login, actual
+tenant grants, or production deployment has been integrated or approved.

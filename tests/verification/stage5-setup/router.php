@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/proof.php';
 require __DIR__ . '/enrollment.php';
 require __DIR__ . '/activation.php';
+require __DIR__ . '/existing-manager.php';
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
@@ -28,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $path === '/setup.js') {
     readfile(__DIR__ . '/setup.js');
     return;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($path, ['/setup/exchange', '/setup/password', '/setup/factor', '/setup/activate'], true)) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($path, ['/setup/exchange', '/setup/password', '/setup/factor', '/setup/activate', '/setup/existing/activate'], true)) {
     http_response_code(404);
     return;
 }
@@ -46,6 +47,7 @@ $fields = match ($path) {
     '/setup/password' => ['context', 'password'],
     '/setup/factor' => ['context', 'code'],
     '/setup/activate' => ['context'],
+    '/setup/existing/activate' => ['application', 'code'],
 };
 if (!is_array($input) || count($input) !== count($fields)) {
     http_response_code(400);
@@ -63,6 +65,9 @@ try {
         '/setup/password' => ['authenticator_key' => fixturePassword($input['context'], $input['password'])],
         '/setup/factor' => ['setup_verified' => fixtureFactor($input['context'], $input['code'])],
         '/setup/activate' => ['activation' => fixtureActivate($input['context'])],
+        '/setup/existing/activate' => ['activation' => fixtureActivateExisting(
+            $_SERVER['HTTP_AUTHORIZATION'] ?? '', $input['application'], $input['code'],
+        )],
     };
     if (!reset($result)) {
         http_response_code(403);

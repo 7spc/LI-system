@@ -15,10 +15,16 @@ function fixtureActivate(string $context): ?array
     $stmt->execute([$digest]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    return is_array($row) ? [
+    return is_array($row) ? fixtureActivationResult($row) : null;
+}
+
+/** @return array{started_at: string, chosen_plan_revision: int, tier: string, period: string} */
+function fixtureActivationResult(array $row): array
+{
+    return [
         'started_at' => (string) $row['started_at'],
         'chosen_plan_revision' => (int) $row['chosen_plan_revision'],
         'tier' => (string) $row['tier'],
         'period' => (string) $row['period'],
-    ] : null;
+    ];
 }

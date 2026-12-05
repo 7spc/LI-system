@@ -2,8 +2,8 @@
 
 Hussein approved the [#62 design](../../../docs/architecture/STAGE5_TRUSTED_ACTIVATION_REVIEW.md)
 for local experimentation only on 2026-12-05. Based on
-`3efdad496567f54e705c1d16332806449e476fc8`, the fixture now connects
-first-laboratory proof exchange and enrollment to an explicit activation.
+`c9dd2210bcde98d8d65750662a6fa9a398913c5c`, the fixture covers explicit
+activation for a new manager and linking a second lab to an existing identity.
 It operates only on synthetic projections, not real Laravel IAM, a live
 account, billing, or the legacy invitation workflow.
 
@@ -21,6 +21,7 @@ php -l tests/verification/stage5-setup/proof.php
 php -l tests/verification/stage5-setup/router.php
 php -l tests/verification/stage5-setup/enrollment.php
 php -l tests/verification/stage5-setup/activation.php
+php -l tests/verification/stage5-setup/existing-manager.php
 node --check tests/verification/stage5-setup/setup.js
 node --check tests/verification/stage5-setup/browser.cjs
 python3 tests/verification/stage5-setup/rehearse.py
@@ -61,12 +62,29 @@ python3 tests/verification/stage5-setup/rehearse.py --chromium /path/to/chromium
   start and audit event share one server-generated time and one transaction.
   Neither MFA alone nor a GET starts a term. Test-plan rows contain no real
   prices, quotas, payment data or expiry policy.
-- Evidence on PHP 8.4.28 and PostgreSQL 17.12: 52 HTTP/database checks plus
+- Evidence on PHP 8.4.28 and PostgreSQL 17.12: 64 HTTP/database checks plus
   one Chromium 156.0.8078.114 check at 375 px. Two observed waiting requests
   produced one start with the same response. Audit failure rolled back both
   writes. PostgreSQL restart preserved the start. The mobile browser dropped
   the first successful response after commit and recovered it on explicit
   retry without issuing another entitlement. PHP/JS syntax also passed.
+
+## Existing manager's second lab
+
+A test-runner-issued session represents a previously authenticated ordinary
+identity. The HTTP endpoint uses that fixture bearer only and does not create
+or modify accounts. PostgreSQL binds the approved case to the stable identity
+ID (not an email), locks case, identity and session in that order, and checks
+current identity version, platform history, status, expiry and revocation.
+PHP checks a fresh code from the existing encrypted factor. The database
+commits its replay marker, synthetic second membership, plan start and audit
+together using the same private writer as the new-manager flow. Repeating
+from the same still-authorized session can return the existing receipt,
+without issuing more access; a different session or another case cannot
+reuse the code. The harness compares the original identity (including
+password and factor material), first-lab membership, entitlement and audit
+before and after. It also checks wrong identities, revoked/suspended
+accounts, concurrent retry, audit rollback and restart.
 
 ## Boundary, rollback and next step
 
@@ -74,9 +92,14 @@ These tables model one subscription per **synthetic application**, not
 a uniqueness constraint over real facilities or existing IAM identities.
 No password/factor transfer, normal account, tenant access, real email, or
 actual billing occurs. Source did not change in Laravel, and the test
-PHP runtime is still the trusted verifier. The fixture does not test the
-existing-manager second-lab flow, real tenant-map revocation, or production
-key custody, audit, versioning or retention. A reviewer should verify
+PHP runtime is still the trusted verifier. The fixture does not test a Laravel
+session or tenant permission check. Its seeded bearer is a substitute for the
+real session middleware, not a proposed production credential protocol or a
+login bypass. The fixture runtime is trusted to verify factors. Production
+would have to integrate with the authoritative identity-wide TOTP replay
+protection and step-up policy, plus real tenant authorization, logging,
+key custody and retention. The current cap is per approved case; it is not
+the needed identity-wide production throttle. A reviewer should verify
 those gates before runtime code or schema changes. Revert this increment
-to restore the enrollment-only rehearsal. No application schema migration,
+to restore the new-manager-only activation rehearsal. No application schema migration,
 hosted workflow, merge, or deployment was run.

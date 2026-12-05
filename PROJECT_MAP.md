@@ -443,3 +443,17 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   verify existing-manager linkage using the same ordinary identity and fresh
   MFA without changing access to the manager's first laboratory. Real
   membership/entitlement wiring needs independent review.
+
+
+## 2026-12-05 — Stage 5 existing manager's second laboratory
+
+- Baseline `c9dd2210bcde98d8d65750662a6fa9a398913c5c`.
+  [Rehearsal](tests/verification/stage5-setup/README.md) binds the approved
+  case to the same ordinary identity and checks the existing factor before
+  committing synthetic second-lab access. First-lab permissions, original
+  start, password and factor are unchanged. 65 checks passed (HTTP/PG and
+  Chromium regression of the new-manager path).
+- No Laravel routes/session integration, production data, real mail, hosted
+  workflow, merge or deployment. Revert this fixture increment separately.
+  Next review the actual Laravel ordinary session/step-up contract against
+  the verified fixture before making a disabled integration candidate.
