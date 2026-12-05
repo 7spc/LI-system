@@ -73,8 +73,8 @@ Laravel dashboard request displayed 51 synthetic records across two pages,
 including a tied time at the boundary. The opt-in harness proved a current
 super-admin could read and record an audit per page, and that completed
 MFA did not give a laboratory administrator or ordinary account queue access.
-Invalid, expired, other-reviewer and wrong-session tokens were denied through
-the test bridge. The out-of-environment and operational gateway controls are
+Invalid and expired tokens, and a token opened by a different reviewer in
+a separate browser session, were denied through the test bridge. The out-of-environment and operational gateway controls are
 still design requirements, not deployment evidence.
 
 Review only this staging proposal and the exact local evidence; do not
