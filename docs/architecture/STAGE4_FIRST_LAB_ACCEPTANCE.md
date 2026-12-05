@@ -172,3 +172,27 @@ free text and preserving only decision metadata; idempotence and release
 after closure; complete rollback. No HTTP endpoint, repair command, worker,
 persistent migration or real applicant deletion was added. Concurrency,
 archives, production rollout and appeal channels were not verified.
+
+## 2026-12-05 — Database-backed Diyala registration form (fixture only)
+
+The rehearsal now starts from an Arabic HTML form whose governorate, district,
+and subdistrict are read from PostgreSQL's existing geography tables, with
+their parent relationships verified again on submission. It uses only
+Diyala → Jalawla → Al-Saadiya, as announced by the
+[Ministry of Planning](https://mop.gov.iq/archives/36762). The fixture reuses the
+three stable internal IDs and application codes proposed in #52. It inserts
+missing reference rows only in the disposable database; it does not remap any
+existing row or import historical candidates.
+
+The test submits the form as an ordinary HTML POST (not only JSON), consumes
+the test verification proof from the in-memory mailer, and sees the request
+in the protected dashboard. Repeat submissions retain a generic receipt. An
+incorrect hierarchy is rejected and a missing pilot reference is not replaced
+with a free-text fallback. The UI displays no real identity or licence fields
+on the initial form. The form and receipt are registered by PHPUnit only;
+there is still no applicant runtime route or live staging deployment.
+
+Local evidence: PHP 8.4.28 and isolated PostgreSQL 17.12 with restricted
+`li_app`: PASS, 5 targeted tests / 232 assertions, including approval, hold,
+rejection and the activation clock checks. This does not certify the rest of
+Diyala or Iraq, production email, activation, or persistence.

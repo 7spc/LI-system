@@ -40,22 +40,41 @@ final class Stage4DiyalaPilotTest extends TestCase
         return $app;
     }
 
+    private const LOCATION = [
+        'governorate_id' => '01KB0000000000000000000006',
+        'district_id' => '01KB0000000000000000000201',
+        'subdistrict_id' => '01KB0000000000000000000202',
+    ];
+
+    private static function pilotGeographyQuery(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('subdistricts as s')->join('districts as d', 's.district_id', '=', 'd.id')
+            ->join('governorates as g', 'd.governorate_id', '=', 'g.id')->where('g.country_id', 'IQ')
+            ->where('g.id', self::LOCATION['governorate_id'])->where('g.code', 'LI-IQ-DIYALA')
+            ->where('d.id', self::LOCATION['district_id'])->where('d.code', 'LI-IQ-DIYALA-JALAWLA')
+            ->where('s.id', self::LOCATION['subdistrict_id'])->where('s.code', 'LI-IQ-DIYALA-SAADIYA');
+    }
+
     /** @return array{governorate_id:string,district_id:string,subdistrict_id:string} */
     private function seedGeography(): array
     {
         $owner = DB::connection('owner');
-        $gov = (string) Str::ulid();
-        $district = (string) Str::ulid();
-        $subdistrict = (string) Str::ulid();
-        $owner->table('countries')->insertOrIgnore(['id' => 'IQ', 'name_ar' => 'العراق', 'name_en' => 'Iraq', 'source_ref' => self::URL]);
-        $owner->table('governorates')->insert(['id' => $gov, 'country_id' => 'IQ', 'code' => 'PILOT-'.substr($gov, -12),
-            'name_ar' => 'ديالى', 'name_en' => 'Diyala', 'source_ref' => self::URL]);
-        $owner->table('districts')->insert(['id' => $district, 'governorate_id' => $gov, 'code' => '21101',
-            'name_ar' => 'جلولاء', 'name_en' => 'Jalawla', 'source_ref' => self::URL]);
-        $owner->table('subdistricts')->insert(['id' => $subdistrict, 'district_id' => $district, 'code' => '21102',
-            'name_ar' => 'السعدية', 'name_en' => 'Al-Saadiya', 'source_ref' => self::URL]);
+        $chain = self::LOCATION;
+        // Reuse the IDs and app codes already proposed in geography PR #52.
+        // This disposable fixture neither overwrites nor backfills any row.
+        $owner->transaction(static function () use ($owner, $chain): void {
+            $owner->table('countries')->insertOrIgnore(['id' => 'IQ', 'name_ar' => 'العراق', 'name_en' => 'Iraq', 'source_ref' => self::URL]);
+            $owner->table('governorates')->insertOrIgnore(['id' => $chain['governorate_id'], 'country_id' => 'IQ', 'code' => 'LI-IQ-DIYALA',
+                'name_ar' => 'ديالى', 'name_en' => 'Diyala', 'source_ref' => self::URL]);
+            $owner->table('districts')->insertOrIgnore(['id' => $chain['district_id'], 'governorate_id' => $chain['governorate_id'],
+                'code' => 'LI-IQ-DIYALA-JALAWLA', 'name_ar' => 'جلولاء', 'name_en' => 'Jalawla', 'source_ref' => self::URL.'; 21101']);
+            $owner->table('subdistricts')->insertOrIgnore(['id' => $chain['subdistrict_id'], 'district_id' => $chain['district_id'],
+                'code' => 'LI-IQ-DIYALA-SAADIYA', 'name_ar' => 'السعدية', 'name_en' => 'Al-Saadiya', 'source_ref' => self::URL.'; 21102']);
+        });
+        // A conflicting identity or relationship must stop the rehearsal.
+        $this->assertTrue(self::pilotGeographyQuery()->exists());
 
-        return ['governorate_id' => $gov, 'district_id' => $district, 'subdistrict_id' => $subdistrict];
+        return $chain;
     }
 
     private function postWithCsrf(string $path, array $data): TestResponse
@@ -68,6 +87,19 @@ final class Stage4DiyalaPilotTest extends TestCase
     private function installTestRoutes(array $chain): void
     {
         $this->app['view']->addNamespace('stage4-fixture', __DIR__.'/../Support/stage4');
+        Route::middleware(['web'])->get(self::PREFIX.'/apply', static function () {
+            $place = self::pilotGeographyQuery()->first([
+                'g.id as governorate_id','g.name_ar as governorate',
+                'd.id as district_id','d.name_ar as district',
+                's.id as subdistrict_id','s.name_ar as subdistrict',
+            ]);
+            // No fallback to arbitrary addresses when the pilot reference is missing.
+            abort_unless($place !== null, 503);
+
+            return response()->view('stage4-fixture::apply', ['place'=>$place])->header('Cache-Control','no-store, private');
+        });
+        Route::middleware(['web'])->get(self::PREFIX.'/received', static fn () => response()
+            ->view('stage4-fixture::received')->header('Cache-Control','no-store, private'));
         Route::middleware(['web'])->post(self::PREFIX.'/apply', function (Request $request) use ($chain) {
             $data = $request->validate([
                 'name' => 'required|string|max:160', 'contact_name' => 'required|string|max:160',
@@ -75,11 +107,9 @@ final class Stage4DiyalaPilotTest extends TestCase
                 'district_id' => 'required|ulid', 'subdistrict_id' => 'required|ulid',
             ]);
             abort_unless(!array_diff_key($request->except('_token'), $data), 422);
-            abort_unless(DB::table('subdistricts as s')->join('districts as d', 's.district_id', '=', 'd.id')
-                ->join('governorates as g','d.governorate_id','=','g.id')->where('g.country_id', 'IQ')
+            abort_unless(self::pilotGeographyQuery()
                 ->where('g.id', $data['governorate_id'])->where('d.id', $data['district_id'])
-                ->where('s.id', $data['subdistrict_id'])->exists()
-                && $data['subdistrict_id'] === $chain['subdistrict_id'], 422);
+                ->where('s.id', $data['subdistrict_id'])->exists(), 422);
             $id = (string) Str::ulid();
             $proof = bin2hex(random_bytes(32));
             $saved = DB::table('stage4_diyala_proof_fixture')->insertOrIgnore([
@@ -91,7 +121,8 @@ final class Stage4DiyalaPilotTest extends TestCase
                 Mail::mailer('array')->raw($proof, static fn (Message $message) => $message->to(self::EMAIL)->subject('Synthetic proof'));
             }
 
-            return response()->json(['received' => true], 202);
+            return $request->expectsJson() ? response()->json(['received' => true], 202)
+                : redirect(self::PREFIX.'/received', 303);
         });
         Route::middleware(['web'])->post(self::PREFIX.'/confirm', function (Request $request) {
             $data = $request->validate(['proof' => 'required|string|size:64']);
@@ -231,7 +262,13 @@ SQL);
 
             $this->getJson('/platform/dashboard')->assertUnauthorized();
             $this->postWithCsrf(self::PREFIX.'/apply', [...$input, 'district_id'=>(string) Str::ulid()])->assertUnprocessable();
-            $this->postWithCsrf(self::PREFIX.'/apply', $input)->assertStatus(202);
+            $this->get(self::PREFIX.'/apply')->assertOk()->assertHeader('Cache-Control','no-store, private')
+                ->assertSee('ديالى')->assertSee('جلولاء')->assertSee('السعدية')
+                ->assertSee($chain['subdistrict_id'])->assertDontSee('رقم الإجازة');
+            // Submit like a browser form and keep the same response on retry.
+            $this->withSession(['_token'=>'synthetic-stage4-csrf'])->post(self::PREFIX.'/apply',
+                [...$input,'_token'=>'synthetic-stage4-csrf'])->assertStatus(303)->assertRedirect(self::PREFIX.'/received');
+            $this->get(self::PREFIX.'/received')->assertOk()->assertSee('استلمنا طلبك')->assertDontSee(self::EMAIL);
             $this->postWithCsrf(self::PREFIX.'/apply', $input)->assertStatus(202);
             $transport = app('mail.manager')->mailer('array')->getSymfonyTransport();
             $this->assertCount(1, $transport->messages());

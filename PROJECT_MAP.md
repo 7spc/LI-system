@@ -464,3 +464,11 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - Run only in a disposable local `li_retention_test` database as `li_app`:
   `psql -X -f tests/verification/stage4-rejected-retention.sql`. Local PASS;
   no production cleanup worker, persistent records or live deletion.
+
+## 2026-12-05 — Database-backed geographic selection (pilot fixture)
+
+- The PHPUnit-only HTML form reads the existing PostgreSQL geography hierarchy
+  using #52's stable identifiers; it revalidates the single officially sourced
+  Diyala–Jalawla–Al-Saadiya chain server-side.
+- Local PASS: 5 tests / 232 assertions. Does not add a public or staging runtime
+  route, persistent seed/migration, approved national directory, or real signup.
