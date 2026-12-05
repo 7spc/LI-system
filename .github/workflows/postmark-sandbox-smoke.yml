@@ -1,0 +1,69 @@
+name: One-time Postmark Sandbox smoke
+on:
+  push:
+    branches: [verification/postmark-sandbox-20261205]
+    paths: ['.github/workflows/postmark-sandbox-smoke.yml', 'backend/tests/Support/postmark_sandbox_smoke.php']
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    if: github.repository == '7spc/LI-system' && github.ref == 'refs/heads/verification/postmark-sandbox-20261205' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: postmark-sandbox-once-20261205
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-synthetic-owner-only
+          POSTGRES_DB: li_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres -d li_test" --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: staging
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_DEBUG: 'false'
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: li_test
+      DB_SSLMODE: disable
+      FRONTEND_URL: https://li-example.test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_pgsql, curl, fileinfo
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare disposable database
+        env:
+          DB_USERNAME: postgres
+          DB_PASSWORD: ci-synthetic-owner-only
+          PGPASSWORD: ci-synthetic-owner-only
+        run: |
+          php artisan migrate --force
+          psql -X -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -c "CREATE ROLE li_app LOGIN PASSWORD 'ci-synthetic-runtime-only' NOSUPERUSER NOBYPASSRLS;"
+          psql -X -h 127.0.0.1 -U postgres -d li_test -v ON_ERROR_STOP=1 -f ../scripts/database/grant_runtime.sql
+      - name: Send once and verify reference inside verified Sandbox
+        env:
+          DB_USERNAME: li_app
+          DB_PASSWORD: ci-synthetic-runtime-only
+          TEST_OWNER_USERNAME: postgres
+          TEST_OWNER_PASSWORD: ci-synthetic-owner-only
+          SANDBOX_TOKEN: ${{ secrets.POSTMARK_SANDBOX_TOKEN }}
+          MAIL_MAILER: smtp
+          MAIL_SCHEME: smtp
+          MAIL_HOST: smtp.postmarkapp.com
+          MAIL_PORT: 587
+          MAIL_FROM_ADDRESS: ${{ secrets.POSTMARK_SANDBOX_FROM }}
+          MAIL_USERNAME: ${{ secrets.POSTMARK_SANDBOX_TOKEN }}
+          MAIL_PASSWORD: ${{ secrets.POSTMARK_SANDBOX_TOKEN }}
+          MAIL_INVITATION_POSTMARK_METADATA: 'true'
+        run: php tests/Support/postmark_sandbox_smoke.php
