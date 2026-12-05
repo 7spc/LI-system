@@ -196,3 +196,33 @@ Local evidence: PHP 8.4.28 and isolated PostgreSQL 17.12 with restricted
 `li_app`: PASS, 5 targeted tests / 232 assertions, including approval, hold,
 rejection and the activation clock checks. This does not certify the rest of
 Diyala or Iraq, production email, activation, or persistence.
+
+## 2026-12-05 — Durable storage rehearsal, separate from Laravel
+
+The HTTP fixture above still uses temporary tables. The versioned
+`tests/verification/stage4-persistence/001-applications.sql` adds a separate
+persistent PostgreSQL schema **only** in a synthetic local cluster. It uses
+one allowlisted Diyala chain and synthetic email addresses, not a national
+catalog or contact data. Its intake login can write the minimum fields and
+consume a proof; it cannot read contact fields or the review list. The review
+login can read a projection of verified cases only, with no contact or proof
+fields and no writes. A partial index supports ordering the bounded rehearsal
+read by verification time and ULID.
+
+Run `bash tests/verification/stage4-persistence/rehearse.sh` with PostgreSQL
+binaries in PATH; the harness starts a fresh loopback cluster with distinct,
+generated SCRAM credentials and stops it on exit. The private, stopped
+snapshot contains synthetic fixtures only. No existing database is reused.
+PostgreSQL 17.12: four checks passed across two server restarts, covering scope
+and permission checks, pending-row invisibility after restart, one-time proof
+confirmation and exactly one visible pending-review row after the second
+restart. No application runtime grant, migration, route, mail or deployment.
+To revert, remove the verification files; no application data rolls back.
+
+The database roles are rehearsal roles, not application or web authorization.
+The intake SQL is trusted and not an approved proof API. Before any deployed
+integration, review narrower mutation contracts, audited and paginated reads,
+registration-specific proof delivery, PII/retention controls and the upstream
+identity/geography gates. There is no real contact data, restart during a
+write, load benchmark or hosted staging validation in this proof. No
+super-admin recovery work was done.

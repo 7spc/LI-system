@@ -472,3 +472,13 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   Diyala–Jalawla–Al-Saadiya chain server-side.
 - Local PASS: 5 tests / 232 assertions. Does not add a public or staging runtime
   route, persistent seed/migration, approved national directory, or real signup.
+
+## 2026-12-05 — Durable laboratory intake storage rehearsal
+
+- Added a versioned synthetic PostgreSQL schema and loopback restart harness
+  under `tests/verification/stage4-persistence/`. Local PostgreSQL 17.12: four
+  PASS checks, two restarts, one verified queue row, and no contact or proof
+  disclosed to its reader. Only the fixture role receives the review view.
+- See [durability evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--durable-storage-rehearsal-separate-from-laravel).
+  No Laravel migration, staging deployment, runtime permissions or new
+  geography coverage. The deployed intake and audited queue remain gated.

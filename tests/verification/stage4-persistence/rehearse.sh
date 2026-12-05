@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Requires PostgreSQL binaries in PATH; starts a new disposable loopback cluster.
+set -euo pipefail
+umask 077
+export LC_ALL=C TZ=UTC
+unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSWORD PGPASSFILE PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLMODE
+export PGAPPNAME=li-stage4-synthetic PGCONNECT_TIMEOUT=5 PGSSLMODE=disable
+dir=$(mktemp -d)
+port=${STAGE4_FIXTURE_PORT:-54829}
+[[ $port =~ ^[0-9]{5}$ ]] && (( 10#$port >= 49152 && 10#$port <= 65535 ))
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+cleanup() { pg_ctl -D "$dir/data" -m fast -w stop >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+printf 'Synthetic snapshot: %s\n' "$dir"
+password() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
+bootstrap_pw=$(password)
+owner_pw=$(password)
+intake_pw=$(password)
+reader_pw=$(password)
+printf '%s\n' "$bootstrap_pw" > "$dir/bootstrap-password"
+export PGPASSFILE="$dir/pgpass"
+printf '127.0.0.1:%s:*:%s:%s\n' \
+    "$port" stage4_fixture_bootstrap "$bootstrap_pw" \
+    "$port" stage4_fixture_owner "$owner_pw" \
+    "$port" stage4_fixture_intake "$intake_pw" \
+    "$port" stage4_fixture_reader "$reader_pw" > "$PGPASSFILE"
+initdb -D "$dir/data" -U stage4_fixture_bootstrap --auth=scram-sha-256 \
+    --pwfile="$dir/bootstrap-password" --no-locale >/dev/null
+# Discard the extra password copy; pgpass stays private in the snapshot directory.
+: > "$dir/bootstrap-password"
+start() {
+    pg_ctl -D "$dir/data" -l "$dir/server.log" -w start \
+        -o "-h 127.0.0.1 -p $port -c unix_socket_directories='' -c timezone=UTC -c statement_timeout=5000 -c lock_timeout=2000" >/dev/null
+}
+sql() { psql -XqAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -p "$port" -U "$1" -d "$2" "${@:3}"; }
+owner=stage4_fixture_owner
+intake=stage4_fixture_intake
+reader=stage4_fixture_reader
+db=li_stage4_persistence_test
+start
+# Pipe generated credentials over stdin; never put them in process arguments.
+{
+    printf '\\set owner_pw %s\n\\set intake_pw %s\n\\set reader_pw %s\n' "$owner_pw" "$intake_pw" "$reader_pw"
+    cat <<'SQL'
+CREATE ROLE stage4_fixture_owner LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'owner_pw';
+CREATE ROLE stage4_fixture_intake LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'intake_pw';
+CREATE ROLE stage4_fixture_reader LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'reader_pw';
+CREATE DATABASE li_stage4_persistence_test OWNER stage4_fixture_owner;
+REVOKE CONNECT ON DATABASE li_stage4_persistence_test FROM PUBLIC;
+GRANT CONNECT ON DATABASE li_stage4_persistence_test TO stage4_fixture_intake, stage4_fixture_reader;
+SQL
+} | sql stage4_fixture_bootstrap postgres
+unset bootstrap_pw owner_pw intake_pw reader_pw
+sql "$owner" "$db" -f "$here/001-applications.sql"
+id=01KB0000000000000000000A01
+digest=$(printf 'stage4-rehearsal-proof-fixture' | sha256sum | cut -d ' ' -f 1)
+apply() {
+    sql "$intake" "$db" -v id="$id" -v digest="$digest" -v email="$1" -v district="$2" <<'SQL'
+INSERT INTO stage4_fixture.applications
+    (id, lab_name, contact_name, contact_email, governorate_id, district_id,
+     subdistrict_id, proof_digest, proof_expires_at)
+VALUES (:'id', 'Synthetic Diyala lab', 'Synthetic contact', :'email',
+        '01KB0000000000000000000006', :'district', '01KB0000000000000000000202',
+        :'digest', clock_timestamp() + interval '30 minutes');
+SQL
+}
+scalar() { sql "$1" "$db" -c "$2"; }
+expect_fail() {
+    local pattern=$1
+    shift
+    if "$@" >"$dir/denial.log" 2>&1 || ! grep -Fq "$pattern" "$dir/denial.log"; then
+        cat "$dir/denial.log" >&2
+        exit 1
+    fi
+}
+district=01KB0000000000000000000201
+expect_fail check\ constraint apply not-synthetic@invalid.test "$district"
+expect_fail check\ constraint apply lab@example.test 01KB0000000000000000000999
+apply lab@example.test "$district"
+[[ $(scalar "$reader" 'SELECT count(*) FROM stage4_fixture.review_queue') == 0 ]]
+echo 'PASS: pending is invisible; other domains and unmapped districts are denied'
+expect_fail 'permission denied' scalar "$reader" 'SELECT contact_email FROM stage4_fixture.applications'
+expect_fail 'permission denied' scalar "$reader" 'DELETE FROM stage4_fixture.review_queue'
+expect_fail 'permission denied' scalar "$intake" 'SELECT * FROM stage4_fixture.review_queue'
+expect_fail 'permission denied' scalar "$intake" 'SELECT contact_email FROM stage4_fixture.applications'
+echo 'PASS: intake and review permissions are separated; contact cannot be read by either'
+restart() {
+    pg_ctl -D "$dir/data" -m fast -w stop >/dev/null
+    start
+}
+restart
+[[ $(scalar "$reader" 'SELECT count(*) FROM stage4_fixture.review_queue') == 0 ]]
+redeem() {
+    sql "$intake" "$db" -v id="$id" -v digest="$1" <<'SQL'
+WITH moment AS (SELECT clock_timestamp() AS checked_at), consumed AS (
+    UPDATE stage4_fixture.applications a
+    SET verified_at = moment.checked_at, proof_digest = NULL
+    FROM moment
+    WHERE a.id = :'id' AND a.proof_digest = :'digest' AND a.verified_at IS NULL
+      AND a.proof_expires_at > moment.checked_at
+    RETURNING a.id
+)
+SELECT count(*) FROM consumed;
+SQL
+}
+[[ $(redeem "$(printf 'wrong synthetic fixture' | sha256sum | cut -d ' ' -f 1)") == 0 ]]
+[[ $(redeem "$digest") == 1 ]]
+[[ $(redeem "$digest") == 0 ]]
+echo 'PASS: pending data survives PostgreSQL restart and confirmation is one-use'
+restart
+[[ $(scalar "$reader" "SELECT id || ':' || state FROM stage4_fixture.review_queue ORDER BY verified_at, id LIMIT 50") == "$id:pending_review" ]]
+[[ $(scalar "$intake" 'SELECT count(*) FROM stage4_fixture.applications WHERE proof_digest IS NOT NULL') == 0 ]]
+echo 'PASS: exactly one redacted review row persists after a second restart; proof cleared'
