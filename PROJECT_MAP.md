@@ -411,3 +411,11 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   rollback, audit failure and restart/retry passed locally.
 - [Evidence and limits](docs/architecture/STAGE5_ACTIVATION_STORAGE_REHEARSAL.md).
   No application migrations, live subscriptions, prices or deployment.
+
+## 2026-12-05 — Browser verification of stored Stage 5 choice
+
+- The opt-in browser rehearsal saves a synthetic approval, confirms no clock
+  before simulated setup, and preserves the approved plan and exact start
+  after page reload, local server restart, PostgreSQL restart and retry.
+- [Evidence and limits](docs/architecture/STAGE5_STORED_REVIEW_PREVIEW.md).
+  Local Chromium/PostgreSQL pass; no production routes, payments or deployment.
