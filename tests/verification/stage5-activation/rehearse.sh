@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
+mode=${1:-}
+if [[ $# -gt 1 || ( -n $mode && $mode != --browser ) ]]; then
+    echo 'Usage: rehearse.sh [--browser]' >&2
+    exit 2
+fi
 export LC_ALL=C TZ=UTC
 unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSWORD PGPASSFILE PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLMODE
 export PGAPPNAME=li-stage5-synthetic PGCONNECT_TIMEOUT=5 PGSSLMODE=disable
@@ -8,7 +13,8 @@ port=${STAGE5_TEST_PORT:-54837}
 [[ $port =~ ^[0-9]{5}$ ]] && (( 10#$port >= 49152 && 10#$port <= 65535 ))
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 dir=$(mktemp -d)
-trap 'pg_ctl -D "$dir/data" -m fast -w stop >/dev/null 2>&1 || true' EXIT
+browser_pid=''
+trap 'if [[ -n $browser_pid ]]; then kill "$browser_pid" 2>/dev/null || true; fi; pg_ctl -D "$dir/data" -m fast -w stop >/dev/null 2>&1 || true' EXIT
 bootstrap=stage5_fixture_bootstrap
 owner=stage5_fixture_owner
 runner=stage5_fixture_runner
@@ -94,3 +100,39 @@ start
 [[ $(value "SELECT stage5_fixture.activate('case-race')") == "$first_result" ]]
 [[ $(value "SELECT COUNT(*) FROM stage5_fixture.audit a JOIN stage5_fixture.terms t ON a.approval_id = t.approval_id AND a.occurred_at = t.effective_at") == 1 ]]
 echo 'PASS: restart and retry preserve the original start and audit'
+
+if [[ $mode == --browser ]]; then
+    webport=${STAGE5_WEB_PORT:-54838}
+    [[ $webport =~ ^[0-9]{5}$ ]] && (( 10#$webport >= 49152 && 10#$webport <= 65535 ))
+    [[ $webport != "$port" ]]
+    origin="http://127.0.0.1:$webport"
+    root=$(cd -- "$here/../../.." && pwd)
+    # This optional branch remains test-only. Narrow to the necessary
+    # fixture columns instead of reusing the PostgreSQL owner login.
+    sql "$owner" "$db" <<'SQL'
+GRANT INSERT (id, tier, revision, term, approved_at) ON stage5_fixture.approvals TO stage5_fixture_runner;
+GRANT INSERT (approval_id, password_ready, mfa_ready) ON stage5_fixture.setup_evidence TO stage5_fixture_runner;
+SQL
+    start_web() {
+        STAGE5_PREVIEW_DB_PORT="$port" python3 "$here/preview_server.py" "$webport" >"$dir/http.log" 2>&1 &
+        browser_pid=$!
+        for ((i=0;i<40;i++)); do
+            if curl -fsS --max-time 1 "$origin/" >/dev/null 2>&1 && kill -0 "$browser_pid"; then return; fi
+            sleep .1
+        done
+        cat "$dir/http.log" >&2
+        return 1
+    }
+    start_web
+    effective=$(env -u LD_LIBRARY_PATH node "$root/backend/tests/browser/stage5-persistence.cjs" "$origin" initial)
+    [[ -n $effective ]]
+    kill "$browser_pid"
+    wait "$browser_pid" 2>/dev/null || true
+    browser_pid=''
+    pg_ctl -D "$dir/data" -m fast -w stop >/dev/null
+    start
+    start_web
+    env -u LD_LIBRARY_PATH node "$root/backend/tests/browser/stage5-persistence.cjs" "$origin" restart "$effective"
+    [[ $(value "SELECT COUNT(*) FROM stage5_fixture.audit WHERE approval_id = 'case-browser'") == 1 ]]
+    [[ $(value "SELECT tier || ':' || term FROM stage5_fixture.approvals WHERE id = 'case-browser'") == gold:yearly ]]
+fi
