@@ -109,3 +109,31 @@ requests; do not drop records, grant additional roles, or alter production.
 
 **Verification here:** documents only. No schema, grant, code, hosted job
 triggered deliberately, mail, merge, or deployment.
+
+## 2026-12-05 — Readiness review and next local candidate
+
+**Decision: no-go for enabling a runtime queue now.** The project owner reports
+that no separate staging service is available. The engineering review below
+is not an independent approval. Use the existing disposable loopback harness
+for evidence; do not require the owner to buy hosting or queue another
+repeat of the same local test. A future candidate may be validated in a
+separately started, local, synthetic Laravel environment only if the
+repository's dependency reviewers accept that target. It is not a hosted
+staging or production pass.
+
+| Source review finding | Necessary evidence before a runtime review can close it |
+|---|---|
+| The staging checks in the rehearsal protect test setup; no application environment/enablement boundary exists. | Show the normal app omits the panel on off, missing and mismatched settings. Demonstrate isolated credentials/storage and loopback or a verified internal network, and no external mail. A GitHub environment label, APP_ENV alone, or test flag is insufficient. |
+| The PostgreSQL fixture projection implements only the synthetic cases, with fixed location checks and no foreign keys to an authoritative catalog. The view-only login intentionally cannot see contact or proof fields. | Review the one-chain internal ID mapping and ownership, foreign-key design and minimum grants. Capture evidence from the candidate catalog without contact values. Retain stable IDs; do not copy the fixture schema into runtime. No nationwide dependency is claimed satisfied. |
+| The staging permission is narrower than being able to open the dashboard. The rehearsal rechecks identity and role, but does not establish a deployed queue-read permission or an in-flight revocation barrier. | In a candidate app, prove an active eligible role and permission must both hold at authorization time. Verify an already-issued page link fails after revoke/sign-out, and document the boundary for reads already admitted during a coordinated cutover. No waiver for broader Stage 3 protections. |
+| The local link carries an opaque paging cursor in the query string. No-store and referrer policy do not stop infrastructure logs from capturing the URL. | Prove request logs and traces do not capture cursor values, or choose a reviewed transport that keeps them out of the URL. Do not copy production/test keys between environments. Use captured synthetic evidence only. |
+| The fixture's audit check gates HTML rendering, and no applicant identifiers are written to the queue-read audit event. That is not evidence for deployed auditing and worker behavior. | Verify once-per-page redacted actor event and failure behavior at the deployed entry point; record generic availability response without applicant fields, no queue on failure, and no mail, activation or decisions. |
+
+The next approval packet needs only: (1) confirm whether isolated local
+validation is accepted for this non-public, synthetic candidate and approve
+the one-chain mapping, and (2) record independent authorization review of
+the read path. Implement only on an approved base after applicable gates
+clear; then test the actual runtime entry point, not a PHPUnit-only
+composer, with the enable flag initially off. Existing hosted CI does
+not run the opt-in harness. No change to the release boundary or to the
+deferred full-loss recovery item.
