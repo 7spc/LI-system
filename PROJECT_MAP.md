@@ -510,3 +510,11 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - Local **1 test / 95 assertions** and four restart checks PASS.
   [Evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--bounded-queue-pages-in-the-isolated-rehearsal).
   No runtime route, staging configuration, data or deployment was changed.
+
+## 2026-12-05 — Approved Diyala catalog preflight in the isolated rehearsal
+
+- The opt-in dashboard verifies the exact approved identifiers, parent chain
+  and provenance in PostgreSQL before reading the synthetic queue. Missing,
+  mis-parented or unapproved-source rows fail closed without read audit.
+- [Evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--local-preflight-for-the-approved-diyala-chain).
+  No catalog import, database grant, live route or deployment.

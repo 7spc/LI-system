@@ -87,6 +87,36 @@ final class Stage4DurableDashboardTest extends TestCase
         return $organization;
     }
 
+    private function seedApprovedCatalog(): string
+    {
+        $owner = DB::connection('owner');
+        $otherDistrict = (string) Str::ulid();
+        $owner->transaction(static function () use ($owner, $otherDistrict): void {
+            $owner->table('countries')->insert([
+                'id' => 'IQ', 'name_ar' => 'العراق', 'name_en' => 'Iraq', 'source_ref' => Stage4DiyalaCatalog::BASELINE,
+            ]);
+            $owner->table('governorates')->insert([
+                'id' => Stage4DiyalaCatalog::GOVERNORATE, 'country_id' => 'IQ', 'code' => 'LI-IQ-DIYALA',
+                'name_ar' => 'ديالى', 'name_en' => 'Diyala', 'source_ref' => Stage4DiyalaCatalog::BASELINE,
+            ]);
+            $owner->table('districts')->insert([
+                ['id' => Stage4DiyalaCatalog::DISTRICT, 'governorate_id' => Stage4DiyalaCatalog::GOVERNORATE,
+                    'code' => 'LI-IQ-DIYALA-JALAWLA', 'name_ar' => 'جلولاء', 'name_en' => 'Jalawla',
+                    'source_ref' => Stage4DiyalaCatalog::DISTRICT_SOURCE],
+                ['id' => $otherDistrict, 'governorate_id' => Stage4DiyalaCatalog::GOVERNORATE,
+                    'code' => 'LI-SYNTHETIC-UNAPPROVED', 'name_ar' => 'قضاء اصطناعي', 'name_en' => 'Synthetic district',
+                    'source_ref' => 'Synthetic negative fixture'],
+            ]);
+            $owner->table('subdistricts')->insert([
+                'id' => Stage4DiyalaCatalog::SUBDISTRICT, 'district_id' => Stage4DiyalaCatalog::DISTRICT,
+                'code' => 'LI-IQ-DIYALA-SAADIYA', 'name_ar' => 'السعدية', 'name_en' => 'Al-Saadiya',
+                'source_ref' => Stage4DiyalaCatalog::SUBDISTRICT_SOURCE,
+            ]);
+        });
+
+        return $otherDistrict;
+    }
+
     /** @return list<string> */
     private function seedTiedPageRows(): array
     {
@@ -158,23 +188,24 @@ final class Stage4DurableDashboardTest extends TestCase
             $actor = request()->user();
             abort_unless($actor instanceof User && request()->session()->get('mfa_verified') === true, 403);
             try {
-                [$rows, $next] = DB::transaction(static function () use ($actor) {
+                [$rows, $next, $place] = DB::transaction(static function () use ($actor) {
                     IdentityLock::check($actor);
                     abort_unless(WebLoginRealm::allows($actor, WebLoginRealm::PLATFORM), 403);
-                    $page = Stage4ReviewPage::read(request(), $actor->id);
+                    $place = Stage4DiyalaCatalog::approvedPlace();
+                    abort_unless($place !== null, 503, 'Review queue unavailable.');
+                    [$rows, $next] = Stage4ReviewPage::read(request(), $actor->id);
                     Audit::record(self::EVENT, $actor->id);
 
-                    return $page;
+                    return [$rows, $next, $place];
                 });
             } catch (QueryException) {
                 // Refuse to render a queue if its read or the audit write failed.
                 abort(503, 'Review queue unavailable.');
             }
-            $rows->each(static function ($row): void {
-                // SQL rehearsal accepts exactly this one verified geographic chain.
-                $row->governorate = 'ديالى';
-                $row->district = 'جلولاء';
-                $row->subdistrict = 'السعدية';
+            $rows->each(static function ($row) use ($place): void {
+                $row->governorate = $place->governorate;
+                $row->district = $place->district;
+                $row->subdistrict = $place->subdistrict;
             });
             $view->with([
                 'stage4PilotApplications' => $rows, 'stage4PilotReadOnly' => true, 'stage4PilotNextPage' => $next,
@@ -189,6 +220,10 @@ final class Stage4DurableDashboardTest extends TestCase
         $this->assertSame(0, $audit()->count());
         $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code' => (new Google2FA)->getCurrentOtp($secret)])
             ->assertNoContent();
+        // A valid super-admin cannot see a queue without the approved catalog.
+        $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
+        $this->assertSame(0, $audit()->count());
+        $otherDistrict = $this->seedApprovedCatalog();
         $this->get('/platform/dashboard')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertDontSee(self::LAB);
         $this->assertSame(1, $audit()->count());
@@ -205,6 +240,18 @@ final class Stage4DurableDashboardTest extends TestCase
         );
         $this->assertSame(1, $confirm());
         $this->assertSame(0, $confirm());
+
+        // A confirmed request exists. Wrong parent or provenance must not
+        // disclose its row or record a successful read.
+        $catalogRow = fn () => $owner->table('subdistricts')->where('id', Stage4DiyalaCatalog::SUBDISTRICT);
+        $catalogRow()->update(['district_id' => $otherDistrict]);
+        $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
+        $this->assertSame(1, $audit()->count());
+        $catalogRow()->update(['district_id' => Stage4DiyalaCatalog::DISTRICT, 'source_ref' => 'Synthetic unapproved source']);
+        $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
+        $this->assertSame(1, $audit()->count());
+        $catalogRow()->update(['source_ref' => Stage4DiyalaCatalog::SUBDISTRICT_SOURCE]);
+
         $page = $this->get('/platform/dashboard')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee(self::LAB)->assertSee('01KB0000000000000000000A01')->assertSee('السعدية')->assertSee('بانتظار المراجعة')
             ->assertDontSee('Synthetic contact')->assertDontSee('lab@example.test')

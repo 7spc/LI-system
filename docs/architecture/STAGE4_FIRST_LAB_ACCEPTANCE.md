@@ -292,3 +292,28 @@ pass. Shell and PHP syntax checks and SQL-only restart mode also passed.
 The test-only helper is neither a production route nor a grant. Runtime
 binding, performance under load, key management, independent review and
 an approved isolated hosted staging deployment remain unverified.
+
+## 2026-12-05 — Local preflight for the approved Diyala chain
+
+The owner approved the three identifiers only for the synthetic local
+pilot; see [draft #56](https://github.com/7spc/LI-system/pull/56).
+The optional dashboard rehearsal now checks the real PostgreSQL reference
+tables with restricted runtime credentials and an exact, read-only
+country → governorate → district → subdistrict join. It verifies the pinned
+identifiers, application codes, and source references before querying or
+auditing the queue. The renderer uses the matched catalog's labels instead
+of hardcoded text. Only the disposable harness seeds or changes reference
+rows; nothing imports the geography proposal or modifies staging or main.
+
+The HTTP regression covers absent catalog, same subdistrict ID under a
+wrong parent, and changed provenance. The latter two run while a verified
+request exists. In every failure the queue payload stays unavailable and
+no success audit is added. With the approved catalog restored, the original
+role, page, restart and audit checks still apply. Entry point:
+`bash tests/verification/stage4-persistence/rehearse.sh --dashboard`.
+This is evidence for a test-only preflight, not approval or a deployed
+authorization boundary. No application change, public registration, mail,
+or independent permission approval is implied.
+
+Local PHP 8.4.28 / PostgreSQL 17.12: **1 test / 104 assertions** and four
+restart-harness checks passed. PHP syntax and quality contract checks passed.
