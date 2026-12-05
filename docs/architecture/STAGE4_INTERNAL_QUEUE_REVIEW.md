@@ -172,3 +172,15 @@ chain, including the internal IDs, codes and exact provenance. Any missing
 or conflicting reference keeps the panel off; do not overwrite, re-parent,
 invent IDs or import the national proposal. Independent authorization review is still required. Database preflight
 and application tests were not run in this documentation change.
+
+### Local read-only preflight evidence
+
+The later [verification commit](https://github.com/7spc/LI-system/commit/a8fd24931fe4f778477b0bad3897ca57c2cb3476)
+on draft #55 passed 104 assertions and four restart checks. Under the
+restricted Laravel test role, the rehearsal now checks the full catalog
+join and exact metadata before any queue read or success audit; display
+labels come from the matched row. A missing catalog, wrong parent and wrong
+provenance prevent display. The last two cases use an already verified
+synthetic application. Restoring the approved fixture restores access to the
+existing authorized reviewer. This does not close the independent
+authorization review, enable a runtime slot, or prove hosted controls.
