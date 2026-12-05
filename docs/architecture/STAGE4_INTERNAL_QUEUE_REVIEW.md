@@ -65,6 +65,25 @@ roles is out of scope. The list cannot edit or decide applications.
   proof data. If the reader or audit write fails, show a generic unavailable
   panel with no queue payload. Send private/no-store headers.
 
+## Exact local handoff evidence
+
+The [verification commit](https://github.com/7spc/LI-system/commit/5a89781c22af7627075c9d6632e6a3b61be931bf) on
+draft #55 passed 95 assertions and four PostgreSQL restart checks. A real
+Laravel dashboard request displayed 51 synthetic records across two pages,
+including a tied time at the boundary. The opt-in harness proved a current
+super-admin could read and record an audit per page, and that completed
+MFA did not give a laboratory administrator or ordinary account queue access.
+Invalid, expired, other-reviewer and wrong-session tokens were denied through
+the test bridge. The out-of-environment and operational gateway controls are
+still design requirements, not deployment evidence.
+
+Review only this staging proposal and the exact local evidence; do not
+approve production or infer nationwide geography. The first enabling
+decision must identify an isolated Laravel staging target and confirm the
+independent data/identity reviewer. If neither is available, keep the
+verification branch as the last tested state; no extra local repetitions
+can prove the hosted controls.
+
 ## Gate and evidence matrix
 
 | Decision or evidence before runtime enablement | Current status |
