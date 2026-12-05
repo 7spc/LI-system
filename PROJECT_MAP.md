@@ -403,3 +403,14 @@ Parent 6ce164f17acc39185eeccaf8d7c94e8a6f30b90f. Added an opaque correlation ref
 ## 2026-12-03 — Postmark candidate and staging-only correlation
 
 Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP configuration; no live provider was verified. Prepared an opt-in Postmark Sandbox metadata mapping and documented how an authorized operator can search Postmark by opaque reference. Default off, restricted to staging/testing, link/open tracking disabled on this path. Added in-memory regression for opt-in and no production metadata. Provider lookup and live delivery remain NOT RUN. No identity changes, credentials, real messages, new dependencies, or production configuration. Disable the staging option to revert metadata without altering queue rows.
+
+## 2026-12-05 — First laboratory review acceptance slice (verification only)
+
+- Added [Stage 4 first laboratory acceptance](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md)
+  and `tests/verification/stage4-first-lab-contract.test.mjs`.
+- Local Node reference model passes six synthetic cases; not Laravel, PostgreSQL,
+  actual email verification or a connected dashboard. No application changes,
+  mail, access grant, new runtime data or feature activation.
+- Next: review a restricted registration store and audited projection on an
+  approved geography base. Full-loss platform recovery is deferred, not waived
+  for production. Preserve the separate geography proposal and current IDs.
