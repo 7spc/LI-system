@@ -156,6 +156,11 @@ final class Stage4DurableDashboardTest extends TestCase
                 'username' => 'stage4_fixture_bootstrap', 'password' => getenv('STAGE4_DASHBOARD_OWNER'),
             ]),
             'local_review_queue.reader_password' => getenv('STAGE4_DASHBOARD_READER'),
+            'local_review_queue.decider_password' => getenv('STAGE5_DECIDER_PASSWORD'),
+            'database.connections.stage5_fixture_owner' => array_replace($config, [
+                'database' => 'li_stage4_persistence_test', 'username' => 'stage4_fixture_owner',
+                'password' => getenv('STAGE5_FIXTURE_OWNER_PASSWORD'),
+            ]),
             'database.connections.stage4_intake' => array_replace($config, [
                 'database' => 'li_stage4_persistence_test',
                 'username' => 'stage4_fixture_intake', 'password' => getenv('STAGE4_DASHBOARD_INTAKE'),
@@ -237,10 +242,43 @@ final class Stage4DurableDashboardTest extends TestCase
         $this->assertSame(1, substr_count((string) $page->getContent(), self::LAB));
         $this->assertSame(2, $audit()->where('actor_id', $operator->id)->whereNull('target_id')->count());
 
+        $planPath = '/platform/dashboard/local-review/01KB0000000000000000000A01';
+        $plan = ['tier' => 'gold', 'term' => 'yearly', 'licence' => 'yes', 'authority' => 'yes'];
+        $fixtureOwner = DB::connection('stage5_fixture_owner');
+        $decisionAudit = fn () => $fixtureOwner->table('stage4_fixture.plan_decision_audit');
+        $decisions = fn () => $fixtureOwner->table('stage4_fixture.plan_decisions');
+        $this->assertFalse(config('local_review_queue.decisions_enabled'));
+        $this->get($planPath)->assertNotFound();
+        $this->postWithCsrf($planPath, $plan)->assertNotFound();
+        config(['local_review_queue.decisions_enabled' => true]);
+        $this->get($planPath)->assertOk()->assertSee('اختيار الباقة والمدة')->assertSee(self::LAB)
+            ->assertHeader('Cache-Control', 'no-store, private')->assertDontSee('lab@example.test');
+        $this->postJson($planPath, $plan)->assertStatus(419);
+        $this->withSession(['step_up_at' => time() - 301]);
+        $this->postWithCsrf($planPath, $plan)->assertForbidden();
+        $this->withSession(['step_up_at' => time()]);
+        $this->postWithCsrf($planPath, [...$plan, 'authority' => 'no'])->assertUnprocessable();
+        $this->postWithCsrf($planPath, [...$plan, 'activated_at' => '2027-01-01'])->assertUnprocessable();
+        $this->assertSame(0, $decisions()->count());
+
+        $fixtureOwner->statement("ALTER TABLE stage4_fixture.plan_decision_audit ADD CONSTRAINT synthetic_audit_fault CHECK (event <> 'registration.synthetic.approved') NOT VALID");
+        $this->postWithCsrf($planPath, $plan)->assertServiceUnavailable();
+        $this->assertSame(0, $decisions()->count());
+        $fixtureOwner->statement("ALTER TABLE stage4_fixture.plan_decision_audit DROP CONSTRAINT synthetic_audit_fault");
+
+        $this->postWithCsrf($planPath, $plan)->assertStatus(303)->assertRedirect($planPath);
+        $this->postWithCsrf($planPath, $plan)->assertStatus(303);
+        $this->postWithCsrf($planPath, [...$plan, 'term' => 'monthly'])->assertConflict();
+        $this->assertSame(1, $decisionAudit()->where('actor_id', $operator->id)->count());
+        $this->assertSame(1, $decisionAudit()->count());
+        $this->assertSame('approved_pending_setup', $decisions()->sole()->state);
+        $this->get($planPath)->assertOk()->assertSee('مقبول بانتظار التفعيل')->assertSee('الذهبية')
+            ->assertSee('سنوي')->assertSee('ما بدأ')->assertDontSee('lab@example.test');
+
         // A tied timestamp crosses the page boundary; every stable reference
         // must be present once, with another permission and audit check.
         $extra = $this->seedTiedPageRows();
-        $first = $this->get('/platform/dashboard')->assertOk();
+        $first = $this->get('/platform/dashboard')->assertOk()->assertSee('مقبول بانتظار التفعيل')->assertSee('عرض القرار');
         $firstHtml = (string) $first->getContent();
         $this->assertSame(50, preg_match_all('/data-stage4-ref="([0-9A-Z]+)"/', $firstHtml, $firstRefs));
         $this->assertSame(['01KB0000000000000000000A01', ...array_slice($extra, 0, 49)], $firstRefs[1]);
@@ -295,6 +333,7 @@ final class Stage4DurableDashboardTest extends TestCase
                 $this->getJson('/api/v1/organizations/'.$org)->assertOk()->assertJson(['id' => $org]);
             }
             $this->postWithCsrf($pagePath, $pageData)->assertForbidden();
+            $this->postWithCsrf($planPath, $plan)->assertForbidden();
             $this->getJson('/platform/dashboard')->assertForbidden()
                 ->assertDontSee(self::LAB)->assertDontSee('01KB0000000000000000000A01');
             $this->assertSame(0, $audit()->where('actor_id', $actor->id)->count());

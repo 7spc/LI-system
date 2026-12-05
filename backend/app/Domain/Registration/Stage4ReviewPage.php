@@ -22,7 +22,14 @@ final class Stage4ReviewPage
     {
         $context = [self::PURPOSE, app()->environment(), $actorId, hash('sha256', $request->session()->getId())];
         $cursor = $request->isMethod('POST') ? $request->input('queue_after') : null;
-        $query = DB::connection('stage4_reader')->table('stage4_fixture.review_queue');
+        $query = DB::connection('stage4_reader')->table('stage4_fixture.review_queue as q')
+            ->select('q.id', 'q.lab_name', 'q.verified_at');
+        if (LocalPlanChoice::available($request)) {
+            $query->leftJoin('stage4_fixture.plan_choice as p', 'p.application_id', '=', 'q.id')
+                ->selectRaw('COALESCE(p.state, q.state) AS state');
+        } else {
+            $query->addSelect('q.state');
+        }
 
         if ($cursor !== null) {
             abort_unless(is_string($cursor) && strlen($cursor) <= 2048, 422, 'Invalid review page.');
@@ -37,11 +44,10 @@ final class Stage4ReviewPage
                 && is_string($token['time'] ?? null) && strlen($token['time']) <= 40
                 && is_string($token['id'] ?? null) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $token['id']),
                 422, 'Invalid review page.');
-            $query->whereRaw('(verified_at, id) > (CAST(? AS timestamptz), ?)', [$token['time'], $token['id']]);
+            $query->whereRaw('(q.verified_at, q.id) > (CAST(? AS timestamptz), ?)', [$token['time'], $token['id']]);
         }
 
-        $selected = $query->orderBy('verified_at')->orderBy('id')->limit(self::PAGE_SIZE + 1)
-            ->get(['id', 'lab_name', 'state', 'verified_at']);
+        $selected = $query->orderBy('q.verified_at')->orderBy('q.id')->limit(self::PAGE_SIZE + 1)->get();
         $rows = $selected->take(self::PAGE_SIZE);
         $last = $rows->last();
         $next = $selected->count() > self::PAGE_SIZE && $last !== null

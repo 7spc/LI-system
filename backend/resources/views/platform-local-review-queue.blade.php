@@ -5,7 +5,10 @@
             <h3>{{ $application->lab_name }}</h3>
             <p>رقم الطلب: <bdi>{{ $application->id }}</bdi></p>
             <p>{{ $stage4LocalPlace->subdistrict }}، {{ $stage4LocalPlace->district }}، {{ $stage4LocalPlace->governorate }}</p>
-            <p>بانتظار المراجعة</p>
+            <p>{{ $application->state === 'approved_pending_setup' ? 'مقبول بانتظار التفعيل' : 'بانتظار المراجعة' }}</p>
+            @if ($application->id === \App\Domain\Registration\LocalPlanChoice::CASE_ID && \App\Domain\Registration\LocalPlanChoice::available(request()))
+            <a href="/platform/dashboard/local-review/{{ $application->id }}">{{ $application->state === 'approved_pending_setup' ? 'عرض القرار' : 'اختيار الباقة والمدة' }}</a>
+            @endif
         </article>
     @empty
         <p>ماكو طلبات بانتظار المراجعة.</p>
