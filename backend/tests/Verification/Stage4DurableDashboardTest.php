@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Verification;
+
+use App\Domain\Iam\WebLoginRealm;
+use App\Models\User;
+use App\Services\Audit;
+use App\Services\IdentityLock;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use PragmaRX\Google2FA\Google2FA;
+
+/** Explicitly invoked by the disposable persistence harness, not loaded by Laravel. */
+final class Stage4DurableDashboardTest extends TestCase
+{
+    private const EVENT = 'registration.fixture.queue_viewed';
+    private const LAB = 'Synthetic Diyala lab';
+
+    public function createApplication()
+    {
+        $app = require __DIR__.'/../../bootstrap/app.php';
+        $app->make(Kernel::class)->bootstrap();
+
+        return $app;
+    }
+
+    /** @param array<string,string> $data */
+    private function postWithCsrf(string $path, array $data): TestResponse
+    {
+        return $this->withSession(['_token' => 'synthetic-stage4-csrf'])
+            ->postJson($path, $data, ['X-CSRF-TOKEN' => 'synthetic-stage4-csrf']);
+    }
+
+    public function test_durable_queue_is_private_and_audited_on_the_platform_dashboard(): void
+    {
+        $config = config('database.connections.pgsql');
+        $this->assertTrue(app()->environment('testing'));
+        $this->assertSame('1', getenv('STAGE4_DISPOSABLE_DASHBOARD'));
+        $this->assertSame('127.0.0.1', $config['host']);
+        $this->assertSame('li_test', $config['database']);
+        $this->assertSame('li_app', $config['username']);
+        $this->assertSame('array', config('mail.default'));
+        $this->assertSame('li_app', DB::selectOne('SELECT current_user AS role')->role);
+        config([
+            'foundation.web_realm_separation_enabled' => true,
+            'database.connections.owner' => array_replace($config, [
+                'username' => 'stage4_fixture_bootstrap', 'password' => getenv('STAGE4_DASHBOARD_OWNER'),
+            ]),
+            'database.connections.stage4_reader' => array_replace($config, [
+                'database' => 'li_stage4_persistence_test',
+                'username' => 'stage4_fixture_reader', 'password' => getenv('STAGE4_DASHBOARD_READER'),
+            ]),
+            'database.connections.stage4_intake' => array_replace($config, [
+                'database' => 'li_stage4_persistence_test',
+                'username' => 'stage4_fixture_intake', 'password' => getenv('STAGE4_DASHBOARD_INTAKE'),
+            ]),
+        ]);
+        $owner = DB::connection('owner');
+        $owner->table('web_login_mode_state')->where('id', 1)
+            ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
+        $this->assertSame('stage4_fixture_reader', DB::connection('stage4_reader')
+            ->selectOne('SELECT current_user AS role')->role);
+
+        $secret = (new Google2FA)->generateSecretKey(32);
+        $operator = new User;
+        $operator->setConnection('owner');
+        $operator->email = 'durable-reviewer@example.test';
+        $password = 'Synthetic!DiyalaPilot01';
+        $operator->password = Hash::make($password);
+        $operator->status = 'active';
+        $operator->email_verified_at = now();
+        $operator->mfa_secret = Crypt::encryptString($secret);
+        $operator->mfa_confirmed_at = now();
+        $operator->save();
+        $owner->table('platform_role_assignments')->insert([
+            'id' => (string) Str::ulid(), 'user_id' => $operator->id, 'role_key' => 'super_admin',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        View::addNamespace('stage4-fixture', __DIR__.'/../Support/stage4');
+        // Registered exclusively here, after the real HTTP route's existing checks.
+        View::composer('platform-dashboard', static function ($view): void {
+            $actor = request()->user();
+            abort_unless($actor instanceof User && request()->session()->get('mfa_verified') === true, 403);
+            try {
+                $rows = DB::transaction(static function () use ($actor) {
+                    IdentityLock::check($actor);
+                    abort_unless(WebLoginRealm::allows($actor, WebLoginRealm::PLATFORM), 403);
+                    $rows = DB::connection('stage4_reader')->table('stage4_fixture.review_queue')
+                        ->orderBy('verified_at')->orderBy('id')->limit(50)->get(['id', 'lab_name', 'state']);
+                    Audit::record(self::EVENT, $actor->id);
+
+                    return $rows;
+                });
+            } catch (QueryException) {
+                // Refuse to render a queue if its read or the audit write failed.
+                abort(503, 'Review queue unavailable.');
+            }
+            $rows->each(static function ($row): void {
+                // SQL rehearsal accepts exactly this one verified geographic chain.
+                $row->governorate = 'ديالى';
+                $row->district = 'جلولاء';
+                $row->subdistrict = 'السعدية';
+            });
+            $view->with(['stage4PilotApplications' => $rows, 'stage4PilotReadOnly' => true]);
+        });
+
+        $audit = fn () => $owner->table('audit_events')->where('event', self::EVENT);
+        $this->getJson('/platform/dashboard')->assertUnauthorized();
+        $this->postWithCsrf('/api/v1/platform/auth/login', ['email' => $operator->email, 'password' => $password])
+            ->assertOk();
+        $this->getJson('/platform/dashboard')->assertForbidden();
+        $this->assertSame(0, $audit()->count());
+        $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code' => (new Google2FA)->getCurrentOtp($secret)])
+            ->assertNoContent();
+        $this->get('/platform/dashboard')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertDontSee(self::LAB);
+        $this->assertSame(1, $audit()->count());
+
+        // The PostgreSQL harness preloaded one pending request; there is no mail or
+        // registration endpoint in this rehearsal. Consume its synthetic proof.
+        $digest = hash('sha256', 'stage4-rehearsal-proof-fixture');
+        $confirm = fn () => DB::connection('stage4_intake')->affectingStatement(
+            'WITH moment AS (SELECT clock_timestamp() AS checked_at)
+             UPDATE stage4_fixture.applications a SET verified_at = moment.checked_at, proof_digest = NULL
+             FROM moment
+             WHERE a.proof_digest = ? AND a.verified_at IS NULL AND a.proof_expires_at > moment.checked_at',
+            [$digest],
+        );
+        $this->assertSame(1, $confirm());
+        $this->assertSame(0, $confirm());
+        $page = $this->get('/platform/dashboard')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee(self::LAB)->assertSee('01KB0000000000000000000A01')->assertSee('السعدية')->assertSee('بانتظار المراجعة')
+            ->assertDontSee('Synthetic contact')->assertDontSee('lab@example.test')
+            ->assertDontSee($digest)->assertDontSee('/_verification/diyala-lab-pilot/review/');
+        $this->assertSame(1, substr_count((string) $page->getContent(), self::LAB));
+        $this->assertSame(2, $audit()->where('actor_id', $operator->id)->whereNull('target_id')->count());
+
+        // Don't change audit permissions. Block only this synthetic event via a
+        // validation constraint in the newly created disposable application DB.
+        $owner->unprepared("ALTER TABLE audit_events ADD CONSTRAINT stage4_fixture_deny_read_audit
+            CHECK (event <> 'registration.fixture.queue_viewed') NOT VALID");
+        $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
+        $this->assertSame(2, $audit()->count());
+        $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
+        $this->getJson('/platform/dashboard')->assertUnauthorized();
+        $this->assertSame(2, $audit()->count());
+    }
+}

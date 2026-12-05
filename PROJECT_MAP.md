@@ -482,3 +482,13 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - See [durability evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--durable-storage-rehearsal-separate-from-laravel).
   No Laravel migration, staging deployment, runtime permissions or new
   geography coverage. The deployed intake and audited queue remain gated.
+
+## 2026-12-05 — Audited dashboard bridge from durable pilot storage
+
+- In the optional `--dashboard` rehearsal, the real authenticated dashboard
+  renders one synthetic verified record via a view-only database role.
+  HTTP tests cover MFA, pending-row invisibility, one-use proof, private
+  fields, no decision control, read audit and fail-closed behavior.
+- Local PASS: one PHPUnit test / 41 assertions plus four PostgreSQL restart
+  checks. [Scope and evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--read-only-dashboard-bridge-in-the-disposable-rehearsal).
+  No runtime route, deployment, real mail or registration activation.

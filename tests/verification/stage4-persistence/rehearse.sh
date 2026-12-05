@@ -2,6 +2,11 @@
 # Requires PostgreSQL binaries in PATH; starts a new disposable loopback cluster.
 set -euo pipefail
 umask 077
+mode=${1:-}
+if [[ $# -gt 1 || ( -n $mode && $mode != --dashboard ) ]]; then
+    echo 'Usage: rehearse.sh [--dashboard]' >&2
+    exit 2
+fi
 export LC_ALL=C TZ=UTC
 unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSWORD PGPASSFILE PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLMODE
 export PGAPPNAME=li-stage4-synthetic PGCONNECT_TIMEOUT=5 PGSSLMODE=disable
@@ -50,7 +55,6 @@ REVOKE CONNECT ON DATABASE li_stage4_persistence_test FROM PUBLIC;
 GRANT CONNECT ON DATABASE li_stage4_persistence_test TO stage4_fixture_intake, stage4_fixture_reader;
 SQL
 } | sql stage4_fixture_bootstrap postgres
-unset bootstrap_pw owner_pw intake_pw reader_pw
 sql "$owner" "$db" -f "$here/001-applications.sql"
 id=01KB0000000000000000000A01
 digest=$(printf 'stage4-rehearsal-proof-fixture' | sha256sum | cut -d ' ' -f 1)
@@ -104,7 +108,42 @@ SELECT count(*) FROM consumed;
 SQL
 }
 [[ $(redeem "$(printf 'wrong synthetic fixture' | sha256sum | cut -d ' ' -f 1)") == 0 ]]
-[[ $(redeem "$digest") == 1 ]]
+if [[ $mode == --dashboard ]]; then
+    root=$(cd -- "$here/../../.." && pwd)
+    app_pw=$(password)
+    printf '127.0.0.1:%s:*:li_app:%s\n' "$port" "$app_pw" >> "$PGPASSFILE"
+    {
+        printf '\\set app_pw %s\n' "$app_pw"
+        cat <<'SQL'
+CREATE ROLE li_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'app_pw';
+CREATE DATABASE li_test OWNER stage4_fixture_bootstrap;
+REVOKE CONNECT ON DATABASE li_test FROM PUBLIC;
+GRANT CONNECT ON DATABASE li_test TO li_app;
+SQL
+    } | sql stage4_fixture_bootstrap postgres
+    (
+        cd -- "$root/backend"
+        export APP_CONFIG_CACHE="$dir/unused-config-cache.php"
+        export APP_ENV=testing APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        export DB_HOST=127.0.0.1 DB_PORT="$port" DB_DATABASE=li_test DB_SSLMODE=disable MAIL_MAILER=array
+        export SESSION_SECURE_COOKIE=false
+        DB_USERNAME=stage4_fixture_bootstrap DB_PASSWORD="$bootstrap_pw" php artisan migrate --force --no-interaction
+    )
+    sql stage4_fixture_bootstrap li_test -f "$root/scripts/database/grant_runtime.sql"
+    (
+        cd -- "$root/backend"
+        export APP_CONFIG_CACHE="$dir/unused-config-cache.php"
+        export APP_ENV=testing APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+        export DB_HOST=127.0.0.1 DB_PORT="$port" DB_DATABASE=li_test DB_SSLMODE=disable MAIL_MAILER=array
+        export SESSION_SECURE_COOKIE=false DB_USERNAME=li_app DB_PASSWORD="$app_pw"
+        export STAGE4_DISPOSABLE_DASHBOARD=1 STAGE4_DASHBOARD_OWNER="$bootstrap_pw"
+        export STAGE4_DASHBOARD_READER="$reader_pw" STAGE4_DASHBOARD_INTAKE="$intake_pw"
+        php vendor/bin/phpunit tests/Verification/Stage4DurableDashboardTest.php
+    )
+else
+    [[ $(redeem "$digest") == 1 ]]
+fi
+unset bootstrap_pw owner_pw intake_pw reader_pw
 [[ $(redeem "$digest") == 0 ]]
 echo 'PASS: pending data survives PostgreSQL restart and confirmation is one-use'
 restart

@@ -5,7 +5,11 @@
             <h3>{{ $application->lab_name }}</h3>
             <p>{{ $application->subdistrict }}، {{ $application->district }}، {{ $application->governorate }}</p>
             <p>{{ $application->state === 'duplicate_review' ? 'معلّق للمراجعة اليدوية' : 'بانتظار المراجعة' }}</p>
-            <a href="/_verification/diyala-lab-pilot/review/{{ $application->id }}">مراجعة الطلب</a>
+            @if ($stage4PilotReadOnly ?? false)
+                <p>رقم الطلب: <bdi>{{ $application->id }}</bdi></p>
+            @else
+                <a href="/_verification/diyala-lab-pilot/review/{{ $application->id }}">مراجعة الطلب</a>
+            @endif
         </article>
     @empty
         <p>ماكو طلبات بانتظار المراجعة.</p>

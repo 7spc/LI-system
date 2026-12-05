@@ -226,3 +226,32 @@ registration-specific proof delivery, PII/retention controls and the upstream
 identity/geography gates. There is no real contact data, restart during a
 write, load benchmark or hosted staging validation in this proof. No
 super-admin recovery work was done.
+
+## 2026-12-05 — Read-only dashboard bridge in the disposable rehearsal
+
+`bash tests/verification/stage4-persistence/rehearse.sh --dashboard` exercises
+the real Laravel `/platform/dashboard` HTTP route using a test-only view
+composer. The harness starts its own local PostgreSQL cluster and two
+databases; application IAM/audit runs as restricted `li_app`, and the test
+queue uses the separately credentialed view-only login. The app's default
+role is not granted access to the queue database. Laravel's application route
+and middleware are unchanged. The test injects no approval or write control
+into the queue: confirmation is a synthetic database step, not an email or
+a new endpoint. The authenticated panel shows a verified synthetic record's
+lab name, stable reference, approved pilot place and state only.
+
+A successful read commits one `registration.fixture.queue_viewed` audit entry
+with the actor and without applicant identifiers before rendering. A forced
+audit rejection in the disposable database returns 503 and no queue payload.
+Guest, password-only and signed-out requests do not render or record a queue
+read. Test evidence: PHP 8.4.28 / PostgreSQL 17.12, 1 PHPUnit test / 41
+assertions; four restart-harness checks PASS. The separate SQL-only mode also
+remains available. Neither mode is automatically invoked in hosted CI.
+
+This is not a staging deployment, a real reviewer read service or production
+registration. Before deployed use, review the dedicated permissions and the
+read/audit lifecycle including a scoped pagination contract (the rehearsal
+only shows the first 50), retention, map validation, and registration proof
+delivery. Rollback is a source revert of verification files, with nothing to
+reverse in a deployed database. No routes, grants, identity, recovery or
+infrastructure were changed in the deployed application.
