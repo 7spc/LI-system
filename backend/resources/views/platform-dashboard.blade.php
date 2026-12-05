@@ -48,7 +48,11 @@
 <section id="organizations" class="panel"><h2>المؤسسات والأنظمة</h2><p>المختبرات والصيدليات والأطباء، وحالة كل نظام وحساباته الإدارية.</p><p class="muted">دليل المؤسسات غير متاح بعد.</p></section>
 <section id="approvals" class="panel" aria-labelledby="approvals-title">
 <h2 id="approvals-title">طلبات التسجيل والموافقات</h2>
+@if (isset($stage4LocalRows))
+@include('platform-local-review-queue')
+@else
 <p class="muted">قائمة الطلبات قيد التطوير.</p>
+@endif
 <ol>
 <li><strong>بانتظار المراجعة:</strong> راجع تأكيد البريد وإجازة المختبر وصفة مقدّم الطلب.</li>
 <li><strong>مقبول بانتظار التفعيل:</strong> عند الموافقة، اختر الباقة ومدة الاشتراك الشهرية أو السنوية.</li>

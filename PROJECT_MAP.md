@@ -403,3 +403,13 @@ Parent 6ce164f17acc39185eeccaf8d7c94e8a6f30b90f. Added an opaque correlation ref
 ## 2026-12-03 — Postmark candidate and staging-only correlation
 
 Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP configuration; no live provider was verified. Prepared an opt-in Postmark Sandbox metadata mapping and documented how an authorized operator can search Postmark by opaque reference. Default off, restricted to staging/testing, link/open tracking disabled on this path. Added in-memory regression for opt-in and no production metadata. Provider lookup and live delivery remain NOT RUN. No identity changes, credentials, real messages, new dependencies, or production configuration. Disable the staging option to revert metadata without altering queue rows.
+
+## 2026-12-05 — Default-off local registration queue candidate
+
+- The existing Laravel dashboard has a gated synthetic read-only queue,
+  backed by the approved Diyala catalog and a dedicated reader credential.
+  CSRF-protected pagination keeps cursors out of query strings; audit and
+  authorization failures do not expose rows.
+- Local HTTP: **121 assertions**, PostgreSQL restart checks and PHPStan PASS.
+  See [candidate scope, evidence and rollback](docs/architecture/STAGE4_LOCAL_QUEUE_CANDIDATE.md).
+  No merge, hosted staging, public registration or deployment.

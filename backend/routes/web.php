@@ -2,11 +2,13 @@
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Registration\LocalReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
     Route::get('auth/csrf', [AuthController::class, 'csrf']);
@@ -58,11 +60,22 @@ Route::get('/platform/sign-in', function () {
     return response()->view('platform-sign-in')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware('throttle:identity');
 
-// No administrative data is returned until the separate audited read boundary exists.
-Route::get('/platform/dashboard', function () {
+// Ordinary deployments keep the shell. The local-only candidate reads synthetic
+// data under the same identity gates; pagination uses POST to keep cursors out of URLs.
+Route::get('/platform/dashboard', function (Request $request) {
     abort_unless(WebLoginRealm::enabled(), 404);
+    $data = LocalReviewQueue::available($request) ? LocalReviewQueue::read($request) : [];
 
-    return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
+    return response()->view('platform-dashboard', $data)->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::post('/platform/dashboard/registration-page', function (Request $request) {
+    abort_unless(LocalReviewQueue::available($request), 404);
+    abort_unless($request->query() === [], 422, 'Invalid review page.');
+    $request->validate(['queue_after' => 'required|string|max:2048']);
+
+    return response()->view('platform-dashboard', LocalReviewQueue::read($request))
+        ->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 Route::get('/platform/invitations/renew', function () {
