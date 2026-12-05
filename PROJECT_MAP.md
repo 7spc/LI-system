@@ -492,3 +492,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - Local PASS: one PHPUnit test / 41 assertions plus four PostgreSQL restart
   checks. [Scope and evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--read-only-dashboard-bridge-in-the-disposable-rehearsal).
   No runtime route, deployment, real mail or registration activation.
+
+## 2026-12-05 — Role checks for the synthetic durable registration queue
+
+- The opt-in dashboard rehearsal denies both a real test laboratory admin and
+  an ordinary test user after successful password and TOTP. Admin's laboratory
+  access is preserved; neither denial exposes a queue row or records a read.
+- One PHPUnit test / 67 assertions and four restart checks passed locally.
+  Evidence: [role matrix](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--super-admin-only-role-evidence).
+  No application route, grant, real data or deployment changed.

@@ -40,6 +40,53 @@ final class Stage4DurableDashboardTest extends TestCase
             ->postJson($path, $data, ['X-CSRF-TOKEN' => 'synthetic-stage4-csrf']);
     }
 
+    private function seedActor(string $email, string $password, string $secret): User
+    {
+        $actor = new User;
+        $actor->setConnection('owner');
+        $actor->email = $email;
+        $actor->password = Hash::make($password);
+        $actor->status = 'active';
+        $actor->email_verified_at = now();
+        $actor->mfa_secret = Crypt::encryptString($secret);
+        $actor->mfa_confirmed_at = now();
+        $actor->save();
+
+        return $actor;
+    }
+
+    private function seedLabAdmin(User $admin, User $granter): string
+    {
+        $owner = DB::connection('owner');
+        $organization = (string) Str::ulid();
+        $membership = (string) Str::ulid();
+        $role = (string) Str::ulid();
+        $timestamps = ['created_at' => now(), 'updated_at' => now()];
+        $owner->transaction(static function () use ($owner, $admin, $granter, $organization, $membership, $role, $timestamps): void {
+            $owner->table('organizations')->insert([
+                'id' => $organization, 'type' => 'laboratory', 'display_name' => 'Synthetic existing laboratory',
+                'status' => 'active', ...$timestamps,
+            ]);
+            $owner->table('organization_modules')->insert([
+                'organization_id' => $organization, 'module_key' => 'laboratory', 'status' => 'enabled', ...$timestamps,
+            ]);
+            $owner->table('organization_memberships')->insert([
+                'id' => $membership, 'organization_id' => $organization, 'user_id' => $admin->id,
+                'status' => 'active', ...$timestamps,
+            ]);
+            $owner->table('roles')->insert([
+                'id' => $role, 'organization_id' => $organization, 'key' => 'organization_admin', ...$timestamps,
+            ]);
+            $owner->table('role_permissions')->insert(['role_id' => $role, 'permission_key' => 'organization.read']);
+            $owner->table('role_assignments')->insert([
+                'id' => (string) Str::ulid(), 'organization_id' => $organization, 'membership_id' => $membership,
+                'role_id' => $role, 'module_key' => 'laboratory', 'granted_by_user_id' => $granter->id, ...$timestamps,
+            ]);
+        });
+
+        return $organization;
+    }
+
     public function test_durable_queue_is_private_and_audited_on_the_platform_dashboard(): void
     {
         $config = config('database.connections.pgsql');
@@ -71,16 +118,8 @@ final class Stage4DurableDashboardTest extends TestCase
             ->selectOne('SELECT current_user AS role')->role);
 
         $secret = (new Google2FA)->generateSecretKey(32);
-        $operator = new User;
-        $operator->setConnection('owner');
-        $operator->email = 'durable-reviewer@example.test';
         $password = 'Synthetic!DiyalaPilot01';
-        $operator->password = Hash::make($password);
-        $operator->status = 'active';
-        $operator->email_verified_at = now();
-        $operator->mfa_secret = Crypt::encryptString($secret);
-        $operator->mfa_confirmed_at = now();
-        $operator->save();
+        $operator = $this->seedActor('durable-reviewer@example.test', $password, $secret);
         $owner->table('platform_role_assignments')->insert([
             'id' => (string) Str::ulid(), 'user_id' => $operator->id, 'role_key' => 'super_admin',
             'created_at' => now(), 'updated_at' => now(),
@@ -147,12 +186,34 @@ final class Stage4DurableDashboardTest extends TestCase
 
         // Don't change audit permissions. Block only this synthetic event via a
         // validation constraint in the newly created disposable application DB.
+        $operatorId = $owner->getPdo()->quote($operator->id);
         $owner->unprepared("ALTER TABLE audit_events ADD CONSTRAINT stage4_fixture_deny_read_audit
-            CHECK (event <> 'registration.fixture.queue_viewed') NOT VALID");
+            CHECK (event <> 'registration.fixture.queue_viewed' OR actor_id <> {$operatorId}) NOT VALID");
         $this->get('/platform/dashboard')->assertServiceUnavailable()->assertDontSee(self::LAB);
         $this->assertSame(2, $audit()->count());
         $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
         $this->getJson('/platform/dashboard')->assertUnauthorized();
         $this->assertSame(2, $audit()->count());
+
+        // Both users genuinely authenticate through the organization realm
+        // with their own TOTP. These are not guest or pre-MFA denials.
+        foreach (['lab-admin', 'ordinary-user'] as $kind) {
+            $actorSecret = (new Google2FA)->generateSecretKey(32);
+            $actor = $this->seedActor($kind.'@example.test', $password, $actorSecret);
+            $org = $kind === 'lab-admin' ? $this->seedLabAdmin($actor, $operator) : null;
+            $this->postWithCsrf('/api/v1/auth/login', ['email' => $actor->email, 'password' => $password])
+                ->assertOk();
+            $this->postWithCsrf('/api/v1/auth/mfa/challenge', ['code' => (new Google2FA)->getCurrentOtp($actorSecret)])
+                ->assertNoContent();
+            $this->getJson('/api/v1/auth/me')->assertOk()->assertJson(['id' => $actor->id, 'mfa_verified' => true]);
+            if ($org !== null) {
+                $this->getJson('/api/v1/organizations/'.$org)->assertOk()->assertJson(['id' => $org]);
+            }
+            $this->getJson('/platform/dashboard')->assertForbidden()
+                ->assertDontSee(self::LAB)->assertDontSee('01KB0000000000000000000A01');
+            $this->assertSame(0, $audit()->where('actor_id', $actor->id)->count());
+            $this->assertSame(2, $audit()->count());
+            $this->postWithCsrf('/api/v1/auth/logout', [])->assertNoContent();
+        }
     }
 }

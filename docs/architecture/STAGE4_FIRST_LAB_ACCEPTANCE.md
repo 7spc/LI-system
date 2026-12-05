@@ -255,3 +255,20 @@ only shows the first 50), retention, map validation, and registration proof
 delivery. Rollback is a source revert of verification files, with nothing to
 reverse in a deployed database. No routes, grants, identity, recovery or
 infrastructure were changed in the deployed application.
+
+## 2026-12-05 — Super-admin-only role evidence
+
+The same opt-in `rehearse.sh --dashboard` run now proves two additional
+negative cases against a confirmed case, not an empty queue. A synthetic
+active organization administrator can authenticate, complete TOTP and read
+their own laboratory. A signed-in ordinary user independently completes TOTP.
+Both receive HTTP 403 at the existing platform dashboard route, with neither
+the test laboratory nor its application reference, and neither creates the
+queue-read audit event. The authorized super-admin read remains successful;
+the forced-audit-failure fixture now targets only that test operator.
+
+Local PHP 8.4.28 / PostgreSQL 17.12: **1 test / 67 assertions** and four restart
+checks passed. This is authorization evidence for the disposable rehearsal,
+not evidence of an isolated hosted staging deployment, a new runtime
+permission, or registration enablement. The separate design in
+[draft #56](https://github.com/7spc/LI-system/pull/56) still requires review.
