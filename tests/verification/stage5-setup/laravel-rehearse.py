@@ -12,6 +12,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+LEDGER_MIGRATION = '2026_12_05_000001_create_laboratory_approval_ledger.php'
 BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG') if k in os.environ}
 
 
@@ -19,7 +20,37 @@ def run(*args, env=BASE, data=None, check=True):
     return subprocess.run(args, cwd=ROOT / 'backend', env=env, input=data, text=True, check=check, timeout=240)
 
 
-def main(include_foundation):
+def verify_ledger_upgrade(owner_env, conn, penv):
+    database = 'li_ledger_upgrade_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    env = dict(owner_env, DB_DATABASE=database)
+    migration_dir = ROOT / 'backend/database/migrations'
+    paths = sorted(p.name for p in migration_dir.glob('*.php') if p.name < LEDGER_MIGRATION)
+    run('php', 'artisan', 'migrate', '--force',
+        *(f'--path=database/migrations/{name}' for name in paths), env=env)
+    run(*conn, '-d', database, env=penv, data="""
+        INSERT INTO organizations (id, type, display_name, status, policy_version)
+        VALUES ('01KD0000000000000000000001', 'laboratory', 'Synthetic existing lab', 'active', 7);
+    """)
+    run('php', 'artisan', 'migrate', '--force', env=env)
+    run(*conn, '-d', database, env=penv, data="""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM organizations
+                WHERE id = '01KD0000000000000000000001' AND type = 'laboratory'
+                    AND display_name = 'Synthetic existing lab' AND status = 'active' AND policy_version = 7
+            ) OR EXISTS (SELECT 1 FROM lab_registration.approval_cases)
+              OR EXISTS (SELECT 1 FROM lab_registration.approval_decisions)
+            THEN
+                RAISE EXCEPTION 'Existing synthetic lab was changed or approval data was created';
+            END IF;
+        END $$;
+    """)
+    print('PASS: one populated predecessor lab unchanged; new ledger empty', flush=True)
+
+
+def main(include_foundation, include_upgrade):
     if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
         raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
     with tempfile.TemporaryDirectory(prefix='li-stage5-laravel-') as temp:
@@ -49,7 +80,10 @@ def main(include_foundation):
             penv = dict(BASE, PGPASSWORD=admin, PGCONNECT_TIMEOUT='3')
             run(*conn, '-d', 'postgres', env=penv, data="CREATE DATABASE li_test;\n"
                 f"CREATE ROLE li_app LOGIN PASSWORD '{runtime}' NOSUPERUSER NOBYPASSRLS;\n")
-            run('php', 'artisan', 'migrate', '--force', env=dict(base, DB_USERNAME='fixture_admin', DB_PASSWORD=admin))
+            owner_env = dict(base, DB_USERNAME='fixture_admin', DB_PASSWORD=admin)
+            if include_upgrade:
+                verify_ledger_upgrade(owner_env, conn, penv)
+            run('php', 'artisan', 'migrate', '--force', env=owner_env)
             run(*conn, '-d', 'li_test', '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
 
             app_env = dict(base, DB_USERNAME='li_app', DB_PASSWORD=runtime)
@@ -57,6 +91,7 @@ def main(include_foundation):
                 # The existing concurrency workers expect the standard synthetic CI key.
                 run('php', 'vendor/bin/phpunit', env=dict(app_env, CACHE_STORE='database',
                     APP_KEY='base64:' + base64.b64encode(bytes(32)).decode()))
+            run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5ApprovalLedgerTest.php', env=app_env)
             for name in ('schema.sql', 'enrollment.sql', 'activation.sql', 'laravel-session.sql', 'approval-handoff.sql'):
                 run(*conn, '-d', 'li_test', '-v', 'fixture_database=li_test', '-f', str(HERE / name), env=penv)
             run(*conn, '-d', 'li_test', env=penv,
@@ -70,4 +105,6 @@ def main(include_foundation):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--foundation', action='store_true', help='run the normal Laravel regression suite first')
-    main(cli.parse_args().foundation)
+    cli.add_argument('--upgrade', action='store_true', help='also migrate a populated synthetic predecessor database')
+    args = cli.parse_args()
+    main(args.foundation, args.upgrade)

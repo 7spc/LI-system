@@ -315,3 +315,15 @@ Super Admin recovery remains deferred.
   unmerged. No live registration authority, production grants, sensitive
   data or real email touched. Revert the fixture and docs together;
   review real registration/decision storage before runtime integration.
+
+
+## Stage 5 — durable approval ledger candidate
+
+- Base `8f95a4f96db4a2f00fe1dfca8ed1dafbe95a2690`.
+  [Storage and review contract](docs/architecture/STAGE5_APPROVAL_LEDGER.md)
+  and `2026_12_05_000001_create_laboratory_approval_ledger.php` add an isolated
+  schema to the normal migrations. Tests run only against local synthetic data.
+- No runtime writer or activation binding. Next review Stage 4 evidence and
+  an authority-bound writer on the same primary, then the activation adapter.
+  Do not promote data from #61's separate database, widen database grants,
+  revive super-admin recovery, merge, or deploy from this evidence.

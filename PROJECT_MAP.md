@@ -485,3 +485,13 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
   unmerged. No live registration authority, production grants, sensitive
   data or real email touched. Revert the fixture and docs together;
   review real registration/decision storage before runtime integration.
+
+
+## Stage 5 — durable laboratory approval ledger candidate
+
+- New `lab_registration` PostgreSQL schema, immutable case binding and
+  append-only audited decision revisions. Invalidation is the latest event
+  until a new approval; no runtime grants, activation, mail or finance code.
+- [Candidate and verification contract](docs/architecture/STAGE5_APPROVAL_LEDGER.md).
+  Explicit test: `backend/tests/Verification/Stage5ApprovalLedgerTest.php`.
+  Stage 4 evidence and scoped writer/reader integration still require review.
