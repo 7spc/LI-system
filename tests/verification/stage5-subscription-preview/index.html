@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>معاينة قرار اشتراك المختبر | LI-System</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">تخطّ للمحتوى</a>
+  <header class="top">
+    <div class="wrap bar"><strong dir="ltr">LI-System</strong><span>إدارة المنصة</span><span class="badge">معاينة محلية</span></div>
+  </header>
+  <main class="wrap" id="main">
+    <header class="intro">
+      <p class="eyebrow">طلبات التسجيل / الموافقات</p>
+      <h1>اختيار اشتراك المختبر</h1>
+      <p class="muted">معاينة ببيانات اصطناعية. ماكو حفظ فعلي، دفع، أو تغيير لصلاحيات الحسابات.</p>
+    </header>
+    <div class="layout">
+      <section class="panel" aria-labelledby="decision-title">
+        <header class="card-head"><div><p class="eyebrow">الطلب التجريبي</p><h2 id="decision-title">مختبر جلولاء التجريبي</h2><p class="muted">ديالى / جلولاء / السعدية</p></div><bdi class="ref">DEMO-001</bdi></header>
+        <form id="decision">
+          <fieldset>
+            <legend>١. مراجعة أهلية الطلب</legend>
+            <label class="check"><input type="checkbox" name="licence" required> تم التحقق من إجازة المختبر</label>
+            <label class="check"><input type="checkbox" name="authority" required> تم التحقق من صفة مقدّم الطلب</label>
+          </fieldset>
+          <fieldset>
+            <legend>٢. الباقة والمدة</legend>
+            <label class="label" for="tier">الباقة المقترحة</label>
+            <select name="tier" id="tier" required>
+              <option value="">اختر الباقة</option>
+              <option value="bronze">البرونزية</option><option value="silver">الفضية</option>
+              <option value="gold">الذهبية</option><option value="platinum">البلاتينية</option>
+              <option value="diamond">الماسية</option>
+            </select>
+            <p class="hint">هاي أسماء مقترحة. الأسعار والحصص مو معتمدة وما تنعرض بالمعاينة.</p>
+            <div class="segments" aria-label="مدة الاشتراك">
+              <label><input type="radio" name="term" value="monthly" required> شهري</label>
+              <label><input type="radio" name="term" value="yearly" required> سنوي</label>
+            </div>
+          </fieldset>
+          <button class="primary" type="submit">تسجيل الموافقة التجريبية</button>
+        </form>
+      </section>
+      <aside class="panel summary" aria-labelledby="summary-title">
+        <p class="eyebrow">ملخّص القرار</p>
+        <h2 id="summary-title">وضع الطلب</h2>
+        <p class="state" id="state">بانتظار المراجعة</p>
+        <dl>
+          <div><dt>الباقة</dt><dd id="selected-tier">ما مختارة</dd></div>
+          <div><dt>المدة</dt><dd id="selected-term">ما مختارة</dd></div>
+          <div><dt>بداية الاشتراك</dt><dd id="starts">ما بدأ</dd></div>
+        </dl>
+        <p class="note">مدة الاشتراك تبدأ بس من تفعيل وصول المدير بنجاح بعد إعداد كلمة المرور والتحقق بخطوتين، مو من وقت الموافقة.</p>
+        <form id="activation" hidden>
+          <fieldset>
+            <legend>محاكاة تفعيل حساب المدير</legend>
+            <label class="check"><input type="checkbox" name="password" required> اكتمل إعداد كلمة المرور</label>
+            <label class="check"><input type="checkbox" name="mfa" required> اكتمل التحقق بخطوتين</label>
+          </fieldset>
+          <button class="primary" type="submit">محاكاة التفعيل</button>
+        </form>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <button class="secondary" id="reset" type="button">إعادة المعاينة</button>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
