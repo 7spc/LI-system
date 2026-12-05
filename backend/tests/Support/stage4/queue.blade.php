@@ -4,7 +4,7 @@
         <article aria-label="طلب مختبر">
             <h3>{{ $application->lab_name }}</h3>
             <p>{{ $application->subdistrict }}، {{ $application->district }}، {{ $application->governorate }}</p>
-            <p>بانتظار المراجعة</p>
+            <p>{{ $application->state === 'duplicate_review' ? 'معلّق للمراجعة اليدوية' : 'بانتظار المراجعة' }}</p>
             <a href="/_verification/diyala-lab-pilot/review/{{ $application->id }}">مراجعة الطلب</a>
         </article>
     @empty

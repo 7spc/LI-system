@@ -446,3 +446,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - See [Stage 4 acceptance evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
   Full production registration, geography reconciliation and activation remain
   separate; this test does not enable them.
+
+## 2026-12-05 — Duplicate licence hold (fixture only)
+
+- Owner approved manual review for a matching verified issuance authority and
+  licence reference; distinct application ULIDs preserved. See the
+  [Stage 4 decision packet](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#duplicate-facility-policy-and-remaining-proposals-for-the-review-queue).
+- The protected test-only queue shows the hold without deciding or changing
+  the first application. Different issuer or reference remains distinct.
+  No production matching schema, real applicants, mail or new privileges.

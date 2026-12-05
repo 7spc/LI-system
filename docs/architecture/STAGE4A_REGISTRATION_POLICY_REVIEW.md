@@ -94,9 +94,19 @@ Proposed decisions R4-01–08 require explicit owner policy acceptance plus appl
 
 All tests NOT RUN; independent review NOT VERIFIED. No runtime, CI, migration, grant, mail or data mutation. No merge or deployment.
 
-## Proposed duplicate-facility handling for the review queue
+## Duplicate-facility policy and remaining proposals for the review queue
 
-Owner decision pending. Submission retries for one application reuse its application reference. Two independently submitted applications remain separate records even when they share an email, name or address.
+Owner confirmed on 2026-12-05: keep separate stable ULIDs for separate applications.
+When a verified licence reference and issuing authority both match an earlier
+application, put the second approval on hold for manual reconciliation, neither
+automatically approving nor rejecting it. Leave the first application unchanged.
+This decision does not authorize ownership transfer, a second entitlement, a
+production uniqueness migration, or automatic resolution of a held case.
+
+Submission retries for one application reuse its application reference. The
+other cases below remain proposed; licence registry identity, significance of
+characters and zeros, branch exceptions, retention and appeal policy still
+require review.
 
 | Case | Proposed reviewer behavior |
 |---|---|

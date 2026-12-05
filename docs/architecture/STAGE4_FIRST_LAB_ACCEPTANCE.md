@@ -136,3 +136,26 @@ IAM user or grant, provision an organization or enable a real subscription.
 `li_app`: five focused tests and 183 assertions passed, including both clock
 tests plus the preceding dashboard/review checks. No live account or
 subscription was created.
+
+## 2026-12-05 — Duplicate licence hold confirmed by the owner
+
+Separate submissions retain their own ULIDs. In the isolated decision fixture,
+an exact licence reference and stable issuer key matching an earlier approved
+application put the second case into `duplicate_review`. It stays visible on
+the protected review queue with a manual-hold label and no approval or rejection
+buttons. The first case is unchanged; the held case has no final decision, plan
+or term, and emits one distinct audit event. A different verified issuer or
+different exact reference is not treated as that same pair. No real issuer
+names, licences, organizations, applicants or entitlements are involved.
+
+The fixture uses a transaction-scoped advisory lock and a partial unique index
+in the temporary PostgreSQL table. The HTTP rehearsal is sequential and does
+not demonstrate multi-connection concurrency or an approved production
+constraint. Manual resolution, real issuer-catalog mapping and retention
+remain separate. No new application routes, permissions, production tables or
+mail are introduced.
+
+**Local verification:** 5 focused PHP/PostgreSQL tests passed (204 assertions).
+This includes the first application remaining byte-for-byte unchanged, the
+held state and distinct audit event, repeat-decision refusal, and distinct
+outcomes for a different issuer or a different exact reference.

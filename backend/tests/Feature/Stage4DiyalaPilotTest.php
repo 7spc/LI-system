@@ -108,8 +108,8 @@ final class Stage4DiyalaPilotTest extends TestCase
                 ->join('subdistricts as s','a.subdistrict_id','=','s.id')
                 ->join('districts as d','s.district_id','=','d.id')
                 ->join('governorates as g','d.governorate_id','=','g.id')
-                ->where('a.state','pending_review')->orderBy('a.id')->limit(50)
-                ->get(['a.id','a.lab_name','s.name_ar as subdistrict','d.name_ar as district','g.name_ar as governorate']));
+                ->whereIn('a.state',['pending_review','duplicate_review'])->orderBy('a.id')->limit(50)
+                ->get(['a.id','a.lab_name','a.state','s.name_ar as subdistrict','d.name_ar as district','g.name_ar as governorate']));
         });
         Route::middleware(['web','identity', \App\Http\Middleware\RequireWebRealm::class.':platform', 'mfa'])->group(static function (): void {
             Route::get(self::PREFIX.'/review/{id}', static function (string $id) {
@@ -127,7 +127,7 @@ final class Stage4DiyalaPilotTest extends TestCase
                     'decision'=>'required|in:approve,reject',
                     'licence_verified'=>'required_if:decision,approve|in:yes|prohibited_if:decision,reject',
                     'authority_verified'=>'required_if:decision,approve|in:yes|prohibited_if:decision,reject',
-                    'issuer'=>'required_if:decision,approve|string|max:100|prohibited_if:decision,reject',
+                    'issuer'=>'required_if:decision,approve|in:issuer-test-a,issuer-test-b|prohibited_if:decision,reject',
                     'licence_reference'=>'required_if:decision,approve|string|max:80|prohibited_if:decision,reject',
                     'authority_reference'=>'required_if:decision,approve|string|max:80|prohibited_if:decision,reject',
                     'plan'=>'required_if:decision,approve|in:gold-test|prohibited_if:decision,reject',
@@ -140,15 +140,26 @@ final class Stage4DiyalaPilotTest extends TestCase
                     abort_unless($actor instanceof User, 403);
                     IdentityLock::check($actor);
                     abort_unless(WebLoginRealm::allows($actor, WebLoginRealm::PLATFORM), 403);
+                    $duplicate = false;
+                    if ($accepted) {
+                        // Serialize the fixture decisions for the same stable issuer
+                        // and exact verified reference; applicant ULIDs stay distinct.
+                        $pair = json_encode([$inputs['issuer'],$inputs['licence_reference']], JSON_THROW_ON_ERROR);
+                        DB::selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['stage4-fixture:'.$pair]);
+                        $duplicate = DB::table('stage4_diyala_proof_fixture')->where('id','<>',$id)
+                            ->where('state','approved_pending_setup')->where('issuer',$inputs['issuer'])
+                            ->where('licence_reference',$inputs['licence_reference'])->exists();
+                    }
+                    $state = $duplicate ? 'duplicate_review' : ($accepted ? 'approved_pending_setup' : 'rejected');
                     $changed = DB::table('stage4_diyala_proof_fixture')->where('id', $id)->where('state', 'pending_review')
-                        ->update(['state' => $accepted ? 'approved_pending_setup' : 'rejected',
-                            'decided_by' => $request->user()->id, 'decided_at'=>now(),
-                            'plan'=>$inputs['plan'] ?? null, 'term'=>$inputs['term'] ?? null,
+                        ->update(['state' => $state, 'decided_by' => $duplicate ? null : $actor->id,
+                            'decided_at'=>$duplicate ? null : now(), 'held_at'=>$duplicate ? now() : null,
+                            'plan'=>$duplicate ? null : ($inputs['plan'] ?? null), 'term'=>$duplicate ? null : ($inputs['term'] ?? null),
                             'issuer'=>$inputs['issuer'] ?? null, 'licence_reference'=>$inputs['licence_reference'] ?? null,
                             'authority_reference'=>$inputs['authority_reference'] ?? null,
                             'decision_reason'=>$inputs['reason'] ?? null]);
                     abort_unless($changed === 1, 409);
-                    Audit::record('registration.fixture.decision', $request->user()->id, null, $id);
+                    Audit::record($duplicate ? 'registration.fixture.duplicate_held' : 'registration.fixture.decision', $actor->id, null, $id);
                 });
 
                 return $request->expectsJson() ? response()->noContent() : redirect(self::PREFIX.'/review/'.$id, 303);
@@ -182,16 +193,18 @@ final class Stage4DiyalaPilotTest extends TestCase
             ->update(['mode'=>'separated', 'epoch'=>DB::raw('epoch + 1')]);
         Cache::flush();
         $chain = $this->seedGeography();
-        DB::statement(<<<'SQL'
+        DB::unprepared(<<<'SQL'
 CREATE TEMP TABLE stage4_diyala_proof_fixture (
     id char(26) PRIMARY KEY, email text NOT NULL UNIQUE, lab_name text NOT NULL,
     contact_name text NOT NULL, governorate_id char(26) NOT NULL,
     district_id char(26) NOT NULL, subdistrict_id char(26) NOT NULL,
     digest char(64) UNIQUE, expires_at timestamptz NOT NULL,
-    state text NOT NULL CHECK (state IN ('awaiting_email','pending_review','approved_pending_setup','rejected')),
-    decided_by char(26), decided_at timestamptz,
+    state text NOT NULL CHECK (state IN ('awaiting_email','pending_review','duplicate_review','approved_pending_setup','rejected')),
+    decided_by char(26), decided_at timestamptz, held_at timestamptz,
     plan text, term text, decision_reason text, issuer text, licence_reference text, authority_reference text
-)
+);
+CREATE UNIQUE INDEX stage4_fixture_approved_unique
+ON stage4_diyala_proof_fixture (issuer, licence_reference) WHERE state = 'approved_pending_setup'
 SQL);
         $this->installTestRoutes($chain);
         try {
@@ -246,7 +259,7 @@ SQL);
             $this->postWithCsrf($reviewPath, ['decision'=>$decision])->assertUnprocessable();
             $payload = $decision === 'approve' ? [
                 'decision'=>'approve', 'licence_verified'=>'yes', 'authority_verified'=>'yes', 'plan'=>'gold-test', 'term'=>'monthly',
-                'issuer'=>'جهة اختبار', 'licence_reference'=>'TEST-LICENCE', 'authority_reference'=>'TEST-DELEGATION',
+                'issuer'=>'issuer-test-a', 'licence_reference'=>'TEST-LICENCE', 'authority_reference'=>'TEST-DELEGATION',
             ] : ['decision'=>'reject', 'reason'=>'بيانات الاختبار غير كافية'];
             $this->withSession(['step_up_at'=>time()-999]);
             $this->postWithCsrf($reviewPath, $payload)->assertForbidden();
@@ -267,6 +280,39 @@ SQL);
                 ->where('target_id',$id)->where('actor_id',$operator->id)->count());
             $this->get($reviewPath)->assertOk()->assertSee($expectedLabel);
             $this->get('/platform/dashboard')->assertOk()->assertDontSee($input['name']);
+            if ($decision === 'approve') {
+                $insertPending = static function (string $label) use ($chain): string {
+                    $newId = (string) Str::ulid();
+                    DB::table('stage4_diyala_proof_fixture')->insert([
+                        'id'=>$newId, 'email'=>Str::lower(Str::random(12)).'@example.test',
+                        'lab_name'=>$label, 'contact_name'=>'مقدّم اصطناعي',
+                        ...$chain, 'expires_at'=>now()->addMinutes(10), 'state'=>'pending_review',
+                    ]);
+
+                    return $newId;
+                };
+                $duplicateId = $insertPending('طلب مكرر تجريبي');
+                $duplicatePath = self::PREFIX.'/review/'.$duplicateId;
+                $this->postWithCsrf($duplicatePath, $payload)->assertNoContent();
+                $held = DB::table('stage4_diyala_proof_fixture')->where('id',$duplicateId)->sole();
+                $this->assertSame('duplicate_review',$held->state);
+                $this->assertNotNull($held->held_at);
+                $this->assertNull($held->decided_at);
+                $this->assertNull($held->plan);
+                $this->assertEquals($final, DB::table('stage4_diyala_proof_fixture')->where('id',$id)->sole());
+                $this->assertSame(1,$trusted->table('audit_events')->where('event','registration.fixture.duplicate_held')
+                    ->where('target_id',$duplicateId)->where('actor_id',$operator->id)->count());
+                $this->get('/platform/dashboard')->assertOk()->assertSee('طلب مكرر تجريبي')->assertSee('معلّق للمراجعة اليدوية');
+                $this->get($duplicatePath)->assertOk()->assertSee('معلّق للمراجعة اليدوية')->assertDontSee('رفض الطلب');
+                $this->postWithCsrf($duplicatePath, $payload)->assertConflict();
+
+                $otherIssuerId = $insertPending('إجازة من جهة ثانية');
+                $this->postWithCsrf(self::PREFIX.'/review/'.$otherIssuerId,[...$payload,'issuer'=>'issuer-test-b'])->assertNoContent();
+                $this->assertSame('approved_pending_setup', DB::table('stage4_diyala_proof_fixture')->where('id',$otherIssuerId)->value('state'));
+                $otherLicenceId = $insertPending('رقم إجازة مختلف');
+                $this->postWithCsrf(self::PREFIX.'/review/'.$otherLicenceId,[...$payload,'licence_reference'=>'TEST-OTHER'])->assertNoContent();
+                $this->assertSame('approved_pending_setup', DB::table('stage4_diyala_proof_fixture')->where('id',$otherLicenceId)->value('state'));
+            }
             $this->assertSame($before, $counts());
         } finally {
             $trusted->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'legacy')

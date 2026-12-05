@@ -15,7 +15,12 @@
                 <legend>موافقة تجريبية</legend>
                 <label><input type="checkbox" name="licence_verified" value="yes" required> تم التحقق من إجازة المختبر</label>
                 <label><input type="checkbox" name="authority_verified" value="yes" required> تم التحقق من صفة مقدّم الطلب</label>
-                <label>جهة الإصدار <input name="issuer" maxlength="100" required></label>
+                <label>جهة الإصدار
+                    <select name="issuer" required>
+                        <option value="issuer-test-a">جهة إصدار اختبار أ</option>
+                        <option value="issuer-test-b">جهة إصدار اختبار ب</option>
+                    </select>
+                </label>
                 <label>مرجع الإجازة <input name="licence_reference" maxlength="80" required></label>
                 <label>مرجع صفة مقدم الطلب <input name="authority_reference" maxlength="80" required></label>
                 <label>الباقة
@@ -32,6 +37,9 @@
             <label>سبب الرفض <textarea name="reason" maxlength="240" required></textarea></label>
             <button name="decision" value="reject">رفض الطلب</button>
         </form>
+    @elseif ($application->state === 'duplicate_review')
+        <p>معلّق للمراجعة اليدوية</p>
+        <p>تطابق رقم الإجازة وجهة الإصدار مع طلب سابق. ما يتغيّر الطلب السابق.</p>
     @elseif ($application->state === 'approved_pending_setup')
         <p>مقبول بانتظار التفعيل</p>
     @else
