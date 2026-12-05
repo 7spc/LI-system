@@ -403,3 +403,118 @@ Parent 6ce164f17acc39185eeccaf8d7c94e8a6f30b90f. Added an opaque correlation ref
 ## 2026-12-03 — Postmark candidate and staging-only correlation
 
 Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP configuration; no live provider was verified. Prepared an opt-in Postmark Sandbox metadata mapping and documented how an authorized operator can search Postmark by opaque reference. Default off, restricted to staging/testing, link/open tracking disabled on this path. Added in-memory regression for opt-in and no production metadata. Provider lookup and live delivery remain NOT RUN. No identity changes, credentials, real messages, new dependencies, or production configuration. Disable the staging option to revert metadata without altering queue rows.
+
+## 2026-12-05 — First laboratory review acceptance slice (verification only)
+
+- Added [Stage 4 first laboratory acceptance](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md)
+  and `tests/verification/stage4-first-lab-contract.test.mjs`.
+- Local Node reference model passes six synthetic cases; not Laravel, PostgreSQL,
+  actual email verification or a connected dashboard. No application changes,
+  mail, access grant, new runtime data or feature activation.
+- Next: review a restricted registration store and audited projection on an
+  approved geography base. Full-loss platform recovery is deferred, not waived
+  for production. Preserve the separate geography proposal and current IDs.
+
+## 2026-12-05 — Diyala pilot (HTTP/PG fixture, no runtime change)
+
+- The Stage 4 [acceptance document](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md)
+  now records the ministry-confirmed Diyala → Jalawla → Al-Saadiya source, and a
+  PHP/HTTP/PG rehearsal with a synthetic application. This is one reference
+  chain, not an import or a nationwide catalog.
+- New PHPUnit-only routes cover submission, simulated email proof and an
+  MFA-protected Arabic queue. Existing application routes are unchanged.
+  Local targeted PostgreSQL test: PASS, 32 assertions. Production registration
+  and the live dashboard queue remain inactive.
+
+## 2026-12-05 — Dashboard registration review rehearsal
+
+- The actual protected dashboard has a testing-only fixture slot. PHPUnit
+  supplies one synthetic verified Diyala application and both decision paths;
+  all registration/decision endpoints and the application table are fixture-only.
+- Local PostgreSQL targeted result: three tests / 123 assertions. Approval remains
+  pending setup; rejection captures a reason. Fresh MFA, CSRF, no PII in the list,
+  single audit event, and no account or organization creation verified.
+- No public or production activation, schema or permissions change. See
+  [acceptance evidence and constraints](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
+
+## 2026-12-05 — Activation/start-date acceptance (test fixture only)
+
+- `backend/tests/Feature/Stage4ActivationClockFixtureTest.php`: approved-pending
+  fixture, one-use setup, password plus MFA before any term, monthly and yearly
+  dates, and unchanged subscription clock on retry. Temporary PostgreSQL tables,
+  no application routes, users, role grants, organizations, mail or billing.
+- See [Stage 4 acceptance evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md).
+  Full production registration, geography reconciliation and activation remain
+  separate; this test does not enable them.
+
+## 2026-12-05 — Duplicate licence hold (fixture only)
+
+- Owner approved manual review for a matching verified issuance authority and
+  licence reference; distinct application ULIDs preserved. See the
+  [Stage 4 decision packet](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#duplicate-facility-policy-and-remaining-proposals-for-the-review-queue).
+- The protected test-only queue shows the hold without deciding or changing
+  the first application. Different issuer or reference remains distinct.
+  No production matching schema, real applicants, mail or new privileges.
+
+## 2026-12-05 — Rejected-application retention (synthetic SQL rehearsal)
+
+- Approved pilot policy: 90 days from rejection, defer during an open objection,
+  and retain a non-contact decision summary. Isolated PostgreSQL fixture checks
+  cutoff, privacy, batching, retry, closure and transaction rollback.
+- Run only in a disposable local `li_retention_test` database as `li_app`:
+  `psql -X -f tests/verification/stage4-rejected-retention.sql`. Local PASS;
+  no production cleanup worker, persistent records or live deletion.
+
+## 2026-12-05 — Database-backed geographic selection (pilot fixture)
+
+- The PHPUnit-only HTML form reads the existing PostgreSQL geography hierarchy
+  using #52's stable identifiers; it revalidates the single officially sourced
+  Diyala–Jalawla–Al-Saadiya chain server-side.
+- Local PASS: 5 tests / 232 assertions. Does not add a public or staging runtime
+  route, persistent seed/migration, approved national directory, or real signup.
+
+## 2026-12-05 — Durable laboratory intake storage rehearsal
+
+- Added a versioned synthetic PostgreSQL schema and loopback restart harness
+  under `tests/verification/stage4-persistence/`. Local PostgreSQL 17.12: four
+  PASS checks, two restarts, one verified queue row, and no contact or proof
+  disclosed to its reader. Only the fixture role receives the review view.
+- See [durability evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--durable-storage-rehearsal-separate-from-laravel).
+  No Laravel migration, staging deployment, runtime permissions or new
+  geography coverage. The deployed intake and audited queue remain gated.
+
+## 2026-12-05 — Audited dashboard bridge from durable pilot storage
+
+- In the optional `--dashboard` rehearsal, the real authenticated dashboard
+  renders one synthetic verified record via a view-only database role.
+  HTTP tests cover MFA, pending-row invisibility, one-use proof, private
+  fields, no decision control, read audit and fail-closed behavior.
+- Local PASS: one PHPUnit test / 41 assertions plus four PostgreSQL restart
+  checks. [Scope and evidence](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--read-only-dashboard-bridge-in-the-disposable-rehearsal).
+  No runtime route, deployment, real mail or registration activation.
+
+## 2026-12-05 — Role checks for the synthetic durable registration queue
+
+- The opt-in dashboard rehearsal denies both a real test laboratory admin and
+  an ordinary test user after successful password and TOTP. Admin's laboratory
+  access is preserved; neither denial exposes a queue row or records a read.
+- One PHPUnit test / 67 assertions and four restart checks passed locally.
+  Evidence: [role matrix](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--super-admin-only-role-evidence).
+  No application route, grant, real data or deployment changed.
+
+## 2026-12-05 — Bounded synthetic registration review pages
+
+- The opt-in dashboard harness reads 51 persisted synthetic cases across two
+  pages with tied timestamps, 50 rows per page, and rechecks role, session
+  and audit. Invalid, expired and cross-reviewer page tokens are denied.
+- Local **1 test / 95 assertions** and four restart checks PASS.
+  [Evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--bounded-queue-pages-in-the-isolated-rehearsal).
+  No runtime route, staging configuration, data or deployment was changed.
+
+## 2026-12-05 — Approved Diyala catalog preflight in the isolated rehearsal
+
+- The opt-in dashboard verifies the exact approved identifiers, parent chain
+  and provenance in PostgreSQL before reading the synthetic queue. Missing,
+  mis-parented or unapproved-source rows fail closed without read audit.
+- [Evidence and limits](docs/architecture/STAGE4_FIRST_LAB_ACCEPTANCE.md#2026-12-05--local-preflight-for-the-approved-diyala-chain).
+  No catalog import, database grant, live route or deployment.

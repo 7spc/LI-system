@@ -94,9 +94,19 @@ Proposed decisions R4-01–08 require explicit owner policy acceptance plus appl
 
 All tests NOT RUN; independent review NOT VERIFIED. No runtime, CI, migration, grant, mail or data mutation. No merge or deployment.
 
-## Proposed duplicate-facility handling for the review queue
+## Duplicate-facility policy and remaining proposals for the review queue
 
-Owner decision pending. Submission retries for one application reuse its application reference. Two independently submitted applications remain separate records even when they share an email, name or address.
+Owner confirmed on 2026-12-05: keep separate stable ULIDs for separate applications.
+When a verified licence reference and issuing authority both match an earlier
+application, put the second approval on hold for manual reconciliation, neither
+automatically approving nor rejecting it. Leave the first application unchanged.
+This decision does not authorize ownership transfer, a second entitlement, a
+production uniqueness migration, or automatic resolution of a held case.
+
+Submission retries for one application reuse its application reference. The
+other cases below remain proposed; licence registry identity, significance of
+characters and zeros, branch exceptions, retention and appeal policy still
+require review.
 
 | Case | Proposed reviewer behavior |
 |---|---|
@@ -107,3 +117,19 @@ Owner decision pending. Submission retries for one application reuse its applica
 | Two reviewers or tabs approve matching applications concurrently | Recheck the verified facility identity and latest review revision within the approval transaction. If another decision already committed, return a conflict for review without creating a second organization. |
 
 The licence is verified during review; public intake continues to collect the approved minimal fields. Keep issuer-specific identifiers as supplied, including significant zeros. Confirm matching rules and exceptions before adopting a database uniqueness constraint.
+
+## Rejected-application retention decision (limited pilot only)
+
+Owner confirmed on 2026-12-05: retain contact/identifying details for 90 days
+from rejection. If an objection is still open, do not redact the case.
+After the objection closes, an already-due case may be redacted on the next
+run; closing does not restart the 90 days. Keep only minimal non-contact
+decision metadata after redaction. Free-text reasons and evidence can contain
+personal details and are not copied into the retained audit summary.
+
+This is an operational preference for the limited test scope, not a legal
+retention conclusion or authorization to delete real artifacts. Opening and
+closing objections, concurrency with redaction, backups/exports, notification
+timelines, detailed appeals policy and production data rules still need
+separate review. Never apply this to clinical records, approved or pending
+applications.
