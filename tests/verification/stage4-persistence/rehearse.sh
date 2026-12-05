@@ -22,13 +22,15 @@ bootstrap_pw=$(password)
 owner_pw=$(password)
 intake_pw=$(password)
 reader_pw=$(password)
+decider_pw=$(password)
 printf '%s\n' "$bootstrap_pw" > "$dir/bootstrap-password"
 export PGPASSFILE="$dir/pgpass"
 printf '127.0.0.1:%s:*:%s:%s\n' \
     "$port" stage4_fixture_bootstrap "$bootstrap_pw" \
     "$port" stage4_fixture_owner "$owner_pw" \
     "$port" stage4_fixture_intake "$intake_pw" \
-    "$port" stage4_fixture_reader "$reader_pw" > "$PGPASSFILE"
+    "$port" stage4_fixture_reader "$reader_pw" \
+    "$port" stage5_fixture_decider "$decider_pw" > "$PGPASSFILE"
 initdb -D "$dir/data" -U stage4_fixture_bootstrap --auth=scram-sha-256 \
     --pwfile="$dir/bootstrap-password" --no-locale >/dev/null
 # Discard the extra password copy; pgpass stays private in the snapshot directory.
@@ -45,14 +47,15 @@ db=li_stage4_persistence_test
 start
 # Pipe generated credentials over stdin; never put them in process arguments.
 {
-    printf '\\set owner_pw %s\n\\set intake_pw %s\n\\set reader_pw %s\n' "$owner_pw" "$intake_pw" "$reader_pw"
+    printf '\\set owner_pw %s\n\\set intake_pw %s\n\\set reader_pw %s\n\\set decider_pw %s\n' "$owner_pw" "$intake_pw" "$reader_pw" "$decider_pw"
     cat <<'SQL'
 CREATE ROLE stage4_fixture_owner LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'owner_pw';
 CREATE ROLE stage4_fixture_intake LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'intake_pw';
 CREATE ROLE stage4_fixture_reader LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'reader_pw';
+CREATE ROLE stage5_fixture_decider LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD :'decider_pw';
 CREATE DATABASE li_stage4_persistence_test OWNER stage4_fixture_owner;
 REVOKE CONNECT ON DATABASE li_stage4_persistence_test FROM PUBLIC;
-GRANT CONNECT ON DATABASE li_stage4_persistence_test TO stage4_fixture_intake, stage4_fixture_reader;
+GRANT CONNECT ON DATABASE li_stage4_persistence_test TO stage4_fixture_intake, stage4_fixture_reader, stage5_fixture_decider;
 SQL
 } | sql stage4_fixture_bootstrap postgres
 sql "$owner" "$db" -f "$here/001-applications.sql"
@@ -109,6 +112,9 @@ SQL
 }
 [[ $(redeem "$(printf 'wrong synthetic fixture' | sha256sum | cut -d ' ' -f 1)") == 0 ]]
 if [[ $mode == --dashboard ]]; then
+    sql "$owner" "$db" -f "$here/002-plan-decisions.sql"
+    expect_fail 'permission denied' scalar stage5_fixture_decider 'SELECT * FROM stage4_fixture.applications'
+    expect_fail 'permission denied' scalar stage5_fixture_decider "UPDATE stage4_fixture.plan_decisions SET term = 'monthly'"
     root=$(cd -- "$here/../../.." && pwd)
     app_pw=$(password)
     printf '127.0.0.1:%s:*:li_app:%s\n' "$port" "$app_pw" >> "$PGPASSFILE"
@@ -138,12 +144,13 @@ SQL
         export SESSION_SECURE_COOKIE=false DB_USERNAME=li_app DB_PASSWORD="$app_pw"
         export STAGE4_DISPOSABLE_DASHBOARD=1 STAGE4_DASHBOARD_OWNER="$bootstrap_pw"
         export STAGE4_DASHBOARD_READER="$reader_pw" STAGE4_DASHBOARD_INTAKE="$intake_pw"
+        export STAGE5_DECIDER_PASSWORD="$decider_pw" STAGE5_FIXTURE_OWNER_PASSWORD="$owner_pw"
         php vendor/bin/phpunit tests/Verification/Stage4DurableDashboardTest.php
     )
 else
     [[ $(redeem "$digest") == 1 ]]
 fi
-unset bootstrap_pw owner_pw intake_pw reader_pw
+unset bootstrap_pw owner_pw intake_pw reader_pw decider_pw
 [[ $(redeem "$digest") == 0 ]]
 echo 'PASS: pending data survives PostgreSQL restart and confirmation is one-use'
 restart
@@ -153,3 +160,9 @@ expected=1
 if [[ $mode == --dashboard ]]; then expected=51; fi
 [[ $(scalar "$reader" 'SELECT count(*) FROM stage4_fixture.review_queue') == "$expected" ]]
 echo 'PASS: expected verified rows persist after a second restart; proof cleared'
+
+if [[ $mode == --dashboard ]]; then
+    [[ $(scalar "$reader" "SELECT tier || ':' || term || ':' || state FROM stage4_fixture.plan_choice WHERE application_id = '$id'") == gold:yearly:approved_pending_setup ]]
+    [[ $(scalar "$owner" 'SELECT COUNT(*) FROM stage4_fixture.plan_decision_audit') == 1 ]]
+    echo 'PASS: one approved pending decision and audit survive PostgreSQL restart'
+fi

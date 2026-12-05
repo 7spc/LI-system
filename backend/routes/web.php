@@ -3,6 +3,7 @@
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Registration\LocalReviewQueue;
+use App\Domain\Registration\LocalPlanChoice;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\ScopedRecoveryController;
@@ -83,6 +84,18 @@ Route::get('/platform/invitations/renew', function () {
 
     return response()->view('platform-invitation-renewal')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa'])->group(function (): void {
+    Route::get('/platform/dashboard/local-review/{id}', function (Request $request, string $id) {
+        return response()->view('platform-local-plan-choice', LocalPlanChoice::details($request, $id))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    })->whereUlid('id');
+    Route::post('/platform/dashboard/local-review/{id}', function (Request $request, string $id) {
+        LocalPlanChoice::choose($request, $id);
+
+        return redirect('/platform/dashboard/local-review/'.$id, 303);
+    })->whereUlid('id');
+});
 
 // Browser form completion uses the same audited invalidation as the JSON API.
 Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {

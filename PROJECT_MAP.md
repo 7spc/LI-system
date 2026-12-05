@@ -413,3 +413,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - Local HTTP: **121 assertions**, PostgreSQL restart checks and PHPStan PASS.
   See [candidate scope, evidence and rollback](docs/architecture/STAGE4_LOCAL_QUEUE_CANDIDATE.md).
   No merge, hosted staging, public registration or deployment.
+
+## 2026-12-05 — Local dashboard plan-choice candidate
+
+- With a separate default-off switch, a synthetic super-admin decision saves
+  the approved tier and term, records an audit, and shows pending setup without
+  starting a clock. The local decider cannot read or directly rewrite data.
+- [Scope, evidence and rollback](docs/architecture/STAGE5_LOCAL_PLAN_CHOICE_CANDIDATE.md).
+  Local real-route test passed 155 assertions. No runtime migration,
+  production enablement, user activation or billing.
