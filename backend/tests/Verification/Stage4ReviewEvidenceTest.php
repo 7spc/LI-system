@@ -97,7 +97,15 @@ final class Stage4ReviewEvidenceTest extends TestCase
         $this->denied('23514', fn () => $this->append(array_replace($submitted, ['revision' => 3])));
         $this->denied('23514', fn () => $this->owner->table(self::EVIDENCE)->where('application_id', $case)->update(['revision' => 8]));
         $this->denied('23514', fn () => $this->owner->table(self::EVIDENCE)->where('application_id', $case)->delete());
-        $this->denied('23514', fn () => $this->owner->statement('TRUNCATE lab_registration.review_evidence'));
+        $this->denied('0A000', fn () => $this->owner->statement('TRUNCATE lab_registration.review_evidence'));
+        $this->owner->beginTransaction();
+        try {
+            $this->denied('23514', fn () => $this->owner->statement(
+                'TRUNCATE lab_registration.review_evidence, lab_registration.approval_decisions'
+            ));
+        } finally {
+            $this->owner->rollBack();
+        }
 
         $this->denied('42501', fn () => DB::table(self::SUMMARY)->first());
         $this->denied('42501', fn () => DB::table(self::EVIDENCE)->first());
@@ -126,6 +134,103 @@ final class Stage4ReviewEvidenceTest extends TestCase
         self::assertTrue($this->summary($case)->evidence_complete);
         $this->denied('23514', fn () => $this->append($candidate));
         self::assertSame(2, $this->owner->table(self::EVIDENCE)->where('application_id', $case)->count());
+    }
+
+    public function test_approval_requires_latest_complete_evidence_and_is_not_revived_by_later_changes(): void
+    {
+        $case = $this->caseId();
+        $initial = $this->submission($case);
+        $approved = $this->decision($case, 1, 2);
+        $this->denied('23514', fn () => $this->writeDecision($approved));
+        $this->append($initial);
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 1, 1)));
+
+        $other = $this->caseId();
+        $otherInitial = $this->submission($other);
+        $this->append($otherInitial);
+        $this->append($this->complete($otherInitial, 2));
+        $this->denied('23514', fn () => $this->writeDecision($approved));
+        $complete = $this->complete($initial, 2);
+        $this->append($complete);
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 1, null)));
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 1, 3)));
+        $this->writeDecision($approved);
+        self::assertSame(2, $this->reviewed($case)->evidence_revision);
+        self::assertSame(1, $this->reviewed($case)->approval_revision);
+        self::assertSame('gold', $this->reviewed($case)->tier);
+        $this->denied('42501', fn () => DB::table('lab_registration.current_reviewed_approvals')->first());
+
+        $changed = array_replace($initial, $this->otherLocation, ['revision' => 3]);
+        $this->append($changed);
+        self::assertNull($this->reviewed($case));
+        $this->append($this->complete($changed, 4));
+        self::assertNull($this->reviewed($case));
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 2, 4, 'invalidated')));
+        $this->writeDecision($this->decision($case, 2, null, 'invalidated'));
+        self::assertSame(2, $this->owner->table('lab_registration.current_decisions')
+            ->where('application_id', $case)->value('evidence_revision'));
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 3, 2)));
+        $this->writeDecision($this->decision($case, 3, 4));
+        self::assertSame(4, $this->reviewed($case)->evidence_revision);
+
+        $this->append(array_replace($changed, ['revision' => 5, 'state' => 'withdrawn']));
+        self::assertNull($this->reviewed($case));
+        $this->writeDecision($this->decision($case, 4, null, 'invalidated'));
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 5, 5)));
+        self::assertSame(4, $this->owner->table('lab_registration.approval_decisions')
+            ->where('application_id', $case)->count());
+    }
+
+    public function test_approval_waits_for_pending_evidence_and_rechecks_committed_result(): void
+    {
+        $case = $this->caseId();
+        $initial = $this->submission($case);
+        $this->append($initial);
+        $complete = $this->complete($initial, 2);
+        $this->append($complete);
+        $decision = $this->decision($case, 1, 2);
+        $racer = DB::connection('review_racer');
+        $racer->statement("SET lock_timeout = '350ms'");
+        $this->owner->beginTransaction();
+        try {
+            $this->append(array_replace($complete, ['revision' => 3, 'duplicate_state' => 'held']));
+            $this->denied('55P03', fn () => $racer->table('lab_registration.approval_decisions')->insert($decision));
+            $this->owner->commit();
+        } finally {
+            if ($this->owner->transactionLevel() > 0) {
+                $this->owner->rollBack();
+            }
+        }
+        $this->denied('23514', fn () => $racer->table('lab_registration.approval_decisions')->insert($decision));
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 1, 3)));
+        self::assertNull($this->reviewed($case));
+        $racer->beginTransaction();
+        try {
+            $racer->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            $this->denied('25000', fn () => $racer->table('lab_registration.approval_decisions')->insert($decision));
+        } finally {
+            $racer->rollBack();
+        }
+    }
+
+    private function decision(string $case, int $revision, ?int $evidence, string $event = 'approved'): array
+    {
+        return [
+            'application_id' => $case, 'revision' => $revision, 'event' => $event,
+            'operation_id' => $this->id(), 'reviewer_id' => $this->id(), 'evidence_revision' => $evidence,
+            'tier' => $event === 'approved' ? 'gold' : null,
+            'term' => $event === 'approved' ? 'yearly' : null,
+        ];
+    }
+
+    private function writeDecision(array $decision): void
+    {
+        $this->owner->table('lab_registration.approval_decisions')->insert($decision);
+    }
+
+    private function reviewed(string $case): ?object
+    {
+        return $this->owner->table('lab_registration.current_reviewed_approvals')->where('application_id', $case)->first();
     }
 
     private function seedLocation(): array

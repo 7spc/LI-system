@@ -13,6 +13,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER_MIGRATION = '2026_12_05_000001_create_laboratory_approval_ledger.php'
+BINDING_MIGRATION = '2026_12_06_000002_bind_laboratory_approval_to_review_evidence.php'
 BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG') if k in os.environ}
 
 
@@ -20,14 +21,19 @@ def run(*args, env=BASE, data=None, check=True):
     return subprocess.run(args, cwd=ROOT / 'backend', env=env, input=data, text=True, check=check, timeout=240)
 
 
+def migrate_before(name, database, owner_env):
+    env = dict(owner_env, DB_DATABASE=database)
+    migration_dir = ROOT / 'backend/database/migrations'
+    paths = sorted(p.name for p in migration_dir.glob('*.php') if p.name < name)
+    run('php', 'artisan', 'migrate', '--force',
+        *(f'--path=database/migrations/{path}' for path in paths), env=env)
+    return env
+
+
 def verify_ledger_upgrade(owner_env, conn, penv):
     database = 'li_ledger_upgrade_test'
     run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
-    env = dict(owner_env, DB_DATABASE=database)
-    migration_dir = ROOT / 'backend/database/migrations'
-    paths = sorted(p.name for p in migration_dir.glob('*.php') if p.name < LEDGER_MIGRATION)
-    run('php', 'artisan', 'migrate', '--force',
-        *(f'--path=database/migrations/{name}' for name in paths), env=env)
+    env = migrate_before(LEDGER_MIGRATION, database, owner_env)
     run(*conn, '-d', database, env=penv, data="""
         INSERT INTO organizations (id, type, display_name, status, policy_version)
         VALUES ('01KD0000000000000000000001', 'laboratory', 'Synthetic existing lab', 'active', 7);
@@ -49,6 +55,38 @@ def verify_ledger_upgrade(owner_env, conn, penv):
         END $$;
     """)
     print('PASS: one populated predecessor lab unchanged; new ledger and review evidence empty', flush=True)
+
+
+def verify_binding_upgrade(owner_env, conn, penv):
+    database = 'li_binding_upgrade_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    env = migrate_before(BINDING_MIGRATION, database, owner_env)
+    run(*conn, '-d', database, env=penv, data="""
+        INSERT INTO lab_registration.approval_cases (application_id, target_organization_id)
+        VALUES ('01KD0000000000000000000001', '01KD0000000000000000000002');
+        INSERT INTO lab_registration.approval_decisions
+            (application_id, revision, operation_id, reviewer_id, event, tier, term)
+        VALUES ('01KD0000000000000000000001', 1, '01KD0000000000000000000003',
+                '01KD0000000000000000000004', 'approved', 'gold', 'yearly');
+    """)
+    run('php', 'artisan', 'migrate', '--force', env=env)
+    run(*conn, '-d', database, env=penv, data="""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM lab_registration.current_decisions
+                WHERE application_id = '01KD0000000000000000000001' AND revision = 1
+                    AND event = 'approved' AND tier = 'gold' AND term = 'yearly'
+                    AND evidence_revision IS NULL)
+                OR EXISTS (SELECT 1 FROM lab_registration.current_reviewed_approvals)
+            THEN
+                RAISE EXCEPTION 'Historical approval was changed or made usable without evidence';
+            END IF;
+        END $$;
+        INSERT INTO lab_registration.approval_decisions (application_id, revision, operation_id, reviewer_id, event)
+        VALUES ('01KD0000000000000000000001', 2, '01KD0000000000000000000005',
+                '01KD0000000000000000000004', 'invalidated');
+    """)
+    print('PASS: historical decision survives upgrade, stays ineligible, and can be invalidated', flush=True)
 
 
 def main(include_foundation, include_upgrade):
@@ -84,6 +122,7 @@ def main(include_foundation, include_upgrade):
             owner_env = dict(base, DB_USERNAME='fixture_admin', DB_PASSWORD=admin)
             if include_upgrade:
                 verify_ledger_upgrade(owner_env, conn, penv)
+                verify_binding_upgrade(owner_env, conn, penv)
             run('php', 'artisan', 'migrate', '--force', env=owner_env)
             run(*conn, '-d', 'li_test', '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
 

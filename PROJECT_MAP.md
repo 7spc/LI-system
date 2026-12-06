@@ -509,3 +509,10 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Storage and verification](docs/architecture/STAGE4_REVIEW_EVIDENCE_STORAGE.md):
   additive same-primary review evidence revisions and a summary without
   sensitive references. No approval writer, endpoint, mail or activation.
+
+
+## Stage 5 — exact review evidence binding
+
+- [Approval evidence contract](docs/architecture/STAGE5_APPROVAL_EVIDENCE_BINDING.md):
+  additive decision-to-evidence linkage, serialized current checks, and no
+  reuse of prior decisions after amendment or withdrawal. No runtime wiring.

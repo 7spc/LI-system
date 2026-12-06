@@ -63,6 +63,7 @@ final class Stage5ApprovalLedgerTest extends TestCase
         $case = $this->id();
         $target = $this->id();
         $this->storeCase($case, $target);
+        $this->storeCompleteEvidence($case);
         $initial = $this->decision($case);
         $this->denied('23503', fn () => $this->append($this->decision($this->id())));
         $this->denied('23514', fn () => $this->append($this->decision($case, 2)));
@@ -109,6 +110,7 @@ final class Stage5ApprovalLedgerTest extends TestCase
             ->where('revision', 1)->value('tier'));
         $other = $this->id();
         $this->storeCase($other, $this->id());
+        $this->storeCompleteEvidence($other);
         $this->denied('23505', fn () => $this->append(array_replace($initial, ['application_id' => $other])));
         self::assertSame(0, $this->rows($other));
         self::assertFalse($this->owner->table('organizations')->where('id', $target)->exists());
@@ -120,6 +122,8 @@ final class Stage5ApprovalLedgerTest extends TestCase
         $other = $this->id();
         $this->storeCase($case, $this->id());
         $this->storeCase($other, $this->id());
+        $this->storeCompleteEvidence($case);
+        $this->storeCompleteEvidence($other);
         $racer = DB::connection('ledger_racer');
         $racer->statement("SET lock_timeout = '350ms'");
         $competing = $this->decision($case);
@@ -155,6 +159,29 @@ final class Stage5ApprovalLedgerTest extends TestCase
         ]);
     }
 
+    private function storeCompleteEvidence(string $case): void
+    {
+        $gov = $this->id();
+        $district = $this->id();
+        $subdistrict = $this->id();
+        $labels = ['name_ar' => 'Synthetic', 'name_en' => 'Synthetic', 'source_ref' => 'test-only'];
+        $this->owner->table('countries')->insertOrIgnore($labels + ['id' => 'ZZ']);
+        $this->owner->table('governorates')->insert($labels + ['id' => $gov, 'code' => $gov, 'country_id' => 'ZZ']);
+        $this->owner->table('districts')->insert($labels + ['id' => $district, 'code' => $district, 'governorate_id' => $gov]);
+        $this->owner->table('subdistricts')->insert($labels + ['id' => $subdistrict, 'code' => $subdistrict, 'district_id' => $district]);
+
+        $revision = [
+            'application_id' => $case, 'revision' => 1, 'state' => 'submitted', 'governorate_id' => $gov,
+            'district_id' => $district, 'subdistrict_id' => $subdistrict,
+            'email_verification_ref' => $this->id(), 'duplicate_state' => 'unchecked',
+        ];
+        $this->owner->table('lab_registration.review_evidence')->insert($revision);
+        $this->owner->table('lab_registration.review_evidence')->insert(array_replace($revision, [
+            'revision' => 2, 'reviewer_id' => $this->id(), 'licence_check_ref' => $this->id(),
+            'authority_check_ref' => $this->id(), 'duplicate_state' => 'clear', 'duplicate_check_ref' => $this->id(),
+        ]));
+    }
+
     /** @return array<string, string|int|null> */
     private function decision(string $case, int $revision = 1, string $event = 'approved'): array
     {
@@ -163,6 +190,7 @@ final class Stage5ApprovalLedgerTest extends TestCase
             'operation_id' => $this->id(), 'reviewer_id' => $this->id(),
             'tier' => $event === 'approved' ? 'gold' : null,
             'term' => $event === 'approved' ? 'yearly' : null,
+            'evidence_revision' => $event === 'approved' ? 2 : null,
         ];
     }
 

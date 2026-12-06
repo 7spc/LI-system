@@ -349,3 +349,13 @@ Super Admin recovery remains deferred.
 - Next: trusted evidence producer and exact approved-revision linkage, then
   review scoped writer authority. A complete projection is not approval;
   no runtime privileges, data imports, or activation added.
+
+
+## Stage 5 — exact review evidence binding
+
+- Base `fee9f5d8868b6427513f462a2fe5608870cef1f3`.
+  [Approval evidence contract](docs/architecture/STAGE5_APPROVAL_EVIDENCE_BINDING.md):
+  new approvals require the current complete per-case evidence revision;
+  stale historic decisions are preserved but not usable.
+- Next review trusted event production and reviewer authority before any
+  dashboard write. The owner-only diagnostic is not a runtime authorization API.
