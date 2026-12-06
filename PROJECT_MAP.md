@@ -495,3 +495,10 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Candidate and verification contract](docs/architecture/STAGE5_APPROVAL_LEDGER.md).
   Explicit test: `backend/tests/Verification/Stage5ApprovalLedgerTest.php`.
   Stage 4 evidence and scoped writer/reader integration still require review.
+
+
+## Stage 4/5 — reviewer integration source review
+
+- [Same-primary review source and writer integration review](docs/architecture/STAGE5_REVIEWER_WRITE_INTEGRATION.md).
+  Next: private Stage 4 review source bound to immutable registration revisions.
+  The synthetic #61 route cannot be promoted to a live approval writer.

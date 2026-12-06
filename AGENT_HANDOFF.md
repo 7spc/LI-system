@@ -327,3 +327,14 @@ Super Admin recovery remains deferred.
   an authority-bound writer on the same primary, then the activation adapter.
   Do not promote data from #61's separate database, widen database grants,
   revive super-admin recovery, merge, or deploy from this evidence.
+
+
+## Stage 4/5 — approval writer source review
+
+- Ledger baseline `f013389d438d413a5eca555d45dbe62b068a1452`.
+  [Review findings](docs/architecture/STAGE5_REVIEWER_WRITE_INTEGRATION.md)
+  separate the missing Stage 4 evidence, the authority transaction, MFA
+  method policy and matching licence/issuer concurrency. No production work.
+- Advance same-primary private registration review storage before wiring
+  the ledger to any dashboard action. Do not activate, import synthetic
+  cases, widen grants or silently change login and recovery behavior.
