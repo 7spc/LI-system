@@ -231,3 +231,14 @@ transition or restore drill. Keep the invitation-worker stop/drain and owner
 session-transition gates, Postmark Sandbox verification, formal CODEOWNERS review
 and separate deployment approval open. Do not reuse older binaries against the
 upgraded queue/session state.
+
+
+## 2026-12-06 — bounded Stage 4/5 storage merge-review candidate
+
+- Main base `63450eb0bd5f2a74ab42d697a131ac2cc69215ac`.
+  [Review scope and exact checks](docs/architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
+  Only three storage migrations, selected tests and a standalone verification
+  runner; no setup/IAM prototype, altered runtime grants or activation.
+- Independent review and current protected checks still required. The owner
+  wants progress to the merge stage; no approval to bypass CI/budget or
+  deploy. Trusted intake and a scoped reviewer writer remain separate.
