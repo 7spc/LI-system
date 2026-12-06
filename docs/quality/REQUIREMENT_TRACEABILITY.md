@@ -220,3 +220,10 @@ Parent `9a95ec35d3b710e0492e698c9f85c968cd4ffa11`. A current invitation whose un
 ## 2026-12-01 — Application duplicate review proposal
 
 Parent `48cdf245daae33269e762f03a77074680bbec74e`. Proposed matching and reviewer outcomes for duplicate facilities, branch exceptions, retries and concurrent approval in [Stage 4A registration policy](../architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#proposed-duplicate-facility-handling-for-the-review-queue). Owner acceptance pending. Documentation only; tests NOT RUN.
+
+
+## 2026-12-06 — Stage 4/5 storage slice only
+
+| Requirement | Evidence | Exclusions |
+| --- | --- | --- |
+| BR-005, BR-018–024 (partial) | [Candidate storage and exact test evidence](../architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md) | No public intake, geographic coverage claim, activated product or complete Stage 4/5 path |
