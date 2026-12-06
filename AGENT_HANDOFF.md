@@ -242,3 +242,13 @@ upgraded queue/session state.
 - Independent review and current protected checks still required. The owner
   wants progress to the merge stage; no approval to bypass CI/budget or
   deploy. Trusted intake and a scoped reviewer writer remain separate.
+
+
+## 2026-12-06 — release preparation after #63
+
+- Base `2c1bf72af71187626e3cbdbc56a61845e7d8caf6`.
+  [Progress and verification](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).
+  Initial confirmation adds the first evidence row without approving anything.
+- Next: trusted issuance and recipient binding, then reviewer evidence, scoped
+  MFA approval and activation. No runtime grants, route, real mail, merge or
+  deployment from this increment; final integrated checks remain required.

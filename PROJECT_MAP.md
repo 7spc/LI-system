@@ -410,3 +410,10 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Merge-review scope and local checks](docs/architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
   Candidate implements the private storage slice of Stage 4/5, not
   BR-005 public intake, authorized review or activation end to end.
+
+
+## 2026-12-06 — initial registration proof and release gates
+
+- [Release dependency order and final verification](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).
+  Private confirmation consumes a scoped proof and appends pending evidence;
+  issuance, actual reviewer writes and dashboard integration remain unwired.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Verification;
 
+use App\Domain\Registration\InitialEmailConfirmation;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase;
@@ -211,6 +212,60 @@ final class Stage4ReviewEvidenceTest extends TestCase
         } finally {
             $racer->rollBack();
         }
+    }
+
+    public function test_initial_email_confirmation_writes_one_incomplete_review_and_never_approves(): void
+    {
+        $case = $this->caseId();
+        $other = $this->caseId();
+        $id = $this->id();
+        $token = bin2hex(random_bytes(32));
+        $service = new InitialEmailConfirmation;
+        $this->storeChallenge($case, $id, $token);
+        self::assertNull($this->owner->table(self::SUMMARY)->where('application_id', $case)->first());
+        self::assertFalse($service->confirm($this->owner, $other, $id, $token));
+        self::assertFalse($service->confirm($this->owner, $case, $this->id(), $token));
+        self::assertFalse($service->confirm($this->owner, $case, $id, bin2hex(random_bytes(32))));
+        self::assertFalse($service->confirm($this->owner, $case, $id, 'bad'));
+        $this->denied('42501', fn () => $service->confirm(DB::connection(), $case, $id, $token));
+
+        $this->owner->beginTransaction();
+        try {
+            self::assertTrue($service->confirm($this->owner, $case, $id, $token));
+            self::assertNotNull($this->owner->table(self::SUMMARY)->where('application_id', $case)->first());
+        } finally {
+            $this->owner->rollBack();
+        }
+        self::assertNull($this->owner->table(self::SUMMARY)->where('application_id', $case)->first());
+        self::assertTrue($service->confirm($this->owner, $case, $id, $token));
+        self::assertFalse($service->confirm($this->owner, $case, $id, $token));
+        $proof = $this->owner->table('lab_registration.initial_email_challenges')->where('application_id', $case)->first();
+        self::assertNull($proof->digest);
+        self::assertNotNull($proof->confirmed_at);
+        $evidence = $this->owner->table(self::EVIDENCE)->where('application_id', $case)->first();
+        self::assertSame($id, $evidence->email_verification_ref);
+        self::assertSame($this->location['subdistrict_id'], $evidence->subdistrict_id);
+        self::assertFalse($this->summary($case)->evidence_complete);
+        $this->denied('23514', fn () => $this->writeDecision($this->decision($case, 1, 1)));
+        self::assertNull($this->reviewed($case));
+    }
+
+    public function test_expired_email_confirmation_never_enters_review(): void
+    {
+        $case = $this->caseId();
+        $id = $this->id();
+        $token = bin2hex(random_bytes(32));
+        $this->storeChallenge($case, $id, $token, true);
+        self::assertFalse((new InitialEmailConfirmation)->confirm($this->owner, $case, $id, $token));
+        self::assertFalse($this->owner->table(self::EVIDENCE)->where('application_id', $case)->exists());
+    }
+
+    private function storeChallenge(string $case, string $id, string $token, bool $expired = false): void
+    {
+        $this->owner->table('lab_registration.initial_email_challenges')->insert($this->location + [
+            'application_id' => $case, 'challenge_id' => $id, 'digest' => hash('sha256', $token),
+            'issued_at' => now()->subMinutes(10), 'expires_at' => $expired ? now()->subMinute() : now()->addMinutes(10),
+        ]);
     }
 
     private function decision(string $case, int $revision, ?int $evidence, string $event = 'approved'): array
