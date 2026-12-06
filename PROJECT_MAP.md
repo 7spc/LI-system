@@ -502,3 +502,10 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Same-primary review source and writer integration review](docs/architecture/STAGE5_REVIEWER_WRITE_INTEGRATION.md).
   Next: private Stage 4 review source bound to immutable registration revisions.
   The synthetic #61 route cannot be promoted to a live approval writer.
+
+
+## Stage 4 — private registration review evidence storage
+
+- [Storage and verification](docs/architecture/STAGE4_REVIEW_EVIDENCE_STORAGE.md):
+  additive same-primary review evidence revisions and a summary without
+  sensitive references. No approval writer, endpoint, mail or activation.

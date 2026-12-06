@@ -338,3 +338,14 @@ Super Admin recovery remains deferred.
 - Advance same-primary private registration review storage before wiring
   the ledger to any dashboard action. Do not activate, import synthetic
   cases, widen grants or silently change login and recovery behavior.
+
+
+## Stage 4 — private review evidence storage
+
+- Base `0bf73aa0052839d05208104bbf91ce9fcd2be7ac`.
+  [Storage contract](docs/architecture/STAGE4_REVIEW_EVIDENCE_STORAGE.md).
+  The local migration stores separate review references and enforces
+  geography parents, monotonic revisions and sticky recorded holds.
+- Next: trusted evidence producer and exact approved-revision linkage, then
+  review scoped writer authority. A complete projection is not approval;
+  no runtime privileges, data imports, or activation added.

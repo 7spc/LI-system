@@ -42,12 +42,13 @@ def verify_ledger_upgrade(owner_env, conn, penv):
                     AND display_name = 'Synthetic existing lab' AND status = 'active' AND policy_version = 7
             ) OR EXISTS (SELECT 1 FROM lab_registration.approval_cases)
               OR EXISTS (SELECT 1 FROM lab_registration.approval_decisions)
+              OR EXISTS (SELECT 1 FROM lab_registration.review_evidence)
             THEN
                 RAISE EXCEPTION 'Existing synthetic lab was changed or approval data was created';
             END IF;
         END $$;
     """)
-    print('PASS: one populated predecessor lab unchanged; new ledger empty', flush=True)
+    print('PASS: one populated predecessor lab unchanged; new ledger and review evidence empty', flush=True)
 
 
 def main(include_foundation, include_upgrade):
@@ -92,6 +93,7 @@ def main(include_foundation, include_upgrade):
                 run('php', 'vendor/bin/phpunit', env=dict(app_env, CACHE_STORE='database',
                     APP_KEY='base64:' + base64.b64encode(bytes(32)).decode()))
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5ApprovalLedgerTest.php', env=app_env)
+            run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage4ReviewEvidenceTest.php', env=app_env)
             for name in ('schema.sql', 'enrollment.sql', 'activation.sql', 'laravel-session.sql', 'approval-handoff.sql'):
                 run(*conn, '-d', 'li_test', '-v', 'fixture_database=li_test', '-f', str(HERE / name), env=penv)
             run(*conn, '-d', 'li_test', env=penv,
