@@ -26,6 +26,36 @@ proofs in logs. Do not pass owner credentials to a web process. Add a
 separately reviewed lifecycle for withdrawal/email changes, address
 binding and used/expired challenge retention before exposing this flow.
 
+## Second increment: private issuance and in-process mail rehearsal
+
+`InitialEmailIssuance` reserves a case-bound synthetic recipient and one
+valid geography tuple, then issues a digest and a sealed delivery in the
+same primary transaction. It does not accept an address when issuing or
+retrying; only a previously reserved `@example.test` address is eligible.
+Case-scoped authenticated encryption binds the contact to the case and the
+delivery envelope to the exact challenge. The case lock serializes
+reservation, issue, and redemption. Pilot-only lifetimes are 20 minutes
+and at most three credentials per case, with replacement only after expiry.
+These are not public anti-abuse limits or permanent retention rules.
+
+`SyntheticInitialEmailDelivery` uses only Laravel's in-process array
+transport. It atomically claims the current envelope, checks its purpose,
+case, challenge, recipient type and token digest, then captures one message
+and clears its sealed payload. An invalid envelope or uncertain result is
+held rather than retried; successful confirmation also clears the envelope.
+The synthetic link uses a fragment and goes to an intentionally non-resolving
+host. This increment proves issuance through confirmation in a PHP/PostgreSQL
+test, not a browser flow or provider delivery. It adds no new grants, command,
+route, default configuration, or external transport.
+
+Before real use, add reviewed operator/runtime roles, authenticated public
+intake and a POST confirmation page, global/address/IP/attempt throttles,
+retention and withdrawal handling, and a separately approved delivery worker
+with claims, reconciliation, and provider Sandbox verification. Never grant
+application sessions the migration-owner credentials. A restore must include
+the app's key handling and a clean way to invalidate unredeemed links; the
+additive private migration is forward-only.
+
 ## Build dependency order
 
 | Slice | Acceptance gate |
@@ -55,3 +85,15 @@ Wrong case/challenge, expiration, duplicate redemption and lack of runtime
 privileges tested, and outer rollback verified. PHP lint/Pint/PHPStan,
 Composer validation/audit, and strict repository contract passed.
 Browser, provider, hosted CI and production tests were not run here.
+
+## Second increment's evidence
+
+`python3 tests/verification/laboratory-approval/rehearse.py --upgrade --foundation`:
+PASS with PHP 8.4.28 / PostgreSQL 17.12, 155 foundation tests (1,250
+assertions), 15 targeted tests (299 assertions), and two synthetic
+predecessor upgrades. Covered encrypted recipient binding, retry limits,
+role denial, rollback, non-duplication after a failed delivery acknowledgement,
+and consumption of the exact message's link. PHPStan, Pint on changed
+files, Composer validation/audit and strict quality contract passed.
+Browser checks, Postmark/provider verification and protected CI were
+not run for this increment. This is not the final release candidate.

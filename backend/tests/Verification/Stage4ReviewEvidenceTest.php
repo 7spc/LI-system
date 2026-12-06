@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Verification;
 
 use App\Domain\Registration\InitialEmailConfirmation;
+use App\Domain\Registration\InitialEmailIssuance;
+use App\Domain\Registration\SyntheticInitialEmailDelivery;
 use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -258,6 +262,167 @@ final class Stage4ReviewEvidenceTest extends TestCase
         $this->storeChallenge($case, $id, $token, true);
         self::assertFalse((new InitialEmailConfirmation)->confirm($this->owner, $case, $id, $token));
         self::assertFalse($this->owner->table(self::EVIDENCE)->where('application_id', $case)->exists());
+    }
+
+    public function test_intake_addresses_are_immutable_and_proofs_are_bound_to_the_intended_case(): void
+    {
+        $issuer = $this->app->make(InitialEmailIssuance::class);
+        $case = $this->caseId();
+        $other = $this->caseId();
+        $email = 'laboratory-1@example.test';
+        $params = array_values($this->location);
+        self::assertNull($issuer->issue($this->owner, $case));
+        self::assertFalse($issuer->reserveSyntheticRecipient($this->owner, $case, 'outside@example.org', ...$params));
+        self::assertFalse($issuer->reserveSyntheticRecipient($this->owner, $this->id(), $email, ...$params));
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $case, $email, ...$params));
+        self::assertFalse($issuer->reserveSyntheticRecipient($this->owner, $case, 'changed@example.test', ...array_values($this->otherLocation)));
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $other, 'laboratory-2@example.test', ...$params));
+        $contacts = 'lab_registration.initial_email_recipients';
+        $original = $this->owner->table($contacts)->where('application_id', $case)->value('encrypted_recipient');
+        self::assertStringNotContainsString($email, $original);
+        $this->owner->table($contacts)->where('application_id', $other)->update(['encrypted_recipient' => $original]);
+        self::assertNull($issuer->issue($this->owner, $other));
+        $this->denied('42501', fn () => $issuer->issue(DB::connection(), $case));
+        $this->denied('42501', fn () => DB::table($contacts)->first());
+
+        $id = $issuer->issue($this->owner, $case);
+        self::assertNotNull($id);
+        $proof = $this->issuedProof($case);
+        $envelope = json_decode(Crypt::decryptString($proof->sealed_delivery), true, 8, JSON_THROW_ON_ERROR);
+        self::assertSame(['initial-email-delivery:v1', $case, $id, $email], array_slice($envelope, 0, 4));
+        self::assertSame(hash('sha256', $envelope[4]), $proof->digest);
+        self::assertSame(1, $proof->issuance_count);
+        self::assertNull($issuer->issue($this->owner, $case));
+        self::assertFalse($this->owner->table(self::EVIDENCE)->where('application_id', $case)->exists());
+        self::assertTrue((new InitialEmailConfirmation)->confirm($this->owner, $case, $id, $envelope[4]));
+        self::assertNull($this->issuedProof($case)->sealed_delivery);
+        self::assertNull($issuer->issue($this->owner, $case));
+        self::assertFalse($this->summary($case)->evidence_complete);
+    }
+
+    public function test_pending_issuance_rolls_back_and_replacement_obeys_case_lock_and_budget(): void
+    {
+        $issuer = $this->app->make(InitialEmailIssuance::class);
+        $case = $this->caseId();
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $case, 'operator@example.test', ...array_values($this->location)));
+        $racer = DB::connection('review_racer');
+        $racer->statement("SET lock_timeout = '350ms'");
+        $this->owner->beginTransaction();
+        try {
+            self::assertNotNull($issuer->issue($this->owner, $case));
+            $this->denied('55P03', fn () => $issuer->issue($racer, $case));
+        } finally {
+            $this->owner->rollBack();
+        }
+        self::assertNull($this->owner->table('lab_registration.initial_email_challenges')->where('application_id', $case)->first());
+
+        $first = $issuer->issue($racer, $case);
+        self::assertNotNull($first);
+        $expired = json_decode(Crypt::decryptString($this->issuedProof($case)->sealed_delivery), true, 8, JSON_THROW_ON_ERROR);
+        $this->expireSyntheticChallenge($case);
+        $second = $issuer->issue($this->owner, $case);
+        self::assertNotNull($second);
+        self::assertNotSame($first, $second);
+        self::assertFalse((new InitialEmailConfirmation)->confirm($this->owner, $case, $first, $expired[4]));
+        $this->expireSyntheticChallenge($case);
+        self::assertNotNull($issuer->issue($this->owner, $case));
+        $this->expireSyntheticChallenge($case);
+        self::assertNull($issuer->issue($this->owner, $case));
+        self::assertSame(3, $this->issuedProof($case)->issuance_count);
+    }
+
+    public function test_array_delivery_captures_one_exact_recipient_and_confirms_the_issued_link(): void
+    {
+        $issuer = $this->app->make(InitialEmailIssuance::class);
+        $delivery = $this->app->make(SyntheticInitialEmailDelivery::class);
+        $mailbox = new ArrayTransport;
+        $case = $this->caseId();
+        $recipient = 'lab-capture@example.test';
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $case, $recipient, ...array_values($this->location)));
+        $id = $issuer->issue($this->owner, $case);
+        $this->denied('42501', fn () => $delivery->deliver(DB::connection(), $case, $mailbox));
+        self::assertSame('captured', $delivery->deliver($this->owner, $case, $mailbox));
+        self::assertSame('skipped', $delivery->deliver(DB::connection('review_racer'), $case, $mailbox));
+        self::assertCount(1, $mailbox->messages());
+        $message = $mailbox->messages()->sole()->getOriginalMessage();
+        self::assertSame($recipient, $message->getTo()[0]->getAddress());
+        self::assertSame($id, $message->getHeaders()->get('X-LI-Delivery-Reference')->getBodyAsString());
+        self::assertStringContainsString('https://registration.example.test/confirm#', $message->getTextBody());
+        parse_str(explode('#', $message->getTextBody(), 2)[1], $link);
+        self::assertSame($case, $link['case']);
+        self::assertSame($id, $link['challenge']);
+        $proof = $this->issuedProof($case);
+        self::assertNull($proof->sealed_delivery);
+        self::assertNotNull($proof->delivery_recorded_at);
+        self::assertNull($this->owner->table(self::SUMMARY)->where('application_id', $case)->first());
+        self::assertTrue((new InitialEmailConfirmation)->confirm($this->owner, $link['case'], $link['challenge'], $link['proof']));
+        self::assertFalse((new InitialEmailConfirmation)->confirm($this->owner, $link['case'], $link['challenge'], $link['proof']));
+        self::assertFalse($this->summary($case)->evidence_complete);
+    }
+
+    public function test_corrupted_delivery_is_held_and_expired_delivery_is_skipped(): void
+    {
+        $issuer = $this->app->make(InitialEmailIssuance::class);
+        $delivery = $this->app->make(SyntheticInitialEmailDelivery::class);
+        $mailbox = new ArrayTransport;
+        $case = $this->caseId();
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $case, 'corrupt@example.test', ...array_values($this->location)));
+        self::assertNotNull($issuer->issue($this->owner, $case));
+        $this->owner->table('lab_registration.initial_email_challenges')->where('application_id', $case)
+            ->update(['sealed_delivery' => 'not-an-envelope']);
+        self::assertSame('held', $delivery->deliver($this->owner, $case, $mailbox));
+        self::assertNotNull($this->issuedProof($case)->delivery_started_at);
+        self::assertNull($this->issuedProof($case)->delivery_recorded_at);
+        self::assertSame('skipped', $delivery->deliver($this->owner, $case, $mailbox));
+        $this->expireSyntheticChallenge($case);
+        self::assertNotNull($issuer->issue($this->owner, $case));
+        $this->expireSyntheticChallenge($case);
+        self::assertSame('skipped', $delivery->deliver($this->owner, $case, $mailbox));
+        self::assertCount(0, $mailbox->messages());
+    }
+
+    public function test_failed_capture_acknowledgement_does_not_send_again(): void
+    {
+        $issuer = $this->app->make(InitialEmailIssuance::class);
+        $delivery = $this->app->make(SyntheticInitialEmailDelivery::class);
+        $mailbox = new ArrayTransport;
+        $case = $this->caseId();
+        self::assertTrue($issuer->reserveSyntheticRecipient($this->owner, $case, 'hold@example.test', ...array_values($this->location)));
+        self::assertNotNull($issuer->issue($this->owner, $case));
+        // Deliberately fail only the post-capture write in this disposable DB.
+        $this->owner->unprepared(<<<'SQL'
+            ALTER TABLE lab_registration.initial_email_challenges ADD CONSTRAINT fixture_fail_capture_ack
+                CHECK (delivery_recorded_at IS NULL) NOT VALID
+            SQL);
+        try {
+            self::assertSame('held', $delivery->deliver($this->owner, $case, $mailbox));
+        } finally {
+            $this->owner->unprepared(
+                'ALTER TABLE lab_registration.initial_email_challenges DROP CONSTRAINT fixture_fail_capture_ack'
+            );
+        }
+
+        self::assertCount(1, $mailbox->messages());
+        self::assertNotNull($this->issuedProof($case)->delivery_started_at);
+        self::assertNull($this->issuedProof($case)->delivery_recorded_at);
+        self::assertSame('skipped', $delivery->deliver(DB::connection('review_racer'), $case, $mailbox));
+        self::assertCount(1, $mailbox->messages());
+    }
+
+    private function issuedProof(string $case): object
+    {
+        $proof = $this->owner->table('lab_registration.initial_email_challenges')->where('application_id', $case)->first();
+        self::assertNotNull($proof);
+
+        return $proof;
+    }
+
+    private function expireSyntheticChallenge(string $case): void
+    {
+        $this->owner->table('lab_registration.initial_email_challenges')->where('application_id', $case)->update([
+            'issued_at' => now()->subMinutes(40),
+            'expires_at' => now()->subMinutes(20),
+        ]);
     }
 
     private function storeChallenge(string $case, string $id, string $token, bool $expired = false): void

@@ -417,3 +417,15 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Release dependency order and final verification](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).
   Private confirmation consumes a scoped proof and appends pending evidence;
   issuance, actual reviewer writes and dashboard integration remain unwired.
+
+## 2026-12-06 — recipient-bound synthetic email journey
+
+Baseline `e1289201166b094a4057852bc20520494c8c39f8`. BR-005 partial:
+`backend/app/Domain/Registration/InitialEmailIssuance.php`,
+`SyntheticInitialEmailDelivery.php`, and migration
+`2026_12_06_000004_bind_initial_email_issuance_to_intake.php` implement
+private synthetic intake binding, proof issuance and in-process delivery.
+`Stage4ReviewEvidenceTest` covers issuance, bounds, local capture and
+single-use confirmation. No HTTP, grants, provider mail, deployment or
+feature enablement. See [registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md)
+for evidence and remaining production constraints.

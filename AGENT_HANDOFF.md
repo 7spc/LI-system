@@ -252,3 +252,14 @@ upgraded queue/session state.
 - Next: trusted issuance and recipient binding, then reviewer evidence, scoped
   MFA approval and activation. No runtime grants, route, real mail, merge or
   deployment from this increment; final integrated checks remain required.
+
+### 2026-12-06 — local synthetic intake to email confirmation
+
+Based on `e1289201166b094a4057852bc20520494c8c39f8`. The Stage 4 slice now
+binds the reserved test address and locality to a case, adds an atomic
+proof/envelope issue and in-process mail capture, and confirms that exact
+link once into incomplete review evidence. No public route, runtime grant,
+Sandbox provider call, approval, or activation. Next: wire reviewed
+synthetic intake/confirmation and authenticated reviewer evidence on the
+same primary before connecting manager activation. Leave live mail and
+production disabled. See the registration release gates for final checks.
