@@ -439,3 +439,14 @@ adds Chromium assertions. Local HTTP/PostgreSQL checks passed. Chromium
 blocked by browser startup restrictions, not counted as passed. Production
 routes, grants, mail, data and activation are unchanged. See the
 [registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).
+
+## 2026-12-07 — super-admin review of an email-confirmed synthetic case
+
+Baseline `eb61e2a2235eb045bce416a5456917af8bb34a53`.
+`tests/verification/registration-http/` adds an isolated reviewed decision
+and Arabic form using the existing platform login, fresh TOTP, private
+same-primary evidence and decision ledger. Real HTTP/PostgreSQL fixture
+passed (including stale/denied decisions, duplicate hold and audit
+rollback). No application routes, runtime grants, signup, deployment,
+browser or provider tests were enabled. See
+[registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).

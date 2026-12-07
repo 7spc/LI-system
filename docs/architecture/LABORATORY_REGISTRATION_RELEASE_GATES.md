@@ -127,3 +127,36 @@ fallback could not start because socket creation was denied. Run the
 browser check in an approved final test environment; this HTTP evidence
 is not a Chromium pass. The test-only integration is not a public route,
 production role design, staging deployment, or release approval.
+
+## Fourth increment: a reviewed decision against the confirmed case
+
+The isolated registration HTTP rehearsal now serves an Arabic per-case
+review form behind the actual Laravel platform login, session epoch and MFA
+middleware. The write requires an unused authenticator code for this
+action, not just a logged-in session or an earlier recovery code. The
+same primary transaction locks/revalidates the current identity, mode,
+platform grant and case, then validates the submitted evidence revision.
+It appends evidence and an audited plan decision atomically. The scoped
+fixture runtime has no direct read access to the source or insert access
+to the ledger. The exact Laravel user ID authorizes the request; its
+canonical uppercase ULID is stored in the ledger.
+
+The authority and licence references come from different, owner-seeded
+synthetic records, not client-provided flags or email. A matching issuer
+and licence number in the frozen fixture puts the request on manual hold
+without a decision. A clear review can record tier and term as
+`approved_pending_setup`; it never creates the laboratory or starts
+membership, billing or a subscription. The review view exposes no
+applicant contact or proof. An audit failure rolls back both evidence and
+approval; stale revision, absent confirmation, ordinary user, missing MFA,
+revoked grant and repeated authenticator use are refused.
+
+Local `python3 tests/verification/registration-http/rehearse.py` passed,
+using PHP 8.4.28 and disposable PostgreSQL 17.12. This is a review
+rehearsal, not a public dashboard or final browser/CI pass. The separate
+fixture routes, roles and evidence registry are not installed by normal
+migrations. Live trusted evidence sources, concurrency-safe matching for
+writeable intake, fuller decision workflows (including rejection),
+review of the capability boundary, and trusted setup/activation based on
+the current decision are still open. Do not promote the fixture grants
+or treat the read form as activation.

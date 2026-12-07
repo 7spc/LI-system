@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Domain\Registration\InitialEmailConfirmation;
+use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,15 @@ $app->booted(static function () use ($app): void {
             return response()->json(['confirmed' => true], 200);
         });
     });
+    require_once __DIR__.'/ReviewController.php';
+    $casePattern = '[0-7][0-9A-HJKMNP-TV-Z]{25}';
+    Route::middleware(['web', 'identity', RequireWebRealm::class.':platform', 'mfa', 'throttle:identity'])
+        ->group(static function () use ($casePattern): void {
+            Route::get('/platform/registration-review/{case}', [RegistrationFixtureReviewController::class, 'view'])
+                ->where('case', $casePattern);
+            Route::post('/platform/registration-review/{case}', [RegistrationFixtureReviewController::class, 'record'])
+                ->where('case', $casePattern)->middleware('throttle:mfa');
+        });
     $app['view']->addNamespace('registration-rehearsal', __DIR__);
 });
 $app->handleRequest(Request::capture());

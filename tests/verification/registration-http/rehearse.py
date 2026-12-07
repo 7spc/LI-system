@@ -2,6 +2,7 @@
 """Disposable Laravel web/session/CSRF rehearsal on the synthetic registration case."""
 import argparse
 import base64
+import hmac
 import http.cookiejar
 import json
 import re
@@ -61,6 +62,115 @@ def checks(origin, params, count):
     print('PASS: real HTTP/session/CSRF and exactly one initial review submission', flush=True)
 
 
+def session():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def csrf(origin, client):
+    status, body, _ = request(origin, '/api/v1/auth/csrf', opener=client)
+    assert status == 200
+    return json.loads(body)['csrf_token']
+
+
+def login(origin, account, client, *, platform=True):
+    prefix = '/api/v1/platform' if platform else '/api/v1'
+    assert request(origin, prefix + '/auth/login', {
+        '_token': csrf(origin, client), 'email': account['email'], 'password': account['password'],
+    }, opener=client)[0] == 200
+
+
+def verify_session(origin, account, client):
+    assert request(origin, '/api/v1/auth/mfa/challenge', {
+        '_token': csrf(origin, client), 'code': account['recovery'],
+    }, opener=client)[0] == 204
+
+
+def totp(seed):
+    key = base64.b32decode(seed + '=' * (-len(seed) % 8), casefold=True)
+    digest = hmac.digest(key, (int(time.time()) // 30).to_bytes(8, 'big'), 'sha1')
+    offset = digest[-1] & 15
+    return f"{(int.from_bytes(digest[offset:offset + 4], 'big') & 0x7fffffff) % 1000000:06d}"
+
+
+def review(origin, cases, accounts, scalar):
+    clear, held, matching = (cases[key]['case'] for key in ('clear', 'held', 'matching'))
+    route = lambda case: '/platform/registration-review/' + case
+    assert request(origin, route(clear))[0] == 401
+
+    ordinary = session()
+    login(origin, accounts['ordinary'], ordinary, platform=False)
+    verify_session(origin, accounts['ordinary'], ordinary)
+    assert request(origin, route(clear), opener=ordinary)[0] == 403
+
+    reviewer = session()
+    login(origin, accounts['clear'], reviewer)
+    assert request(origin, route(clear), opener=reviewer)[0] == 403
+    verify_session(origin, accounts['clear'], reviewer)
+    assert request(origin, route(matching), opener=reviewer)[0] == 404
+    status, page, _ = request(origin, route(clear), opener=reviewer)
+    assert status == 200 and b'rehearsal@example.test' not in page
+    assert 'مراجعة طلب المختبر'.encode() in page
+
+    base = {'revision': 1, 'tier': 'gold', 'term': 'yearly'}
+    assert request(origin, route(clear), dict(base, code=totp(accounts['clear']['seed'])), opener=reviewer)[0] == 419
+    form = dict(base, _token=csrf(origin, reviewer))
+    assert request(origin, route(clear), dict(form, code=accounts['clear']['recovery']), opener=reviewer)[0] == 422
+    assert request(origin, route(clear), dict(form, code=totp(accounts['clear']['seed']), reviewer_id=clear),
+                   opener=reviewer)[0] == 422
+    assert scalar(f"SELECT count(*) FROM lab_registration.approval_decisions WHERE application_id='{clear}'") == '0'
+    rollback = session()
+    login(origin, accounts['rollback'], rollback)
+    verify_session(origin, accounts['rollback'], rollback)
+    failed_form = dict(base, _token=csrf(origin, rollback), code=totp(accounts['rollback']['seed']))
+    scalar("""ALTER TABLE audit_events ADD CONSTRAINT fixture_fail_review_audit
+              CHECK (event <> 'registration.fixture_approved_pending_setup') NOT VALID""")
+    try:
+        assert request(origin, route(clear), failed_form, opener=rollback)[0] == 500
+    finally:
+        scalar('ALTER TABLE audit_events DROP CONSTRAINT fixture_fail_review_audit')
+    assert scalar(f"SELECT count(*) FROM lab_registration.approval_decisions WHERE application_id='{clear}'") == '0'
+    assert scalar(f"SELECT max(revision) FROM lab_registration.review_evidence WHERE application_id='{clear}'") == '1'
+
+    live_form = dict(form, code=totp(accounts['clear']['seed']))
+    status, body, _ = request(origin, route(clear), live_form, opener=reviewer)
+    assert status == 200 and json.loads(body)['status'] == 'approved_pending_setup', (status, body)
+    assert request(origin, route(clear), live_form, opener=reviewer)[0] == 422
+    assert scalar(f"SELECT tier || '|' || term || '|' || evidence_revision FROM lab_registration.current_reviewed_approvals "
+                  f"WHERE application_id='{clear}'") == 'gold|yearly|2'
+    assert scalar(f"SELECT reviewer_id FROM lab_registration.approval_decisions WHERE application_id='{clear}'") == accounts['clear']['id'].upper()
+
+    other = session()
+    login(origin, accounts['stale'], other)
+    verify_session(origin, accounts['stale'], other)
+    status, body, _ = request(origin, route(clear), dict(base, term='monthly',
+        _token=csrf(origin, other), code=totp(accounts['stale']['seed'])), opener=other)
+    assert status == 409 and json.loads(body)['status'] == 'stale'
+    assert scalar(f"SELECT count(*) FROM lab_registration.approval_decisions WHERE application_id='{clear}'") == '1'
+
+    stale = session()
+    login(origin, accounts['revoked'], stale)
+    verify_session(origin, accounts['revoked'], stale)
+    actor = accounts['revoked']['id']
+    assert re.fullmatch(r'[0-7][0-9A-HJKMNP-TV-Z]{25}', actor, re.I)
+    stale_form = dict(base, _token=csrf(origin, stale), code=totp(accounts['revoked']['seed']))
+    scalar(f"UPDATE platform_role_assignments SET revoked_at=clock_timestamp() WHERE user_id='{actor}'")
+    assert request(origin, route(held), stale_form, opener=stale)[0] == 401
+
+    duplicate_reviewer = session()
+    login(origin, accounts['held'], duplicate_reviewer)
+    verify_session(origin, accounts['held'], duplicate_reviewer)
+    duplicate_form = dict(base, _token=csrf(origin, duplicate_reviewer), code=totp(accounts['held']['seed']))
+    status, body, _ = request(origin, route(held), duplicate_form, opener=duplicate_reviewer)
+    assert status == 200 and json.loads(body)['status'] == 'held_duplicate'
+    assert scalar(f"SELECT duplicate_state FROM lab_registration.current_review_evidence WHERE application_id='{held}'") == 'held'
+    assert scalar(f"SELECT count(*) FROM lab_registration.approval_decisions WHERE application_id IN ('{held}','{matching}')") == '0'
+    assert scalar(f"SELECT count(*) FROM audit_events WHERE target_id IN ('{clear}','{held}') "
+                  "AND event IN ('registration.fixture_approved_pending_setup','registration.fixture_held_duplicate')") == '2'
+    assert scalar("SELECT count(*) FROM organizations o JOIN lab_registration.approval_cases c ON o.id=c.target_organization_id "
+                  f"WHERE c.application_id IN ('{clear}','{held}','{matching}')") == '0'
+    print('PASS: platform session, fresh authenticator, exact evidence, atomic audit rollback, duplicate hold and no activation', flush=True)
+
+
 def main(with_browser):
     with tempfile.TemporaryDirectory(prefix='li-registration-http-') as temp:
         folder = Path(temp)
@@ -79,8 +189,8 @@ def main(with_browser):
             base = dict(BASE, APP_ENV='testing', APP_DEBUG='false', APP_URL=origin,
                         APP_KEY='base64:' + base64.b64encode(secrets.token_bytes(32)).decode(),
                         DB_HOST='127.0.0.1', DB_PORT=str(pgport), DB_DATABASE='li_test', DB_SSLMODE='disable',
-                        MAIL_MAILER='array', CACHE_STORE='array', SESSION_DRIVER='database',
-                        SESSION_SECURE_COOKIE='false', LOG_LEVEL='error')
+                        MAIL_MAILER='array', CACHE_STORE='database', SESSION_DRIVER='database',
+                        SESSION_SECURE_COOKIE='false', LOG_CHANNEL='stderr', LOG_LEVEL='error', LI_WEB_REALM_SEPARATION_ENABLED='true')
             conn = ('psql', '-XAtq', '-h', '127.0.0.1', '-p', str(pgport), '-U', 'fixture_admin', '-v', 'ON_ERROR_STOP=1')
             penv = dict(BASE, PGPASSWORD=admin, PGCONNECT_TIMEOUT='3')
             run(*conn, '-d', 'postgres', env=penv,
@@ -89,6 +199,7 @@ def main(with_browser):
             run('php', 'artisan', 'migrate', '--force', env=owner)
             run(*conn, '-d', 'li_test', '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
             run(*conn, '-d', 'li_test', '-f', str(HERE / 'grants.sql'), env=penv)
+            run(*conn, '-d', 'li_test', '-f', str(HERE / 'review-grants.sql'), env=penv)
 
             def scalar(sql, pg_env=penv, user='fixture_admin'):
                 return subprocess.check_output(
@@ -98,6 +209,9 @@ def main(with_browser):
             assert scalar("""SELECT NOT has_table_privilege(current_user,'lab_registration.review_evidence','INSERT')
                           AND NOT has_table_privilege(current_user,'lab_registration.initial_email_challenges','SELECT')
                           AND NOT has_table_privilege(current_user,'lab_registration.initial_email_recipients','SELECT')
+                          AND NOT has_table_privilege(current_user,'lab_registration.approval_decisions','INSERT')
+                          AND NOT has_table_privilege(current_user,'lab_registration.fixture_evidence_source','SELECT')
+                          AND NOT pg_has_role(current_user,'li_review_fixture','MEMBER')
                           AND NOT pg_has_role(current_user,'li_registration_fixture','MEMBER')""",
                           dict(BASE, PGPASSWORD=runtime), 'li_app') == 't'
 
@@ -121,6 +235,13 @@ def main(with_browser):
                 return fixture, count, pending_only
 
             fixture, count, pending_only = new_case()
+            held, held_count, held_pending = new_case()
+            matching, _, _ = new_case()
+            cases = {'clear': fixture, 'held': held, 'matching': matching}
+            accounts = json.loads(subprocess.check_output(
+                ('php', str(HERE / 'review-seed.php')), cwd=ROOT / 'backend', env=owner, text=True, timeout=20,
+                input=json.dumps({key: value['case'] for key, value in cases.items()}),
+            ))
             env = dict(base, DB_USERNAME='li_app', DB_PASSWORD=runtime)
             with (folder / 'web.log').open('w+') as log:
                 server = subprocess.Popen(('php', '-S', f'127.0.0.1:{webport}', '-t', 'public', str(HERE / 'router.php')),
@@ -135,7 +256,16 @@ def main(with_browser):
                 params = dict(urllib.parse.parse_qsl(fixture['fragment']))
                 checks(origin, params, count)
                 pending_only()
-                proofs = [params['proof']]
+                held_params = dict(urllib.parse.parse_qsl(held['fragment']))
+                checks(origin, held_params, held_count)
+                held_pending()
+                try:
+                    review(origin, cases, accounts, scalar)
+                except AssertionError:
+                    log.seek(0)
+                    print('Fixture SQL states:', re.findall(r'"sqlstate":"?(\w+)', log.read()), flush=True)
+                    raise
+                proofs = [params['proof'], held_params['proof']]
                 if with_browser:
                     second, browser_count, browser_pending = new_case()
                     assert browser_count() == '0'

@@ -275,3 +275,13 @@ is blocked in this environment; leave its acceptance check in the final
 batch. Next: make authenticated reviewer evidence use the same persisted
 case, validate live MFA and reviewer authorization, and link the recorded
 decision to trusted assignment/activation. Do not make the fixture live.
+
+### 2026-12-07 — confirmed case to audited review
+
+Baseline `eb61e2a2235eb045bce416a5456917af8bb34a53`. The same disposable
+Laravel/PostgreSQL case now reaches a restricted super-admin review form.
+Fresh authenticator proof is consumed in the same transaction as current
+evidence, plan decision and audit. A matching synthetic licence/issuer is
+held without approval. No activation. Next: couple the exact eligible
+approval to trusted new/existing manager setup; isolate real evidence
+verification and intake concurrency before enabling any public route.
