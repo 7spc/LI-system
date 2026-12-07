@@ -90,6 +90,35 @@ if ($mode === 'manager') {
 
         return ['token' => $token, 'target' => $subject->target_organization_id];
     });
+} elseif ($mode === 'prepare-new') {
+    $case = trim(stream_get_contents(STDIN));
+    $result = $db->transaction(static function () use ($db, $case): ?array {
+        $subject = $db->table('lab_registration.approval_cases')->where('application_id', $case)
+            ->whereNull('existing_manager_id')->lockForUpdate()->first();
+        $approved = $db->table('lab_registration.current_reviewed_approvals')->where('application_id', $case)->first();
+        $contact = $db->table('lab_registration.initial_email_recipients')->where('application_id', $case)
+            ->value('encrypted_recipient');
+        if ($subject === null || $approved === null || ! is_string($contact)
+            || $db->table('lab_registration.fixture_new_manager_enrollment')->where('application_id', $case)->exists()) {
+            return null;
+        }
+        $data = json_decode(Crypt::decryptString($contact), true, 8, JSON_THROW_ON_ERROR);
+        if (! is_array($data) || ($data[0] ?? null) !== 'initial-intake-recipient:v1' || ($data[1] ?? null) !== $case
+            || ! is_string($data[2] ?? null) || ! str_ends_with(strtolower($data[2]), '@example.test')) {
+            return null;
+        }
+
+        fixtureLab($db, $subject->target_organization_id, 'pending_activation');
+        $token = bin2hex(random_bytes(32));
+        $email = strtolower($data[2]);
+        $db->table('lab_registration.fixture_new_manager_enrollment')->insert([
+            'application_id' => $case, 'approval_revision' => $approved->approval_revision,
+            'recipient_key' => hash_hmac('sha256', 'fixture-new-manager:'.$email, (string) config('app.key')),
+            'link_digest' => hash('sha256', $token), 'expires_at' => now()->addMinutes(20),
+        ]);
+
+        return ['email' => $email, 'token' => $token, 'target' => $subject->target_organization_id];
+    });
 } else {
     throw new LogicException('Unknown fixture operation.');
 }

@@ -296,3 +296,14 @@ are preserved; audit failure and invalidated decisions cannot activate a
 lab. No production changes. Follow up with recipient-bound new-manager
 enrollment using the actual Laravel session and MFA path; do not ship
 fixture grants or owner preparation as operator-facing code.
+
+### 2026-12-07 — both manager journeys and populated local restore
+
+Baseline `7558cd7715fa9cd8fe771842ff8dddc3f25fc856`. The same synthetic
+case now reaches both existing- and new-manager activation. New manager
+setup consumes a recipient-bound credential, then ordinary Laravel login
+and MFA precede a separate activation operation. The integrated HTTP
+runner with `--restore` passed on a populated disposable database.
+Next: design and implement the reviewed staged runtime wiring instead
+of moving the fixture roles or owner seed into production. Release
+gates and final browser/provider/CI checks remain open.

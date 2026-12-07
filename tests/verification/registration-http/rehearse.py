@@ -85,9 +85,9 @@ def verify_session(origin, account, client):
     }, opener=client)[0] == 204
 
 
-def totp(seed):
+def totp(seed, shift=0):
     key = base64.b32decode(seed + '=' * (-len(seed) % 8), casefold=True)
-    digest = hmac.digest(key, (int(time.time()) // 30).to_bytes(8, 'big'), 'sha1')
+    digest = hmac.digest(key, (int(time.time()) // 30 + shift).to_bytes(8, 'big'), 'sha1')
     offset = digest[-1] & 15
     return f"{(int.from_bytes(digest[offset:offset + 4], 'big') & 0x7fffffff) % 1000000:06d}"
 
@@ -108,7 +108,7 @@ def review(origin, cases, accounts, scalar):
     verify_session(origin, accounts['clear'], reviewer)
     assert request(origin, route(matching), opener=reviewer)[0] == 404
     status, page, _ = request(origin, route(clear), opener=reviewer)
-    assert status == 200 and b'rehearsal@example.test' not in page
+    assert status == 200 and (clear.lower() + '@example.test').encode() not in page
     assert 'مراجعة طلب المختبر'.encode() in page
 
     base = {'revision': 1, 'tier': 'gold', 'term': 'yearly'}
@@ -260,7 +260,108 @@ def activation(origin, cases, accounts, manager, other_manager, scalar, seed):
     return [target['token'], stopped['token']]
 
 
-def main(with_browser):
+def new_manager(origin, fixture, reviewer_account, scalar, seed):
+    case = fixture['case']
+    assert seed('prepare-new', case) is None
+    reviewer = session()
+    login(origin, reviewer_account, reviewer)
+    verify_session(origin, reviewer_account, reviewer)
+    status, body, _ = request(origin, '/platform/registration-review/' + case, {
+        '_token': csrf(origin, reviewer), 'revision': 1, 'tier': 'silver', 'term': 'monthly',
+        'code': totp(reviewer_account['seed']),
+    }, opener=reviewer)
+    assert status == 200 and json.loads(body)['status'] == 'approved_pending_setup'
+    prep = seed('prepare-new', case)
+    assert prep is not None and seed('prepare-new', case) is None
+    lab, email, token = prep['target'], prep['email'], prep['token']
+    assert re.fullmatch(r'[0-7][0-9A-HJKMNP-TV-Z]{25}', lab)
+    assert email == case.lower() + '@example.test'
+    enroll = '/registration/enroll/' + case
+    activate = '/registration/setup/' + case
+    assert request(origin, enroll)[0] in (404, 405)
+    assert scalar(f"SELECT count(*) FROM users WHERE email='{email}'") == '0'
+
+    def not_active():
+        assert scalar(f"SELECT status FROM organizations WHERE id='{lab}'") == 'pending_activation'
+        assert scalar(f"SELECT count(*) FROM organization_memberships WHERE organization_id='{lab}'") == '0'
+        assert scalar(f"SELECT count(*) FROM lab_registration.fixture_subscription_starts WHERE organization_id='{lab}'") == '0'
+
+    candidate = session()
+    password = 'Synthetic!' + secrets.token_hex(20)
+    signup = {'_token': csrf(origin, candidate), 'email': email, 'token': token,
+              'password': password, 'password_confirmation': password}
+    assert request(origin, enroll, dict(signup, email='different@example.test'), opener=candidate)[0] == 409
+    not_active()
+    status, body, _ = request(origin, enroll, signup, opener=candidate)
+    assert status == 201, status
+    proof = json.loads(body)['activation_token']
+    assert proof != token
+    assert request(origin, enroll, signup, opener=candidate)[0] == 409
+    assert scalar(f"SELECT count(*) FROM users WHERE email='{email}'") == '1'
+    assert scalar(f"SELECT (link_digest IS NULL AND enrolled_user_id IS NOT NULL) "
+                  f"FROM lab_registration.fixture_new_manager_enrollment WHERE application_id='{case}'") == 't'
+    not_active()
+
+    login(origin, {'email': email, 'password': password}, candidate, platform=False)
+    placeholder = {'_token': csrf(origin, candidate), 'token': proof, 'code': '123456'}
+    assert request(origin, activate, placeholder, opener=candidate)[0] == 403
+    status, body, _ = request(origin, '/api/v1/auth/mfa/enroll', {
+        '_token': csrf(origin, candidate), 'password': password,
+    }, opener=candidate)
+    assert status == 200
+    secret = json.loads(body)['secret']
+    not_active()
+    status, _, _ = request(origin, '/api/v1/auth/mfa/confirm', {
+        '_token': csrf(origin, candidate), 'code': totp(secret, shift=-1),
+    }, opener=candidate)
+    assert status == 200
+    not_active()
+    form = {'_token': csrf(origin, candidate), 'token': token, 'code': totp(secret)}
+    assert request(origin, activate, form, opener=candidate)[0] == 409
+    status, body, _ = request(origin, activate, dict(form, token=proof, code=totp(secret)), opener=candidate)
+    assert status == 200 and json.loads(body)['status'] == 'activated', status
+    assert request(origin, '/api/v1/organizations/' + lab, opener=candidate)[0] == 200
+    assert scalar(f"SELECT count(*) FROM organization_memberships m JOIN users u ON u.id=m.user_id "
+                  f"WHERE m.organization_id='{lab}' AND u.email='{email}' AND m.status='active'") == '1'
+    assert scalar(f"SELECT tier || '|' || term FROM lab_registration.fixture_subscription_starts WHERE organization_id='{lab}'") == 'silver|monthly'
+    assert scalar(f"SELECT count(*) FROM audit_events WHERE target_id='{case}' AND event IN "
+                  "('registration.fixture_new_manager_enrolled','registration.fixture_manager_activated')") == '2'
+    print('PASS: recipient-bound new manager, password and Laravel MFA, one-use setup and activation after enrollment', flush=True)
+    return [token, proof]
+
+
+def populated_restore(folder, pgport, conn, penv, runtime_env):
+    archive = folder / 'assembled.dump'
+    restored = 'li_restore_test'
+    connection = ('-h', '127.0.0.1', '-p', str(pgport), '-U', 'fixture_admin')
+    run('pg_dump', *connection, '-Fc', '--file', str(archive), '-d', 'li_test', env=penv)
+    run(*conn, '-d', 'postgres', env=penv, data='CREATE DATABASE li_restore_test;')
+    run('pg_restore', *connection, '--exit-on-error', '-d', restored, str(archive), env=penv)
+
+    def get(database, user, env, query):
+        return subprocess.check_output((*conn, '-U', user, '-d', database, '-c', query),
+                                       env=env, text=True, timeout=10).strip()
+
+    counts = """
+        SELECT (SELECT count(*) FROM lab_registration.review_evidence) || '|' ||
+          (SELECT count(*) FROM lab_registration.approval_decisions) || '|' ||
+          (SELECT count(*) FROM lab_registration.fixture_manager_setup WHERE accepted_at IS NOT NULL AND digest IS NULL) || '|' ||
+          (SELECT count(*) FROM lab_registration.fixture_new_manager_enrollment WHERE enrolled_user_id IS NOT NULL AND link_digest IS NULL) || '|' ||
+          (SELECT count(*) FROM lab_registration.fixture_subscription_starts) || '|' ||
+          (SELECT count(*) FROM organization_memberships WHERE status='active')
+    """
+    expected = get('li_test', 'fixture_admin', penv, counts)
+    actual = get(restored, 'fixture_admin', penv, counts)
+    assert actual == expected
+    records = list(map(int, actual.split('|')))
+    assert records[2:] == [2, 1, 4, 4] and records[0] >= 6 and records[1] >= 4
+    privileges = """SELECT count(*)=0 AND NOT has_table_privilege(current_user,
+                   'lab_registration.fixture_manager_setup','SELECT') FROM organization_memberships"""
+    assert get(restored, 'li_app', runtime_env, privileges) == 't'
+    print('PASS: populated rehearsal restored with receipts, consumed proofs and tenant isolation preserved', flush=True)
+
+
+def main(with_browser, with_restore):
     with tempfile.TemporaryDirectory(prefix='li-registration-http-') as temp:
         folder = Path(temp)
         pgdata, passfile = folder / 'pg', folder / 'pass'
@@ -301,6 +402,7 @@ def main(with_browser):
                           AND NOT has_table_privilege(current_user,'lab_registration.initial_email_recipients','SELECT')
                           AND NOT has_table_privilege(current_user,'lab_registration.approval_decisions','INSERT')
                           AND NOT has_table_privilege(current_user,'lab_registration.fixture_evidence_source','SELECT')
+                          AND NOT has_table_privilege(current_user,'lab_registration.fixture_new_manager_enrollment','SELECT')
                           AND NOT has_table_privilege(current_user,'lab_registration.fixture_manager_setup','SELECT')
                           AND NOT has_table_privilege(current_user,'lab_registration.fixture_subscription_starts','INSERT')
                           AND NOT pg_has_role(current_user,'li_review_fixture','MEMBER')
@@ -338,7 +440,8 @@ def main(with_browser):
             held, held_count, held_pending = new_case()
             matching, _, _ = new_case()
             cancel, cancel_count, cancel_pending = new_case(manager)
-            cases = {'clear': fixture, 'held': held, 'matching': matching, 'cancel': cancel}
+            fresh, fresh_count, fresh_pending = new_case()
+            cases = {'clear': fixture, 'held': held, 'matching': matching, 'cancel': cancel, 'new': fresh}
             accounts = json.loads(subprocess.check_output(
                 ('php', str(HERE / 'review-seed.php')), cwd=ROOT / 'backend', env=owner, text=True, timeout=20,
                 input=json.dumps({key: value['case'] for key, value in cases.items()}),
@@ -371,6 +474,11 @@ def main(with_browser):
                 cancel_pending()
                 proofs = [params['proof'], held_params['proof'], cancel_params['proof']]
                 proofs.extend(activation(origin, cases, accounts, manager, other_manager, scalar, seed))
+                fresh_params = dict(urllib.parse.parse_qsl(fresh['fragment']))
+                checks(origin, fresh_params, fresh_count)
+                fresh_pending()
+                proofs.append(fresh_params['proof'])
+                proofs.extend(new_manager(origin, fresh, accounts['new'], scalar, seed))
                 if with_browser:
                     second, browser_count, browser_pending = new_case()
                     assert browser_count() == '0'
@@ -383,6 +491,8 @@ def main(with_browser):
                 accessed = log.read()
                 assert all(proof not in accessed for proof in proofs)
                 print('PASS: restricted runtime and confirmation/setup proofs absent from server request log')
+            if with_restore:
+                populated_restore(folder, pgport, conn, penv, dict(BASE, PGPASSWORD=runtime))
         finally:
             if server is not None:
                 server.terminate()
@@ -393,4 +503,6 @@ def main(with_browser):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--chromium', action='store_true', help='also exercise the page using locked Playwright tooling')
-    main(cli.parse_args().chromium)
+    cli.add_argument('--restore', action='store_true', help='logically restore the populated rehearsal DB and check RLS')
+    args = cli.parse_args()
+    main(args.chromium, args.restore)

@@ -192,3 +192,42 @@ production security design. Next: connect the new-manager path to a
 recipient-bound setup credential, ordinary Laravel password enrollment
 and authenticator confirmation, then build the reviewed production
 boundaries for both paths before the final release batch.
+
+## Sixth increment: new manager and populated restore
+
+The same disposable Laravel/PostgreSQL workflow now covers both manager
+paths. For a new manager, the fixture provisioner resolves the original
+confirmed address internally and issues a separate expiring setup proof
+bound to that address and the current approval. The setup POST consumes
+it once and creates only an ordinary account with a password; a separate
+activation proof is bound to that exact new user. No role or subscription
+is created at enrollment, and the original enrollment proof does not
+work for activation. The actual Laravel sign-in, authenticator
+enrollment and MFA middleware are used. A later explicit activation
+requires a fresh authenticator step and the exact eligible approval,
+then commits membership, term start, proof consumption and audit together.
+
+`python3 tests/verification/registration-http/rehearse.py --restore` passed
+with PHP 8.4.28 / PostgreSQL 17.12. It exercised both manager flows, CSRF,
+recipient and reviewer boundaries, audit rollback, stale approval,
+first-lab preservation and no activation before MFA. It then restored
+the populated synthetic database logically to a separate database:
+approval/evidence, membership and term receipts, consumed setup proofs
+and missing-tenant-context denial were preserved. This is not
+production restore, disaster recovery, or evidence of recovery time
+for a live deployment. Composer validation/audit, PHPStan, changed
+PHP formatting, Python syntax and the strict quality contract passed.
+
+These are disposable test routes, records and grants, not a shippable
+runtime. Prepare reviewed production capability boundaries, real
+authorized intake/review sources, the protected dashboard and safe
+configuration before calling it a release candidate. Keep national
+geography expansion, provider Sandbox, Chromium, production-like worker
+and recoverability drills, and exact-head CI/review as separate gates.
+No real mail, organization, payment or subscription was created.
+
+A separate local regression run,
+`python3 tests/verification/laboratory-approval/rehearse.py --foundation --upgrade`,
+passed 155 foundation and 15 targeted tests (1,549 assertions total) and
+both populated predecessor upgrades. These plus the assembled HTTP
+rehearsal do not replace final exact-head checks for the staged runtime.

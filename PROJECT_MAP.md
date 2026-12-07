@@ -459,3 +459,12 @@ to existing-manager setup, actual PostgreSQL IAM membership and synthetic
 term start, with a single atomic audit. Verified through Laravel HTTP
 including wrong manager, invalidated decision, retries and rollback.
 No production routes, migrations, provider sends or subscription changes.
+
+## 2026-12-07 — new-manager enrollment and populated restore
+
+Baseline `7558cd7715fa9cd8fe771842ff8dddc3f25fc856`. The isolated
+`tests/verification/registration-http/` journey now includes
+recipient-bound setup, actual Laravel password login and authenticator
+enrollment for a new manager, fresh step-up activation and separate
+populated PostgreSQL dump/restore with tenant-scope denial verified.
+No production routes, mail delivery, billing or deployment.

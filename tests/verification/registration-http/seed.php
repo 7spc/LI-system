@@ -39,7 +39,7 @@ $db->table('lab_registration.approval_cases')->insert([
 ]);
 $issuer = $app->make(InitialEmailIssuance::class);
 $mailbox = new ArrayTransport;
-if (! $issuer->reserveSyntheticRecipient($db, $case, 'rehearsal@example.test', $gov, $district, $subdistrict)
+if (! $issuer->reserveSyntheticRecipient($db, $case, (strtolower($case).'@example.test'), $gov, $district, $subdistrict)
     || $issuer->issue($db, $case) === null
     || $app->make(SyntheticInitialEmailDelivery::class)->deliver($db, $case, $mailbox) !== 'captured') {
     throw new LogicException('Could not capture the synthetic message.');

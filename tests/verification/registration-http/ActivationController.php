@@ -33,28 +33,31 @@ final class RegistrationFixtureActivationController
             ], false);
             abort_if($context === null, 409, 'No current setup for this account.');
 
-            // Fixture orchestration only: both tenant IDs are derived from the
-            // same locked approval. The first scope is checked read-only.
-            DB::selectOne("SELECT set_config('li.organization_id', ?, true)", [$context->first_id], false);
-            $first = DB::table('organizations')->where('id', $context->first_id)
-                ->where('status', 'active')->where('type', 'laboratory')->lockForUpdate()->first(['id']);
-            $membership = DB::table('organization_memberships')->where('organization_id', $context->first_id)
-                ->where('user_id', $actor->id)->where('status', 'active')->lockForUpdate()->first(['id']);
-            $priorAdmin = $membership === null ? null : DB::table('role_assignments as assignment')
-                ->join('roles as role', static function ($join): void {
-                    $join->on('role.id', '=', 'assignment.role_id')
-                        ->on('role.organization_id', '=', 'assignment.organization_id');
-                })
-                ->where('assignment.organization_id', $context->first_id)
-                ->where('assignment.membership_id', $membership->id)
-                ->where('role.key', 'organization_admin')
-                ->whereNull('assignment.revoked_at')
-                ->lock('FOR SHARE OF assignment')
-                ->first(['assignment.id']);
-            abort_unless($first && $membership && $priorAdmin
-                && (new OrganizationPermissionGate(DB::connection()))->allows(
-                    $actor->id, $context->first_id, 'staff.invite', 'laboratory'
-                ), 409, 'Existing manager access is not current.');
+            if ($context->first_id !== null) {
+                // Fixture orchestration only: both tenant IDs are derived from the
+                // same locked approval. The first scope is checked read-only.
+                DB::selectOne("SELECT set_config('li.organization_id', ?, true)", [$context->first_id], false);
+                $first = DB::table('organizations')->where('id', $context->first_id)
+                    ->where('status', 'active')->where('type', 'laboratory')->lockForUpdate()->first(['id']);
+                $membership = DB::table('organization_memberships')->where('organization_id', $context->first_id)
+                    ->where('user_id', $actor->id)->where('status', 'active')->lockForUpdate()->first(['id']);
+                $priorAdmin = $membership === null ? null : DB::table('role_assignments as assignment')
+                    ->join('roles as role', static function ($join): void {
+                        $join->on('role.id', '=', 'assignment.role_id')
+                            ->on('role.organization_id', '=', 'assignment.organization_id');
+                    })
+                    ->where('assignment.organization_id', $context->first_id)
+                    ->where('assignment.membership_id', $membership->id)
+                    ->where('role.key', 'organization_admin')
+                    ->whereNull('assignment.revoked_at')
+                    ->lock('FOR SHARE OF assignment')
+                    ->first(['assignment.id']);
+                abort_unless($first && $membership && $priorAdmin
+                    && (new OrganizationPermissionGate(DB::connection()))->allows(
+                        $actor->id, $context->first_id, 'staff.invite', 'laboratory'
+                    ), 409, 'Existing manager access is not current.');
+
+            }
 
             DB::selectOne("SELECT set_config('li.organization_id', ?, true)", [$context->target_id], false);
             $lab = DB::table('organizations')->where('id', $context->target_id)
