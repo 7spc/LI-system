@@ -429,3 +429,13 @@ private synthetic intake binding, proof issuance and in-process delivery.
 single-use confirmation. No HTTP, grants, provider mail, deployment or
 feature enablement. See [registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md)
 for evidence and remaining production constraints.
+
+## 2026-12-07 — local registration HTTP/session rehearsal
+
+Baseline `6e9ce8549a4bdf92fe9e3ad1753621fb069e9359`. BR-005 partial:
+`tests/verification/registration-http/` adds an isolated confirmation
+page, scoped fixture DB grants, real HTTP and CSRF checks; `backend/tests/browser/registration-confirm.cjs`
+adds Chromium assertions. Local HTTP/PostgreSQL checks passed. Chromium
+blocked by browser startup restrictions, not counted as passed. Production
+routes, grants, mail, data and activation are unchanged. See the
+[registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).

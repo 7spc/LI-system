@@ -97,3 +97,33 @@ and consumption of the exact message's link. PHPStan, Pint on changed
 files, Composer validation/audit and strict quality contract passed.
 Browser checks, Postmark/provider verification and protected CI were
 not run for this increment. This is not the final release candidate.
+
+## Third increment: the same case crosses a real HTTP/session boundary
+
+The disposable harness in `tests/verification/registration-http/` starts
+Laravel on loopback and actual PostgreSQL with a separate migration owner
+and restricted runtime login. A **fixture-only SQL script** grants that
+login only function execution for confirmation; its non-login function
+owner has bounded privileges. The browser application gets no owner
+credentials, no table read access to contact/challenge data and no direct
+insert access to review evidence. Neither the grants nor the rehearsal
+route are installed by ordinary configure/migrate/deploy commands.
+
+`python3 tests/verification/registration-http/rehearse.py` passed on
+PostgreSQL 17.12 and PHP 8.4.28. The captured synthetic message provides
+the proof over the private harness pipe, not an HTTP mailbox. GET is
+read-only. A POST with missing CSRF is refused; an incorrect proof is
+refused; the correct POST creates exactly one incomplete pending review
+revision; replay is refused. There is no approval or tenant activation,
+and no proof in the server access log. PHP/JS/Python syntax and the
+quality contract passed.
+
+The Arabic page clears the link fragment from the URL before submitting
+via a same-origin, CSRF-protected POST. The real-browser assertions live
+in `backend/tests/browser/registration-confirm.cjs` (add `--chromium`
+to the runner; install its locked browser tools first). **BLOCKED locally:**
+the Playwright binary download returned HTTP 403; the Debian Chromium
+fallback could not start because socket creation was denied. Run the
+browser check in an approved final test environment; this HTTP evidence
+is not a Chromium pass. The test-only integration is not a public route,
+production role design, staging deployment, or release approval.

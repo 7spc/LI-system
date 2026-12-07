@@ -263,3 +263,15 @@ Sandbox provider call, approval, or activation. Next: wire reviewed
 synthetic intake/confirmation and authenticated reviewer evidence on the
 same primary before connecting manager activation. Leave live mail and
 production disabled. See the registration release gates for final checks.
+
+### 2026-12-07 — registration confirmation over real HTTP
+
+Baseline `6e9ce8549a4bdf92fe9e3ad1753621fb069e9359`. The separate
+`tests/verification/registration-http/rehearse.py` fixture proves a
+captured synthetic email can be confirmed once through the real Laravel
+web/session/CSRF stack and restricted PostgreSQL runtime. This is rehearsal
+code only; no route or grant was added to ordinary deployments. Chromium
+is blocked in this environment; leave its acceptance check in the final
+batch. Next: make authenticated reviewer evidence use the same persisted
+case, validate live MFA and reviewer authorization, and link the recorded
+decision to trusted assignment/activation. Do not make the fixture live.
