@@ -171,6 +171,95 @@ def review(origin, cases, accounts, scalar):
     print('PASS: platform session, fresh authenticator, exact evidence, atomic audit rollback, duplicate hold and no activation', flush=True)
 
 
+def activation(origin, cases, accounts, manager, other_manager, scalar, seed):
+    clear, held, cancel = (cases[key]['case'] for key in ('clear', 'held', 'cancel'))
+    assert seed('prepare', held) is None
+    target = seed('prepare', clear)
+    assert target is not None and seed('prepare', clear) is None
+    reviewer = session()
+    login(origin, accounts['cancel'], reviewer)
+    verify_session(origin, accounts['cancel'], reviewer)
+    code = totp(accounts['cancel']['seed'])
+    status, body, _ = request(origin, '/platform/registration-review/' + cancel, {
+        '_token': csrf(origin, reviewer), 'revision': 1, 'tier': 'silver', 'term': 'monthly', 'code': code,
+    }, opener=reviewer)
+    assert status == 200 and json.loads(body)['status'] == 'approved_pending_setup'
+    stopped = seed('prepare', cancel)
+    assert stopped is not None
+    scalar(f"""INSERT INTO lab_registration.approval_decisions
+        (application_id, revision, operation_id, reviewer_id, event)
+        SELECT application_id, 2, '01KD0000000000000000000099', reviewer_id, 'invalidated'
+        FROM lab_registration.approval_decisions WHERE application_id='{cancel}' AND revision=1""")
+
+    actor, first = manager['id'], manager['first']
+    lab = target['target']
+    for value in (actor, first, lab, stopped['target']):
+        assert re.fullmatch(r'[0-7][0-9A-HJKMNP-TV-Z]{25}', value, re.I)
+
+    def first_snapshot():
+        return scalar(f"""SELECT md5(u.password || u.mfa_secret || u.security_version::text) || '|' ||
+              m.id || '|' || m.authz_version || '|' || ra.id || '|' || ra.role_id || '|' || s.tier || '|' ||
+              s.term || '|' || s.started_at
+            FROM users u JOIN organization_memberships m ON m.user_id=u.id
+            JOIN role_assignments ra ON ra.membership_id=m.id AND ra.organization_id=m.organization_id
+            JOIN lab_registration.fixture_subscription_starts s ON s.organization_id=m.organization_id
+            WHERE u.id='{actor}' AND m.organization_id='{first}' AND ra.revoked_at IS NULL""")
+
+    def untouched_pending():
+        assert scalar(f"SELECT status FROM organizations WHERE id='{lab}'") == 'pending_activation'
+        assert scalar(f"SELECT count(*) FROM organization_memberships WHERE organization_id='{lab}'") == '0'
+        assert scalar(f"SELECT count(*) FROM lab_registration.fixture_subscription_starts WHERE organization_id='{lab}'") == '0'
+        assert scalar(f"SELECT accepted_at IS NULL FROM lab_registration.fixture_manager_setup WHERE application_id='{clear}'") == 't'
+
+    snapshot = first_snapshot()
+    assert snapshot and 'silver|monthly' in snapshot
+    untouched_pending()
+    path = '/registration/setup/' + clear
+    assert request(origin, path)[0] in (404, 405)
+    trusted = session()
+    login(origin, manager, trusted, platform=False)
+    payload = {'_token': csrf(origin, trusted), 'code': totp(manager['seed']), 'token': target['token']}
+    assert request(origin, path, payload, opener=trusted)[0] == 403
+    verify_session(origin, manager, trusted)
+    other = session()
+    login(origin, other_manager, other, platform=False)
+    verify_session(origin, other_manager, other)
+    assert request(origin, path, {'_token': csrf(origin, other), 'code': totp(other_manager['seed']),
+                                  'token': target['token']}, opener=other)[0] == 409
+    payload = {'_token': csrf(origin, trusted), 'code': totp(manager['seed']), 'token': target['token']}
+    assert request(origin, '/registration/setup/' + cancel, dict(payload, token=stopped['token']), opener=trusted)[0] == 409
+    assert scalar(f"SELECT count(*) FROM lab_registration.fixture_subscription_starts WHERE organization_id='{stopped['target']}'") == '0'
+    untouched_pending()
+
+    scalar("""ALTER TABLE audit_events ADD CONSTRAINT fixture_fail_activation_audit
+              CHECK (event <> 'registration.fixture_manager_activated') NOT VALID""")
+    try:
+        status, body, _ = request(origin, path, payload, opener=trusted)
+        assert status == 500, (status, body)
+    finally:
+        scalar('ALTER TABLE audit_events DROP CONSTRAINT fixture_fail_activation_audit')
+    untouched_pending()
+    payload['code'] = totp(manager['seed'])
+    status, body, _ = request(origin, path, payload, opener=trusted)
+    assert status == 200 and json.loads(body)['status'] == 'activated', (status, body)
+    assert request(origin, path, payload, opener=trusted)[0] in (409, 422, 429)
+
+    assert scalar(f"SELECT status FROM organizations WHERE id='{lab}'") == 'active'
+    assert scalar(f"""SELECT count(*) FROM organization_memberships m JOIN role_assignments a
+                   ON a.organization_id=m.organization_id AND a.membership_id=m.id
+                   JOIN roles r ON r.organization_id=a.organization_id AND r.id=a.role_id
+                   WHERE m.organization_id='{lab}' AND m.user_id='{actor}' AND m.status='active'
+                     AND a.revoked_at IS NULL AND r.key='organization_admin'""") == '1'
+    assert scalar(f"SELECT tier || '|' || term FROM lab_registration.fixture_subscription_starts WHERE organization_id='{lab}'") == 'gold|yearly'
+    assert scalar(f"SELECT count(*) FROM audit_events WHERE organization_id='{lab}' AND event='registration.fixture_manager_activated'") == '1'
+    assert scalar(f"SELECT digest IS NULL AND accepted_at IS NOT NULL FROM lab_registration.fixture_manager_setup WHERE application_id='{clear}'") == 't'
+    assert first_snapshot() == snapshot
+    for organization in (first, lab):
+        assert request(origin, '/api/v1/organizations/' + organization, opener=trusted)[0] == 200
+    print('PASS: bound existing-manager setup, revoked decision, atomic rollback, single subscription and preserved first lab', flush=True)
+    return [target['token'], stopped['token']]
+
+
 def main(with_browser):
     with tempfile.TemporaryDirectory(prefix='li-registration-http-') as temp:
         folder = Path(temp)
@@ -200,6 +289,7 @@ def main(with_browser):
             run(*conn, '-d', 'li_test', '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
             run(*conn, '-d', 'li_test', '-f', str(HERE / 'grants.sql'), env=penv)
             run(*conn, '-d', 'li_test', '-f', str(HERE / 'review-grants.sql'), env=penv)
+            run(*conn, '-d', 'li_test', '-f', str(HERE / 'activation-grants.sql'), env=penv)
 
             def scalar(sql, pg_env=penv, user='fixture_admin'):
                 return subprocess.check_output(
@@ -211,13 +301,16 @@ def main(with_browser):
                           AND NOT has_table_privilege(current_user,'lab_registration.initial_email_recipients','SELECT')
                           AND NOT has_table_privilege(current_user,'lab_registration.approval_decisions','INSERT')
                           AND NOT has_table_privilege(current_user,'lab_registration.fixture_evidence_source','SELECT')
+                          AND NOT has_table_privilege(current_user,'lab_registration.fixture_manager_setup','SELECT')
+                          AND NOT has_table_privilege(current_user,'lab_registration.fixture_subscription_starts','INSERT')
                           AND NOT pg_has_role(current_user,'li_review_fixture','MEMBER')
                           AND NOT pg_has_role(current_user,'li_registration_fixture','MEMBER')""",
                           dict(BASE, PGPASSWORD=runtime), 'li_app') == 't'
 
-            def new_case():
+            def new_case(manager=None):
                 fixture = json.loads(subprocess.check_output(
-                    ('php', str(HERE / 'seed.php')), cwd=ROOT / 'backend', env=owner, text=True, timeout=20
+                    ('php', str(HERE / 'seed.php')), cwd=ROOT / 'backend', env=owner, text=True, timeout=20,
+                    input=json.dumps({'id': manager['id'], 'first': manager['first']}) if manager else ''
                 ))
                 case = fixture['case']
                 assert re.fullmatch(r'[0-7][0-9A-HJKMNP-TV-Z]{25}', case)
@@ -234,10 +327,18 @@ def main(with_browser):
 
                 return fixture, count, pending_only
 
-            fixture, count, pending_only = new_case()
+            def seed(action, data=''):
+                return json.loads(subprocess.check_output(
+                    ('php', str(HERE / 'activation-seed.php'), action),
+                    cwd=ROOT / 'backend', env=owner, text=True, timeout=35, input=data,
+                ))
+
+            manager, other_manager = seed('manager'), seed('manager')
+            fixture, count, pending_only = new_case(manager)
             held, held_count, held_pending = new_case()
             matching, _, _ = new_case()
-            cases = {'clear': fixture, 'held': held, 'matching': matching}
+            cancel, cancel_count, cancel_pending = new_case(manager)
+            cases = {'clear': fixture, 'held': held, 'matching': matching, 'cancel': cancel}
             accounts = json.loads(subprocess.check_output(
                 ('php', str(HERE / 'review-seed.php')), cwd=ROOT / 'backend', env=owner, text=True, timeout=20,
                 input=json.dumps({key: value['case'] for key, value in cases.items()}),
@@ -265,7 +366,11 @@ def main(with_browser):
                     log.seek(0)
                     print('Fixture SQL states:', re.findall(r'"sqlstate":"?(\w+)', log.read()), flush=True)
                     raise
-                proofs = [params['proof'], held_params['proof']]
+                cancel_params = dict(urllib.parse.parse_qsl(cancel['fragment']))
+                checks(origin, cancel_params, cancel_count)
+                cancel_pending()
+                proofs = [params['proof'], held_params['proof'], cancel_params['proof']]
+                proofs.extend(activation(origin, cases, accounts, manager, other_manager, scalar, seed))
                 if with_browser:
                     second, browser_count, browser_pending = new_case()
                     assert browser_count() == '0'
@@ -277,7 +382,7 @@ def main(with_browser):
                 log.seek(0)
                 accessed = log.read()
                 assert all(proof not in accessed for proof in proofs)
-                print('PASS: restricted runtime, unapproved review evidence, and proof absent from server request log')
+                print('PASS: restricted runtime and confirmation/setup proofs absent from server request log')
         finally:
             if server is not None:
                 server.terminate()

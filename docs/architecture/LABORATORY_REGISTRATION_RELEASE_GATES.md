@@ -160,3 +160,35 @@ writeable intake, fuller decision workflows (including rejection),
 review of the capability boundary, and trusted setup/activation based on
 the current decision are still open. Do not promote the fixture grants
 or treat the read form as activation.
+
+## Fifth increment: approved second laboratory and existing manager
+
+The disposable registration rehearsal now carries the same case through
+confirmation, fresh-authenticator review, a separately prepared setup,
+and activation. The fixture owner can prepare only a currently approved
+case that names an existing manager and their first laboratory. It creates
+a synthetic pending laboratory, never an approval shortcut. The setup
+credential is distinct from email confirmation, expires, is bound to the
+exact reviewed decision and manager, and reaches the test runner only by
+a private pipe. There is no email dispatch and no ordinary invitation.
+
+The controller requires the existing organization login and a new
+authenticator step. It checks current approval and evidence under the case
+lock, confirms the manager retains their first lab's administrator role
+inside the first lab scope, then writes only in the approved target scope.
+Successful activation records a real IAM membership and role on the
+disposable schema, the synthetic plan start, consumed setup proof and audit
+in one transaction. An audit failure rolls everything back. First lab
+access, pre-existing role and simulated subscription, password and MFA
+enrollment remain unchanged. Invalidation after setup issuance, a wrong
+manager and retries all leave the outcome safe.
+
+`python3 tests/verification/registration-http/rehearse.py` passed with a
+real Laravel HTTP stack and disposable PostgreSQL 17.12 / PHP 8.4.28.
+The cases are synthetic; no new account, real subscription or external
+delivery was enabled. The scope-switching coordinator, setup provisioner,
+subscription receipt and query privileges are disposable test code, not a
+production security design. Next: connect the new-manager path to a
+recipient-bound setup credential, ordinary Laravel password enrollment
+and authenticator confirmation, then build the reviewed production
+boundaries for both paths before the final release batch.

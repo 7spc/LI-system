@@ -29,9 +29,13 @@ $db->table('countries')->insertOrIgnore(['id' => 'ZZ'] + $geo);
 $db->table('governorates')->insert(['id' => $gov, 'code' => $gov, 'country_id' => 'ZZ'] + $geo);
 $db->table('districts')->insert(['id' => $district, 'code' => $district, 'governorate_id' => $gov] + $geo);
 $db->table('subdistricts')->insert(['id' => $subdistrict, 'code' => $subdistrict, 'district_id' => $district] + $geo);
+$input = trim(stream_get_contents(STDIN));
+$manager = $input === '' ? null : json_decode($input, true, 8, JSON_THROW_ON_ERROR);
 $db->table('lab_registration.approval_cases')->insert([
     'application_id' => $case,
     'target_organization_id' => $id(),
+    'existing_manager_id' => $manager === null ? null : strtoupper($manager['id']),
+    'first_organization_id' => $manager['first'] ?? null,
 ]);
 $issuer = $app->make(InitialEmailIssuance::class);
 $mailbox = new ArrayTransport;

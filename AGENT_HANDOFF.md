@@ -285,3 +285,14 @@ evidence, plan decision and audit. A matching synthetic licence/issuer is
 held without approval. No activation. Next: couple the exact eligible
 approval to trusted new/existing manager setup; isolate real evidence
 verification and intake concurrency before enabling any public route.
+
+### 2026-12-07 — existing manager adds a second laboratory
+
+Baseline `1eabe3058890587d67bdffb10fc0213ec47ce387`. The same authenticated
+review case now proceeds through a separate setup credential and real
+local membership/role write with a simulated plan start. The isolated
+HTTP runner proves first-lab access, old plan, password and authenticator
+are preserved; audit failure and invalidated decisions cannot activate a
+lab. No production changes. Follow up with recipient-bound new-manager
+enrollment using the actual Laravel session and MFA path; do not ship
+fixture grants or owner preparation as operator-facing code.

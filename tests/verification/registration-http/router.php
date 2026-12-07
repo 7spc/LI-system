@@ -47,6 +47,10 @@ $app->booted(static function () use ($app): void {
             Route::post('/platform/registration-review/{case}', [RegistrationFixtureReviewController::class, 'record'])
                 ->where('case', $casePattern)->middleware('throttle:mfa');
         });
+    require_once __DIR__.'/ActivationController.php';
+    Route::post('/registration/setup/{case}', [RegistrationFixtureActivationController::class, 'activate'])
+        ->where('case', $casePattern)
+        ->middleware(['web', 'identity', RequireWebRealm::class.':organization', 'mfa', 'throttle:mfa']);
     $app['view']->addNamespace('registration-rehearsal', __DIR__);
 });
 $app->handleRequest(Request::capture());

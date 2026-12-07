@@ -22,7 +22,7 @@ if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || $db->getDatabaseName
 }
 $fixture = json_decode(stream_get_contents(STDIN), true, 8, JSON_THROW_ON_ERROR);
 $id = static fn () => (string) Str::ulid();
-foreach (['clear' => 'different-number', 'held' => 'same-number', 'matching' => 'same-number'] as $kind => $number) {
+foreach (['clear' => 'different-number', 'held' => 'same-number', 'matching' => 'same-number', 'cancel' => 'cancel-number'] as $kind => $number) {
     $db->table('lab_registration.fixture_evidence_source')->insert([
         'application_id' => $fixture[$kind], 'issuer' => 'Synthetic Office', 'licence_number' => $number,
         'licence_ref' => $id(), 'authority_ref' => $id(), 'duplicate_ref' => $id(),
@@ -30,7 +30,7 @@ foreach (['clear' => 'different-number', 'held' => 'same-number', 'matching' => 
 }
 
 $result = [];
-foreach (['clear', 'held', 'revoked', 'ordinary', 'stale', 'rollback'] as $kind) {
+foreach (['clear', 'held', 'revoked', 'ordinary', 'stale', 'rollback', 'cancel'] as $kind) {
     $recovery = bin2hex(random_bytes(16));
     $password = 'Synthetic!'.bin2hex(random_bytes(20));
     $secret = (new Google2FA)->generateSecretKey(32);

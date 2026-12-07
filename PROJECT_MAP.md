@@ -450,3 +450,12 @@ passed (including stale/denied decisions, duplicate hold and audit
 rollback). No application routes, runtime grants, signup, deployment,
 browser or provider tests were enabled. See
 [registration release gates](docs/architecture/LABORATORY_REGISTRATION_RELEASE_GATES.md).
+
+## 2026-12-07 — approved second-lab activation in local rehearsal
+
+Baseline `1eabe3058890587d67bdffb10fc0213ec47ce387`.
+`tests/verification/registration-http/` now connects approved registration
+to existing-manager setup, actual PostgreSQL IAM membership and synthetic
+term start, with a single atomic audit. Verified through Laravel HTTP
+including wrong manager, invalidated decision, retries and rollback.
+No production routes, migrations, provider sends or subscription changes.
