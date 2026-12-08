@@ -256,3 +256,9 @@ The combined `LaboratoryReviewQueueTest` now goes through the real attestation
 form for the confirmed case, verifies independent manual attestations and audit,
 and uses a second PostgreSQL connection to exercise matching serialization.
 Production issuer validation and reconciliation remain outside the pilot.
+
+## 2026-12-08 — Stage 5 setup ticket issuance
+`LaboratoryReviewQueueTest` also exercises ticket binding, denial before approval
+and after evidence revision, digest-only storage, expiry window, denial of
+repeat issuance and missing app privileges. No redemption or enrollment in
+this candidate.

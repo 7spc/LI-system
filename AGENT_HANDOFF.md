@@ -281,3 +281,11 @@ ordinary app review page; latest evidence and matcher are recorded together.
 No production grants, authoritative issuers, active mail, or subscriptions.
 Before staging, verify real issuer provenance and evidence workflow and wire
 trusted manager setup/activation to the immutable approved decision.
+
+## 2026-12-08 — Private setup ticket (no delivery or redemption)
+
+Parent `fe00d63a4bdad9318e86115369b65b909021a0e6`. The separate manager
+setup issuer can prepare one expiring ticket only from the current approved
+evidence plus its matching claim. The normal web role has no grant.
+[Binding and next gates](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md).
+No change to accounts, lab membership, mail or subscriptions.

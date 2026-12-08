@@ -445,3 +445,10 @@ private catalogue and matching claims. The runtime ACL bundle stays unchanged.
 See the [pilot / next gates](docs/architecture/LABORATORY_EVIDENCE_MATCHING_PILOT.md).
 
 Release preparation: see [laboratory release checklist](docs/architecture/LABORATORY_RELEASE_CHECKLIST.md).
+
+## 2026-12-08 — Private Stage 5 ticket issuance
+
+`ManagerSetupIssuer` plus `2026_12_08_000004_add_approved_manager_setup_ticket.php`
+add a private receipt bound to the exact approved evidence and intended manager.
+[Contract](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md). No redemption,
+activation, provisioning grant or live delivery.

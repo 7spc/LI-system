@@ -86,7 +86,7 @@ final class Stage5ApprovalLedgerTest extends TestCase
         $this->denied('23514', fn () => $this->owner->table(self::DECISIONS)
             ->where('application_id', $case)->update(['tier' => 'silver']));
         $this->denied('23514', fn () => $this->owner->table(self::DECISIONS)->where('application_id', $case)->delete());
-        $this->denied('23514', fn () => $this->owner->statement('TRUNCATE lab_registration.approval_decisions'));
+        $this->denied('23514', fn () => $this->owner->statement('TRUNCATE lab_registration.approval_decisions, lab_registration.manager_setup_tickets'));
         $this->denied('42501', fn () => DB::table(self::DECISIONS)->where('application_id', $case)->first());
 
         $invalidation = $this->decision($case, 2, 'invalidated');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Verification;
 
+use App\Domain\Registration\ManagerSetupIssuer;
 use App\Domain\Registration\SyntheticInitialEmailDelivery;
 use App\Domain\Registration\SyntheticLaboratoryIntake;
 use App\Models\User;
@@ -206,6 +207,8 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->get($url)->assertOk()->assertSee('سجّل الموافقة')->assertDontSee($evidence->email_verification_ref);
         $payload['revision'] = '2';
         $this->post($url, $payload)->assertForbidden();
+        $ticketIssuer = app(ManagerSetupIssuer::class);
+        self::assertNull($ticketIssuer->prepare($this->owner, $case, 1));
         $payload['code'] = $codes->oathTotp($totp, $step + 1);
         $this->post($url, $payload)->assertOk()->assertSee('المختبر والاشتراك بانتظار التفعيل');
         $this->get(self::PATH)->assertOk()->assertDontSee($case);
@@ -216,6 +219,19 @@ final class LaboratoryReviewQueueTest extends TestCase
         self::assertSame(2, $decision->evidence_revision);
         self::assertSame('gold', $decision->tier);
         self::assertSame('yearly', $decision->term);
+        self::assertNull($ticketIssuer->prepare($this->owner, $case, 2));
+        $proof = $ticketIssuer->prepare($this->owner, $case, 1);
+        self::assertIsString($proof);
+        $ticket = $this->owner->table('lab_registration.manager_setup_tickets')->where('application_id', $case)->sole();
+        self::assertSame(hash('sha256', $proof), $ticket->proof_digest);
+        self::assertSame($evidence->email_verification_ref, $ticket->recipient_challenge);
+        self::assertNull($ticket->existing_manager_id);
+        self::assertSame(900, strtotime($ticket->expires_at) - strtotime($ticket->issued_at));
+        self::assertNull($ticketIssuer->prepare($this->owner, $case, 1));
+        $grants = DB::selectOne("SELECT has_table_privilege(current_user, 'lab_registration.manager_setup_tickets', 'SELECT') AS ticket_read,
+            has_function_privilege(current_user,'lab_registration.prepare_manager_setup_ticket(text,bigint,text)','EXECUTE') AS issue");
+        self::assertFalse($grants->ticket_read);
+        self::assertFalse($grants->issue);
         $target = $this->owner->table('lab_registration.approval_cases')->where('application_id', $case)->value('target_organization_id');
         self::assertFalse($this->owner->table('organizations')->where('id', $target)->exists());
         $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
@@ -223,6 +239,7 @@ final class LaboratoryReviewQueueTest extends TestCase
             'email_verification_ref' => $evidence->email_verification_ref, 'duplicate_state' => 'unchecked',
         ]);
         $this->get($url)->assertOk()->assertSee('لازم تنلغي الموافقة السابقة')->assertDontSee('سجّل الموافقة');
+        self::assertNull($ticketIssuer->prepare($this->owner, $case, 1));
         self::assertSame(5, $this->owner->table('audit_events')
             ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
     }

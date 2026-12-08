@@ -291,3 +291,11 @@ review, release and rollout are separate; evidence is synthetic only.
 - PHPStan app and Composer validation/audit passed. Browser, live grants,
   real issuers, provider and production release verification are not part of
   this evidence.
+
+## 2026-12-08 — Scoped setup issuance
+The combined disposable route/DB regression passed with 137 assertions.
+It verifies pre-approval denial and exact current review, ticket digest only,
+15-minute validity, confirmed recipient binding, no repeat, no ticket access
+by the app role, and no creation of the target organization. The acceptance
+and subscription workflows remain outside this candidate. Existing tests for
+forbidden truncation now include the referencing ticket table.
