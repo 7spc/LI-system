@@ -28,7 +28,7 @@ if (fields.size !== 3) {
                 method: 'POST', headers: { Accept: 'application/json' }, body, redirect: 'error',
             });
             if (reply.ok && (await reply.json()).redeemed === true) {
-                status.textContent = 'استُخدم الرمز. ما تفعل الحساب أو الاشتراك.';
+                location.assign('/registration/manager-setup/credentials');
                 return;
             }
         } catch {

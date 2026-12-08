@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Registration\NewManagerEnrollment;
 use App\Domain\Registration\NewManagerSetupRedemption;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
 
 final class NewLaboratoryManagerSetupController
 {
@@ -20,11 +22,11 @@ final class NewLaboratoryManagerSetupController
         return response()->view('laboratory-manager-setup')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
-    public function redeem(Request $request, NewManagerSetupRedemption $redemption): JsonResponse
+    public function redeem(Request $request, NewManagerSetupRedemption $redemption, NewManagerEnrollment $enrollment): JsonResponse
     {
         $this->requireLocalPilot($request);
         $session = $request->session();
-        if ($request->user() !== null || $session->has('laboratory_manager_setup')) {
+        if ($request->user() !== null || $session->has(NewManagerEnrollment::SESSION)) {
             return response()->json(['redeemed' => false], 422);
         }
 
@@ -46,9 +48,47 @@ final class NewLaboratoryManagerSetupController
 
         // A separate, server-side setup credential; neither a login nor a role grant.
         $session->regenerate(true);
-        $session->put('laboratory_manager_setup', $continuation);
+        $enrollment->open($session, $continuation);
 
         return response()->json(['redeemed' => true]);
+    }
+
+    public function credentials(Request $request, NewManagerEnrollment $enrollment): Response
+    {
+        $this->requireLocalPilot($request);
+        $flow = $request->user() === null ? $enrollment->resolve($request->session()) : null;
+        abort_if($flow === null, 404);
+
+        try {
+            $available = $enrollment->available(DB::connection(), $flow['digest']);
+        } catch (QueryException $exception) {
+            report($exception);
+            abort(503);
+        }
+        abort_unless($available, 404);
+
+        return response()->view('laboratory-manager-credentials', ['secret' => $flow['secret']])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function stageCredentials(Request $request, NewManagerEnrollment $enrollment): Response
+    {
+        $this->requireLocalPilot($request);
+        $flow = $request->user() === null ? $enrollment->resolve($request->session()) : null;
+        abort_if($flow === null, 404);
+        $data = $request->validate([
+            'password' => ['required', 'string', 'confirmed', 'max:128', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
+        ]);
+        try {
+            $staged = $enrollment->stage(DB::connection(), $flow['digest'], $flow['secret'], $data['password'], $data['code']);
+        } catch (QueryException $exception) {
+            report($exception);
+            abort(503);
+        }
+        abort_unless($staged, 422, 'Manager setup could not be verified.');
+
+        return response()->view('laboratory-manager-enrolled')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     private function requireLocalPilot(Request $request): void

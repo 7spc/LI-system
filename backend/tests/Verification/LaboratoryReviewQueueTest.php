@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Verification;
 
 use App\Domain\Registration\ManagerSetupIssuer;
+use App\Domain\Registration\NewManagerEnrollment;
 use App\Domain\Registration\SyntheticInitialEmailDelivery;
 use App\Domain\Registration\SyntheticLaboratoryIntake;
 use App\Models\User;
@@ -27,6 +28,8 @@ final class LaboratoryReviewQueueTest extends TestCase
     private const CONFIRM = '/registration/email-confirmation';
 
     private const SETUP = '/registration/manager-setup';
+
+    private const STAGE = 'lab_registration.check_or_stage_new_manager_enrollment(text, text, text, bigint, lab_registration.ref)';
 
     private const REDEEM = 'lab_registration.redeem_new_manager_setup_ticket(lab_registration.ref, lab_registration.ref, text, text, lab_registration.ref)';
 
@@ -65,6 +68,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::STAGE.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::REDEEM.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::ATTESTER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::APPROVER.' FROM li_app');
@@ -279,6 +283,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->get($url)->assertNotFound();
         config(['laboratory_manager_setup.enabled' => true]);
         $this->get($url, ['Forwarded' => 'for=192.0.2.10'])->assertNotFound();
+        $this->get($url.'/credentials')->assertNotFound();
         $page = $this->get($url)->assertOk()
             ->assertSee('ابدأ الإعداد')->assertDontSee($setup['proof']);
         self::assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'));
@@ -341,14 +346,18 @@ SQL);
         $oldSession = session()->getId();
         $this->post($url, $payload)->assertOk()->assertExactJson(['redeemed' => true]);
         self::assertNotSame($oldSession, session()->getId());
-        $continuation = session()->get('laboratory_manager_setup');
-        self::assertIsString($continuation);
-        self::assertNotSame($setup['proof'], $continuation);
+        $flow = app(NewManagerEnrollment::class)->resolve(session()->driver());
+        self::assertNotNull($flow);
+        self::assertNotSame(hash('sha256', $setup['proof']), $flow['digest']);
+        self::assertStringNotContainsString($flow['secret'], session()->get(NewManagerEnrollment::SESSION));
         $receipt = $receipts->sole();
-        self::assertSame(hash('sha256', $continuation), $receipt->continuation_digest);
+        self::assertSame($flow['digest'], $receipt->continuation_digest);
         self::assertSame($setup['case'], $receipt->application_id);
         self::assertSame(1, $receipt->approval_revision);
         self::assertSame($this->owner->table('web_login_mode_state')->where('id', 1)->value('epoch'), $receipt->login_epoch);
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->post($url, $setup + ['_token' => session()->token()])->assertUnprocessable();
+        $this->stageManagerCredentials($url.'/credentials', $setup['case'], $flow);
         $this->withCookie(config('session.cookie'), session()->getId());
         $this->get('/api/v1/auth/me')->assertUnauthorized();
         $this->withCookie(config('session.cookie'), session()->getId());
@@ -358,6 +367,73 @@ SQL);
             ->where('target_id', $setup['case'])->whereNull('actor_id')->count());
         self::assertSame($usersBefore, $this->owner->table('users')->count());
         self::assertSame($labsBefore, $this->owner->table('organizations')->count());
+    }
+
+    /** @param array{digest: string, secret: string} $flow */
+    private function stageManagerCredentials(string $url, string $case, array $flow): void
+    {
+        $this->get($url)->assertServiceUnavailable()->assertDontSee($flow['secret']);
+        $this->owner->unprepared(<<<'SQL'
+GRANT SELECT ON lab_registration.new_manager_setup_receipts TO li_setup_fixture;
+GRANT INSERT, SELECT (application_id, approval_revision)
+    ON lab_registration.new_manager_enrollment_drafts TO li_setup_fixture;
+SQL);
+        $this->owner->statement('ALTER FUNCTION '.self::STAGE.' OWNER TO li_setup_fixture');
+        $this->owner->statement('GRANT EXECUTE ON FUNCTION '.self::STAGE.' TO li_app');
+        $acl = DB::selectOne("SELECT has_table_privilege(current_user, 'lab_registration.new_manager_enrollment_drafts', 'SELECT') AS draft_read,
+            has_table_privilege(current_user, 'lab_registration.new_manager_enrollment_drafts', 'INSERT') AS draft_write");
+        self::assertFalse($acl->draft_read);
+        self::assertFalse($acl->draft_write);
+        $this->owner->beginTransaction();
+        try {
+            $this->owner->statement("UPDATE web_login_mode_state SET mode = 'legacy', epoch = epoch + 1");
+            $this->owner->statement("UPDATE web_login_mode_state SET mode = 'separated', epoch = epoch + 1");
+            self::assertFalse(app(NewManagerEnrollment::class)->available($this->owner, $flow['digest']));
+        } finally {
+            $this->owner->rollBack();
+        }
+
+        $page = $this->get($url)->assertOk()->assertSee($flow['secret']);
+        self::assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'));
+        $shadow = clone session()->driver();
+        $shadow->setId(str_repeat('a', 40));
+        self::assertNull(app(NewManagerEnrollment::class)->resolve($shadow));
+
+        $codes = new Google2FA;
+        $current = $codes->getCurrentOtp($flow['secret']);
+        $invalid = str_pad((string) (((int) $current + 1) % 1000000), 6, '0', STR_PAD_LEFT);
+        while ($codes->verifyKey($flow['secret'], $invalid, 1)) {
+            $invalid = str_pad((string) (((int) $invalid + 1) % 1000000), 6, '0', STR_PAD_LEFT);
+        }
+        $payload = ['password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'code' => $current];
+        $this->post($url, $payload)->assertStatus(419);
+        $payload['_token'] = session()->token();
+        $drafts = $this->owner->table('lab_registration.new_manager_enrollment_drafts');
+        $this->post($url, array_replace($payload, ['code' => $invalid]))->assertUnprocessable();
+        self::assertSame(0, $drafts->count());
+
+        $this->owner->statement("ALTER TABLE audit_events ADD CONSTRAINT fixture_block_enrollment_audit
+            CHECK (event <> 'registration.manager_setup.enrollment_verified') NOT VALID");
+        try {
+            $this->post($url, $payload)->assertServiceUnavailable();
+            self::assertSame(0, $drafts->count());
+        } finally {
+            $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_enrollment_audit');
+        }
+        $payload['code'] = $codes->getCurrentOtp($flow['secret']);
+        $this->post($url, $payload)->assertOk()->assertSee('تم التحقق من الإعداد')
+            ->assertDontSee(self::PASSWORD)->assertDontSee($flow['secret']);
+        $draft = $drafts->sole();
+        self::assertSame($case, $draft->application_id);
+        self::assertSame(1, $draft->approval_revision);
+        self::assertTrue(Hash::check(self::PASSWORD, $draft->password_hash));
+        self::assertSame($flow['secret'], Crypt::decryptString($draft->mfa_ciphertext));
+        self::assertGreaterThan(0, $draft->mfa_last_step);
+        $this->post($url, $payload)->assertUnprocessable();
+        $this->get($url)->assertNotFound();
+        self::assertSame(1, $drafts->count());
+        self::assertSame(1, $this->owner->table('audit_events')
+            ->where('event', 'registration.manager_setup.enrollment_verified')->where('target_id', $case)->count());
     }
 
     private function exerciseMatching(User $actor, string $issuer, string $digest, string $keyTag): void

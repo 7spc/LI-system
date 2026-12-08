@@ -298,3 +298,13 @@ database rechecks current approved evidence and exact verified recipient
 under the case lock, and commits one immutable receipt plus an audit event.
 See [boundaries and verification](docs/architecture/LABORATORY_MANAGER_SETUP_REDEMPTION.md).
 No account, role, activation, subscription, live delivery or production grant.
+
+## 2026-12-08 — New-manager credentials and authenticator (loopback only)
+
+Parent `192dbd7e053c3c0d9c5a118dcbd977acdaac8291`. The normal setup
+page advances to a password and authenticator form. The encrypted
+continuation is bound to the rotated guest session. Valid password policy
+and a live TOTP create one private, audited draft; the approved evidence,
+login generation and ticket expiry are rechecked in PostgreSQL. See the
+[contract and remaining release gates](docs/architecture/LABORATORY_MANAGER_ENROLLMENT.md).
+This is not an account and does not activate a laboratory or start an entitlement.
