@@ -130,6 +130,7 @@ def main(include_foundation, include_upgrade):
                 # The existing concurrency workers expect the standard synthetic CI key.
                 run('php', 'vendor/bin/phpunit', env=dict(app_env, CACHE_STORE='database',
                     APP_KEY='base64:' + base64.b64encode(bytes(32)).decode()))
+            run('php', 'vendor/bin/phpunit', 'tests/Verification/LaboratoryReviewQueueTest.php', env=app_env)
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5ApprovalLedgerTest.php', env=app_env)
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage4ReviewEvidenceTest.php', env=app_env)
         finally:

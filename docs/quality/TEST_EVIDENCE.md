@@ -240,3 +240,16 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 See [exact local commands, outcomes and review gates](../architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
 Targeted tests do not grant live authority. Hosted check status, independent
 review, release and rollout are separate; evidence is synthetic only.
+
+## 2026-12-08 — Laboratory review queue candidate
+
+- Local PostgreSQL 17.12 / PHP 8.4.28: standalone approval rehearsal PASS:
+  queue 1/50, ledger 3/67, evidence 5/101 (tests/assertions). The queue regression
+  exercised 51 eligible synthetic cases with no duplicates across two pages.
+- `node --test tests/client-foundation.test.mjs`: 8 PASS.
+- Changed PHP lint, PHPStan app, Pint on new PHP, published CI's Composer
+  validation (`--strict --no-check-publish`) and locked audit passed. Composer's
+  additional package-publishing validation flags a pre-existing property;
+  this application is not being published as a Composer package.
+- Chromium, hosted checks, provider delivery, live grants and release-scale
+  performance: NOT RUN for this candidate. No deployment.

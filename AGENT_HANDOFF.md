@@ -242,3 +242,13 @@ upgraded queue/session state.
 - Independent review and current protected checks still required. The owner
   wants progress to the merge stage; no approval to bypass CI/budget or
   deploy. Trusted intake and a scoped reviewer writer remain separate.
+
+## 2026-12-08 — Actual dashboard read boundary (default off)
+
+Base `2c1bf72af71187626e3cbdbc56a61845e7d8caf6` (merged storage-only #63).
+[Read-boundary contract and rollout gates](docs/architecture/LABORATORY_REVIEW_QUEUE_BOUNDARY.md).
+The Arabic platform dashboard now has an opt-in read-only queue on actual
+review-evidence storage. The session and MFA checks, audited SQL projection,
+and paginated view are app code; only synthetic seed and temporary grant are tests.
+No change enabling production. See test evidence and validate the exact head.
+Next: scoped trusted intake/review writers, independent review, then candidate-wide tests.

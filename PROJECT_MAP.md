@@ -410,3 +410,12 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Merge-review scope and local checks](docs/architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
   Candidate implements the private storage slice of Stage 4/5, not
   BR-005 public intake, authorized review or activation end to end.
+
+## 2026-12-08 — Laravel laboratory review queue candidate
+
+BR-005 dashboard reads: `backend/app/Domain/Registration/ReviewQueue.php`,
+`backend/routes/web.php`, the Arabic queue/dashboard Blade views, and
+`2026_12_08_000001_add_laboratory_review_queue_reader.php` over #63 storage.
+`backend/tests/Verification/LaboratoryReviewQueueTest.php` runs with the
+disposable approval rehearsal, not the live grants. No writer or activation.
+[Boundaries and rollback](docs/architecture/LABORATORY_REVIEW_QUEUE_BOUNDARY.md).

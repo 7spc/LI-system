@@ -2,10 +2,12 @@
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
@@ -63,6 +65,10 @@ Route::get('/platform/dashboard', function () {
     abort_unless(WebLoginRealm::enabled(), 404);
 
     return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::match(['GET', 'POST'], '/platform/laboratory-applications', function (Request $request, ReviewQueue $queue) {
+    return response()->view('platform-review-queue', $queue->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 Route::get('/platform/invitations/renew', function () {
