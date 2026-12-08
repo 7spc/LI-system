@@ -85,6 +85,11 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':pla
             'case' => $case, 'candidate' => $approval->candidate($request, $case),
         ])->header('X-Robots-Tag', 'noindex, nofollow');
     })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}');
+    Route::post('/platform/laboratory-applications/{case}/evidence', function (Request $request, string $case, LaboratoryApproval $approval) {
+        $approval->attest($request, $case);
+
+        return redirect('/platform/laboratory-applications/'.$case.'/approval', 303);
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
     Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
         $approval->approve($request, $case);
 

@@ -436,3 +436,12 @@ and platform routes; `2026_12_08_000002_add_laboratory_approval_pilot.php`
 adds audited read and version-bound approval. Covered by the combined
 disposable intake/queue/approval regression. No new activation or feature
 enablement. [Merge scope and rollback](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).
+
+## 2026-12-08 — Reviewer evidence and licence matching pilot
+
+BR-005: additional evidence POST on `LaboratoryApproval` and the approval view.
+Migration `2026_12_08_000003_add_trusted_laboratory_evidence_pilot.php` adds a
+private catalogue and matching claims. The runtime ACL bundle stays unchanged.
+See the [pilot / next gates](docs/architecture/LABORATORY_EVIDENCE_MATCHING_PILOT.md).
+
+Release preparation: see [laboratory release checklist](docs/architecture/LABORATORY_RELEASE_CHECKLIST.md).

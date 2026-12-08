@@ -279,3 +279,15 @@ review, release and rollout are separate; evidence is synthetic only.
   foundation and repository quality contract passed.
 - No deployment, live mail, real evidence, activation or capacity claims.
   Hosted checks and independent code-owner review apply to the merge head.
+
+## 2026-12-08 — Reviewer writing and matching
+- Targeted Laravel/PgSQL combined journey reached 126 assertions, including
+  the real attestation POST, missing/CSRF checks, independent licence and
+  authority references, signed fingerprint persistence, audit, different
+  issuer, key drift denial, and a second connection waiting on the matching lock. The winning
+  claim committed and the retry was held rather than rejected or merged.
+- Existing truncate guard regression updated only to include the new
+  referencing claims table, preserving its expected database denial.
+- PHPStan app and Composer validation/audit passed. Browser, live grants,
+  real issuers, provider and production release verification are not part of
+  this evidence.

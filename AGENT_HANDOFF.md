@@ -271,3 +271,13 @@ Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
 audited decision. Evidence is separately seeded for local tests; no live writer,
 notification, activation, subscription start, or runtime grants. Protected
 checks and accountable independent review precede merge.
+
+## 2026-12-08 — Scoped reviewer evidence and duplicate hold
+
+Branch from merged #64 `6456c64e6ab9f5e70f09baeb39a66727b6d521f1`.
+[Reviewer contract and release gates](docs/architecture/LABORATORY_EVIDENCE_MATCHING_PILOT.md).
+Added two explicit manual attestations and same-issuer licence matching to the
+ordinary app review page; latest evidence and matcher are recorded together.
+No production grants, authoritative issuers, active mail, or subscriptions.
+Before staging, verify real issuer provenance and evidence workflow and wire
+trusted manager setup/activation to the immutable approved decision.

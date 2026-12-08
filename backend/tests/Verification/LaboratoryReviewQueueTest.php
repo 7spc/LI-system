@@ -33,6 +33,8 @@ final class LaboratoryReviewQueueTest extends TestCase
 
     private const APPROVER = 'lab_registration.approve_laboratory_application(text, bigint, bigint, text, bigint, text, text, text)';
 
+    private const ATTESTER = 'lab_registration.attest_laboratory_evidence(text, bigint, bigint, text, bigint, text, text, text, text, text, text, text)';
+
     private const PASSWORD = 'Fixture only!Testing123';
 
     private Connection $owner;
@@ -49,7 +51,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         $config['username'] = getenv('TEST_OWNER_USERNAME');
         $config['password'] = getenv('TEST_OWNER_PASSWORD');
         self::assertSame('fixture_admin', $config['username']);
-        config(['database.connections.queue_owner' => $config]);
+        config(['database.connections.queue_owner' => $config, 'database.connections.queue_racer' => $config]);
         $this->owner = DB::connection('queue_owner');
         $this->owner->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'separated')
             ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
@@ -58,6 +60,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::ATTESTER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::APPROVER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::DECISION_VIEW.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::CONFIRMER.' FROM li_app');
@@ -138,7 +141,7 @@ final class LaboratoryReviewQueueTest extends TestCase
             $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_queue_audit');
         }
 
-        $this->approveIssuedCase($confirmedCase, $totp, $approvalStep);
+        $this->approveIssuedCase($confirmedCase, $totp, $approvalStep, $operator);
 
         [$otherOperator, $otherTotp] = $this->operator(true);
         $this->postIdentity('platform/auth/login', $otherOperator)->assertOk();
@@ -158,7 +161,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         self::assertSame(0, $this->reads($ordinary));
     }
 
-    private function approveIssuedCase(string $case, string $totp, int $step): void
+    private function approveIssuedCase(string $case, string $totp, int $step, User $operator): void
     {
         $url = 'http://127.0.0.1'.self::PATH.'/'.$case.'/approval';
         $this->get($url)->assertNotFound();
@@ -174,16 +177,32 @@ final class LaboratoryReviewQueueTest extends TestCase
         $payload = ['revision' => '1', 'tier' => 'gold', 'term' => 'yearly', '_token' => session()->token(),
             'code' => $codes->oathTotp($totp, $step)];
         $this->post($url, array_diff_key($payload, ['_token' => true]))->assertStatus(419);
-        $this->post($url, $payload)->assertConflict();
-
-        // The isolated evidence author is intentionally not the HTTP role.
-        $evidence = $this->owner->table('lab_registration.review_evidence')->where('application_id', $case)->first();
-        $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
-            'application_id' => $case, 'revision' => 2, 'state' => 'submitted',
-            'email_verification_ref' => $evidence->email_verification_ref, 'licence_check_ref' => $this->id(),
-            'authority_check_ref' => $this->id(), 'duplicate_state' => 'clear',
-            'duplicate_check_ref' => $this->id(), 'reviewer_id' => $this->id(),
+        $evidenceUrl = str_replace('/approval', '/evidence', $url);
+        $issuer = $this->id();
+        $number = '00-SYNTHETIC/43';
+        $claim = $payload + ['issuer' => $issuer, 'licence' => $number, 'licence_checked' => 'yes', 'authority_checked' => 'yes'];
+        $this->get($url)->assertOk()->assertDontSee('سجّل نتيجة التحقق');
+        $key = random_bytes(32);
+        config(['laboratory_evidence.enabled' => true, 'laboratory_evidence.matching_key' => base64_encode($key)]);
+        $keyTag = hash_hmac('sha256', 'registration.licence.matching-key.v1', $key);
+        $this->owner->table('lab_registration.verified_licence_issuers')->insert([
+            'id' => $issuer, 'accepting_reviews' => true, 'matching_key_tag' => $keyTag,
         ]);
+        $this->owner->statement('GRANT EXECUTE ON FUNCTION '.self::ATTESTER.' TO li_app');
+        $acl = DB::selectOne("SELECT has_table_privilege(current_user, 'lab_registration.licence_review_claims', 'SELECT') AS claims,
+            has_table_privilege(current_user, 'lab_registration.review_evidence', 'INSERT') AS evidence");
+        self::assertFalse($acl->claims);
+        self::assertFalse($acl->evidence);
+        $this->post($evidenceUrl, array_diff_key($claim, ['_token' => true]))->assertStatus(419);
+        $this->post($evidenceUrl, array_diff_key($claim, ['authority_checked' => true]))->assertUnprocessable();
+        $this->post($evidenceUrl, $claim)->assertStatus(303);
+        $firstClaim = $this->owner->table('lab_registration.licence_review_claims')->where('application_id', $case)->first();
+        self::assertSame(hash_hmac('sha256', "registration.licence.v1\0".$issuer."\0".$number, $key), $firstClaim->fingerprint);
+        $this->exerciseMatching($operator, $issuer, $firstClaim->fingerprint, $keyTag);
+        $evidence = $this->owner->table('lab_registration.review_evidence')->where('application_id', $case)->orderByDesc('revision')->first();
+        self::assertSame('clear', $evidence->duplicate_state);
+        self::assertNotSame($evidence->licence_check_ref, $evidence->authority_check_ref);
+        $this->assertDatabaseHas('audit_events', ['event' => 'registration.evidence.attested', 'target_id' => $case], 'queue_owner');
         $this->get($url)->assertOk()->assertSee('سجّل الموافقة')->assertDontSee($evidence->email_verification_ref);
         $payload['revision'] = '2';
         $this->post($url, $payload)->assertForbidden();
@@ -204,8 +223,51 @@ final class LaboratoryReviewQueueTest extends TestCase
             'email_verification_ref' => $evidence->email_verification_ref, 'duplicate_state' => 'unchecked',
         ]);
         $this->get($url)->assertOk()->assertSee('لازم تنلغي الموافقة السابقة')->assertDontSee('سجّل الموافقة');
-        self::assertSame(4, $this->owner->table('audit_events')
+        self::assertSame(5, $this->owner->table('audit_events')
             ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
+    }
+
+    private function exerciseMatching(User $actor, string $issuer, string $digest, string $keyTag): void
+    {
+        $match = $this->seedCase('submitted');
+        $otherIssuer = $this->id();
+        $this->owner->table('lab_registration.verified_licence_issuers')->insert([
+            'id' => $otherIssuer, 'accepting_reviews' => true, 'matching_key_tag' => $keyTag,
+        ]);
+        $otherCase = $this->seedCase('submitted');
+        $epoch = session()->get('web_login_epoch');
+        $securityVersion = (int) $this->owner->table('users')->where('id', $actor->id)->value('security_version');
+        $write = function (Connection $db, string $case, string $authority, string $hash, ?string $keyOverride = null) use ($actor, $epoch, $securityVersion, $keyTag): string {
+            return $db->selectOne('SELECT lab_registration.attest_laboratory_evidence(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS outcome',
+                [$actor->id, $securityVersion, $epoch, $case, 1, $authority, $hash, $keyOverride ?? $keyTag,
+                    $this->id(), $this->id(), $this->id(), $this->id()], false)->outcome;
+        };
+        self::assertSame('unavailable', $write($this->owner, $match, $issuer, $digest, str_repeat('0', 64)));
+        self::assertSame('held', $write($this->owner, $match, $issuer, $digest));
+        self::assertSame('clear', $write($this->owner, $otherCase, $otherIssuer, $digest));
+        self::assertSame('unavailable', $write($this->owner, $match, $issuer, $digest));
+
+        $raceDigest = hash('sha256', random_bytes(32));
+        $winner = $this->seedCase('submitted');
+        $challenger = $this->seedCase('submitted');
+        $racer = DB::connection('queue_racer');
+        $racer->statement("SET lock_timeout = '350ms'");
+        $this->owner->beginTransaction();
+        try {
+            self::assertSame('clear', $write($this->owner, $winner, $issuer, $raceDigest));
+            try {
+                $write($racer, $challenger, $issuer, $raceDigest);
+                self::fail('The concurrent matching writer must wait for the first claim.');
+            } catch (QueryException $e) {
+                self::assertSame('55P03', $e->getCode());
+            }
+            $this->owner->commit();
+        } finally {
+            if ($this->owner->transactionLevel() > 0) {
+                $this->owner->rollBack();
+            }
+        }
+        self::assertSame('held', $write($racer, $challenger, $issuer, $raceDigest));
     }
 
     private function confirmIssuedCase(User $operator): string

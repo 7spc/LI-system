@@ -101,7 +101,7 @@ final class Stage4ReviewEvidenceTest extends TestCase
         $this->owner->beginTransaction();
         try {
             $this->denied('23514', fn () => $this->owner->statement(
-                'TRUNCATE lab_registration.review_evidence, lab_registration.approval_decisions'
+                'TRUNCATE lab_registration.review_evidence, lab_registration.approval_decisions, lab_registration.licence_review_claims'
             ));
         } finally {
             $this->owner->rollBack();

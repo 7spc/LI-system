@@ -74,6 +74,57 @@ final readonly class LaboratoryApproval
         abort_unless($row?->accepted === true, 409, 'Laboratory approval requires current, complete evidence.');
     }
 
+    public static function evidenceEnabled(): bool
+    {
+        return self::enabled() && config('laboratory_evidence.enabled') === true && self::matchingKey() !== null;
+    }
+
+    public function attest(Request $request, string $case): string
+    {
+        [$actor, $epoch] = $this->reviewer($request);
+        $key = self::matchingKey();
+        abort_unless(self::evidenceEnabled() && $key !== null, 404);
+
+        $revision = $request->post('revision');
+        $issuer = $request->post('issuer');
+        $number = $request->post('licence');
+        $code = $request->post('code');
+        // Preserve significant zeros and punctuation. Issuer-specific normalization remains a release gate.
+        abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
+            && is_string($issuer) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $issuer) === 1
+            && is_string($number) && preg_match('/^[A-Za-z0-9][A-Za-z0-9.\/-]{0,63}$/D', $number) === 1
+            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1
+            && $request->post('licence_checked') === 'yes' && $request->post('authority_checked') === 'yes', 422);
+
+        abort_unless($this->mfa->verify($actor, $code), 403, 'Fresh authenticator code required.');
+        // Do not put a raw licence number in any SQL bindings, view, or audit log.
+        $digest = hash_hmac('sha256', "registration.licence.v1\0".$issuer."\0".$number, $key);
+        $keyTag = hash_hmac('sha256', 'registration.licence.matching-key.v1', $key);
+        try {
+            $row = DB::transaction(fn () => DB::selectFromWriteConnection(
+                'SELECT lab_registration.attest_laboratory_evidence(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS outcome',
+                [$actor->id, (int) $actor->security_version, $epoch, $case, $revision, $issuer, $digest, $keyTag,
+                    $this->id(), $this->id(), $this->id(), $this->id()],
+            )[0] ?? null);
+        } catch (QueryException) {
+            abort(503, 'Laboratory evidence unavailable.');
+        }
+        abort_unless($row?->outcome === 'clear' || $row?->outcome === 'held', 409, 'Laboratory evidence must be reviewed again.');
+
+        return $row->outcome;
+    }
+
+    private static function matchingKey(): ?string
+    {
+        $encoded = config('laboratory_evidence.matching_key');
+        if (! is_string($encoded)) {
+            return null;
+        }
+        $key = base64_decode($encoded, true);
+
+        return is_string($key) && strlen($key) === 32 ? $key : null;
+    }
+
     /** @return array{User, string} */
     private function reviewer(Request $request): array
     {
