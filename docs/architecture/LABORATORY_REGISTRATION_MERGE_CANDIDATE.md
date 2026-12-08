@@ -11,6 +11,7 @@ The actual Laravel platform dashboard opens an Arabic case decision page.
 Read access is session/realm/MFA checked and audit logged; no identity,
 contact information or raw evidence reference is rendered. A candidate whose
 evidence is incomplete or marked as a duplicate hold cannot be approved.
+A stale recorded approval must be formally invalidated before a new decision.
 
 The POST binds to the exact current evidence version and selected tier/term.
 It requires a fresh, unused authenticator code and CSRF, and takes its own

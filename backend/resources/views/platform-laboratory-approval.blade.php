@@ -12,6 +12,8 @@
 <p><bdi dir="ltr">{{ $case }}</bdi></p>
 @if ($candidate === null)
 <p role="status">تسجّلت الموافقة. المختبر والاشتراك بانتظار التفعيل.</p>
+@elseif ($candidate->needs_invalidation)
+<p role="status">تغيّرت إثباتات الطلب بعد الموافقة. لازم تنلغي الموافقة السابقة قبل اتخاذ قرار جديد.</p>
 @elseif ($candidate->duplicate_held)
 <p role="status">الطلب موقوف للمطابقة، ما تگدر توافق عليه هسه.</p>
 @elseif (!$candidate->evidence_complete)

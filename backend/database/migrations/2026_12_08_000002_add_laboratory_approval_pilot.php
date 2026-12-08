@@ -40,20 +40,20 @@ $$;
 
 CREATE FUNCTION lab_registration.read_laboratory_approval(
     actor text, version bigint, epoch bigint, target text, audit_id text
-) RETURNS TABLE (review_revision bigint, evidence_complete boolean, duplicate_held boolean)
+) RETURNS TABLE (review_revision bigint, evidence_complete boolean, duplicate_held boolean, needs_invalidation boolean)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 BEGIN
     PERFORM lab_registration.fence_laboratory_reviewer(actor, version, epoch);
     INSERT INTO public.audit_events (id, actor_id, event)
         VALUES (audit_id::lab_registration.ref, actor::char(26), 'registration.approval_candidate.viewed');
     RETURN QUERY
-        SELECT e.revision, e.evidence_complete, e.duplicate_state = 'held'
+        SELECT e.revision, e.evidence_complete, e.duplicate_state = 'held',
+            COALESCE(d.event = 'approved', false)
         FROM lab_registration.current_review_evidence e
+        LEFT JOIN lab_registration.current_decisions d ON d.application_id = e.application_id
         WHERE e.application_id = target::lab_registration.ref AND e.state = 'submitted'
-            AND NOT EXISTS (
-                SELECT 1 FROM lab_registration.current_decisions d
-                    WHERE d.application_id = e.application_id AND d.event = 'approved'
-            );
+            AND NOT (COALESCE(d.event = 'approved', false)
+                AND d.evidence_revision IS NOT DISTINCT FROM e.revision AND e.evidence_complete);
 END;
 $$;
 

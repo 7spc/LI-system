@@ -199,7 +199,12 @@ final class LaboratoryReviewQueueTest extends TestCase
         self::assertSame('yearly', $decision->term);
         $target = $this->owner->table('lab_registration.approval_cases')->where('application_id', $case)->value('target_organization_id');
         self::assertFalse($this->owner->table('organizations')->where('id', $target)->exists());
-        self::assertSame(3, $this->owner->table('audit_events')
+        $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
+            'application_id' => $case, 'revision' => 3, 'state' => 'submitted',
+            'email_verification_ref' => $evidence->email_verification_ref, 'duplicate_state' => 'unchecked',
+        ]);
+        $this->get($url)->assertOk()->assertSee('لازم تنلغي الموافقة السابقة')->assertDontSee('سجّل الموافقة');
+        self::assertSame(4, $this->owner->table('audit_events')
             ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
     }
 

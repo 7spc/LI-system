@@ -270,10 +270,10 @@ review, release and rollout are separate; evidence is synthetic only.
 ## 2026-12-08 — Laboratory registration to approval merge candidate
 
 - Targeted disposable PostgreSQL rehearsal passed: combined app workflow
-  1/106, approval ledger 3/67, review evidence 5/101 (tests/assertions).
+  1/109, approval ledger 3/67, review evidence 5/101 (tests/assertions).
   The combined regression exercised the Arabic decision page, no approval
   with email alone, held-case presentation, CSRF and TOTP replay rejection,
-  exact verified evidence, one recorded plan choice, no activation, and
+  exact verified evidence, one plan choice, stale decision review, no activation, and
   continued denial to the ordinary account.
 - Local PHPStan, scoped Pint, Composer app validation and audit, client
   foundation and repository quality contract passed.

@@ -37,7 +37,7 @@ final readonly class LaboratoryApproval
         [$actor, $epoch] = $this->reviewer($request);
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(
-                'SELECT review_revision, evidence_complete, duplicate_held FROM lab_registration.read_laboratory_approval(?, ?, ?, ?, ?)',
+                'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation FROM lab_registration.read_laboratory_approval(?, ?, ?, ?, ?)',
                 [$actor->id, (int) $actor->security_version, $epoch, $case, $this->id()],
             )[0] ?? null);
         } catch (QueryException) {
