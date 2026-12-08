@@ -466,3 +466,11 @@ Release preparation: see [laboratory release checklist](docs/architecture/LABORA
 add a private receipt bound to the exact approved evidence and intended manager.
 [Contract](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md). No redemption,
 activation, provisioning grant or live delivery.
+
+## 2026-12-08 — Hosted synthetic laboratory verification
+
+[Laboratory pilot verification](.github/workflows/laboratory-pilot.yml) runs
+the [Chromium journey](docs/architecture/LABORATORY_PILOT_BROWSER.md),
+populated upgrade/restore and offline Sandbox safeguards against scoped
+changes. No provider credentials, Live delivery, deployment job or feature
+enablement.

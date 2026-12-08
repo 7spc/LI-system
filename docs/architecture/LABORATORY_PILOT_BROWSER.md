@@ -33,3 +33,9 @@ certification. Before release still run the Postmark Sandbox provider path
 with authorized access, verify the release environment and data scope, and
 get independent approval. The old Sandbox smoke evidence does not certify
 this integrated candidate at the provider.
+
+The **Laboratory pilot verification** workflow reruns the same targeted
+journey and populated upgrade/restore rehearsal on GitHub. The Application
+foundation job supplies the separate full PHPUnit run. The pilot workflow
+does not use provider credentials or the `--postmark-sandbox` flag, and
+does not upload the disposable browser or database artifacts.

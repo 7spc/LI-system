@@ -1,0 +1,51 @@
+name: Laboratory pilot verification
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'scripts/database/**'
+      - 'tests/verification/laboratory-approval/**'
+      - '.github/workflows/laboratory-pilot.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'scripts/database/**'
+      - 'tests/verification/laboratory-approval/**'
+      - '.github/workflows/laboratory-pilot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-browser-and-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_pgsql, curl, fileinfo
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated PostgreSQL tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          pg_config --bindir >> "$GITHUB_PATH"
+      - name: Install locked PHP and browser dependencies
+        run: |
+          composer install --working-dir=backend --no-interaction --prefer-dist --no-progress
+          npm ci --prefix backend/tests/browser
+          cd backend/tests/browser
+          npx --no-install playwright install --with-deps chromium
+      - name: Verify offline Postmark safeguards (no provider access)
+        run: python3 -B tests/verification/laboratory-approval/test-postmark-sandbox.py
+      - name: Verify populated upgrades, restore and real Chromium pilot
+        run: python3 -B tests/verification/laboratory-approval/rehearse.py --upgrade --restore --browser

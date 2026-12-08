@@ -353,3 +353,13 @@ fixture can optionally send its synthetic link once to the Postmark blackhole
 after validating the exact Sandbox server. Provider details must match before
 the local browser flow continues. See [scope and instructions](docs/architecture/LABORATORY_POSTMARK_SANDBOX.md).
 Offline checks do not establish provider delivery. No live worker or grant.
+
+## 2026-12-08 — Repeatable hosted pilot verification
+
+Baseline draft #65 `96677cb463badf1b9e37cb033c7425ef51faf722`. Adds a
+read-only GitHub Actions workflow for offline mail safeguards, both populated
+upgrade cases, a fresh-cluster logical restore and the Chromium pilot journey.
+It complements Application foundation rather than duplicating its full PHPUnit
+run. Hosted result must be checked on the exact revision; do not infer
+Postmark provider delivery, independent review, deployment or enablement.
+Rollback: revert only this CI/documentation increment.
