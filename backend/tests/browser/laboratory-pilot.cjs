@@ -1,0 +1,148 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { createHmac, randomBytes } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const origin = process.env.LAB_BROWSER_ORIGIN;
+assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/);
+const fixturePath = path.resolve(__dirname, '../../../tests/verification/laboratory-approval/browser-fixture.php');
+const fixture = (...args) => JSON.parse(execFileSync('php', [fixturePath, ...args], {
+    encoding: 'utf8', timeout: 10000, maxBuffer: 64 * 1024,
+}));
+const step = () => Math.floor(Date.now() / 30000);
+
+function totp(secret, frame) {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bits = [...secret].map(x => alphabet.indexOf(x).toString(2).padStart(5, '0')).join('');
+    const key = Buffer.from((bits.match(/.{8}/g) || []).map(x => Number.parseInt(x, 2)));
+    const counter = Buffer.alloc(8);
+    counter.writeBigUInt64BE(BigInt(frame));
+    const hash = createHmac('sha1', key).update(counter).digest();
+    return String((hash.readUInt32BE(hash[19] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+
+async function auth(context, route, payload) {
+    const csrf = await context.request.get(origin + '/api/v1/auth/csrf');
+    assert.equal(csrf.status(), 200);
+    const { csrf_token } = await csrf.json();
+    return context.request.post(origin + '/api/v1/' + route, { data: payload, headers: { 'X-CSRF-TOKEN': csrf_token } });
+}
+
+async function textVisible(page, value) {
+    await page.getByText(value, { exact: false }).first().waitFor({ state: 'visible' });
+}
+
+async function clickFor(page, name, route, status) {
+    const response = page.waitForResponse(r => r.url() === origin + route && r.request().method() === 'POST');
+    await page.getByRole('button', { name, exact: true }).click();
+    assert.equal((await response).status(), status);
+}
+
+(async () => {
+    const browser = await chromium.launch(process.env.LAB_CHROMIUM_PATH ? { executablePath: process.env.LAB_CHROMIUM_PATH } : {});
+    try {
+        const f = fixture('seed');
+        const state = () => fixture('state', f.case);
+        const manager = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const review = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        for (const context of [manager, review]) {
+            await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+        }
+        const inbox = await manager.newPage();
+        const confirmation = '/registration/email-confirmation';
+        assert.equal((await inbox.goto(origin + confirmation + '#' + f.fragment)).status(), 200);
+        await inbox.getByRole('button', { name: 'أكّد الطلب' }).waitFor();
+        assert.equal(new URL(inbox.url()).hash, '');
+        assert.equal(state().review, 0);
+        await clickFor(inbox, 'أكّد الطلب', confirmation, 200);
+        await textVisible(inbox, 'الطلب بانتظار المراجعة');
+        assert.deepEqual(state(), { review: 1, approval: 0, setup: 0, enrolled: 0, active: 0 });
+        assert.equal((await manager.request.post(origin + confirmation, { form: Object.fromEntries(new URLSearchParams(f.fragment)) })).status(), 419);
+
+        const approval = '/platform/laboratory-applications/' + f.case + '/approval';
+        const reviewer = await review.newPage();
+        assert.equal((await auth(review, 'platform/auth/login', { email: f.reviewer, password: f.password })).status(), 200);
+        assert.equal((await reviewer.goto(origin + approval)).status(), 403);
+        if (Date.now() % 30000 > 23500) await new Promise(r => setTimeout(r, 30000 - Date.now() % 30000 + 120));
+        const window = step();
+        assert.equal((await auth(review, 'auth/mfa/challenge', { code: totp(f.totp, window - 1) })).status(), 204);
+        assert.equal((await reviewer.goto(origin + approval)).status(), 200);
+        await reviewer.locator('#issuer').fill(f.issuer);
+        await reviewer.locator('#licence').fill('000-EXAMPLE-LAB/8');
+        await reviewer.locator('[name=licence_checked]').check();
+        await reviewer.locator('[name=authority_checked]').check();
+        await reviewer.locator('#evidence-code').fill(totp(f.totp, window));
+        await clickFor(reviewer, 'سجّل نتيجة التحقق', approval.replace('/approval', '/evidence'), 303);
+        await reviewer.locator('#tier').selectOption('gold');
+        await reviewer.locator('#term').selectOption('yearly');
+        await reviewer.locator('#code').fill(totp(f.totp, window + 1));
+        await clickFor(reviewer, 'سجّل الموافقة', approval, 200);
+        await textVisible(reviewer, 'المختبر والاشتراك بانتظار التفعيل');
+        assert.deepEqual(state(), { review: 2, approval: 1, setup: 0, enrolled: 0, active: 0 });
+
+        const setup = '/registration/manager-setup';
+        const ticket = fixture('ticket', f.case);
+        assert.equal((await inbox.goto(origin + setup + '#' + ticket.fragment)).status(), 200);
+        await inbox.getByRole('button', { name: 'ابدأ الإعداد' }).waitFor();
+        assert.equal(new URL(inbox.url()).hash, '');
+        assert.equal(state().setup, 0);
+        await clickFor(inbox, 'ابدأ الإعداد', setup, 200);
+        await inbox.waitForURL('**/manager-setup/credentials');
+        assert.equal(state().setup, 1);
+        const secret = (await inbox.locator('main code').innerText()).trim();
+        assert.match(secret, /^[A-Z2-7]{32}$/);
+        const password = 'Fixture!Applicant-' + randomBytes(12).toString('hex');
+        await inbox.locator('#password').fill(password);
+        await inbox.locator('#password-confirmation').fill(password);
+        const enrollmentFrame = step() - 1;
+        await inbox.locator('#code').fill(totp(secret, enrollmentFrame));
+        await clickFor(inbox, 'تحقّق واحفظ الإعداد', setup + '/credentials', 200);
+        await textVisible(inbox, 'تم التحقق من الإعداد');
+        assert.deepEqual(state(), { review: 2, approval: 1, setup: 1, enrolled: 1, active: 0 });
+        await inbox.getByRole('link', { name: 'روح للتفعيل التجريبي' }).click();
+        const activationFrame = Math.max(enrollmentFrame + 1, step());
+        await inbox.locator('#code').fill(totp(secret, activationFrame));
+        await clickFor(inbox, 'فعّل المختبر التجريبي', setup + '/activate', 200);
+        await textVisible(inbox, 'تم تفعيل المختبر التجريبي');
+        assert.equal(await inbox.locator('main ul li code').count(), 8);
+        const recovery = await inbox.locator('main ul li code').first().innerText();
+        const done = state();
+        assert.equal(done.active, 1);
+        assert.equal(done.membership, true);
+        assert.equal(done.tier, 'gold');
+        assert.equal(done.term, 'yearly');
+        assert.equal(typeof done.start, 'string');
+        assert.equal((await manager.request.get(origin + '/api/v1/auth/me')).status(), 401);
+        assert.equal((await inbox.goto(origin + setup + '/activate')).status(), 404);
+        assert.equal(state().start, done.start);
+        const second = fixture('second', f.case);
+        assert.equal((await auth(manager, 'auth/login', { email: f.applicant, password })).status(), 200);
+        const secondPath = '/registration/existing-manager/activate';
+        assert.equal((await inbox.goto(origin + secondPath)).status(), 403);
+        assert.equal((await auth(manager, 'auth/mfa/challenge', { code: recovery })).status(), 204);
+        assert.equal((await inbox.goto(origin + secondPath)).status(), 200);
+        await inbox.locator('#token').fill(second.proof);
+        await inbox.locator('#code').fill(totp(secret, Math.max(activationFrame + 1, step())));
+        await clickFor(inbox, 'فعّل المختبر الثاني', secondPath, 200);
+        await textVisible(inbox, 'تم تفعيل المختبر الثاني التجريبي');
+        const additional = fixture('state', second.case);
+        assert.equal(additional.active, 1);
+        assert.equal(additional.membership, true);
+        assert.equal(additional.tier, 'silver');
+        assert.equal(additional.term, 'monthly');
+        assert.notEqual(additional.organization, done.organization);
+        assert.deepEqual(state(), done);
+        assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + done.organization)).status(), 200);
+        assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + additional.organization)).status(), 200);
+        console.log('PASS Chromium: initial confirmation, fresh-MFA review and approval, one-use setup, enrollment and both activation paths; no real mail.');
+    } finally {
+        await browser.close();
+    }
+})().catch(err => {
+    // Keep unexpected DOM state/fixture material out of logs.
+    console.error('Laboratory pilot browser rehearsal failed:', err.name, String(err.message).split('\n')[0]);
+    process.exitCode = 1;
+});

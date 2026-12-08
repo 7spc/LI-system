@@ -30,6 +30,8 @@ Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before
 
 | Populated pilot restore | `tests/verification/laboratory-approval/rehearse.py --restore` | Logical recovery into an independent synthetic PostgreSQL cluster, with scoped fresh sign-in; not production DR |
 
+| Laboratory pilot browser rehearsal | `backend/tests/browser/laboratory-pilot.cjs` and `tests/verification/laboratory-approval/rehearse.py --browser` | Real Laravel browser transitions in two isolated contexts; synthetic in-memory mail only |
+
 ## 2. Operational contracts
 `backend/docs/FOUNDATION.md` is the current setup/API/security/runbook entry point. PostgreSQL is authoritative; old MySQL proposals do not describe the implementation. Credentials, clinical data and private infrastructure addresses must never enter this map.
 

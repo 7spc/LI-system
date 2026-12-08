@@ -336,3 +336,12 @@ PostgreSQL cluster. Durable table contents, subscription starts, immutable
 audit, runtime grants, and a fresh MFA login are tested. No archived sessions,
 cache or reset broker rows are restored. This is a logical fixture restore;
 it does not certify production backup, failover, or a release.
+
+## 2026-12-08 — Chromium pilot journey
+
+Baseline draft #65 `b524f3dc06ee1c966a1582406947050b3ead2612`. The
+optional `--browser` rehearsal drives the real Laravel confirmation,
+evidence, approval, and both manager activation journeys from Chromium in
+a disposable database. See [the browser test boundary and command](docs/architecture/LABORATORY_PILOT_BROWSER.md).
+A synthetic, in-memory envelope supplies the link. No Postmark delivery,
+production grants, practitioner identities or deployment.

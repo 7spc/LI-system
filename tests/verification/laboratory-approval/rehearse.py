@@ -8,14 +8,16 @@ import secrets
 import socket
 import subprocess
 import tempfile
-from time import monotonic
+from urllib.request import urlopen
+from urllib.error import URLError
+from time import monotonic, sleep
 
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER_MIGRATION = '2026_12_05_000001_create_laboratory_approval_ledger.php'
 BINDING_MIGRATION = '2026_12_06_000002_bind_laboratory_approval_to_review_evidence.php'
-BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG') if k in os.environ}
+BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG', 'HOME', 'TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH') if k in os.environ}
 
 
 def run(*args, env=BASE, data=None, check=True):
@@ -168,7 +170,52 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
         run('pg_ctl', '-D', str(target_data), '-w', '-m', 'fast', 'stop', check=False)
 
 
-def main(include_foundation, include_upgrade, include_restore):
+def verify_browser(folder, owner_env, app_env, conn, penv):
+    database = 'li_browser_pilot_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    owner = dict(owner_env, DB_DATABASE=database,
+                 LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    run('php', 'artisan', 'migrate', '--force', env=owner)
+    run(*conn, '-d', database, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
+    run(*conn, '-d', database, '-f', str(HERE / 'browser-grants.sql'), env=penv)
+    with socket.socket() as bound:
+        bound.bind(('127.0.0.1', 0))
+        port = str(bound.getsockname()[1])
+    origin = 'http://127.0.0.1:' + port
+    web_env = dict(app_env, DB_DATABASE=database, SESSION_SECURE_COOKIE='false',
+                   CACHE_STORE='database',
+                   LI_WEB_REALM_SEPARATION_ENABLED='true',
+                   LABORATORY_EMAIL_CONFIRMATION_ENABLED='true',
+                   LABORATORY_REVIEW_QUEUE_ENABLED='true',
+                   LABORATORY_APPROVAL_PILOT_ENABLED='true',
+                   LABORATORY_EVIDENCE_PILOT_ENABLED='true',
+                   LABORATORY_EVIDENCE_MATCHING_KEY=owner['LABORATORY_EVIDENCE_MATCHING_KEY'],
+                   LABORATORY_MANAGER_SETUP_PILOT_ENABLED='true',
+                   LABORATORY_MANAGER_ACTIVATION_PILOT_ENABLED='true',
+                   LABORATORY_EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED='true')
+    for secret_key in ('TEST_OWNER_USERNAME', 'TEST_OWNER_PASSWORD'):
+        web_env.pop(secret_key, None)
+    with (folder / 'http.log').open('w') as logfile:
+        server = subprocess.Popen(('php', '-S', '127.0.0.1:' + port, '-t', 'public', 'tests/Support/router.php'),
+                                  cwd=ROOT / 'backend', env=web_env, stdout=logfile, stderr=logfile)
+        try:
+            for _ in range(40):
+                try:
+                    with urlopen(origin + '/up', timeout=1) as response:
+                        if response.status == 200:
+                            break
+                except (URLError, TimeoutError):
+                    pass
+                sleep(.15)
+            else:
+                raise RuntimeError('Disposable web server did not become ready')
+            run('node', 'tests/browser/laboratory-pilot.cjs', env=dict(owner, LAB_BROWSER_ORIGIN=origin))
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+
+
+def main(include_foundation, include_upgrade, include_restore, include_browser):
     if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
         raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
     with tempfile.TemporaryDirectory(prefix='li-approval-storage-') as temp:
@@ -214,6 +261,8 @@ def main(include_foundation, include_upgrade, include_restore):
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage4ReviewEvidenceTest.php', env=app_env)
             if include_restore:
                 verify_populated_restore(folder, conn, app_env, penv)
+            if include_browser:
+                verify_browser(folder, owner_env, app_env, conn, penv)
         finally:
             run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
 
@@ -223,5 +272,6 @@ if __name__ == '__main__':
     cli.add_argument('--foundation', action='store_true', help='run the normal Laravel regression suite first')
     cli.add_argument('--upgrade', action='store_true', help='also migrate a populated synthetic predecessor database')
     cli.add_argument('--restore', action='store_true', help='restore populated pilot data into a new disposable cluster')
+    cli.add_argument('--browser', action='store_true', help='exercise the real pilot routes in disposable Chromium')
     args = cli.parse_args()
-    main(args.foundation, args.upgrade, args.restore)
+    main(args.foundation, args.upgrade, args.restore, args.browser)
