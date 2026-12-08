@@ -5,6 +5,7 @@ use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
+use App\Http\Controllers\LaboratoryConfirmationController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Http\Request;
@@ -52,6 +53,12 @@ Route::get('/reset-password', function () {
 
     return view('identity');
 });
+
+// Synthetic confirmation pilot. GET only presents the form; only POST can record evidence.
+Route::get('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'page'])
+    ->middleware('throttle:identity');
+Route::post('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'confirm'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-confirmation']);
 
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {

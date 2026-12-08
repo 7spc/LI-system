@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Verification;
 
+use App\Domain\Registration\SyntheticInitialEmailDelivery;
+use App\Domain\Registration\SyntheticLaboratoryIntake;
 use App\Models\User;
 use Illuminate\Database\Connection;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PragmaRX\Google2FA\Google2FA;
+use Symfony\Component\Mime\Email;
 
 final class LaboratoryReviewQueueTest extends TestCase
 {
     private const PATH = '/platform/laboratory-applications';
+
+    private const CONFIRM = '/registration/email-confirmation';
+
+    private const CONFIRMER = 'lab_registration.confirm_initial_email(lab_registration.ref, lab_registration.ref, text)';
 
     private const READER = 'lab_registration.read_review_queue(text, bigint, bigint, text, text)';
 
@@ -45,6 +54,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::CONFIRMER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::READER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON SCHEMA lab_registration FROM li_app');
             $this->owner->table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'legacy')
@@ -76,8 +86,9 @@ final class LaboratoryReviewQueueTest extends TestCase
         self::assertFalse($acl->decision);
 
         $this->setLocation();
-        $pending = [];
-        for ($i = 0; $i < 51; $i++) {
+        $confirmedCase = $this->confirmIssuedCase($operator);
+        $pending = [$confirmedCase];
+        for ($i = 0; $i < 50; $i++) {
             $pending[] = $this->seedCase($i === 0 ? 'held' : 'submitted', $i === 0 ? str_repeat('0', 26) : null);
         }
         sort($pending, SORT_STRING);
@@ -92,7 +103,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         $rows = $page->viewData('rows');
         self::assertSame(array_slice($pending, 0, 50), array_column($rows, 'application_id'));
         self::assertSame(['application_id', 'governorate', 'district', 'subdistrict', 'duplicate_held'], array_keys((array) $rows[0]));
-        self::assertSame(1, $this->reads($operator));
+        self::assertSame(2, $this->reads($operator));
 
         $cursor = $page->viewData('next');
         self::assertIsString($cursor);
@@ -105,12 +116,12 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->travel(6)->minutes();
         $this->nextPage($cursor)->assertUnprocessable();
         $this->travelBack();
-        self::assertSame(2, $this->reads($operator));
+        self::assertSame(3, $this->reads($operator));
         $this->owner->statement("ALTER TABLE audit_events ADD CONSTRAINT fixture_block_queue_audit
             CHECK (event <> 'registration.review_queue.viewed') NOT VALID");
         try {
             $this->get(self::PATH)->assertStatus(503)->assertDontSee($pending[0]);
-            self::assertSame(2, $this->reads($operator));
+            self::assertSame(3, $this->reads($operator));
         } finally {
             $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_queue_audit');
         }
@@ -130,6 +141,80 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->mfa($ordinaryTotp);
         $this->get(self::PATH)->assertForbidden();
         self::assertSame(0, $this->reads($ordinary));
+    }
+
+    private function confirmIssuedCase(User $operator): string
+    {
+        $email = 'lab-'.Str::lower($this->id()).'@example.test';
+        $intake = app(SyntheticLaboratoryIntake::class);
+        $before = $this->owner->table('lab_registration.approval_cases')->count();
+        try {
+            $intake->submit($this->owner, $email, $this->location['governorate_id'],
+                $this->location['district_id'], $this->id());
+            self::fail('Unrelated geography must be denied.');
+        } catch (QueryException $e) {
+            self::assertSame('23503', $e->getCode());
+        }
+        self::assertSame($before, $this->owner->table('lab_registration.approval_cases')->count());
+        $submitted = $intake->submit($this->owner, $email, $this->location['governorate_id'],
+            $this->location['district_id'], $this->location['subdistrict_id']);
+        $case = $submitted['case'];
+        $challenge = $submitted['challenge'];
+        $mailbox = new ArrayTransport;
+        $delivery = app(SyntheticInitialEmailDelivery::class);
+        self::assertSame('captured', $delivery->deliver($this->owner, $case, $mailbox));
+        self::assertSame('skipped', $delivery->deliver($this->owner, $case, $mailbox));
+        $message = $mailbox->messages()->sole()->getOriginalMessage();
+        self::assertInstanceOf(Email::class, $message);
+        self::assertSame($email, $message->getTo()[0]->getAddress());
+        $link = trim(explode("\n", (string) $message->getTextBody(), 2)[1]);
+        self::assertSame(self::CONFIRM, parse_url($link, PHP_URL_PATH));
+        parse_str((string) parse_url($link, PHP_URL_FRAGMENT), $fields);
+
+        $url = 'http://127.0.0.1'.self::CONFIRM;
+        $this->get($url)->assertNotFound();
+        config(['laboratory_confirmation.enabled' => true]);
+        $this->get($url, ['X-Forwarded-For' => '192.0.2.10'])->assertNotFound();
+        $this->get($url)->assertOk()->assertSee('أكّد الطلب')->assertDontSee($fields['proof']);
+        $this->get(self::PATH)->assertOk()->assertDontSee($case);
+        self::assertSame(1, $this->reads($operator));
+        $this->post($url, $fields)->assertStatus(419);
+        $withCsrf = $fields + ['_token' => session()->token()];
+        $this->post($url, $withCsrf)->assertStatus(503)->assertJson(['confirmed' => false]);
+
+        // Install only in the disposable rehearsal; the app is never the function owner.
+        $this->owner->unprepared(<<<'SQL'
+CREATE ROLE li_confirmation_fixture NOLOGIN NOSUPERUSER NOBYPASSRLS;
+GRANT USAGE ON SCHEMA lab_registration TO li_confirmation_fixture;
+GRANT SELECT (application_id), UPDATE (application_id)
+    ON lab_registration.approval_cases TO li_confirmation_fixture;
+GRANT SELECT, UPDATE (confirmed_at, digest)
+    ON lab_registration.initial_email_challenges TO li_confirmation_fixture;
+GRANT SELECT, INSERT ON lab_registration.review_evidence TO li_confirmation_fixture;
+ALTER FUNCTION lab_registration.confirm_initial_email(lab_registration.ref, lab_registration.ref, text)
+    OWNER TO li_confirmation_fixture;
+ALTER FUNCTION lab_registration.confirm_initial_email(lab_registration.ref, lab_registration.ref, text)
+    SECURITY DEFINER;
+GRANT EXECUTE ON FUNCTION lab_registration.confirm_initial_email(lab_registration.ref, lab_registration.ref, text)
+    TO li_app;
+SQL);
+        $acl = DB::selectOne("SELECT has_table_privilege(current_user, 'lab_registration.initial_email_challenges', 'SELECT') AS challenges,
+            has_table_privilege(current_user, 'lab_registration.initial_email_recipients', 'SELECT') AS recipients");
+        self::assertFalse($acl->challenges);
+        self::assertFalse($acl->recipients);
+        $this->post($url, array_replace($withCsrf, ['proof' => str_repeat('0', 64)]))
+            ->assertUnprocessable()->assertJson(['confirmed' => false]);
+        $this->post($url, $withCsrf)->assertOk()->assertJson(['confirmed' => true]);
+        $this->post($url, $withCsrf)->assertUnprocessable()->assertJson(['confirmed' => false]);
+        $evidence = $this->owner->table('lab_registration.review_evidence')->where('application_id', $case);
+        self::assertSame(1, $evidence->count());
+        $row = $evidence->first();
+        self::assertSame($challenge, $row->email_verification_ref);
+        self::assertSame('unchecked', $row->duplicate_state);
+        self::assertNull($row->reviewer_id);
+        self::assertFalse($this->owner->table('lab_registration.approval_decisions')->where('application_id', $case)->exists());
+
+        return $case;
     }
 
     private function reads(User $actor): int

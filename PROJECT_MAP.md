@@ -419,3 +419,12 @@ BR-005 dashboard reads: `backend/app/Domain/Registration/ReviewQueue.php`,
 `backend/tests/Verification/LaboratoryReviewQueueTest.php` runs with the
 disposable approval rehearsal, not the live grants. No writer or activation.
 [Boundaries and rollback](docs/architecture/LABORATORY_REVIEW_QUEUE_BOUNDARY.md).
+
+## 2026-12-08 — Laboratory intake to platform queue
+
+BR-005: `SyntheticLaboratoryIntake`, the reused issuance/delivery and
+confirmation services, additive private email migrations, and
+`LaboratoryConfirmationController` plus its protected Blade/JS form.
+The restricted rehearsal now confirms a real app HTTP request against its
+own issued synthetic proof and checks the same application in the dashboard.
+[Contract and remaining dependencies](docs/architecture/LABORATORY_CONFIRMATION_PILOT.md).

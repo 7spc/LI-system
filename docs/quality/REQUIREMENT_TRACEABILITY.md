@@ -236,3 +236,10 @@ independence, actual TOTP sign-in and role revocation, minimized projection,
 two pages, cursor and CSRF rejection, and failure to disclose on audit failure.
 No evidence here for public intake, acceptance/activation writes, provider
 integration, representative performance or production authorization.
+
+## 2026-12-08 — BR-005 intake-to-queue pilot
+
+The existing `LaboratoryReviewQueueTest` now creates a synthetic case and
+confirms its captured email proof on the same app route before check-in to the
+normal platform queue. Licence/authority, actual approval and activation
+remain separate coverage.

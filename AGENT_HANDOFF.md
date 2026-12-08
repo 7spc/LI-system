@@ -252,3 +252,13 @@ review-evidence storage. The session and MFA checks, audited SQL projection,
 and paginated view are app code; only synthetic seed and temporary grant are tests.
 No change enabling production. See test evidence and validate the exact head.
 Next: scoped trusted intake/review writers, independent review, then candidate-wide tests.
+
+## 2026-12-08 — Synthetic intake and confirmation on the app routes
+
+Parent `500cf29b81ff0e76c7888e625abbd04fd44023c5`. [Scope, boundary and
+rollback](docs/architecture/LABORATORY_CONFIRMATION_PILOT.md).
+The Laravel app now joins synthetic intake, array-mail issuance and explicit
+confirmation to the same normal platform queue. Kept staging/production and
+actual approval/setup disabled. Next: connect licence/authority review and
+the audited approval decision through a separate write capability,
+without reusing the earlier test-only reviewer grants.

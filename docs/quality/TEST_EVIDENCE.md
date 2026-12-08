@@ -253,3 +253,16 @@ review, release and rollout are separate; evidence is synthetic only.
   this application is not being published as a Composer package.
 - Chromium, hosted checks, provider delivery, live grants and release-scale
   performance: NOT RUN for this candidate. No deployment.
+
+## 2026-12-08 — Synthetic laboratory email confirmation in app
+
+- Disposable PostgreSQL and actual Laravel routes: `LaboratoryReviewQueueTest`
+  passed with 81 assertions (intake rollback on invalid geography; in-process
+  mail captured once; default-off and forwarding checks; GET read-only;
+  CSRF/grant required; wrong and reused proof denied; exactly one evidence
+  revision shown through the regular super-admin queue; no approval).
+- Ledger and evidence standalone regression suites passed (3/67 and 5/101).
+  PHP lint, PHPStan app, JS syntax, Composer validation/audit and client
+  foundation tests passed locally.
+- Chromium, sandbox provider integration on this head, public intake and
+  release-scale performance: NOT RUN. No real emails, approvals or activation.
