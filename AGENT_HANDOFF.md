@@ -345,3 +345,11 @@ evidence, approval, and both manager activation journeys from Chromium in
 a disposable database. See [the browser test boundary and command](docs/architecture/LABORATORY_PILOT_BROWSER.md).
 A synthetic, in-memory envelope supplies the link. No Postmark delivery,
 production grants, practitioner identities or deployment.
+
+## 2026-12-08 — Opt-in Postmark Sandbox rehearsal
+
+Baseline draft #65 `bde601337f05a767fa039f9b794edde91a5d9649`. The Chromium
+fixture can optionally send its synthetic link once to the Postmark blackhole
+after validating the exact Sandbox server. Provider details must match before
+the local browser flow continues. See [scope and instructions](docs/architecture/LABORATORY_POSTMARK_SANDBOX.md).
+Offline checks do not establish provider delivery. No live worker or grant.

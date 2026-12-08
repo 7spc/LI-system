@@ -45,6 +45,11 @@ async function clickFor(page, name, route, status) {
     const browser = await chromium.launch(process.env.LAB_CHROMIUM_PATH ? { executablePath: process.env.LAB_CHROMIUM_PATH } : {});
     try {
         const f = fixture('seed');
+        if (process.env.LI_VERIFY_POSTMARK_SANDBOX === '1') {
+            const helper = path.join(path.dirname(fixturePath), 'postmark-sandbox.py');
+            const proc = execFileSync('python3', [helper], { input: f.fragment, encoding: 'utf8', timeout: 95000 });
+            process.stdout.write(proc);
+        }
         const state = () => fixture('state', f.case);
         const manager = await browser.newContext({ viewport: { width: 390, height: 844 } });
         const review = await browser.newContext({ viewport: { width: 1280, height: 800 } });

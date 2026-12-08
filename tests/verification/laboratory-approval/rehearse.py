@@ -170,7 +170,7 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
         run('pg_ctl', '-D', str(target_data), '-w', '-m', 'fast', 'stop', check=False)
 
 
-def verify_browser(folder, owner_env, app_env, conn, penv):
+def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False):
     database = 'li_browser_pilot_test'
     run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
     owner = dict(owner_env, DB_DATABASE=database,
@@ -209,13 +209,18 @@ def verify_browser(folder, owner_env, app_env, conn, penv):
                 sleep(.15)
             else:
                 raise RuntimeError('Disposable web server did not become ready')
-            run('node', 'tests/browser/laboratory-pilot.cjs', env=dict(owner, LAB_BROWSER_ORIGIN=origin))
+            browser_env = dict(owner, LAB_BROWSER_ORIGIN=origin)
+            if verify_postmark:
+                browser_env['LI_VERIFY_POSTMARK_SANDBOX'] = '1'
+                for key in ('LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM'):
+                    browser_env[key] = os.environ[key]
+            run('node', 'tests/browser/laboratory-pilot.cjs', env=browser_env)
         finally:
             server.terminate()
             server.wait(timeout=10)
 
 
-def main(include_foundation, include_upgrade, include_restore, include_browser):
+def main(include_foundation, include_upgrade, include_restore, include_browser, include_postmark):
     if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
         raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
     with tempfile.TemporaryDirectory(prefix='li-approval-storage-') as temp:
@@ -262,7 +267,7 @@ def main(include_foundation, include_upgrade, include_restore, include_browser):
             if include_restore:
                 verify_populated_restore(folder, conn, app_env, penv)
             if include_browser:
-                verify_browser(folder, owner_env, app_env, conn, penv)
+                verify_browser(folder, owner_env, app_env, conn, penv, include_postmark)
         finally:
             run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
 
@@ -273,5 +278,10 @@ if __name__ == '__main__':
     cli.add_argument('--upgrade', action='store_true', help='also migrate a populated synthetic predecessor database')
     cli.add_argument('--restore', action='store_true', help='restore populated pilot data into a new disposable cluster')
     cli.add_argument('--browser', action='store_true', help='exercise the real pilot routes in disposable Chromium')
+    cli.add_argument('--postmark-sandbox', action='store_true', help='send one blackhole-only Postmark Sandbox fixture during the browser rehearsal')
     args = cli.parse_args()
-    main(args.foundation, args.upgrade, args.restore, args.browser)
+    if args.postmark_sandbox and (not args.browser or not all(os.environ.get(k) for k in (
+        'LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM',
+    ))):
+        cli.error('--postmark-sandbox requires --browser and the securely injected Sandbox credentials')
+    main(args.foundation, args.upgrade, args.restore, args.browser, args.postmark_sandbox)
