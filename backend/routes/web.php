@@ -1,12 +1,13 @@
 <?php
 
-use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Registration\LaboratoryApproval;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\LaboratoryConfirmationController;
+use App\Http\Controllers\NewLaboratoryManagerSetupController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Http\Request;
@@ -61,6 +62,12 @@ Route::get('/registration/email-confirmation', [LaboratoryConfirmationController
 Route::post('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'confirm'])
     ->middleware(['throttle:identity', 'throttle:laboratory-confirmation']);
 
+// Independent, default-off new-manager setup pilot; no account is created.
+Route::get('/registration/manager-setup', [NewLaboratoryManagerSetupController::class, 'page'])
+    ->middleware('throttle:identity');
+Route::post('/registration/manager-setup', [NewLaboratoryManagerSetupController::class, 'redeem'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-manager-setup']);
+
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {
     abort_unless(WebLoginRealm::enabled(), 404);
@@ -105,7 +112,7 @@ Route::get('/platform/invitations/renew', function () {
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 // Browser form completion uses the same audited invalidation as the JSON API.
-Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {
+Route::post('/platform/sign-out', function (Request $request, AuthController $auth) {
     abort_unless(WebLoginRealm::enabled(), 404);
     $auth->logout($request);
 

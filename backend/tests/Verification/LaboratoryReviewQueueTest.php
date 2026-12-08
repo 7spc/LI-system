@@ -26,6 +26,10 @@ final class LaboratoryReviewQueueTest extends TestCase
 
     private const CONFIRM = '/registration/email-confirmation';
 
+    private const SETUP = '/registration/manager-setup';
+
+    private const REDEEM = 'lab_registration.redeem_new_manager_setup_ticket(lab_registration.ref, lab_registration.ref, text, text, lab_registration.ref)';
+
     private const CONFIRMER = 'lab_registration.confirm_initial_email(lab_registration.ref, lab_registration.ref, text)';
 
     private const READER = 'lab_registration.read_review_queue(text, bigint, bigint, text, text)';
@@ -61,6 +65,7 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::REDEEM.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::ATTESTER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::APPROVER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::DECISION_VIEW.' FROM li_app');
@@ -142,7 +147,7 @@ final class LaboratoryReviewQueueTest extends TestCase
             $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_queue_audit');
         }
 
-        $this->approveIssuedCase($confirmedCase, $totp, $approvalStep, $operator);
+        $setup = $this->approveIssuedCase($confirmedCase, $totp, $approvalStep, $operator);
 
         [$otherOperator, $otherTotp] = $this->operator(true);
         $this->postIdentity('platform/auth/login', $otherOperator)->assertOk();
@@ -160,9 +165,25 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->get(self::PATH)->assertForbidden();
         $this->get('http://127.0.0.1'.self::PATH.'/'.$confirmedCase.'/approval')->assertForbidden();
         self::assertSame(0, $this->reads($ordinary));
+        $this->post('/api/v1/auth/logout', ['_token' => session()->token()])->assertNoContent();
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->redeemIssuedTicket($setup);
+        $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
+            'application_id' => $setup['case'], 'revision' => 3, 'state' => 'submitted',
+            'email_verification_ref' => $setup['challenge'], 'duplicate_state' => 'unchecked',
+        ]);
+        [$freshOperator, $freshTotp] = $this->operator(true);
+        $this->postIdentity('platform/auth/login', $freshOperator)->assertOk();
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->mfa($freshTotp);
+        $this->get('http://127.0.0.1'.self::PATH.'/'.$setup['case'].'/approval')->assertOk()
+            ->assertSee('لازم تنلغي الموافقة السابقة')->assertDontSee('سجّل الموافقة');
+        self::assertSame(5, $this->owner->table('audit_events')
+            ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
     }
 
-    private function approveIssuedCase(string $case, string $totp, int $step, User $operator): void
+    /** @return array{case: string, challenge: string, proof: string} */
+    private function approveIssuedCase(string $case, string $totp, int $step, User $operator): array
     {
         $url = 'http://127.0.0.1'.self::PATH.'/'.$case.'/approval';
         $this->get($url)->assertNotFound();
@@ -234,14 +255,109 @@ final class LaboratoryReviewQueueTest extends TestCase
         self::assertFalse($grants->issue);
         $target = $this->owner->table('lab_registration.approval_cases')->where('application_id', $case)->value('target_organization_id');
         self::assertFalse($this->owner->table('organizations')->where('id', $target)->exists());
-        $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
-            'application_id' => $case, 'revision' => 3, 'state' => 'submitted',
-            'email_verification_ref' => $evidence->email_verification_ref, 'duplicate_state' => 'unchecked',
-        ]);
-        $this->get($url)->assertOk()->assertSee('لازم تنلغي الموافقة السابقة')->assertDontSee('سجّل الموافقة');
-        self::assertNull($ticketIssuer->prepare($this->owner, $case, 1));
-        self::assertSame(5, $this->owner->table('audit_events')
-            ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
+        $this->owner->beginTransaction();
+        try {
+            $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
+                'application_id' => $case, 'revision' => 3, 'state' => 'submitted',
+                'email_verification_ref' => $evidence->email_verification_ref, 'duplicate_state' => 'unchecked',
+            ]);
+            $result = $this->owner->selectOne('SELECT lab_registration.redeem_new_manager_setup_ticket(?, ?, ?, ?, ?) AS redeemed',
+                [$case, $ticket->recipient_challenge, hash('sha256', $proof), hash('sha256', random_bytes(32)), $this->id()], false);
+            self::assertFalse($result->redeemed);
+            self::assertNull($ticketIssuer->prepare($this->owner, $case, 1));
+        } finally {
+            $this->owner->rollBack();
+        }
+
+        return ['case' => $case, 'challenge' => $ticket->recipient_challenge, 'proof' => $proof];
+    }
+
+    /** @param array{case: string, challenge: string, proof: string} $setup */
+    private function redeemIssuedTicket(array $setup): void
+    {
+        $url = 'http://127.0.0.1'.self::SETUP;
+        $this->get($url)->assertNotFound();
+        config(['laboratory_manager_setup.enabled' => true]);
+        $this->get($url, ['Forwarded' => 'for=192.0.2.10'])->assertNotFound();
+        $page = $this->get($url)->assertOk()
+            ->assertSee('ابدأ الإعداد')->assertDontSee($setup['proof']);
+        self::assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'));
+        $receipts = $this->owner->table('lab_registration.new_manager_setup_receipts');
+        self::assertSame(0, $receipts->count());
+        $payload = $setup + ['_token' => session()->token()];
+        $this->post($url, $setup)->assertStatus(419);
+        $this->post($url, $payload)->assertStatus(503)->assertExactJson(['redeemed' => false]);
+        $this->owner->unprepared(<<<'SQL'
+CREATE ROLE li_setup_fixture NOLOGIN NOSUPERUSER NOBYPASSRLS;
+GRANT USAGE ON SCHEMA public, lab_registration TO li_setup_fixture;
+GRANT SELECT (id, mode, epoch), UPDATE (id) ON public.web_login_mode_state TO li_setup_fixture;
+GRANT SELECT (application_id, existing_manager_id), UPDATE (application_id)
+    ON lab_registration.approval_cases TO li_setup_fixture;
+GRANT SELECT ON lab_registration.manager_setup_tickets, lab_registration.current_reviewed_approvals,
+    lab_registration.licence_review_claims, lab_registration.review_evidence,
+    lab_registration.initial_email_challenges TO li_setup_fixture;
+GRANT INSERT, SELECT (application_id, approval_revision)
+    ON lab_registration.new_manager_setup_receipts TO li_setup_fixture;
+GRANT INSERT (id, event, target_id) ON public.audit_events TO li_setup_fixture;
+SQL);
+        $this->owner->statement('ALTER FUNCTION '.self::REDEEM.' OWNER TO li_setup_fixture');
+        $this->owner->statement('GRANT EXECUTE ON FUNCTION '.self::REDEEM.' TO li_app');
+        $acl = DB::selectOne("SELECT has_table_privilege(current_user, 'lab_registration.new_manager_setup_receipts', 'SELECT') AS receipt_read,
+            has_table_privilege(current_user, 'lab_registration.new_manager_setup_receipts', 'INSERT') AS receipt_write");
+        self::assertFalse($acl->receipt_read);
+        self::assertFalse($acl->receipt_write);
+        $this->post($url, array_diff_key($payload, ['proof' => true]))->assertUnprocessable();
+        $this->post($url, array_replace($payload, ['challenge' => $this->id()]))->assertUnprocessable();
+        self::assertSame(0, $receipts->count());
+        $this->owner->statement("ALTER TABLE audit_events ADD CONSTRAINT fixture_block_redemption_audit
+            CHECK (event <> 'registration.manager_setup.redeemed') NOT VALID");
+        try {
+            $this->post($url, $payload)->assertStatus(503);
+            self::assertSame(0, $receipts->count());
+        } finally {
+            $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_redemption_audit');
+        }
+
+        $racer = DB::connection('queue_racer');
+        $racer->statement("SET lock_timeout = '350ms'");
+        $this->owner->beginTransaction();
+        try {
+            $this->owner->table('lab_registration.approval_cases')->where('application_id', $setup['case'])->lockForUpdate()->sole();
+            try {
+                $racer->selectOne('SELECT lab_registration.redeem_new_manager_setup_ticket(?, ?, ?, ?, ?)',
+                    [$setup['case'], $setup['challenge'], hash('sha256', $setup['proof']),
+                        hash('sha256', random_bytes(32)), $this->id()], false);
+                self::fail('Redemption must wait for a concurrent writer on the same case.');
+            } catch (QueryException $e) {
+                self::assertSame('55P03', $e->getCode());
+            }
+        } finally {
+            $this->owner->rollBack();
+        }
+        self::assertSame(0, $receipts->count());
+
+        $usersBefore = $this->owner->table('users')->count();
+        $labsBefore = $this->owner->table('organizations')->count();
+        $oldSession = session()->getId();
+        $this->post($url, $payload)->assertOk()->assertExactJson(['redeemed' => true]);
+        self::assertNotSame($oldSession, session()->getId());
+        $continuation = session()->get('laboratory_manager_setup');
+        self::assertIsString($continuation);
+        self::assertNotSame($setup['proof'], $continuation);
+        $receipt = $receipts->sole();
+        self::assertSame(hash('sha256', $continuation), $receipt->continuation_digest);
+        self::assertSame($setup['case'], $receipt->application_id);
+        self::assertSame(1, $receipt->approval_revision);
+        self::assertSame($this->owner->table('web_login_mode_state')->where('id', 1)->value('epoch'), $receipt->login_epoch);
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->get('/api/v1/auth/me')->assertUnauthorized();
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->post($url, $setup + ['_token' => session()->token()])->assertUnprocessable();
+        self::assertSame(1, $receipts->count());
+        self::assertSame(1, $this->owner->table('audit_events')->where('event', 'registration.manager_setup.redeemed')
+            ->where('target_id', $setup['case'])->whereNull('actor_id')->count());
+        self::assertSame($usersBefore, $this->owner->table('users')->count());
+        self::assertSame($labsBefore, $this->owner->table('organizations')->count());
     }
 
     private function exerciseMatching(User $actor, string $issuer, string $digest, string $keyTag): void

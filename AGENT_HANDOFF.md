@@ -289,3 +289,12 @@ setup issuer can prepare one expiring ticket only from the current approved
 evidence plus its matching claim. The normal web role has no grant.
 [Binding and next gates](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md).
 No change to accounts, lab membership, mail or subscriptions.
+
+## 2026-12-08 — New-manager ticket redemption (loopback only)
+
+Parent `5cd0d505da788c0d2bb7ea0c3ebd615cd5e2da35`. The Laravel setup page
+redeems a synthetic ticket only on an explicit CSRF-protected POST. The
+database rechecks current approved evidence and exact verified recipient
+under the case lock, and commits one immutable receipt plus an audit event.
+See [boundaries and verification](docs/architecture/LABORATORY_MANAGER_SETUP_REDEMPTION.md).
+No account, role, activation, subscription, live delivery or production grant.

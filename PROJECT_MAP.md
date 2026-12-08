@@ -20,6 +20,8 @@ Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before
 | Recovery drill | `scripts/reliability/pitr_drill.py` | Physical backup + WAL + point recovery + RLS preservation locally tested; production not configured |
 | Marketing website | `website/`, `.github/workflows/website-static.yml` | Preserved unchanged; owner-managed external hosting |
 
+| New manager setup pilot | `backend/app/Domain/Registration/NewManagerSetupRedemption.php`, `backend/resources/views/laboratory-manager-setup.blade.php` | Private one-use setup receipt; separate server-side continuation, disabled by default, no account or entitlement |
+
 ## 2. Operational contracts
 `backend/docs/FOUNDATION.md` is the current setup/API/security/runbook entry point. PostgreSQL is authoritative; old MySQL proposals do not describe the implementation. Credentials, clinical data and private infrastructure addresses must never enter this map.
 
