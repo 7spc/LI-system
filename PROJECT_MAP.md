@@ -24,6 +24,8 @@ Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before
 
 | New manager credentials pilot | `backend/app/Domain/Registration/NewManagerEnrollment.php`, `backend/resources/views/laboratory-manager-credentials.blade.php` | Guest-only credentials and live TOTP verified into private draft; no account, lab role or subscription starts |
 
+| New manager activation pilot | `backend/app/Domain/Registration/NewManagerActivation.php`, `backend/resources/views/laboratory-manager-activation.blade.php` | One atomic synthetic account, tenant role and subscription receipt; runtime activation grant absent by default |
+
 ## 2. Operational contracts
 `backend/docs/FOUNDATION.md` is the current setup/API/security/runbook entry point. PostgreSQL is authoritative; old MySQL proposals do not describe the implementation. Credentials, clinical data and private infrastructure addresses must never enter this map.
 

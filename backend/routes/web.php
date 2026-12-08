@@ -73,6 +73,11 @@ Route::get('/registration/manager-setup/credentials', [NewLaboratoryManagerSetup
 Route::post('/registration/manager-setup/credentials', [NewLaboratoryManagerSetupController::class, 'stageCredentials'])
     ->middleware(['throttle:identity', 'throttle:laboratory-manager-enrollment']);
 
+Route::get('/registration/manager-setup/activate', [NewLaboratoryManagerSetupController::class, 'activation'])
+    ->middleware('throttle:identity');
+Route::post('/registration/manager-setup/activate', [NewLaboratoryManagerSetupController::class, 'activate'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-manager-activation']);
+
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {
     abort_unless(WebLoginRealm::enabled(), 404);

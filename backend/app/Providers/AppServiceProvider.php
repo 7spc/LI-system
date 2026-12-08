@@ -32,6 +32,10 @@ final class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('address:'.$r->ip()),
             Limit::perMinute(5)->by('session:'.hash('sha256', $r->session()->getId())),
         ]);
+        RateLimiter::for('laboratory-manager-activation', fn (Request $r) => [
+            Limit::perMinute(10)->by('address:'.$r->ip()),
+            Limit::perMinute(5)->by('session:'.hash('sha256', $r->session()->getId())),
+        ]);
         RateLimiter::for('recovery', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perMinute(2)->by(hash('sha256', self::accountKey($r)))]);
         ResetPassword::createUrlUsing(fn ($u, $token) => rtrim((string) config('foundation.frontend_url'), '/').'/reset-password#'.http_build_query(['token' => $token, 'email' => $u->email]));
     }

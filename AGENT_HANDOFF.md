@@ -308,3 +308,12 @@ and a live TOTP create one private, audited draft; the approved evidence,
 login generation and ticket expiry are rechecked in PostgreSQL. See the
 [contract and remaining release gates](docs/architecture/LABORATORY_MANAGER_ENROLLMENT.md).
 This is not an account and does not activate a laboratory or start an entitlement.
+
+## 2026-12-08 — New-manager activation and subscription start (synthetic only)
+
+Parent `e3276e91bbe5de8b55624599bb07ea9f53b3e306`. A separate default-off
+activation form accepts a fresh authenticator code from the same guest session.
+PostgreSQL locks current approval and commits one synthetic user, laboratory,
+membership, scoped role, subscription-start receipt and audit together.
+[Activation design, verification and release gates](docs/architecture/LABORATORY_NEW_MANAGER_ACTIVATION.md).
+This does not enable real registration, billing, existing-manager activation or deployment.

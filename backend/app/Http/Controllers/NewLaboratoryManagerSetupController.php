@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Registration\NewManagerActivation;
 use App\Domain\Registration\NewManagerEnrollment;
 use App\Domain\Registration\NewManagerSetupRedemption;
 use Illuminate\Database\QueryException;
@@ -89,6 +90,48 @@ final class NewLaboratoryManagerSetupController
         abort_unless($staged, 422, 'Manager setup could not be verified.');
 
         return response()->view('laboratory-manager-enrolled')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function activation(Request $request, NewManagerEnrollment $enrollment, NewManagerActivation $activation): Response
+    {
+        $this->requireLocalPilot($request);
+        abort_unless(config('laboratory_manager_setup.activation_enabled') === true, 404);
+        $flow = $request->user() === null ? $enrollment->resolve($request->session()) : null;
+        abort_if($flow === null, 404);
+
+        try {
+            abort_unless($activation->available(DB::connection(), $flow['digest']), 404);
+        } catch (QueryException $exception) {
+            report($exception);
+            abort(503);
+        }
+
+        return response()->view('laboratory-manager-activation')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function activate(Request $request, NewManagerEnrollment $enrollment, NewManagerActivation $activation): Response
+    {
+        $this->requireLocalPilot($request);
+        abort_unless(config('laboratory_manager_setup.activation_enabled') === true, 404);
+        $flow = $request->user() === null ? $enrollment->resolve($request->session()) : null;
+        abort_if($flow === null, 404);
+        $data = $request->validate([
+            'code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
+            'organization_id' => 'prohibited', 'user_id' => 'prohibited', 'email' => 'prohibited',
+            'tier' => 'prohibited', 'term' => 'prohibited', 'role' => 'prohibited',
+        ]);
+        try {
+            $codes = $activation->activate(DB::connection(), $flow['digest'], $data['code']);
+        } catch (QueryException $exception) {
+            report($exception);
+            abort($exception->getCode() === '23505' ? 409 : 503);
+        }
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return response()->view('laboratory-manager-activated', ['codes' => $codes])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     private function requireLocalPilot(Request $request): void
