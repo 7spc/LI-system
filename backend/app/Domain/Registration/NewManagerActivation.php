@@ -62,30 +62,7 @@ final class NewManagerActivation
                 'mfa_secret' => $approval->factor_ciphertext, 'mfa_confirmed_at' => $at, 'mfa_last_step' => $step,
                 'recovery_codes' => json_encode(array_map(static fn (string $code): string => hash('sha256', $code), $codes), JSON_THROW_ON_ERROR),
             ]);
-            $primary->table('organizations')->insert($times + [
-                'id' => $tenant, 'type' => 'laboratory', 'display_name' => 'مختبر تجريبي', 'status' => 'active',
-            ]);
-            $primary->table('organization_modules')->insert($times + [
-                'organization_id' => $tenant, 'module_key' => 'laboratory', 'status' => 'enabled',
-            ]);
-            $primary->table('organization_memberships')->insert($times + [
-                'id' => $membership, 'organization_id' => $tenant, 'user_id' => $actor, 'status' => 'active',
-            ]);
-            foreach (['organization_admin' => ['organization.read', 'staff.invite', 'staff.revoke'], 'staff' => ['organization.read']] as $key => $permissions) {
-                $role = (string) Str::ulid();
-                $primary->table('roles')->insert($times + [
-                    'id' => $role, 'organization_id' => $tenant, 'key' => $key, 'delegable' => $key === 'staff',
-                ]);
-                foreach ($permissions as $permission) {
-                    $primary->table('role_permissions')->insert(['role_id' => $role, 'permission_key' => $permission]);
-                }
-                if ($key === 'organization_admin') {
-                    $primary->table('role_assignments')->insert($times + [
-                        'id' => (string) Str::ulid(), 'organization_id' => $tenant, 'membership_id' => $membership,
-                        'role_id' => $role, 'module_key' => 'laboratory', 'granted_by_user_id' => $approval->reviewer,
-                    ]);
-                }
-            }
+            PilotLaboratoryProvisioning::provision($primary, $tenant, $membership, $actor, $approval->reviewer);
             $record = $primary->selectOne('SELECT lab_registration.record_new_manager_activation(?, ?, ?, ?, ?) AS recorded',
                 [$digest, $membership, $actor, $step, strtoupper((string) Str::ulid())], false);
             abort_unless($record?->recorded === true, 409);

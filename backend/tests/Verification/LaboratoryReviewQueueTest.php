@@ -29,6 +29,10 @@ final class LaboratoryReviewQueueTest extends TestCase
 
     private const SETUP = '/registration/manager-setup';
 
+    private const EXISTING_LOCK = 'lab_registration.lock_existing_manager_activation(text, text, bigint)';
+
+    private const EXISTING_START = 'lab_registration.record_existing_manager_activation(text, text, bigint, text, bigint, lab_registration.ref)';
+
     private const ACTIVATION = 'lab_registration.lock_new_manager_activation(text)';
 
     private const START = 'lab_registration.record_new_manager_activation(text, text, text, bigint, lab_registration.ref)';
@@ -72,6 +76,8 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::EXISTING_START.' FROM li_app');
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::EXISTING_LOCK.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::START.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::ACTIVATION.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::STAGE.' FROM li_app');
@@ -375,7 +381,7 @@ SQL);
         self::assertSame(1, $this->owner->table('audit_events')->where('event', 'registration.manager_setup.redeemed')
             ->where('target_id', $setup['case'])->whereNull('actor_id')->count());
         self::assertSame($usersBefore + 1, $this->owner->table('users')->count());
-        self::assertSame($labsBefore + 1, $this->owner->table('organizations')->count());
+        self::assertSame($labsBefore + 2, $this->owner->table('organizations')->count());
     }
 
     /** @param array{digest: string, secret: string} $flow */
@@ -429,7 +435,7 @@ SQL);
         } finally {
             $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_enrollment_audit');
         }
-        $payload['code'] = $codes->getCurrentOtp($flow['secret']);
+        $payload['code'] = $codes->oathTotp($flow['secret'], intdiv(time(), 30) - 1);
         $this->post($url, $payload)->assertOk()->assertSee('تم التحقق من الإعداد')
             ->assertDontSee(self::PASSWORD)->assertDontSee($flow['secret']);
         $draft = $drafts->sole();
@@ -531,6 +537,7 @@ SQL);
         $this->withCookie(config('session.cookie'), session()->getId());
         $orgRoute = '/api/v1/organizations/';
         $this->get($orgRoute.$tenant)->assertForbidden();
+        $this->get('/registration/existing-manager/activate')->assertForbidden();
         $this->post('/api/v1/auth/mfa/challenge', ['code' => $fresh, '_token' => session()->token()])->assertUnprocessable();
         $codes = $done->viewData('codes');
         $this->post('/api/v1/auth/mfa/challenge', ['code' => $codes[0], '_token' => session()->token()])->assertNoContent();
@@ -538,8 +545,122 @@ SQL);
         $this->get($orgRoute.$tenant)->assertOk()->assertJson(['id' => $tenant, 'status' => 'active']);
         $this->get($orgRoute.strtolower($this->id()))->assertForbidden();
         $this->get(self::PATH)->assertForbidden();
+        $this->activateSecondLab($manager->id, $tenant, $flow['secret']);
         $this->post('/api/v1/auth/logout', ['_token' => session()->token()])->assertNoContent();
         $this->withCookie(config('session.cookie'), session()->getId());
+    }
+
+    private function activateSecondLab(string $manager, string $first, string $secret): void
+    {
+        $url = 'http://127.0.0.1/registration/existing-manager/activate';
+        $this->get($url)->assertNotFound();
+        config(['laboratory_manager_setup.existing_activation_enabled' => true]);
+        $this->get($url)->assertOk()->assertSee('فعّل المختبر الثاني');
+        $receipts = $this->owner->table('lab_registration.manager_activation_receipts');
+        $firstReceipt = (array) (clone $receipts)->where('organization_id', $first)->sole();
+        $firstOrg = (array) $this->owner->table('organizations')->where('id', $first)->sole();
+        $firstGrant = (array) $this->owner->table('role_assignments')->where('organization_id', $first)
+            ->where('membership_id', $firstReceipt['membership_id'])->sole();
+        $managerBefore = (array) $this->owner->table('users')->where('id', $manager)->sole();
+
+        $case = $this->id();
+        $target = $this->id();
+        $this->owner->table('lab_registration.approval_cases')->insert([
+            'application_id' => $case, 'target_organization_id' => $target, 'existing_manager_id' => strtoupper($manager),
+            'first_organization_id' => strtoupper($first),
+        ]);
+        $base = $this->location + ['application_id' => $case, 'revision' => 1,
+            'state' => 'submitted', 'email_verification_ref' => $this->id(), 'duplicate_state' => 'unchecked'];
+        $reviewer = strtoupper($firstGrant['granted_by_user_id']);
+        $this->owner->table('lab_registration.review_evidence')->insert($base);
+        $this->owner->table('lab_registration.review_evidence')->insert(array_replace($base, [
+            'revision' => 2, 'licence_check_ref' => $this->id(), 'authority_check_ref' => $this->id(),
+            'duplicate_state' => 'clear', 'duplicate_check_ref' => $this->id(), 'reviewer_id' => $reviewer,
+        ]));
+        $issuer = $this->owner->table('lab_registration.licence_review_claims')->oldest('application_id')->value('issuer_id');
+        $this->owner->table('lab_registration.licence_review_claims')->insert([
+            'application_id' => $case, 'evidence_revision' => 2, 'issuer_id' => $issuer, 'fingerprint' => hash('sha256', random_bytes(32)),
+        ]);
+        $this->owner->table('lab_registration.approval_decisions')->insert([
+            'application_id' => $case, 'revision' => 1, 'evidence_revision' => 2, 'reviewer_id' => $reviewer,
+            'operation_id' => $this->id(), 'event' => 'approved', 'tier' => 'silver', 'term' => 'monthly',
+        ]);
+        $proof = app(ManagerSetupIssuer::class)->prepare($this->owner, $case, 1);
+        self::assertIsString($proof);
+        $code = (new Google2FA)->oathTotp($secret, (int) $managerBefore['mfa_last_step'] + 1);
+        $payload = ['token' => $proof, 'code' => $code, '_token' => session()->token()];
+        $this->post($url, array_diff_key($payload, ['_token' => true]))->assertStatus(419);
+
+        $this->owner->statement('GRANT SELECT (user_id, role_key) ON platform_role_assignments TO li_setup_fixture');
+        foreach ([self::EXISTING_LOCK, self::EXISTING_START] as $capability) {
+            $this->owner->statement('ALTER FUNCTION '.$capability.' OWNER TO li_setup_fixture');
+            $this->owner->statement('GRANT EXECUTE ON FUNCTION '.$capability.' TO li_app');
+        }
+        $epoch = session()->get('web_login_epoch');
+        $ticket = $this->owner->table('lab_registration.manager_setup_tickets')->where('application_id', $case)->sole();
+        self::assertSame(hash('sha256', $proof), $ticket->proof_digest);
+        self::assertSame(strtoupper($manager), $ticket->existing_manager_id);
+        $snapshot = DB::selectOne('SELECT current_user AS role, (SELECT epoch FROM web_login_mode_state WHERE id=1) AS epoch');
+        self::assertSame((string) $snapshot->epoch, $epoch);
+        $live = DB::selectOne('SELECT case_ref FROM lab_registration.lock_existing_manager_activation(?, ?, ?)',
+            [hash('sha256', $proof), $manager, $epoch]);
+        $privileged = $this->owner->selectOne('SELECT case_ref FROM lab_registration.lock_existing_manager_activation(?, ?, ?)',
+            [hash('sha256', $proof), $manager, $epoch], false);
+        self::assertNotNull($privileged, 'Manager private capability denied the intended manager even for privileged caller.');
+        self::assertNotNull($live, 'Manager private capability denied the intended manager for the web role.');
+        $this->owner->beginTransaction();
+        try {
+            $variant = $manager === strtoupper($manager) ? strtolower($manager) : strtoupper($manager);
+            $this->owner->table('users')->insert(['id' => $variant, 'email' => 'variant-'.strtolower($case).'@example.test',
+                'password' => $managerBefore['password']]);
+            self::assertNull($this->owner->selectOne('SELECT case_ref FROM lab_registration.lock_existing_manager_activation(?, ?, ?)',
+                [hash('sha256', $proof), $manager, $epoch], false));
+        } finally {
+            $this->owner->rollBack();
+        }
+        $different = DB::selectOne('SELECT case_ref FROM lab_registration.lock_existing_manager_activation(?, ?, ?)',
+            [hash('sha256', $proof), strtolower($this->id()), session()->get('web_login_epoch')]);
+        self::assertNull($different);
+        $this->post($url, array_replace($payload, ['token' => str_repeat('0', 64)]))->assertConflict();
+
+        $grant = $this->owner->table('role_assignments')->where('id', $firstGrant['id']);
+        $grant->update(['revoked_at' => now()]);
+        try {
+            $this->post($url, $payload)->assertConflict();
+            self::assertSame(1, (clone $receipts)->count());
+            self::assertSame($managerBefore['mfa_last_step'], $this->owner->table('users')->where('id', $manager)->value('mfa_last_step'));
+        } finally {
+            $grant->update(['revoked_at' => null]);
+        }
+        $this->owner->statement("ALTER TABLE audit_events ADD CONSTRAINT fixture_block_second_activation
+            CHECK (event <> 'registration.manager_setup.existing_activated') NOT VALID");
+        try {
+            $this->post($url, $payload)->assertServiceUnavailable();
+            self::assertFalse($this->owner->table('organizations')->where('id', strtolower($target))->exists());
+            self::assertSame(1, (clone $receipts)->count());
+        } finally {
+            $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_second_activation');
+        }
+
+        $this->post($url, $payload)->assertOk()->assertSee('بدأ اشتراك المختبر الثاني')->assertDontSee($proof);
+        $second = (clone $receipts)->where('application_id', $case)->sole();
+        self::assertSame('existing', $second->activation_path);
+        self::assertSame($manager, $second->manager_id);
+        self::assertSame(strtolower($target), $second->organization_id);
+        self::assertSame('silver', $second->tier);
+        self::assertSame('monthly', $second->term);
+        $this->post($url, $payload)->assertConflict();
+        self::assertSame($second->started_at, (clone $receipts)->where('application_id', $case)->value('started_at'));
+
+        self::assertSame($firstReceipt, (array) (clone $receipts)->where('organization_id', $first)->sole());
+        self::assertSame($firstOrg, (array) $this->owner->table('organizations')->where('id', $first)->sole());
+        self::assertSame($firstGrant, (array) $grant->sole());
+        $managerAfter = (array) $this->owner->table('users')->where('id', $manager)->sole();
+        foreach (['email', 'password', 'mfa_secret', 'mfa_confirmed_at', 'recovery_codes', 'security_version'] as $key) {
+            self::assertSame($managerBefore[$key], $managerAfter[$key]);
+        }
+        $this->get('/api/v1/organizations/'.$first)->assertOk();
+        $this->get('/api/v1/organizations/'.strtolower($target))->assertOk();
     }
 
     private function exerciseMatching(User $actor, string $issuer, string $digest, string $keyTag): void

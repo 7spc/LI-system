@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Registration\ExistingManagerActivation;
 use App\Domain\Registration\NewManagerActivation;
 use App\Domain\Registration\NewManagerEnrollment;
 use App\Domain\Registration\NewManagerSetupRedemption;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -132,6 +134,37 @@ final class NewLaboratoryManagerSetupController
 
         return response()->view('laboratory-manager-activated', ['codes' => $codes])
             ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function existingActivation(Request $request): Response
+    {
+        $this->requireLocalPilot($request);
+        abort_unless(config('laboratory_manager_setup.existing_activation_enabled') === true, 404);
+
+        return response()->view('laboratory-existing-manager-activation')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function activateExisting(Request $request, ExistingManagerActivation $activation): Response
+    {
+        $this->requireLocalPilot($request);
+        abort_unless(config('laboratory_manager_setup.existing_activation_enabled') === true, 404);
+        $actor = $request->user();
+        $epoch = $request->session()->get('web_login_epoch');
+        abort_unless($actor instanceof User && is_string($epoch), 401);
+        $data = $request->validate([
+            'token' => ['required', 'string', 'regex:/^[a-f0-9]{64}$/D'],
+            'code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
+            'organization_id' => 'prohibited', 'user_id' => 'prohibited', 'email' => 'prohibited',
+            'tier' => 'prohibited', 'term' => 'prohibited', 'role' => 'prohibited',
+        ]);
+        try {
+            $activation->activate(DB::connection(), $actor, $epoch, $data['token'], $data['code']);
+        } catch (QueryException $exception) {
+            report($exception);
+            abort($exception->getCode() === '23505' ? 409 : 503);
+        }
+
+        return response()->view('laboratory-existing-manager-activated')->header('X-Robots-Tag', 'noindex, nofollow');
     }
 
     private function requireLocalPilot(Request $request): void

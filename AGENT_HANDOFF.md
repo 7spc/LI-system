@@ -317,3 +317,12 @@ PostgreSQL locks current approval and commits one synthetic user, laboratory,
 membership, scoped role, subscription-start receipt and audit together.
 [Activation design, verification and release gates](docs/architecture/LABORATORY_NEW_MANAGER_ACTIVATION.md).
 This does not enable real registration, billing, existing-manager activation or deployment.
+
+## 2026-12-08 — Second laboratory activation (synthetic only)
+
+Parent `781def0380f84de60d993c58f62f8f3166d88386`. The authenticated
+organization route checks an existing manager's bound setup ticket and fresh
+TOTP, then confirms first-lab authority read-only. The new tenant's lab,
+role and approved effective start commit once, without changing the first
+lab or its subscription. See [contract and test scope](docs/architecture/LABORATORY_EXISTING_MANAGER_ACTIVATION.md).
+The synthetic release draft does not enable web grants, real email or production.
