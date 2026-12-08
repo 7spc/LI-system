@@ -28,6 +28,8 @@ Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before
 
 | Existing-manager second laboratory pilot | `backend/app/Domain/Registration/ExistingManagerActivation.php` | Fresh TOTP and first-lab authorization; second tenant and start receipt atomic; no first-lab mutation or live grant |
 
+| Populated pilot restore | `tests/verification/laboratory-approval/rehearse.py --restore` | Logical recovery into an independent synthetic PostgreSQL cluster, with scoped fresh sign-in; not production DR |
+
 ## 2. Operational contracts
 `backend/docs/FOUNDATION.md` is the current setup/API/security/runbook entry point. PostgreSQL is authoritative; old MySQL proposals do not describe the implementation. Credentials, clinical data and private infrastructure addresses must never enter this map.
 

@@ -326,3 +326,13 @@ TOTP, then confirms first-lab authority read-only. The new tenant's lab,
 role and approved effective start commit once, without changing the first
 lab or its subscription. See [contract and test scope](docs/architecture/LABORATORY_EXISTING_MANAGER_ACTIVATION.md).
 The synthetic release draft does not enable web grants, real email or production.
+
+## 2026-12-08 — Populated pilot backup restore rehearsal
+
+Baseline draft #65 `65401e872a5b6d4bb9dfdfe9f1285b6d2c71098f`. Run
+`python3 tests/verification/laboratory-approval/rehearse.py --foundation --upgrade --restore`.
+The fixture backs up both synthetic activation paths and restores into a fresh
+PostgreSQL cluster. Durable table contents, subscription starts, immutable
+audit, runtime grants, and a fresh MFA login are tested. No archived sessions,
+cache or reset broker rows are restored. This is a logical fixture restore;
+it does not certify production backup, failover, or a release.
