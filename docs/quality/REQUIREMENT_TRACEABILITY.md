@@ -227,3 +227,25 @@ Parent `48cdf245daae33269e762f03a77074680bbec74e`. Proposed matching and reviewe
 | Requirement | Evidence | Exclusions |
 | --- | --- | --- |
 | BR-005, BR-018–024 (partial) | [Candidate storage and exact test evidence](../architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md) | No public intake, geographic coverage claim, activated product or complete Stage 4/5 path |
+
+## 2026-12-08 — BR-005 bounded dashboard reader
+
+`LaboratoryReviewQueueTest` verifies the real Arabic dashboard route in Laravel
+with PostgreSQL evidence and the restricted disposable role. It covers flag/grant
+independence, actual TOTP sign-in and role revocation, minimized projection,
+two pages, cursor and CSRF rejection, and failure to disclose on audit failure.
+No evidence here for public intake, acceptance/activation writes, provider
+integration, representative performance or production authorization.
+
+## 2026-12-08 — BR-005 intake-to-queue pilot
+
+The existing `LaboratoryReviewQueueTest` now creates a synthetic case and
+confirms its captured email proof on the same app route before check-in to the
+normal platform queue. Licence/authority, actual approval and activation
+remain separate coverage.
+
+## 2026-12-08 — BR-005 candidate decision
+
+`LaboratoryReviewQueueTest` exercises the real app screen and POST with
+synthetic verified evidence. Evidence-authoring, production matching,
+setup, activation and start-date behavior are not implemented by this candidate.

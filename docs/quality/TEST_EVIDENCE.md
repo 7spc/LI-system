@@ -240,3 +240,42 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 See [exact local commands, outcomes and review gates](../architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
 Targeted tests do not grant live authority. Hosted check status, independent
 review, release and rollout are separate; evidence is synthetic only.
+
+## 2026-12-08 — Laboratory review queue candidate
+
+- Local PostgreSQL 17.12 / PHP 8.4.28: standalone approval rehearsal PASS:
+  queue 1/50, ledger 3/67, evidence 5/101 (tests/assertions). The queue regression
+  exercised 51 eligible synthetic cases with no duplicates across two pages.
+- `node --test tests/client-foundation.test.mjs`: 8 PASS.
+- Changed PHP lint, PHPStan app, Pint on new PHP, published CI's Composer
+  validation (`--strict --no-check-publish`) and locked audit passed. Composer's
+  additional package-publishing validation flags a pre-existing property;
+  this application is not being published as a Composer package.
+- Chromium, hosted checks, provider delivery, live grants and release-scale
+  performance: NOT RUN for this candidate. No deployment.
+
+## 2026-12-08 — Synthetic laboratory email confirmation in app
+
+- Disposable PostgreSQL and actual Laravel routes: `LaboratoryReviewQueueTest`
+  passed with 81 assertions (intake rollback on invalid geography; in-process
+  mail captured once; default-off and forwarding checks; GET read-only;
+  CSRF/grant required; wrong and reused proof denied; exactly one evidence
+  revision shown through the regular super-admin queue; no approval).
+- Ledger and evidence standalone regression suites passed (3/67 and 5/101).
+  PHP lint, PHPStan app, JS syntax, Composer validation/audit and client
+  foundation tests passed locally.
+- Chromium, sandbox provider integration on this head, public intake and
+  release-scale performance: NOT RUN. No real emails, approvals or activation.
+
+## 2026-12-08 — Laboratory registration to approval merge candidate
+
+- Targeted disposable PostgreSQL rehearsal passed: combined app workflow
+  1/109, approval ledger 3/67, review evidence 5/101 (tests/assertions).
+  The combined regression exercised the Arabic decision page, no approval
+  with email alone, held-case presentation, CSRF and TOTP replay rejection,
+  exact verified evidence, one plan choice, stale decision review, no activation, and
+  continued denial to the ordinary account.
+- Local PHPStan, scoped Pint, Composer app validation and audit, client
+  foundation and repository quality contract passed.
+- No deployment, live mail, real evidence, activation or capacity claims.
+  Hosted checks and independent code-owner review apply to the merge head.

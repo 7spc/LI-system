@@ -2,10 +2,14 @@
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Registration\LaboratoryApproval;
+use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
+use App\Http\Controllers\LaboratoryConfirmationController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): void {
@@ -51,6 +55,12 @@ Route::get('/reset-password', function () {
     return view('identity');
 });
 
+// Synthetic confirmation pilot. GET only presents the form; only POST can record evidence.
+Route::get('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'page'])
+    ->middleware('throttle:identity');
+Route::post('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'confirm'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-confirmation']);
+
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {
     abort_unless(WebLoginRealm::enabled(), 404);
@@ -64,6 +74,24 @@ Route::get('/platform/dashboard', function () {
 
     return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::match(['GET', 'POST'], '/platform/laboratory-applications', function (Request $request, ReviewQueue $queue) {
+    return response()->view('platform-review-queue', $queue->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa'])->group(function (): void {
+    Route::get('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
+        return response()->view('platform-laboratory-approval', [
+            'case' => $case, 'candidate' => $approval->candidate($request, $case),
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}');
+    Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
+        $approval->approve($request, $case);
+
+        return response()->view('platform-laboratory-approval', ['case' => $case, 'candidate' => null])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+});
 
 Route::get('/platform/invitations/renew', function () {
     abort_unless(WebLoginRealm::enabled(), 404);

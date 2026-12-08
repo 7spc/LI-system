@@ -410,3 +410,29 @@ Parent 507990bd28330c0e604d6f030ff02f6710eb6a44. Repository exposes generic SMTP
 - [Merge-review scope and local checks](docs/architecture/LABORATORY_APPROVAL_STORAGE_CANDIDATE.md).
   Candidate implements the private storage slice of Stage 4/5, not
   BR-005 public intake, authorized review or activation end to end.
+
+## 2026-12-08 — Laravel laboratory review queue candidate
+
+BR-005 dashboard reads: `backend/app/Domain/Registration/ReviewQueue.php`,
+`backend/routes/web.php`, the Arabic queue/dashboard Blade views, and
+`2026_12_08_000001_add_laboratory_review_queue_reader.php` over #63 storage.
+`backend/tests/Verification/LaboratoryReviewQueueTest.php` runs with the
+disposable approval rehearsal, not the live grants. No writer or activation.
+[Boundaries and rollback](docs/architecture/LABORATORY_REVIEW_QUEUE_BOUNDARY.md).
+
+## 2026-12-08 — Laboratory intake to platform queue
+
+BR-005: `SyntheticLaboratoryIntake`, the reused issuance/delivery and
+confirmation services, additive private email migrations, and
+`LaboratoryConfirmationController` plus its protected Blade/JS form.
+The restricted rehearsal now confirms a real app HTTP request against its
+own issued synthetic proof and checks the same application in the dashboard.
+[Contract and remaining dependencies](docs/architecture/LABORATORY_CONFIRMATION_PILOT.md).
+
+## 2026-12-08 — Default-off approval over confirmed registration
+
+BR-005 and Stage 5 plan handoff: `LaboratoryApproval`, Arabic decision view
+and platform routes; `2026_12_08_000002_add_laboratory_approval_pilot.php`
+adds audited read and version-bound approval. Covered by the combined
+disposable intake/queue/approval regression. No new activation or feature
+enablement. [Merge scope and rollback](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).
