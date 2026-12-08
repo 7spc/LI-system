@@ -436,3 +436,10 @@ and platform routes; `2026_12_08_000002_add_laboratory_approval_pilot.php`
 adds audited read and version-bound approval. Covered by the combined
 disposable intake/queue/approval regression. No new activation or feature
 enablement. [Merge scope and rollback](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).
+
+## 2026-12-08 — Mobile Postmark Sandbox verification handoff
+
+[Manual Sandbox workflow](.github/workflows/laboratory-postmark-sandbox.yml)
+and [runbook](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md) for
+a pinned laboratory release candidate. No automatic provider, deploy or
+feature action.

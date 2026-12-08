@@ -271,3 +271,12 @@ Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
 audited decision. Evidence is separately seeded for local tests; no live writer,
 notification, activation, subscription start, or runtime grants. Protected
 checks and accountable independent review precede merge.
+
+## 2026-12-08 — Mobile Postmark Sandbox handoff proposal
+
+Standalone verification workflow for the reviewed `467e016c` laboratory
+candidate. No feature or infrastructure change. See the
+[secret setup and one-run procedure](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md).
+Manual dispatch and the protected environment require independent approval;
+do not create a token before the workflow and boundary are verified.
+Provider verification is NOT RUN until the authorized one-run job actually passes.
