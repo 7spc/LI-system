@@ -3,6 +3,15 @@
 Last reviewed: 2026-12-03. Observed continuation baseline: e25836a9485beb96fd5b7cb82e15c51ddeb2d399.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 
+## 2026-12-08 — Mobile Postmark Sandbox handoff proposal
+
+Standalone verification workflow for the reviewed `467e016c` laboratory
+candidate. No feature or infrastructure change. See the
+[secret setup and one-run procedure](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md).
+Manual dispatch and the protected environment require independent approval;
+do not create a token before the workflow and boundary are verified.
+Provider verification is NOT RUN until the authorized one-run job actually passes.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
@@ -271,12 +280,3 @@ Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
 audited decision. Evidence is separately seeded for local tests; no live writer,
 notification, activation, subscription start, or runtime grants. Protected
 checks and accountable independent review precede merge.
-
-## 2026-12-08 — Mobile Postmark Sandbox handoff proposal
-
-Standalone verification workflow for the reviewed `467e016c` laboratory
-candidate. No feature or infrastructure change. See the
-[secret setup and one-run procedure](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md).
-Manual dispatch and the protected environment require independent approval;
-do not create a token before the workflow and boundary are verified.
-Provider verification is NOT RUN until the authorized one-run job actually passes.
