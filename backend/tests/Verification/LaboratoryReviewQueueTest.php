@@ -29,6 +29,10 @@ final class LaboratoryReviewQueueTest extends TestCase
 
     private const READER = 'lab_registration.read_review_queue(text, bigint, bigint, text, text)';
 
+    private const DECISION_VIEW = 'lab_registration.read_laboratory_approval(text, bigint, bigint, text, text)';
+
+    private const APPROVER = 'lab_registration.approve_laboratory_application(text, bigint, bigint, text, bigint, text, text, text)';
+
     private const PASSWORD = 'Fixture only!Testing123';
 
     private Connection $owner;
@@ -54,6 +58,8 @@ final class LaboratoryReviewQueueTest extends TestCase
         try {
             $this->exerciseQueue();
         } finally {
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::APPROVER.' FROM li_app');
+            $this->owner->statement('REVOKE ALL ON FUNCTION '.self::DECISION_VIEW.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::CONFIRMER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON FUNCTION '.self::READER.' FROM li_app');
             $this->owner->statement('REVOKE ALL ON SCHEMA lab_registration FROM li_app');
@@ -68,7 +74,13 @@ final class LaboratoryReviewQueueTest extends TestCase
         [$operator, $totp] = $this->operator(true);
         $this->postIdentity('platform/auth/login', $operator)->assertOk();
         $this->get(self::PATH)->assertForbidden();
-        $this->mfa($totp);
+        // Keep the previous/current/next TOTP steps in one live time window.
+        $remaining = 30 - (time() % 30);
+        if ($remaining <= 5) {
+            sleep($remaining);
+        }
+        $approvalStep = intdiv(time(), 30);
+        $this->mfa($totp, $approvalStep - 1);
         $this->get('/platform/dashboard')->assertDontSee(self::PATH);
         $this->get(self::PATH)->assertNotFound();
 
@@ -126,6 +138,8 @@ final class LaboratoryReviewQueueTest extends TestCase
             $this->owner->statement('ALTER TABLE audit_events DROP CONSTRAINT fixture_block_queue_audit');
         }
 
+        $this->approveIssuedCase($confirmedCase, $totp, $approvalStep);
+
         [$otherOperator, $otherTotp] = $this->operator(true);
         $this->postIdentity('platform/auth/login', $otherOperator)->assertOk();
         $this->withCookie(config('session.cookie'), session()->getId());
@@ -140,7 +154,53 @@ final class LaboratoryReviewQueueTest extends TestCase
         $this->withCookie(config('session.cookie'), session()->getId());
         $this->mfa($ordinaryTotp);
         $this->get(self::PATH)->assertForbidden();
+        $this->get('http://127.0.0.1'.self::PATH.'/'.$confirmedCase.'/approval')->assertForbidden();
         self::assertSame(0, $this->reads($ordinary));
+    }
+
+    private function approveIssuedCase(string $case, string $totp, int $step): void
+    {
+        $url = 'http://127.0.0.1'.self::PATH.'/'.$case.'/approval';
+        $this->get($url)->assertNotFound();
+        config(['laboratory_approval.enabled' => true]);
+        $this->get($url)->assertStatus(503);
+        $this->owner->statement('GRANT EXECUTE ON FUNCTION '.self::DECISION_VIEW.' TO li_app');
+        $this->owner->statement('GRANT EXECUTE ON FUNCTION '.self::APPROVER.' TO li_app');
+        $this->get($url)->assertOk()->assertSee('تأكيد الإيميل وحده ما يكفي')->assertDontSee('سجّل الموافقة');
+        $this->get('http://127.0.0.1'.self::PATH.'/'.str_repeat('0', 26).'/approval')
+            ->assertOk()->assertSee('الطلب موقوف للمطابقة')->assertDontSee('سجّل الموافقة');
+
+        $codes = new Google2FA;
+        $payload = ['revision' => '1', 'tier' => 'gold', 'term' => 'yearly', '_token' => session()->token(),
+            'code' => $codes->oathTotp($totp, $step)];
+        $this->post($url, array_diff_key($payload, ['_token' => true]))->assertStatus(419);
+        $this->post($url, $payload)->assertConflict();
+
+        // The isolated evidence author is intentionally not the HTTP role.
+        $evidence = $this->owner->table('lab_registration.review_evidence')->where('application_id', $case)->first();
+        $this->owner->table('lab_registration.review_evidence')->insert($this->location + [
+            'application_id' => $case, 'revision' => 2, 'state' => 'submitted',
+            'email_verification_ref' => $evidence->email_verification_ref, 'licence_check_ref' => $this->id(),
+            'authority_check_ref' => $this->id(), 'duplicate_state' => 'clear',
+            'duplicate_check_ref' => $this->id(), 'reviewer_id' => $this->id(),
+        ]);
+        $this->get($url)->assertOk()->assertSee('سجّل الموافقة')->assertDontSee($evidence->email_verification_ref);
+        $payload['revision'] = '2';
+        $this->post($url, $payload)->assertForbidden();
+        $payload['code'] = $codes->oathTotp($totp, $step + 1);
+        $this->post($url, $payload)->assertOk()->assertSee('المختبر والاشتراك بانتظار التفعيل');
+        $this->get(self::PATH)->assertOk()->assertDontSee($case);
+
+        $decisions = $this->owner->table('lab_registration.approval_decisions')->where('application_id', $case);
+        self::assertSame(1, $decisions->count());
+        $decision = $decisions->first();
+        self::assertSame(2, $decision->evidence_revision);
+        self::assertSame('gold', $decision->tier);
+        self::assertSame('yearly', $decision->term);
+        $target = $this->owner->table('lab_registration.approval_cases')->where('application_id', $case)->value('target_organization_id');
+        self::assertFalse($this->owner->table('organizations')->where('id', $target)->exists());
+        self::assertSame(3, $this->owner->table('audit_events')
+            ->where('event', 'registration.approval_candidate.viewed')->whereNull('target_id')->count());
     }
 
     private function confirmIssuedCase(User $operator): string
@@ -234,9 +294,11 @@ SQL);
             ['email' => $user->email, 'password' => self::PASSWORD], ['X-CSRF-TOKEN' => 'queue-test-csrf']);
     }
 
-    private function mfa(string $secret): void
+    private function mfa(string $secret, ?int $step = null): void
     {
-        $this->postJson('/api/v1/auth/mfa/challenge', ['code' => (new Google2FA)->getCurrentOtp($secret)],
+        $totp = new Google2FA;
+        $code = $step === null ? $totp->getCurrentOtp($secret) : $totp->oathTotp($secret, $step);
+        $this->postJson('/api/v1/auth/mfa/challenge', ['code' => $code],
             ['X-CSRF-TOKEN' => session()->token()])->assertNoContent();
         $this->withCookie(config('session.cookie'), session()->getId());
     }

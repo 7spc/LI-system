@@ -428,3 +428,11 @@ confirmation services, additive private email migrations, and
 The restricted rehearsal now confirms a real app HTTP request against its
 own issued synthetic proof and checks the same application in the dashboard.
 [Contract and remaining dependencies](docs/architecture/LABORATORY_CONFIRMATION_PILOT.md).
+
+## 2026-12-08 — Default-off approval over confirmed registration
+
+BR-005 and Stage 5 plan handoff: `LaboratoryApproval`, Arabic decision view
+and platform routes; `2026_12_08_000002_add_laboratory_approval_pilot.php`
+adds audited read and version-bound approval. Covered by the combined
+disposable intake/queue/approval regression. No new activation or feature
+enablement. [Merge scope and rollback](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).

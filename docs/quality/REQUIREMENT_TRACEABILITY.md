@@ -243,3 +243,9 @@ The existing `LaboratoryReviewQueueTest` now creates a synthetic case and
 confirms its captured email proof on the same app route before check-in to the
 normal platform queue. Licence/authority, actual approval and activation
 remain separate coverage.
+
+## 2026-12-08 — BR-005 candidate decision
+
+`LaboratoryReviewQueueTest` exercises the real app screen and POST with
+synthetic verified evidence. Evidence-authoring, production matching,
+setup, activation and start-date behavior are not implemented by this candidate.

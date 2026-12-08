@@ -2,6 +2,7 @@
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Registration\LaboratoryApproval;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
@@ -77,6 +78,20 @@ Route::get('/platform/dashboard', function () {
 Route::match(['GET', 'POST'], '/platform/laboratory-applications', function (Request $request, ReviewQueue $queue) {
     return response()->view('platform-review-queue', $queue->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa'])->group(function (): void {
+    Route::get('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
+        return response()->view('platform-laboratory-approval', [
+            'case' => $case, 'candidate' => $approval->candidate($request, $case),
+        ])->header('X-Robots-Tag', 'noindex, nofollow');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}');
+    Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
+        $approval->approve($request, $case);
+
+        return response()->view('platform-laboratory-approval', ['case' => $case, 'candidate' => null])
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+});
 
 Route::get('/platform/invitations/renew', function () {
     abort_unless(WebLoginRealm::enabled(), 404);

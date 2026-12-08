@@ -18,7 +18,13 @@
 <thead><tr><th scope="col">رقم الطلب</th><th scope="col">الموقع</th><th scope="col">الحالة</th></tr></thead>
 <tbody>
 @foreach ($rows as $row)
-<tr><td><bdi dir="ltr">{{ $row->application_id }}</bdi></td>
+<tr><td>
+@if (\App\Domain\Registration\LaboratoryApproval::enabled())
+<a href="/platform/laboratory-applications/{{ $row->application_id }}/approval"><bdi dir="ltr">{{ $row->application_id }}</bdi></a>
+@else
+<bdi dir="ltr">{{ $row->application_id }}</bdi>
+@endif
+</td>
 <td>{{ $row->governorate }} / {{ $row->district }} / {{ $row->subdistrict }}</td>
 <td>{{ $row->duplicate_held ? 'موقوف للمطابقة' : 'بانتظار المراجعة' }}</td></tr>
 @endforeach

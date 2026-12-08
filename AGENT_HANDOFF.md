@@ -262,3 +262,12 @@ confirmation to the same normal platform queue. Kept staging/production and
 actual approval/setup disabled. Next: connect licence/authority review and
 the audited approval decision through a separate write capability,
 without reusing the earlier test-only reviewer grants.
+
+## 2026-12-08 — Bounded merge-review candidate for registration-to-approval
+
+Parent `ede9cf85703c04182e3cd2dca6c960029ed36bc5`.
+[Merge scope and remaining gates](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).
+Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
+audited decision. Evidence is separately seeded for local tests; no live writer,
+notification, activation, subscription start, or runtime grants. Protected
+checks and accountable independent review precede merge.
