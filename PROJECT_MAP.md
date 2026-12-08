@@ -474,3 +474,7 @@ the [Chromium journey](docs/architecture/LABORATORY_PILOT_BROWSER.md),
 populated upgrade/restore and offline Sandbox safeguards against scoped
 changes. No provider credentials, Live delivery, deployment job or feature
 enablement.
+
+- The [browser rehearsal](docs/architecture/LABORATORY_PILOT_BROWSER.md) also
+  checks the flags-off stop switch after both synthetic activations, without
+  altering runtime behavior or enabling a deployment.

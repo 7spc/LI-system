@@ -8,6 +8,9 @@ const { chromium } = require('playwright');
 
 const origin = process.env.LAB_BROWSER_ORIGIN;
 assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/);
+const stoppedOrigin = process.env.LAB_BROWSER_STOPPED_ORIGIN;
+assert.match(stoppedOrigin ?? '', /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/);
+assert.notEqual(stoppedOrigin, origin);
 const fixturePath = path.resolve(__dirname, '../../../tests/verification/laboratory-approval/browser-fixture.php');
 const fixture = (...args) => JSON.parse(execFileSync('php', [fixturePath, ...args], {
     encoding: 'utf8', timeout: 10000, maxBuffer: 64 * 1024,
@@ -142,6 +145,27 @@ async function clickFor(page, name, route, status) {
         assert.deepEqual(state(), done);
         assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + done.organization)).status(), 200);
         assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + additional.organization)).status(), 200);
+        // Exercise the stop configuration against exactly the same populated
+        // database and authenticated manager/reviewer sessions.
+        for (const path of [confirmation, setup, setup + '/credentials', setup + '/activate', secondPath]) {
+            assert.equal((await manager.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
+        }
+        for (const path of ['/platform/laboratory-applications', approval]) {
+            assert.equal((await review.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
+        }
+        const csrfResponse = await manager.request.get(stoppedOrigin + '/api/v1/auth/csrf');
+        assert.equal(csrfResponse.status(), 200);
+        const { csrf_token } = await csrfResponse.json();
+        assert.equal((await manager.request.post(stoppedOrigin + secondPath, {
+            form: {}, headers: { 'X-CSRF-TOKEN': csrf_token }, maxRedirects: 0,
+        })).status(), 404, 'disabled second-lab form');
+        assert.equal((await review.request.get(stoppedOrigin + '/platform/dashboard')).status(), 200);
+        for (const org of [done.organization, additional.organization]) {
+            assert.equal((await manager.request.get(stoppedOrigin + '/api/v1/organizations/' + org)).status(), 200);
+        }
+        assert.deepEqual(state(), done);
+        assert.deepEqual(fixture('state', second.case), additional);
+        console.log('PASS Chromium: pilot stop configuration closes pilot routes while normal access and both activation receipts remain.');
         console.log('PASS Chromium: initial confirmation, fresh-MFA review and approval, one-use setup, enrollment and both activation paths; no real mail.');
     } finally {
         await browser.close();

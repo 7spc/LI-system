@@ -363,3 +363,14 @@ It complements Application foundation rather than duplicating its full PHPUnit
 run. Hosted result must be checked on the exact revision; do not infer
 Postmark provider delivery, independent review, deployment or enablement.
 Rollback: revert only this CI/documentation increment.
+
+## 2026-12-08 — Populated pilot stop-switch rehearsal
+
+Baseline draft #65 `05a6e8a60eda2e21bd22f35d692985d454bf3e41`. The
+Chromium pilot checks a second local app process with all pilot flags off
+against the same populated PostgreSQL fixture. Pilot routes close;
+ordinary dashboard and laboratory access stay reachable, and neither
+subscription receipt changes. See [browser scope](docs/architecture/LABORATORY_PILOT_BROWSER.md).
+This checks the configuration stop switch, not production worker drain,
+ACL revocation, rollback timings, or provider delivery. Revert these
+test/documentation changes together if the rehearsal itself regresses.

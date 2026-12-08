@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import secrets
@@ -170,34 +171,26 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
         run('pg_ctl', '-D', str(target_data), '-w', '-m', 'fast', 'stop', check=False)
 
 
-def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False):
-    database = 'li_browser_pilot_test'
-    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
-    owner = dict(owner_env, DB_DATABASE=database,
-                 LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
-    run('php', 'artisan', 'migrate', '--force', env=owner)
-    run(*conn, '-d', database, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
-    run(*conn, '-d', database, '-f', str(HERE / 'browser-grants.sql'), env=penv)
+PILOT_FLAGS = (
+    'LABORATORY_EMAIL_CONFIRMATION_ENABLED',
+    'LABORATORY_REVIEW_QUEUE_ENABLED',
+    'LABORATORY_APPROVAL_PILOT_ENABLED',
+    'LABORATORY_EVIDENCE_PILOT_ENABLED',
+    'LABORATORY_MANAGER_SETUP_PILOT_ENABLED',
+    'LABORATORY_MANAGER_ACTIVATION_PILOT_ENABLED',
+    'LABORATORY_EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED',
+)
+
+
+@contextmanager
+def disposable_web(log_path, env):
     with socket.socket() as bound:
         bound.bind(('127.0.0.1', 0))
         port = str(bound.getsockname()[1])
     origin = 'http://127.0.0.1:' + port
-    web_env = dict(app_env, DB_DATABASE=database, SESSION_SECURE_COOKIE='false',
-                   CACHE_STORE='database',
-                   LI_WEB_REALM_SEPARATION_ENABLED='true',
-                   LABORATORY_EMAIL_CONFIRMATION_ENABLED='true',
-                   LABORATORY_REVIEW_QUEUE_ENABLED='true',
-                   LABORATORY_APPROVAL_PILOT_ENABLED='true',
-                   LABORATORY_EVIDENCE_PILOT_ENABLED='true',
-                   LABORATORY_EVIDENCE_MATCHING_KEY=owner['LABORATORY_EVIDENCE_MATCHING_KEY'],
-                   LABORATORY_MANAGER_SETUP_PILOT_ENABLED='true',
-                   LABORATORY_MANAGER_ACTIVATION_PILOT_ENABLED='true',
-                   LABORATORY_EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED='true')
-    for secret_key in ('TEST_OWNER_USERNAME', 'TEST_OWNER_PASSWORD'):
-        web_env.pop(secret_key, None)
-    with (folder / 'http.log').open('w') as logfile:
+    with log_path.open('w') as logfile:
         server = subprocess.Popen(('php', '-S', '127.0.0.1:' + port, '-t', 'public', 'tests/Support/router.php'),
-                                  cwd=ROOT / 'backend', env=web_env, stdout=logfile, stderr=logfile)
+                                  cwd=ROOT / 'backend', env=env, stdout=logfile, stderr=logfile)
         try:
             for _ in range(40):
                 try:
@@ -209,15 +202,36 @@ def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False
                 sleep(.15)
             else:
                 raise RuntimeError('Disposable web server did not become ready')
-            browser_env = dict(owner, LAB_BROWSER_ORIGIN=origin)
-            if verify_postmark:
-                browser_env['LI_VERIFY_POSTMARK_SANDBOX'] = '1'
-                for key in ('LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM'):
-                    browser_env[key] = os.environ[key]
-            run('node', 'tests/browser/laboratory-pilot.cjs', env=browser_env)
+            yield origin
         finally:
             server.terminate()
             server.wait(timeout=10)
+
+
+def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False):
+    database = 'li_browser_pilot_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    owner = dict(owner_env, DB_DATABASE=database,
+                 LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    run('php', 'artisan', 'migrate', '--force', env=owner)
+    run(*conn, '-d', database, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
+    run(*conn, '-d', database, '-f', str(HERE / 'browser-grants.sql'), env=penv)
+    web_env = dict(app_env, DB_DATABASE=database, SESSION_SECURE_COOKIE='false',
+                   CACHE_STORE='database',
+                   LI_WEB_REALM_SEPARATION_ENABLED='true',
+                   LABORATORY_EVIDENCE_MATCHING_KEY=owner['LABORATORY_EVIDENCE_MATCHING_KEY'])
+    for secret_key in ('TEST_OWNER_USERNAME', 'TEST_OWNER_PASSWORD'):
+        web_env.pop(secret_key, None)
+    enabled = dict(web_env, **dict.fromkeys(PILOT_FLAGS, 'true'))
+    stopped = dict(web_env, **dict.fromkeys(PILOT_FLAGS, 'false'))
+    with disposable_web(folder / 'http.log', enabled) as origin, \
+         disposable_web(folder / 'http-stopped.log', stopped) as stopped_origin:
+        browser_env = dict(owner, LAB_BROWSER_ORIGIN=origin, LAB_BROWSER_STOPPED_ORIGIN=stopped_origin)
+        if verify_postmark:
+            browser_env['LI_VERIFY_POSTMARK_SANDBOX'] = '1'
+            for key in ('LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM'):
+                browser_env[key] = os.environ[key]
+        run('node', 'tests/browser/laboratory-pilot.cjs', env=browser_env)
 
 
 def main(include_foundation, include_upgrade, include_restore, include_browser, include_postmark):
