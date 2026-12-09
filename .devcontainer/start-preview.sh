@@ -56,13 +56,16 @@ COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-d
 base=("PATH=$PATH" "HOME=$HOME" APP_ENV=testing APP_DEBUG=false "APP_KEY=base64:$app_key" "APP_URL=$origin"
   "FRONTEND_URL=$origin" DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=55437 DB_DATABASE=li_codespaces_fixture
   DB_SSLMODE=disable CACHE_STORE=database SESSION_DRIVER=database "SESSION_SECURE_COOKIE=$secure"
-  MAIL_MAILER=array LOG_CHANNEL=stderr LI_WEB_REALM_SEPARATION_ENABLED=false
+  MAIL_MAILER=array LOG_CHANNEL=stderr LI_WEB_REALM_SEPARATION_ENABLED=true
   LABORATORY_EMAIL_CONFIRMATION_ENABLED=false LABORATORY_REVIEW_QUEUE_ENABLED=false
   LABORATORY_APPROVAL_PILOT_ENABLED=false LABORATORY_EVIDENCE_PILOT_ENABLED=false
   LABORATORY_MANAGER_SETUP_PILOT_ENABLED=false LABORATORY_MANAGER_ACTIVATION_PILOT_ENABLED=false
   LABORATORY_EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED=false)
 env -i "${base[@]}" DB_USERNAME=li_fixture_owner "DB_PASSWORD=$owner_password" php artisan migrate --force --no-interaction
 "${db[@]}" -d li_codespaces_fixture -f "$root/scripts/database/grant_runtime.sql" >/dev/null
+# This file lives outside the checkout and web root, is mode 0600, and expires with the server.
+env -i "${base[@]}" LI_CODESPACE_FIXTURE=1 DB_USERNAME=li_fixture_owner "DB_PASSWORD=$owner_password" \
+  php "$root/.devcontainer/seed-preview-login.php" >"$dir/sign-in.json"
 unset owner_password
 echo 'LI-System preview is starting for a maximum of 30 minutes (synthetic only).'
 env -i "${base[@]}" DB_USERNAME=li_app "DB_PASSWORD=$app_password" timeout 1800 php -S 127.0.0.1:8080 -t public tests/Support/router.php
