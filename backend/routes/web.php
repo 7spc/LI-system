@@ -65,6 +65,8 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':org
             ->header('Cache-Control', 'private, no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     })->name('laboratory.workspace.staff');
+    Route::post('/laboratory/workspace/{organization}/staff/invitations/rehearse', [FoundationController::class, 'rehearseLaboratoryStaffInvitation'])
+        ->name('laboratory.workspace.staff.invitations.rehearse');
     Route::post('/laboratory/workspace/{organization}/staff/{membership}/revoke', [FoundationController::class, 'revokeLaboratoryStaff'])
         ->name('laboratory.workspace.staff.revoke');
 });

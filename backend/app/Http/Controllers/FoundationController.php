@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Iam\LaboratoryStaffRoster;
 use App\Domain\Iam\LaboratoryWorkspaceDirectory;
+use App\Domain\Iam\OrganizationPermissionGate;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
@@ -78,6 +79,29 @@ final class FoundationController
         $d = $r->validate(['email' => 'required|email|max:254', 'role' => 'required|in:staff', 'organization_id' => 'prohibited', 'platform_role' => 'prohibited']);
 
         return $access->run($r->user(), $organization, 'staff.invite', fn () => response()->json(['invitation_id' => $service->invite($r->user(), $organization, strtolower($d['email']), $d['role'])], 201));
+    }
+
+    public function rehearseLaboratoryStaffInvitation(Request $r, string $organization, TenantAccess $access, Provisioning $service): mixed
+    {
+        abort_unless(LaboratoryWorkspaceDirectory::staffInvitationRehearsalEnabled(), 404);
+        $this->stepUp($r);
+        $actor = $r->user();
+        abort_unless($actor instanceof User, 401);
+
+        return $access->run($actor, $organization, 'staff.invite', function (Connection $db) use ($r, $actor, $organization, $service): mixed {
+            abort_unless((new OrganizationPermissionGate($db))->allows($actor->id, $organization, 'organization.read', 'laboratory'), 403);
+            $data = $r->validate([
+                'email' => ['required', 'email', 'max:254', 'ends_with:@example.invalid'],
+                'role' => 'prohibited',
+                'organization_id' => 'prohibited',
+                'platform_role' => 'prohibited',
+            ]);
+            $service->rehearseStaffInvitation($actor, $organization, strtolower($data['email']));
+
+            return redirect()->route('laboratory.workspace.staff', ['organization' => $organization], 303)
+                ->with('staff_invitation_rehearsed', true)
+                ->header('Cache-Control', 'private, no-store');
+        });
     }
 
     public function registerInvite(Request $r, Provisioning $service): mixed

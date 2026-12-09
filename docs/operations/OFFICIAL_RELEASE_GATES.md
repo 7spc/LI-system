@@ -98,3 +98,15 @@ HTTP regression source covers authorization, CSRF, stale MFA, audit,
 duplicate submission, and removing access from the employee's session.
 Exact-head CI and independent review are required before merge. Staff
 invitation UI and real delivery remain separate.
+
+## Follow-up: synthetic staff invitation form
+
+The lab roster offers an explicitly labeled rehearsal with latest MFA and
+CSRF, existing lab read and invite permissions and a separate default-off
+local/testing flag. Only an example.invalid recipient and the staff role
+are allowed. The operation creates a synthetic invitation record and one
+audit event without an outbox item, token disclosure or usable setup link.
+A repeated pending rehearsal conflicts without invalidating an existing
+invitation. Tests cover the flag, other actors, stale MFA, invalid address,
+role escalation, confirmation redirect and no outbox writes. Real invitation
+delivery and acceptance from this screen are not enabled.

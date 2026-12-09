@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
@@ -105,6 +106,19 @@ final class Provisioning
 
     public function invite(User $actor, string $org, string $email, string $role): string
     {
+        return $this->issueInvitation($actor, $org, $email, $role, true);
+    }
+
+    public function rehearseStaffInvitation(User $actor, string $org, string $email): string
+    {
+        abort_unless(LaboratoryWorkspaceDirectory::staffInvitationRehearsalEnabled(), 404);
+        abort_unless(str_ends_with($email, '@example.invalid'), 422);
+
+        return $this->issueInvitation($actor, $org, $email, 'staff', false);
+    }
+
+    private function issueInvitation(User $actor, string $org, string $email, string $role, bool $enqueueDelivery): string
+    {
         IdentityLock::check($actor);
         $organization = DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
         abort_unless($organization !== null, 404);
@@ -116,12 +130,21 @@ final class Provisioning
         $selected = DB::table('roles')->where('organization_id', $org)->where('key', $role)->first();
         abort_unless($selected && ($role === 'organization_admin' || $selected->delegable), 403);
         $recipient = hash('sha256', strtolower($email));
-        DB::table('organization_invitations')->where('organization_id', $org)->where('recipient_hash', $recipient)->whereNull('consumed_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
+        $pending = DB::table('organization_invitations')->where('organization_id', $org)->where('recipient_hash', $recipient)
+            ->whereNull('consumed_at')->whereNull('revoked_at');
+        if ($enqueueDelivery) {
+            $pending->update(['revoked_at' => now()]);
+        } else {
+            abort_unless($organization->type === 'laboratory', 404);
+            abort_if($pending->exists(), 409, 'A synthetic invitation already exists.');
+        }
         $id = (string) Str::ulid();
         $token = bin2hex(random_bytes(32));
         DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'inviter_security_version' => $actor->security_version, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);
-        DB::table('notification_outbox')->insert(['id' => $id, 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
-        Audit::record('invitation.created', $actor->id, $org, $id);
+        if ($enqueueDelivery) {
+            DB::table('notification_outbox')->insert(['id' => $id, 'organization_id' => $org, 'encrypted_payload' => Crypt::encryptString(json_encode(['email' => strtolower($email), 'organization' => $org, 'token' => $token], JSON_THROW_ON_ERROR)), 'available_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        }
+        Audit::record($enqueueDelivery ? 'invitation.created' : 'invitation.staff_rehearsed', $actor->id, $org, $id);
 
         return $id;
     }

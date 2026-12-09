@@ -501,6 +501,50 @@ final class FoundationTest extends TestCase
         $this->get($url)->assertForbidden();
     }
 
+    public function test_staff_invitation_rehearsal_records_only_synthetic_staff_and_never_queues_mail(): void
+    {
+        $owner = DB::connection('owner');
+        $platform = $this->user(true);
+        $manager = $this->user();
+        $outside = $this->user();
+        [$laboratory] = $this->provision($platform, $manager);
+        $this->setWebLoginRealm(true);
+        config(['laboratory_workspace_directory.enabled' => true]);
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $path = '/laboratory/workspace/'.$laboratory.'/staff/invitations/rehearse';
+        $roster = '/laboratory/workspace/staff?organization='.$laboratory;
+        $headers = ['X-CSRF-TOKEN' => 'synthetic-csrf-token'];
+        $email = 'rehearsal@example.invalid';
+        $testInput = ['email' => $email];
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $laboratory);
+        $outboxCount = $outbox->count();
+
+        $this->get($roster)->assertOk()->assertDontSee($path, false);
+        $this->postJson($path, $testInput, $headers)->assertNotFound();
+        config(['laboratory_workspace_directory.staff_invitation_rehearsal_enabled' => true]);
+        $this->get($roster)->assertOk()->assertSee($path, false);
+        $this->postJson($path, $testInput)->assertStatus(419);
+        $this->withSession(['step_up_at' => 0]);
+        $this->postJson($path, $testInput, $headers)->assertForbidden()->assertHeader('X-LI-Step-Up', 'required');
+        $this->signIn($outside);
+        $this->postJson($path, $testInput, $headers)->assertForbidden();
+        $this->signIn($manager);
+        $this->postJson($path, ['email' => 'never-send@example.org'], $headers)->assertUnprocessable();
+        $this->postJson($path, $testInput + ['role' => 'organization_admin'], $headers)->assertUnprocessable();
+        $this->post($path, $testInput + ['_token' => 'synthetic-csrf-token'])->assertStatus(303)->assertRedirect($roster);
+        $this->postJson($path, $testInput, $headers)->assertConflict();
+
+        $rows = $owner->table('organization_invitations')->where('organization_id', $laboratory)
+            ->where('recipient_hash', hash('sha256', $email))->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame('staff', $rows[0]->role_key);
+        $this->assertNull($rows[0]->consumed_at);
+        $this->assertSame($outboxCount, $outbox->count());
+        $this->assertSame(1, $owner->table('audit_events')->where('organization_id', $laboratory)
+            ->where('event', 'invitation.staff_rehearsed')->count());
+    }
+
     public function test_invitation_recipient_replay_and_admin_escalation(): void
     {
         $p = $this->user(true);

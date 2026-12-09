@@ -14,6 +14,24 @@
 @if (session('staff_membership_revoked'))
 <p role="status">تم إلغاء وصول الموظف إلى هذا المختبر.</p>
 @endif
+@if (session('staff_invitation_rehearsed'))
+<p role="status">تم تسجيل دعوة تجريبية. ما انرسل بريد، وما تنفع للتسجيل.</p>
+@endif
+@if (\App\Domain\Iam\LaboratoryWorkspaceDirectory::staffInvitationRehearsalEnabled())
+<details class="mb-3" @if ($errors->has('email')) open @endif>
+<summary>تجربة دعوة موظف</summary>
+<form method="POST" action="{{ route('laboratory.workspace.staff.invitations.rehearse', ['organization' => $organization], false) }}">
+@csrf
+<label for="staff-rehearsal-email" class="form-label">البريد التجريبي للموظف</label>
+<input id="staff-rehearsal-email" type="email" name="email" required maxlength="254" class="form-control" dir="ltr" aria-describedby="staff-rehearsal-help">
+<p id="staff-rehearsal-help" class="form-text">استخدم عنوان ينتهي بـ example.invalid فقط. تحتاج تحقق حديث بخطوتين، وما ينرسل بريد.</p>
+@if ($errors->has('email'))
+<p role="alert">أدخل عنوان تجريبي صالح ينتهي بـ example.invalid.</p>
+@endif
+<button type="submit" class="btn btn-primary">تسجيل دعوة تجريبية</button>
+</form>
+</details>
+@endif
 @if ($canRevoke)
 <p>لإلغاء الوصول تحتاج تحقق حديث بعامل ثانٍ. الإلغاء يخص هذا المختبر فقط.</p>
 @endif

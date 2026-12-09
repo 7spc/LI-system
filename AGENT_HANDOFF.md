@@ -38,8 +38,9 @@ database routine has no runtime grant outside the isolated test fixture.
 The next stacked draft adds confirmed removal of staff access from the
 roster only, behind the existing local/testing flag. It does not change the
 reviewed roster branch. Verify the actual HTTP mutation, session denial and
-audit before review. Invite UI and delivery remain separate; do not add
-delegated administrators, send mail, or enable production here.
+audit before review. The subsequent invitation rehearsal only records a
+synthetic staff invitation behind its own flag, with no mail outbox or
+setup link. Keep real provider delivery and production disabled.
 
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.

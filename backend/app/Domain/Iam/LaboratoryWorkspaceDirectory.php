@@ -21,6 +21,11 @@ final class LaboratoryWorkspaceDirectory
             && config('laboratory_workspace_directory.enabled') === true;
     }
 
+    public static function staffInvitationRehearsalEnabled(): bool
+    {
+        return self::enabled() && config('laboratory_workspace_directory.staff_invitation_rehearsal_enabled') === true;
+    }
+
     /** @return array{laboratories: list<stdClass>, next: ?string} */
     public function page(Request $request): array
     {

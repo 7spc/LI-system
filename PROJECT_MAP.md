@@ -4,6 +4,14 @@ Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current 
 
 Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
 
+## 2026-12-09 — Laboratory staff invitation rehearsal
+
+Draft stacked on `2a106eac` (#76). A separately default-off local/testing
+form exercises the existing tenant-scoped staff invitation logic using only
+`example.invalid` addresses. It records a synthetic invitation and audit
+event, but deliberately creates no outbox item or usable setup link. Real
+provider delivery remains off.
+
 ## 2026-12-09 — Laboratory staff access revocation pilot
 
 Stacked on the roster candidate `6b77108c` (#75). The local/testing-only roster
