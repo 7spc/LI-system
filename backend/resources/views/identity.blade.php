@@ -18,11 +18,11 @@
 <form method="post" action="/api/v1/invitations/register" id="invite" data-endpoint="invitations/register" hidden>@csrf<h2 class="h5 mb-3">تفعيل الحساب من الدعوة</h2><p>إذا لديك حساب، سجّل الدخول وأكمل التحقق بخطوتين، ثم اقبل الدعوة. إنشاء الحساب وحده لا يمنح صلاحيات المختبر.</p><input name="organization_id" type="hidden"><input name="token" type="hidden"><label class="form-label" for="invite-email">البريد المدعو</label><input class="form-control mb-3" id="invite-email" name="email" type="email" autocomplete="email" dir="ltr" required maxlength="254"><label class="form-label" for="invite-password">كلمة مرور جديدة</label><input class="form-control mb-2" id="invite-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required><p class="small text-secondary">12 محرفاً على الأقل، مع أحرف كبيرة وصغيرة ورقم ورمز.</p><label class="form-label" for="invite-confirm">تأكيد كلمة المرور</label><input class="form-control mb-3" id="invite-confirm" name="password_confirmation" type="password" autocomplete="new-password" required><button class="btn btn-primary w-100" disabled>إنشاء الحساب</button></form>
 <section id="account" hidden><h2 class="h5 mb-3">اكتمل التحقق</h2><p>تم تسجيل الدخول. صلاحيات المختبر تُفحص على الخادم عند كل عملية.</p><div id="recovery-box" hidden><p class="fw-bold">احفظ رموز الاسترداد في مكان آمن. يظهر كل رمز مرة واحدة، ويُستخدم مرة واحدة.</p><pre id="recovery-codes" class="secret" dir="ltr"></pre><button id="clear-recovery" class="btn btn-outline-secondary mb-3" type="button">حفظتها — إخفاء الرموز</button></div><form method="post" action="/api/v1/invitations/accept" id="accept" data-endpoint="invitations/accept">@csrf<input name="organization_id" type="hidden"><input name="token" type="hidden"><button class="btn btn-primary w-100 mb-3" id="accept-button" disabled>قبول دعوة المختبر</button></form>
 @if (app()->environment('local', 'testing') && \App\Domain\Iam\WebLoginRealm::enabled())
-<form method="get" action="/laboratory/workspace" class="mb-3">
+<div class="mb-3">
 <label class="form-label" for="workspace-organization">معرّف المختبر</label>
-<input class="form-control mb-2" id="workspace-organization" name="organization" dir="ltr" minlength="26" maxlength="26" autocomplete="off" required>
-<button class="btn btn-outline-primary" type="submit">فتح مساحة المختبر</button>
-</form>
+<input class="form-control mb-2" id="workspace-organization" dir="ltr" maxlength="26" autocomplete="off">
+<button class="btn btn-outline-primary" id="open-workspace" type="button" disabled>فتح مساحة المختبر</button>
+</div>
 @endif
 <form method="post" action="/api/v1/auth/logout" id="logout" data-endpoint="auth/logout">@csrf<button class="btn btn-outline-danger w-100" disabled>تسجيل الخروج</button></form></section>
 </div></section><footer class="text-secondary small mt-4">لا تدخل بيانات المرضى في صفحات الحساب. إذا انتهت الجلسة، سجّل الدخول مجدداً.</footer></div></div></main></body></html>

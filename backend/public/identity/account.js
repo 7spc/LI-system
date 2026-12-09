@@ -29,6 +29,18 @@ document.querySelectorAll('[data-panel]').forEach(button => button.addEventListe
 document.getElementById('clear-recovery').addEventListener('click',() => {
   document.getElementById('recovery-codes').textContent = ''; document.getElementById('recovery-box').hidden = true;
 });
+const workspaceButton = document.getElementById('open-workspace');
+if (workspaceButton) {
+  workspaceButton.disabled = false;
+  workspaceButton.addEventListener('click', () => {
+    const organization = document.getElementById('workspace-organization').value.trim();
+    if (!/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(organization)) {
+      tell('تحقّق من معرّف المختبر.', true);
+      return;
+    }
+    location.assign('/laboratory/workspace?' + new URLSearchParams({ organization }).toString());
+  });
+}
 document.querySelectorAll('form[data-endpoint]').forEach(form => {
  form.addEventListener('submit',async event => {
   event.preventDefault();
