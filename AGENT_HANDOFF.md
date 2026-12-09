@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 9541)
+Total output lines: 301
+
 # LI-System — agent handoff and continuation index
 
 Last reviewed: 2026-12-03. Observed continuation baseline: e25836a9485beb96fd5b7cb82e15c51ddeb2d399.
@@ -86,112 +89,7 @@ For each increment, update this continuation index when the current task, branch
 ### Current log
 - 2026-11-27 — baseline 0d4444aa0200f99ef935ebec180d61be7e176738: owner asked for durable agent continuity and Stage 4 planning. Added handoff index and linked documentation, drafted BR-005 registration design. Documentation only; no runtime changes, approvals, test run, migration, grant, merge or deployment. Stage 4 implementation blocked on dependency gates and policy decisions. Recheck latest remote head on resume.
 
-- 2026-11-27 — baseline 0693c6f4aba1ad66a487c53b72125002c9b5c75f: Stage 4A.2 proposed R4-01–08 registration policies, synthetic acceptance parameters, applicant/identity/entitlement separation and Stage 5/dashboard handoff. Owner authorized continuation of planning only; policy approval pending. Documentation only; all executable checks NOT RUN, no data/flags/CI/merge/deployment. Next: explicit policy review, then approved upstream gates before 4B. Source revert docs together if needed.
-
-- 2026-12-01 — baseline 6d2bd193735d58086ff835fc075554c538406388: independent H8d source correction for exact lowercase tenant/member ULID handling and strict syntax; four validators aligned, two standalone test suites extended and one real-schema regression authored. See docs/architecture/STAGE3_H8D_TENANT_IDENTIFIER_REVIEW.md. Tests NOT RUN; no schema/grant/flag change, no manual rerun/merge/deployment. Stage 4A policy approval still pending, upstream security gates unchanged; do not infer approval.
-
-## 2026-12-01 — Dashboard session controls
-
-Baseline `df8d7b6b789df33705a87b1c4b2336151e8e099e`. Continuation branch foundation/platform-dashboard-session from PR #53. Own-session UI and sign-out implemented. Stage 4A policy decisions and upstream H5c/H8 gates still pending. No grants, migrations, flags or production changes. Rollback: revert this increment. Verification: NOT RUN.
-
-## 2026-12-01 — Owner approval for laboratory application review
-
-Baseline `6cde832ed0ddc1e9ac55ff8b4bfc0c6950581c5d`. BR-005 and Stage 5 handoff: see [approved manual review, decision fields and post-approval state](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md). Remaining policy choices and upstream implementation gates stay open. Documentation only. Tests NOT RUN. Rollback: revert this documentation change and retain decision history.
-
-## 2026-12-01 — Initial subscription effective date
-
-The Super Admin selects the tier and monthly or yearly term at approval. The term starts once, when activation succeeds after password setup and MFA and the laboratory administrator gains operational access. Pending setup or failed activation consumes no subscription time. Retrying the same activation preserves its original effective timestamp. Owner-approved Stage 5 product requirement. Documentation only. Tests NOT RUN. Parent `9a8087ad2f1ce3dade9d5b69b079ee8562279920`.
-
-## 2026-12-01 — Stage 3 invitation issuer binding
-
-Parent `adbbd465d5f686e8b18d8856f07c2b5b658d1c45`. Invitation issue records the issuer security version after identity revalidation. Registration and acceptance recheck the locked identity and the locked invitation under tenant scope. Account status and platform-role transitions invalidate prior invitations even after restoration. Historical unbound invitations require fresh authorized issuance; never backfill with the current version. Membership-only permission removal and regrant is a separate lifecycle concern. Before rollout, review an admin reissue path, schema-first deployment, lock contention and coordinated retirement of older writers/readers. Keep the migration forward-only; halt redemption if reverting the application would restore unbound acceptance. Added migration and source only; tests NOT RUN, migration not applied. H5c/H8 review and Stage 4–8 gates remain open.
-
-## 2026-12-01 — Pending laboratory administrator invitation renewal
-
-Parent `c1759b1caa93f59e78db43b073542215350ed05b`. Platform provisioning API now supports renewal for the original email of an outstanding administrator invitation on a pending laboratory. Fresh MFA, active platform authority, realm separation and CSRF apply. The locked organization serializes renewal and acceptance; replacement, outbox and audit commit together. Valid invitations are retained on retry. No subscription or account activation, new grants, schema or flags. Pending email delivery and real contention require verification. Regression source and API contract updated; tests NOT RUN (budget pause). Revert this increment to remove renewal while retaining issuer validation. Stage 4–8 gates remain open.
-
-## 2026-12-01 — Platform invitation renewal UI
-
-Parent `79804bb4b86a1b6e030339ed12c0562b9b9f8c42`. The platform shell links to the Stage 3 invitation maintenance page. Its GET uses the dashboard identity/realm/MFA gates. The Arabic form posts only to the existing renewal API with CSRF protection; fresh MFA and recipient matching are enforced server-side. No directory lookup, recipient disclosure, approval, entitlement or new permission. HTTP 204 acknowledges a usable invitation or a queued replacement, not mail delivery. Browser regression source covers guest denial, navigation and a real 409. Tests NOT RUN at owner request. Revert this UI increment independently. Stage 4–8 gates remain open.
-
-## 2026-12-01 — Fresh MFA during administrator invitation renewal
-
-Parent `1b649873cb9cca6e9c98912d082e1823cef2c41e`. The existing freshness denial carries a step-up marker. The renewal page offers the rate-limited existing MFA challenge only on that denial, clears the code, refreshes CSRF after session rotation and requires explicit resubmission. Recipient and laboratory input stay in page memory; no persistence or automatic renewal. HTTP regression source uses a real TOTP challenge for retry. Tests NOT RUN (budget pause); browser timing and session rotation require verification. No grants, migrations or flags changed. Revert this UI and response metadata increment together.
-
-## 2026-12-01 — End own sessions from the platform shell
-
-Parent `b98e81e0af08660a1d1cc2f31ff18e5f99aead93`. An explicit password-confirmed account control posts to the existing CSRF-protected, throttled revoke-all API. It clears the password field on submission and returns the operator to sign-in on success or expired identity. Security-version invalidation also affects outstanding issuer-bound invitations. No new API, grants, admin read path or migration. Browser regression source covers refusal, password clearing and retained session; existing backend regression covers successful all-session invalidation. Tests NOT RUN (budget pause). Revert this presentation increment independently. Stage 4–8 gates remain open.
-
-## 2026-12-01 — Platform sign-in during factor loss
-
-Parent `8d8bedc979b3714aea29e58058ea62ff07117928`. Platform sign-in explains the existing one-use recovery-code path and the full-factor-loss lockout. The entered factor is masked and cleared on submission. A browser regression covers rejected factor, cleared field and denied dashboard access; tests NOT RUN. No recovery authority or factor replacement workflow is enabled. Next H5c owner decision: designate distinct verification and approval roles, including independent coverage if the sole Super Admin is the affected account. Security/privacy review and remaining policy choices are open.
-
-## 2026-12-01 — Recovery verification channel
-
-The owner specified email verification for full-factor-loss recovery. Record email as the requested verification channel. The subsequent decision below resolves the approval flow. The existing design requires independent proof and approval for replacement; no verifier or approver was designated. No email challenge, factor reset or production change is implemented by this decision.
-
-## 2026-12-01 — Recovery approval decision
-
-The owner selected independent approval. Verification of the registered mailbox opens a recovery request. Independent proof and approval are required before controlled factor replacement. Authority designation and last-operator coverage remain open. Policy only; runtime implementation and review pending.
-
-## 2026-12-01 — Sole platform owner and total factor loss
-
-The owner confirmed sole operation and selected manual infrastructure-level incident recovery for the sole Super Admin if every registered factor and recovery code is lost. This supersedes the earlier second-person designation request for this specific case. No in-app request or approval workflow or backup passkey is requested for this scenario. Normal authentication and recovery-code use continue. Administrative database access is an operational prerequisite claimed by the owner, not a verified recovery capability. The exact offline procedure, audit trail and recovery drill remain unverified before production. Other accounts and laboratory application approvals retain their existing policies. Documentation only; no database access, credential changes, tests or deployment.
-
-## 2026-12-01 — Sole-owner recovery handoff
-
-Parent `6f980852c335ec736e57681da3a375e1c63cfa4c`. [Incident procedure outline and rehearsal criteria](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md). Owner policy recorded; controlled replacement and drill evidence outstanding. Tests and drill NOT RUN. Documentation only.
-
-## 2026-12-01 — Symfony security patch update
-
-Parent `bbdfd117582b0814066b291e18048723fe75eedc`. Application foundation job 142449253137 stopped at composer audit on HttpKernel, Mailer and Routing. Updated these three packages and the required HttpFoundation dependency to Symfony v7.4.24 in backend/composer.lock. Matched Packagist package metadata, archive references and upstream tag commits. The root manifest is unchanged. PHP/Composer was unavailable in the editing environment: the lock entries were synchronized from release metadata without running the solver. Composer validation, locked install, fresh audit and application tests remain outstanding; owner pause on test execution and Actions reruns remains in effect. Stage 3 is open.
-
-
-## 2026-12-01 — Additional laboratory from a manager account
-
-Parent `2b5c3701b8782698fc7d268d4c617214f3c243ea`. [Application flow and acceptance cases](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#additional-laboratory-from-an-existing-manager-account). Independent facility review, tenant membership and effective subscription for each laboratory, with a shared ordinary identity. Design only; no runtime implementation, migration or test execution. Stage 3 gates remain open.
-
-## 2026-12-01 — Invitation delivery after renewal
-
-Parent `1bbea39430efa0d15b7c17ca30332aca39c044b4`. The tenant-scoped invitation worker checks the stored invitation and issuer version before sending. Already revoked, expired, consumed, unbound or mismatched invitations are discarded with encrypted payload redaction and a separate terminal timestamp. Existing queue rows are checked through their token and recipient hashes. Apply the additive migration before the new worker and retire old workers together. Database checks precede mail dispatch; a concurrent state change after that check or a crash after send still requires redemption-side validation and at-least-once handling. Array-mail regression source covers renewal and repeated dispatch. Tests NOT RUN and migration not applied. No grants or activation. Rollback: stop dispatch and preserve terminal state before any source rollback.
-
-## 2026-12-01 — Commit each invitation delivery independently
-
-Parent `bed6e5c37061390835dccd47f28c79b8b0c7736b`. The invitation worker opens one tenant-scoped transaction per selected row, honoring the existing command limit, pending filters and SKIP LOCKED selection. Earlier sent, rejected and retry outcomes commit before the next item. A process failure after SMTP acceptance but before commit may still duplicate the current message, and transport I/O still holds that row lock. The regression observes a preceding discard from a second connection at the next mail event. Tests NOT RUN (owner budget pause); no schema, grants, deployment or merge. Rollback: revert this processing change without reverting stored delivery state.
-
-## 2026-12-01 — Renew after delivery attempts are exhausted
-
-Parent `9a95ec35d3b710e0492e698c9f85c968cd4ffa11`. A current invitation whose unsent outbox row reached five attempts can now be replaced through the existing authorized pending-lab renewal command. This transaction discards its payload, revokes the previous token and queues one replacement. A retry sees the pending replacement. Newly issued messages use the invitation ID as the outbox key. Historical independently keyed exhausted messages are matched by tenant and token hash in chunks; measure large tenant backlogs before rollout. SMTP acceptance before a reported failure can still produce obsolete mail. Existing discarded_at migration required; no additional migration. Regression source covers old and new keys, four vs five attempts and repeated requests. Tests NOT RUN. No production changes.
-
-## 2026-12-01 — Application duplicate review proposal
-
-Parent `48cdf245daae33269e762f03a77074680bbec74e`. Proposed matching and reviewer outcomes for duplicate facilities, branch exceptions, retries and concurrent approval in [Stage 4A registration policy](docs/architecture/STAGE4A_REGISTRATION_POLICY_REVIEW.md#proposed-duplicate-facility-handling-for-the-review-queue). Owner acceptance pending. Documentation only; tests NOT RUN.
-
-## 2026-12-01 — Dashboard registration status copy
-
-Parent `8ec152165ce26284756a3974f8c96e9a1662aad4`. Protected dashboard describes review, plan selection, effective activation and independent additional-laboratory applications. Queue explicitly marked unavailable. Presentation only, no data access or registration decisions. Duplicate-licence handling remains proposed. Extended dashboard view regression source; tests NOT RUN under owner pause.
-
-## 2026-12-02 — Local Composer lock verification
-
-Verified the backend manifest and lock from `db8b1e19e79bde646eb941dc2bd7e9ef94026fb8` with Composer 2.11.3 on PHP CLI 8.4.28, using the repository's configured PHP platform 8.3.0. Strict validation (`composer validate --strict --no-check-publish`) passed. After enabling the required fileinfo extension locally, `composer install --dry-run --no-plugins --no-scripts --no-interaction` passed with 114 planned installs including dev dependencies and no ignored platform requirements. `composer audit --locked --no-interaction` exited 0 and reported no security vulnerability advisories. This supersedes the outstanding lock-validation and fresh advisory checks for this lock. No actual install, Laravel bootstrap, application tests, CI rerun, migration, security sign-off or merge. Stage 3 verification remains open.
-
-## 2026-12-02 — Local dependency installation and Laravel CLI bootstrap
-
-Source revision `ef4123bec976a6317f98f1e2e7018d974cf8570d`. Materialized the two locked Composer inputs and 64 backend bootstrap, configuration, source, route, view and storage files in a disposable directory, checking their Git blob IDs. Installed all 114 locked packages including development dependencies with Composer 2.11.3 and PHP CLI 8.4.28 (manifest platform 8.3.0). Re-ran install with project scripts enabled. Initially package discovery required enabling the local PDO extension; after that the normal install and discovery exited 0. Artisan reported Laravel Framework 12.72.0. With an ephemeral local application key, route:list --json reported 39 routes, 11 with platform in their path. GET|HEAD platform/dashboard listed web, throttle:identity, identity, RequireWebRealm:platform and mfa. CLI registration only. No application tests, HTTP authorization assertions, database migration, CI rerun, deployment or merge. Database-backed and independent review gates remain open.
-
-## 2026-12-02 — Dashboard authorization on local PostgreSQL
-
-Authorized single local regression on source `e3cef96edc2e01f45a81ce396a0c83a31e1ee8b0`. PostgreSQL 16.16 on loopback, disposable li_test database, PHP 8.4.28, PHPUnit 11.5.58. All 17 migrations applied as schema owner; grant_runtime.sql applied and application used restricted li_app. Command: `vendor/bin/phpunit --filter '/::test_platform_dashboard_requires_platform_realm_and_mfa$/' tests/Feature/FoundationTest.php`. PASS, exit 0, 1 test and 11 assertions. Guest 401; ordinary realm 403; platform session without MFA 403; MFA-verified platform operator 200; revoked platform assignment 401. Session assurance supplied by test fixtures. Browser login, actual MFA challenge and remaining suites not exercised. Local server stopped. No Actions, production change or merge. Other test execution remains paused.
-
-## 2026-12-02 — Platform sign-in through Chromium
-
-Source `6628050aeb457bc7ad50273a2fbd3af6149f9492`. Targeted local Playwright browser journey with Chromium headless 156.0.8078.79, PHP 8.4.28 and disposable PostgreSQL 16.16. Used repository realm seed, local HTTP router, restricted li_app for HTTP, fresh browser context and synthetic platform credentials. PASS: sign-in page 200, password POST 200, dashboard before MFA 403, one-use recovery code challenge 204, dashboard navigation 200 with own email visible, sign-out POST 303 to sign-in, subsequent dashboard request 401. One targeted journey; authenticator-generated TOTP, browser matrix and full suite not exercised. Database and HTTP server stopped; fixture removed. No Actions or production change. Independent review and remaining Stage 3 gates are open.
-
-## 2026-12-03 — Platform authenticator browser regression draft
-
-Baseline `e25836a9485beb96fd5b7cb82e15c51ddeb2d399` (foundation/platform-dashboard-session). Stage 3 follow-up: preserve the one-use recovery-code coverage and add a separate synthetic platform operator with no recovery code. The browser submission checks password-only denial, successful authenticator sign-in and denial when the same authenticator code is used in a second password-only session. No application code, roles, flags, migrations or CI configuration changed. Patch applicability and JavaScript syntax checked locally against the baseline source. Browser execution and PHP lint NOT RUN; the execution pause remains. After approval, start only the disposable realm environment and run `node tests/browser/realm.cjs --platform-authenticator-only`. Rollback: remove this test-only increment. Next: authorize a targeted isolated PostgreSQL/Chromium run; Stage 4A policy and independent review remain separate gates.
-
-## 2026-12-03 — Laravel security patch for Stage 3 verification
+- 2026-11-…4541 tokens truncated… 3 verification
 
 Baseline `d42e72e14fedf43b63a2b73f655a73c56df26884`, verification-only draft PR #54. Ten of eleven triggered workflow suites passed. Application foundation passed install and physical recovery; the identity job stopped at `composer audit --locked` due to two newly published Laravel advisories and did not run subsequent integration or browser tests. Raised the minimum Laravel 12 version to 12.74 and regenerated the lock with Composer's minimal-changes solver: only `laravel/framework` moved (12.72.0 to 12.74.0). Strict Composer validation and locked audit passed locally; the audit reported no advisories. Website static checks, 11 reliability unit tests and PHP lint for the IAM permission gate and browser seed also passed locally. Exact-head rerun pending; no workflow or production change. Rollback: stop the verification branch rather than reverting to a known affected dependency on a candidate for deployment.
 
@@ -299,3 +197,17 @@ Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
 audited decision. Evidence is separately seeded for local tests; no live writer,
 notification, activation, subscription start, or runtime grants. Protected
 checks and accountable independent review precede merge.
+
+## 2026-12-09 — Authenticated Codespaces verification branch
+
+`verification/codespaces-authenticated-preview` extends the disposable
+Codespaces branch with one random synthetic platform identity and a real
+password/authenticator/dashboard/logout rehearsal. The application still
+runs as the restricted local PostgreSQL role. No real data, external mail,
+production feature flags, or cloud credentials are used. No main merge.
+
+The isolated check does not verify the hosted GitHub private port. Before
+sharing a link, verify owner-only forwarding for port 8080, verify anonymous
+access is denied on every checked path, and open the real dashboard behind
+MFA. Stop the test Codespace in GitHub when finished; a local server timeout
+alone does not stop the Codespace. See the operation runbook.
