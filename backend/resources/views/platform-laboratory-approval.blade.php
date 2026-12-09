@@ -18,6 +18,21 @@
 <p role="status">الطلب موقوف للمطابقة، ما تگدر توافق عليه هسه.</p>
 @elseif (!$candidate->evidence_complete)
 <p role="status">تأكيد الإيميل وحده ما يكفي. لازم يكتمل التحقق من الإجازة وصفة مقدّم الطلب والمطابقة.</p>
+@if (\App\Domain\Registration\LaboratoryApproval::evidenceEnabled())
+<form method="post" action="/platform/laboratory-applications/{{ $case }}/evidence" autocomplete="off">
+@csrf
+<input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+<label class="form-label" for="issuer">معرّف الجهة المصدرة المعتمدة</label>
+<input class="form-control mb-2" id="issuer" name="issuer" maxlength="26" required>
+<label class="form-label" for="licence">رقم الإجازة كما هو، بما في ذلك الأصفار</label>
+<input class="form-control mb-2" id="licence" name="licence" maxlength="64" required>
+<p><label><input type="checkbox" name="licence_checked" value="yes" required> راجعت صحة الإجازة عند الجهة المصدرة</label></p>
+<p><label><input type="checkbox" name="authority_checked" value="yes" required> تحققت بصورة منفصلة من صلاحية مقدّم الطلب</label></p>
+<label class="form-label" for="evidence-code">رمز جديد من تطبيق المصادقة</label>
+<input class="form-control mb-2" id="evidence-code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
+<button class="btn btn-primary" type="submit">سجّل نتيجة التحقق</button>
+</form>
+@endif
 @else
 <p>إثباتات المراجعة مكتملة. الموافقة ما تبدأ الاشتراك.</p>
 <form method="post" action="/platform/laboratory-applications/{{ $case }}/approval">

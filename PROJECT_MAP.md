@@ -34,6 +34,20 @@ Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before
 | Recovery drill | `scripts/reliability/pitr_drill.py` | Physical backup + WAL + point recovery + RLS preservation locally tested; production not configured |
 | Marketing website | `website/`, `.github/workflows/website-static.yml` | Preserved unchanged; owner-managed external hosting |
 
+| New manager setup pilot | `backend/app/Domain/Registration/NewManagerSetupRedemption.php`, `backend/resources/views/laboratory-manager-setup.blade.php` | Private one-use setup receipt; separate server-side continuation, disabled by default, no account or entitlement |
+
+| New manager credentials pilot | `backend/app/Domain/Registration/NewManagerEnrollment.php`, `backend/resources/views/laboratory-manager-credentials.blade.php` | Guest-only credentials and live TOTP verified into private draft; no account, lab role or subscription starts |
+
+| New manager activation pilot | `backend/app/Domain/Registration/NewManagerActivation.php`, `backend/resources/views/laboratory-manager-activation.blade.php` | One atomic synthetic account, tenant role and subscription receipt; runtime activation grant absent by default |
+
+| Existing-manager second laboratory pilot | `backend/app/Domain/Registration/ExistingManagerActivation.php` | Fresh TOTP and first-lab authorization; second tenant and start receipt atomic; no first-lab mutation or live grant |
+
+| Populated pilot restore | `tests/verification/laboratory-approval/rehearse.py --restore` | Logical recovery into an independent synthetic PostgreSQL cluster, with scoped fresh sign-in; not production DR |
+
+| Laboratory pilot browser rehearsal | `backend/tests/browser/laboratory-pilot.cjs` and `tests/verification/laboratory-approval/rehearse.py --browser` | Real Laravel browser transitions in two isolated contexts; synthetic in-memory mail only |
+
+| Postmark Sandbox rehearsal | `tests/verification/laboratory-approval/postmark-sandbox.py` | Optional one-message blackhole proof, no Live server or production transport |
+
 ## 2. Operational contracts
 `backend/docs/FOUNDATION.md` is the current setup/API/security/runbook entry point. PostgreSQL is authoritative; old MySQL proposals do not describe the implementation. Credentials, clinical data and private infrastructure addresses must never enter this map.
 
@@ -450,3 +464,31 @@ and platform routes; `2026_12_08_000002_add_laboratory_approval_pilot.php`
 adds audited read and version-bound approval. Covered by the combined
 disposable intake/queue/approval regression. No new activation or feature
 enablement. [Merge scope and rollback](docs/architecture/LABORATORY_REGISTRATION_MERGE_CANDIDATE.md).
+
+## 2026-12-08 — Reviewer evidence and licence matching pilot
+
+BR-005: additional evidence POST on `LaboratoryApproval` and the approval view.
+Migration `2026_12_08_000003_add_trusted_laboratory_evidence_pilot.php` adds a
+private catalogue and matching claims. The runtime ACL bundle stays unchanged.
+See the [pilot / next gates](docs/architecture/LABORATORY_EVIDENCE_MATCHING_PILOT.md).
+
+Release preparation: see [laboratory release checklist](docs/architecture/LABORATORY_RELEASE_CHECKLIST.md).
+
+## 2026-12-08 — Private Stage 5 ticket issuance
+
+`ManagerSetupIssuer` plus `2026_12_08_000004_add_approved_manager_setup_ticket.php`
+add a private receipt bound to the exact approved evidence and intended manager.
+[Contract](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md). No redemption,
+activation, provisioning grant or live delivery.
+
+## 2026-12-08 — Hosted synthetic laboratory verification
+
+[Laboratory pilot verification](.github/workflows/laboratory-pilot.yml) runs
+the [Chromium journey](docs/architecture/LABORATORY_PILOT_BROWSER.md),
+populated upgrade/restore and offline Sandbox safeguards against scoped
+changes. No provider credentials, Live delivery, deployment job or feature
+enablement.
+
+- The [browser rehearsal](docs/architecture/LABORATORY_PILOT_BROWSER.md) also
+  checks the flags-off stop switch after both synthetic activations, without
+  altering runtime behavior or enabling a deployment.

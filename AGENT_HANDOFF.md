@@ -287,3 +287,106 @@ Added normal dashboard read/approval screen and fresh-MFA, exact-revision,
 audited decision. Evidence is separately seeded for local tests; no live writer,
 notification, activation, subscription start, or runtime grants. Protected
 checks and accountable independent review precede merge.
+
+## 2026-12-08 — Scoped reviewer evidence and duplicate hold
+
+Branch from merged #64 `6456c64e6ab9f5e70f09baeb39a66727b6d521f1`.
+[Reviewer contract and release gates](docs/architecture/LABORATORY_EVIDENCE_MATCHING_PILOT.md).
+Added two explicit manual attestations and same-issuer licence matching to the
+ordinary app review page; latest evidence and matcher are recorded together.
+No production grants, authoritative issuers, active mail, or subscriptions.
+Before staging, verify real issuer provenance and evidence workflow and wire
+trusted manager setup/activation to the immutable approved decision.
+
+## 2026-12-08 — Private setup ticket (no delivery or redemption)
+
+Parent `fe00d63a4bdad9318e86115369b65b909021a0e6`. The separate manager
+setup issuer can prepare one expiring ticket only from the current approved
+evidence plus its matching claim. The normal web role has no grant.
+[Binding and next gates](docs/architecture/LABORATORY_MANAGER_SETUP_TICKET.md).
+No change to accounts, lab membership, mail or subscriptions.
+
+## 2026-12-08 — New-manager ticket redemption (loopback only)
+
+Parent `5cd0d505da788c0d2bb7ea0c3ebd615cd5e2da35`. The Laravel setup page
+redeems a synthetic ticket only on an explicit CSRF-protected POST. The
+database rechecks current approved evidence and exact verified recipient
+under the case lock, and commits one immutable receipt plus an audit event.
+See [boundaries and verification](docs/architecture/LABORATORY_MANAGER_SETUP_REDEMPTION.md).
+No account, role, activation, subscription, live delivery or production grant.
+
+## 2026-12-08 — New-manager credentials and authenticator (loopback only)
+
+Parent `192dbd7e053c3c0d9c5a118dcbd977acdaac8291`. The normal setup
+page advances to a password and authenticator form. The encrypted
+continuation is bound to the rotated guest session. Valid password policy
+and a live TOTP create one private, audited draft; the approved evidence,
+login generation and ticket expiry are rechecked in PostgreSQL. See the
+[contract and remaining release gates](docs/architecture/LABORATORY_MANAGER_ENROLLMENT.md).
+This is not an account and does not activate a laboratory or start an entitlement.
+
+## 2026-12-08 — New-manager activation and subscription start (synthetic only)
+
+Parent `e3276e91bbe5de8b55624599bb07ea9f53b3e306`. A separate default-off
+activation form accepts a fresh authenticator code from the same guest session.
+PostgreSQL locks current approval and commits one synthetic user, laboratory,
+membership, scoped role, subscription-start receipt and audit together.
+[Activation design, verification and release gates](docs/architecture/LABORATORY_NEW_MANAGER_ACTIVATION.md).
+This does not enable real registration, billing, existing-manager activation or deployment.
+
+## 2026-12-08 — Second laboratory activation (synthetic only)
+
+Parent `781def0380f84de60d993c58f62f8f3166d88386`. The authenticated
+organization route checks an existing manager's bound setup ticket and fresh
+TOTP, then confirms first-lab authority read-only. The new tenant's lab,
+role and approved effective start commit once, without changing the first
+lab or its subscription. See [contract and test scope](docs/architecture/LABORATORY_EXISTING_MANAGER_ACTIVATION.md).
+The synthetic release draft does not enable web grants, real email or production.
+
+## 2026-12-08 — Populated pilot backup restore rehearsal
+
+Baseline draft #65 `65401e872a5b6d4bb9dfdfe9f1285b6d2c71098f`. Run
+`python3 tests/verification/laboratory-approval/rehearse.py --foundation --upgrade --restore`.
+The fixture backs up both synthetic activation paths and restores into a fresh
+PostgreSQL cluster. Durable table contents, subscription starts, immutable
+audit, runtime grants, and a fresh MFA login are tested. No archived sessions,
+cache or reset broker rows are restored. This is a logical fixture restore;
+it does not certify production backup, failover, or a release.
+
+## 2026-12-08 — Chromium pilot journey
+
+Baseline draft #65 `b524f3dc06ee1c966a1582406947050b3ead2612`. The
+optional `--browser` rehearsal drives the real Laravel confirmation,
+evidence, approval, and both manager activation journeys from Chromium in
+a disposable database. See [the browser test boundary and command](docs/architecture/LABORATORY_PILOT_BROWSER.md).
+A synthetic, in-memory envelope supplies the link. No Postmark delivery,
+production grants, practitioner identities or deployment.
+
+## 2026-12-08 — Opt-in Postmark Sandbox rehearsal
+
+Baseline draft #65 `bde601337f05a767fa039f9b794edde91a5d9649`. The Chromium
+fixture can optionally send its synthetic link once to the Postmark blackhole
+after validating the exact Sandbox server. Provider details must match before
+the local browser flow continues. See [scope and instructions](docs/architecture/LABORATORY_POSTMARK_SANDBOX.md).
+Offline checks do not establish provider delivery. No live worker or grant.
+
+## 2026-12-08 — Repeatable hosted pilot verification
+
+Baseline draft #65 `96677cb463badf1b9e37cb033c7425ef51faf722`. Adds a
+read-only GitHub Actions workflow for offline mail safeguards, both populated
+upgrade cases, a fresh-cluster logical restore and the Chromium pilot journey.
+It complements Application foundation rather than duplicating its full PHPUnit
+run. Hosted result must be checked on the exact revision; do not infer
+Postmark provider delivery, independent review, deployment or enablement.
+Rollback: revert only this CI/documentation increment.
+
+## 2026-12-08 — Populated pilot stop-switch rehearsal
+
+Baseline draft #65 `05a6e8a60eda2e21bd22f35d692985d454bf3e41`. The
+Chromium pilot checks a second local app process with all pilot flags off
+against the same populated PostgreSQL fixture. Pilot routes close;
+ordinary dashboard and laboratory access stay reachable, and neither
+subscription receipt changes. See [browser scope](docs/architecture/LABORATORY_PILOT_BROWSER.md).
+This checks the configuration stop switch, not production worker drain,
+ACL revocation, rollback timings, or provider delivery. Revert these
+test/documentation changes together if the rehearsal itself regresses.

@@ -249,3 +249,16 @@ remain separate coverage.
 `LaboratoryReviewQueueTest` exercises the real app screen and POST with
 synthetic verified evidence. Evidence-authoring, production matching,
 setup, activation and start-date behavior are not implemented by this candidate.
+
+## 2026-12-08 — BR-005 evidence verification and duplicate hold
+
+The combined `LaboratoryReviewQueueTest` now goes through the real attestation
+form for the confirmed case, verifies independent manual attestations and audit,
+and uses a second PostgreSQL connection to exercise matching serialization.
+Production issuer validation and reconciliation remain outside the pilot.
+
+## 2026-12-08 — Stage 5 setup ticket issuance
+`LaboratoryReviewQueueTest` also exercises ticket binding, denial before approval
+and after evidence revision, digest-only storage, expiry window, denial of
+repeat issuance and missing app privileges. No redemption or enrollment in
+this candidate.

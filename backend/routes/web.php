@@ -1,12 +1,13 @@
 <?php
 
-use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
+use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Registration\LaboratoryApproval;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\LaboratoryConfirmationController;
+use App\Http\Controllers\NewLaboratoryManagerSetupController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
 use Illuminate\Http\Request;
@@ -61,6 +62,29 @@ Route::get('/registration/email-confirmation', [LaboratoryConfirmationController
 Route::post('/registration/email-confirmation', [LaboratoryConfirmationController::class, 'confirm'])
     ->middleware(['throttle:identity', 'throttle:laboratory-confirmation']);
 
+// Independent, default-off new-manager setup pilot; no account is created.
+Route::get('/registration/manager-setup', [NewLaboratoryManagerSetupController::class, 'page'])
+    ->middleware('throttle:identity');
+Route::post('/registration/manager-setup', [NewLaboratoryManagerSetupController::class, 'redeem'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-manager-setup']);
+
+Route::get('/registration/manager-setup/credentials', [NewLaboratoryManagerSetupController::class, 'credentials'])
+    ->middleware('throttle:identity');
+Route::post('/registration/manager-setup/credentials', [NewLaboratoryManagerSetupController::class, 'stageCredentials'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-manager-enrollment']);
+
+Route::get('/registration/manager-setup/activate', [NewLaboratoryManagerSetupController::class, 'activation'])
+    ->middleware('throttle:identity');
+Route::post('/registration/manager-setup/activate', [NewLaboratoryManagerSetupController::class, 'activate'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-manager-activation']);
+
+Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':organization', 'mfa'])
+    ->group(function (): void {
+        Route::get('/registration/existing-manager/activate', [NewLaboratoryManagerSetupController::class, 'existingActivation']);
+        Route::post('/registration/existing-manager/activate', [NewLaboratoryManagerSetupController::class, 'activateExisting'])
+            ->middleware('throttle:laboratory-manager-activation');
+    });
+
 // Unadvertised presentation route; authorization remains in the server-side realm and MFA gates.
 Route::get('/platform/sign-in', function () {
     abort_unless(WebLoginRealm::enabled(), 404);
@@ -85,6 +109,11 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':pla
             'case' => $case, 'candidate' => $approval->candidate($request, $case),
         ])->header('X-Robots-Tag', 'noindex, nofollow');
     })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}');
+    Route::post('/platform/laboratory-applications/{case}/evidence', function (Request $request, string $case, LaboratoryApproval $approval) {
+        $approval->attest($request, $case);
+
+        return redirect('/platform/laboratory-applications/'.$case.'/approval', 303);
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
     Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
         $approval->approve($request, $case);
 
@@ -100,7 +129,7 @@ Route::get('/platform/invitations/renew', function () {
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 // Browser form completion uses the same audited invalidation as the JSON API.
-Route::post('/platform/sign-out', function (\Illuminate\Http\Request $request, AuthController $auth) {
+Route::post('/platform/sign-out', function (Request $request, AuthController $auth) {
     abort_unless(WebLoginRealm::enabled(), 404);
     $auth->logout($request);
 
