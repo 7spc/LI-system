@@ -65,4 +65,4 @@ env -i "${base[@]}" DB_USERNAME=li_fixture_owner "DB_PASSWORD=$owner_password" p
 "${db[@]}" -d li_codespaces_fixture -f "$root/scripts/database/grant_runtime.sql" >/dev/null
 unset owner_password
 echo 'LI-System preview is starting for a maximum of 30 minutes (synthetic only).'
-env -i "${base[@]}" DB_USERNAME=li_app "DB_PASSWORD=$app_password" timeout 1800 php -S 127.0.0.1:8080 -t public
+env -i "${base[@]}" DB_USERNAME=li_app "DB_PASSWORD=$app_password" timeout 1800 php -S 127.0.0.1:8080 -t public tests/Support/router.php
