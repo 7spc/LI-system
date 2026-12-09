@@ -24,6 +24,12 @@ Offline checks only; provider result pending. No change to #65 or app runtime.
 [isolated build check](.github/workflows/staging-preview-image.yml).
 No provider action, runtime feature enablement, email, or deployment.
 
+## 2026-12-09 — Temporary private Codespaces preview
+
+[Runbook](docs/operations/CODESPACES_SYNTHETIC_PREVIEW.md) and a disposable
+Codespaces configuration for a synthetic local database. No host deployment or
+mail. Require free account quota and private port verification before sharing.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 

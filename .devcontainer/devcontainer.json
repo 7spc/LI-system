@@ -1,0 +1,13 @@
+{
+  "name": "LI-System synthetic preview",
+  "build": { "dockerfile": "Dockerfile", "context": "." },
+  "remoteUser": "root",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "LI-System synthetic preview", "onAutoForward": "notify" },
+    "5432": { "onAutoForward": "ignore" },
+    "55437": { "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postStartCommand": "bash .devcontainer/start-preview.sh"
+}

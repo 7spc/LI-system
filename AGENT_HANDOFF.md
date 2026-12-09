@@ -25,6 +25,12 @@ Offline checks only; provider result pending. No change to #65 or app runtime.
 [isolated build check](.github/workflows/staging-preview-image.yml).
 No provider action, runtime feature enablement, email, or deployment.
 
+## 2026-12-09 — Temporary private Codespaces preview
+
+[Runbook](docs/operations/CODESPACES_SYNTHETIC_PREVIEW.md) and a disposable
+Codespaces configuration for a synthetic local database. No host deployment or
+mail. Require free account quota and private port verification before sharing.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
