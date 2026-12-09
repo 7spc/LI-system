@@ -48,7 +48,7 @@ docker run "${base[@]}" -v "$repo/backend/tests/Support/browser_realm_seed.php:/
 # Use a separate CI-only gateway secret; it is never reused outside the runner.
 export gate="$(openssl rand -hex 24)"
 export STAGING_GATE_BCRYPT="$(printf '%s' "$gate" | docker run --rm -i --network none --entrypoint php li-preflight:21d155e -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_BCRYPT, ["cost"=>10]);')"
-docker run -d --name li-preflight-web --network "$net" -v "$d/certs/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro" \
+docker run -d --name li-preflight-web --network "$net" -p 127.0.0.1:18080:10000 -v "$d/certs/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro" \
   -e LI_SYNTHETIC_PREVIEW=true -e STAGING_GATE_USER=synthetic-ci -e STAGING_GATE_BCRYPT \
   -e APP_URL=https://li-preview.test -e FRONTEND_URL=https://li-preview.test -e APP_KEY \
   -e LI_WEB_REALM_SEPARATION_ENABLED=true -e DB_HOST=pg.test -e DB_DATABASE=li_test \
@@ -75,9 +75,14 @@ hc=(curl --silent --show-error --max-time 6 --noproxy '*' --cacert "$d/certs/ca.
 auth=(--user "synthetic-ci:$gate" -b "$jar" -c "$jar")
 request() { "${hc[@]}" --output "$d/body" --write-out '%{http_code}' "$@"; }
 for i in {1..20}; do [[ "$(request "$origin/" 2>/dev/null || true)" == 401 ]] && break; sleep 1; done
+failed=0
 for path in / /up /platform/sign-in /platform/dashboard /landing/styles.css; do
-  [[ $(request "$origin$path") == 401 ]] || { echo "Anonymous denial failed: $path"; exit 1; }
+  edge_status=$(request "$origin$path" || true)
+  web_status=$(curl -sS --max-time 6 --noproxy '*' --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:18080$path" || true)
+  printf 'Anonymous %s edge=%s origin=%s\n' "$path" "$edge_status" "$web_status"
+  if [[ "$edge_status" != 401 || "$web_status" != 401 ]]; then failed=1; fi
 done
+(( failed == 0 )) || { echo "Anonymous denial did not match the policy"; exit 1; }
 [[ $(request "${auth[@]}" "$origin/platform/sign-in") == 200 ]] || { echo 'Protected sign-in failed'; exit 1; }
 [[ $(request "${auth[@]}" "$origin/platform/dashboard") == 401 ]] || { echo 'Login gate failed'; exit 1; }
 csrf() {
