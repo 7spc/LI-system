@@ -10,7 +10,8 @@ Draft stacked on `2a106eac` (#76). A separately default-off local/testing
 form exercises the existing tenant-scoped staff invitation logic using only
 `example.invalid` addresses. It records a synthetic invitation and audit
 event, but deliberately creates no outbox item or usable setup link. Real
-provider delivery remains off.
+provider delivery remains off. A mobile-width Chromium regression submits
+both an invalid and a synthetic address through the actual form in CI.
 
 ## 2026-12-09 — Laboratory staff access revocation pilot
 

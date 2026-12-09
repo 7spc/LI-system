@@ -109,4 +109,8 @@ audit event without an outbox item, token disclosure or usable setup link.
 A repeated pending rehearsal conflicts without invalidating an existing
 invitation. Tests cover the flag, other actors, stale MFA, invalid address,
 role escalation, confirmation redirect and no outbox writes. Real invitation
-delivery and acceptance from this screen are not enabled.
+delivery and acceptance from this screen are not enabled. The disposable
+Chromium job explicitly enables the rehearsal flag, tests mobile form
+validation and submission, and checks that a successful rehearsal does not
+show an active membership. The HTTP PostgreSQL test separately checks that
+no outbox item exists.
