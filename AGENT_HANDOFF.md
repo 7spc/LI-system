@@ -35,10 +35,11 @@ database routine has no runtime grant outside the isolated test fixture.
 
 ## 2026-12-09 — Laboratory staff roster rehearsal
 
-Next safe slice after the roster: connect staff invitation and removal UI to
-existing server-side controls without expanding who can grant access. Do not
-add delegated administrators, send mail, or publish production changes from
-the roster draft. Check exact-head HTTP and Chromium results before review.
+The next stacked draft adds confirmed removal of staff access from the
+roster only, behind the existing local/testing flag. It does not change the
+reviewed roster branch. Verify the actual HTTP mutation, session denial and
+audit before review. Invite UI and delivery remain separate; do not add
+delegated administrators, send mail, or enable production here.
 
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.

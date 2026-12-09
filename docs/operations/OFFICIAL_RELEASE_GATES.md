@@ -83,3 +83,18 @@ off removes the roster and chooser. Rollback is an application revert only.
 HTTP negative/visibility/audit cases and real-browser navigation have been
 added; confirm exact-head outcomes separately. Staff mutations are the next
 slice, not part of roster approval.
+
+## Follow-up: local laboratory staff revocation
+
+The staff roster can request access revocation for active ordinary staff.
+The server rechecks the workspace flag, organization realm, current MFA,
+explicit confirmation and tenant permissions. It denies admin, self, mixed
+roles and cross-laboratory targets. Repeated submissions do not create
+duplicate audit records. The change suspends the target membership only
+in the authorized laboratory; it does not delete the identity. The existing
+API contract is retained. No external message is sent. Feature-off removes
+this UI without reversing already audited membership changes.
+HTTP regression source covers authorization, CSRF, stale MFA, audit,
+duplicate submission, and removing access from the employee's session.
+Exact-head CI and independent review are required before merge. Staff
+invitation UI and real delivery remain separate.

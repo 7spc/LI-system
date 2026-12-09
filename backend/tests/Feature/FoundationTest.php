@@ -427,9 +427,10 @@ final class FoundationTest extends TestCase
         $otherManager = $this->user();
         $staff = $this->user();
         $foreignStaff = $this->user();
-        [$laboratory] = $this->provision($platform, $manager);
+        [$laboratory, $managerMembership] = $this->provision($platform, $manager);
         [$otherLab] = $this->provision($platform, $otherManager);
         $staffMembership = '';
+        $foreignMembership = '';
         foreach ([[$laboratory, $manager, $staff], [$otherLab, $otherManager, $foreignStaff]] as [$id, $issuer, $employee]) {
             $this->signIn($issuer);
             $this->sendPost('organizations/'.$id.'/invitations', ['email' => $employee->email, 'role' => 'staff'])->assertCreated();
@@ -438,16 +439,21 @@ final class FoundationTest extends TestCase
             $membership = app(Provisioning::class)->accept($employee, $id, $token);
             if ($id === $laboratory) {
                 $staffMembership = $membership;
+            } else {
+                $foreignMembership = $membership;
             }
         }
 
         $this->setWebLoginRealm(true);
         $url = '/laboratory/workspace/staff?organization='.$laboratory;
+        $revoke = '/laboratory/workspace/'.$laboratory.'/staff/'.$staffMembership.'/revoke';
+        $headers = ['X-CSRF-TOKEN' => 'synthetic-csrf-token'];
         Auth::logout();
         $this->get($url)->assertUnauthorized();
         $this->signIn($manager);
         $this->withSession(['web_login_realm' => 'organization']);
         $this->get($url)->assertNotFound();
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertNotFound();
         config(['laboratory_workspace_directory.enabled' => true]);
         $this->signIn($manager, false);
         $this->withSession(['web_login_realm' => 'organization']);
@@ -468,8 +474,28 @@ final class FoundationTest extends TestCase
         $this->assertSame(1, $audit->count());
         $this->assertSame($manager->id, $audit->first()->actor_id);
         $this->get($url.'&after='.$staffMembership)->assertOk()->assertDontSee($staff->email);
-        $owner->table('organization_memberships')->where('id', $staffMembership)->update(['status' => 'suspended']);
+        $this->get($url)->assertOk()->assertSee($revoke, false)->assertSee('name="_token"', false);
+        $this->postJson($revoke, ['confirm' => true])->assertStatus(419);
+        $this->postJson($revoke, [], $headers)->assertUnprocessable();
+        $this->withSession(['step_up_at' => 0]);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden()->assertHeader('X-LI-Step-Up', 'required');
+        $this->signIn($manager);
+        $this->postJson('/laboratory/workspace/'.$laboratory.'/staff/'.$managerMembership.'/revoke', ['confirm' => true], $headers)->assertForbidden();
+        $this->postJson('/laboratory/workspace/'.$laboratory.'/staff/'.$foreignMembership.'/revoke', ['confirm' => true], $headers)->assertNotFound();
+        $this->signIn($otherManager);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden();
+        $this->signIn($staff);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden();
+        $this->signIn($manager);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertStatus(303);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertConflict();
+        $this->assertSame('suspended', $owner->table('organization_memberships')->where('id', $staffMembership)->value('status'));
+        $this->assertSame('active', $owner->table('organization_memberships')->where('id', $foreignMembership)->value('status'));
+        $this->assertSame(1, $owner->table('audit_events')->where('organization_id', $laboratory)
+            ->where('event', 'membership.revoked')->count());
         $this->get($url)->assertOk()->assertDontSee($staff->email);
+        $this->signIn($staff);
+        $this->get('/laboratory/workspace?organization='.$laboratory)->assertForbidden();
         $this->signIn($platform);
         $this->withSession(['web_login_realm' => 'platform']);
         $this->get($url)->assertForbidden();

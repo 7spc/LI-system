@@ -24,7 +24,12 @@ final class LaboratoryStaffRoster
             && (new OrganizationPermissionGate($db))->allows($actor->id, $organization, 'staff.invite', 'laboratory');
     }
 
-    /** @return array{laboratory: stdClass, organization: string, members: list<stdClass>, after: ?string, next: ?string} */
+    public static function canRevoke(Connection $db, User $actor, string $organization): bool
+    {
+        return (new OrganizationPermissionGate($db))->allows($actor->id, $organization, 'staff.revoke', 'laboratory');
+    }
+
+    /** @return array{canRevoke: bool, laboratory: stdClass, organization: string, members: list<stdClass>, after: ?string, next: ?string} */
     public function page(Request $request): array
     {
         abort_unless(LaboratoryWorkspaceDirectory::enabled(), 404);
@@ -69,6 +74,7 @@ final class LaboratoryStaffRoster
 
                 return [
                     'laboratory' => $laboratory,
+                    'canRevoke' => self::canRevoke($db, $actor, $organization),
                     'organization' => $organization,
                     'members' => array_slice($rows, 0, self::PAGE_SIZE),
                     'after' => $after,

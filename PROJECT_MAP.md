@@ -4,6 +4,14 @@ Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current 
 
 Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
 
+## 2026-12-09 — Laboratory staff access revocation pilot
+
+Stacked on the roster candidate `6b77108c` (#75). The local/testing-only roster
+offers an explicit POST confirmation for removing ordinary staff access,
+through the existing tenant-scoped mutation and audit path. Fresh MFA and
+CSRF remain required. No new grants, mail or migration. See the
+[release gates](docs/operations/OFFICIAL_RELEASE_GATES.md) for evidence and scope.
+
 ## 2026-12-08 — Mobile Postmark Sandbox verification handoff
 
 [Manual Sandbox workflow](.github/workflows/laboratory-postmark-sandbox.yml)
