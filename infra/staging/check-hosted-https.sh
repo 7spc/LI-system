@@ -15,7 +15,8 @@ trap cleanup EXIT
 mkdir "$d/context" "$d/certs"
 git archive HEAD Dockerfile backend/composer.json backend/composer.lock backend/artisan \
   backend/app backend/bootstrap backend/config backend/database backend/public backend/resources \
-  backend/routes infra/staging/apache.conf infra/staging/entrypoint.sh | tar -xf - -C "$d/context"
+  backend/routes infra/staging/apache.conf infra/staging/entrypoint.sh | tar --same-permissions -xf - -C "$d/context"
+# Only tracked deployment source keeps archive permissions; private runner secrets stay 0600.
 docker build --tag li-preflight:21d155e "$d/context"
 openssl req -new -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=LI-ephemeral-CI-CA \
   -keyout "$d/ca.key" -out "$d/certs/ca.pem" >/dev/null 2>&1
