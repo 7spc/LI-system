@@ -257,3 +257,10 @@ and the authorized projected workspace. The restricted-runtime Chromium
 realm scenario opens a synthetic laboratory owned by the signed-in
 organization account and checks four widths. No change to role grants, tenant
 transactions, production flags, notifications, or subscription policy.
+
+### Personal workspace selection
+BR-009/010 groundwork and BR-013/014 isolation. FoundationTest covers own
+two-lab directory, other-lab redaction, inactive membership, unauthorized
+session, missing grant, and malformed/ordered cursor. The existing realm
+browser workflow follows a synthetic lab from the directory. The callable
+is not granted to ordinary runtime by migration; test fixture access only.

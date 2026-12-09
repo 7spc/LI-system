@@ -190,7 +190,11 @@ async function main() {
         await status(await post(ordinary, 'platform/organizations', {}), 403, 'Ordinary session on provisioning');
         const workspace = await ordinary.newPage();
         const workspaceUrl = origin + '/laboratory/workspace?organization=' + encodeURIComponent(seed.organization.laboratory);
-        await status(await workspace.goto(workspaceUrl), 200, 'Authorized laboratory workspace');
+        await status(await workspace.goto(origin + '/laboratory/workspaces'), 200, 'Authorized laboratory list');
+        await workspace.getByRole('heading', { name: 'مختبراتي' }).waitFor();
+        const choice = workspace.getByRole('link', { name: 'Synthetic browser lab', exact: true });
+        await choice.click();
+        await workspace.waitForURL(workspaceUrl);
         await workspace.getByRole('heading', { name: 'مساحة المختبر' }).waitFor();
         await workspace.getByText('Synthetic browser lab', { exact: true }).waitFor();
         await widths(workspace, 'Laboratory workspace');
