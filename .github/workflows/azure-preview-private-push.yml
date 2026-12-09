@@ -1,0 +1,52 @@
+name: One-time private Azure preview image push
+
+on:
+  push:
+    branches: ['verification/azure-preview-image-20261209']
+    paths: ['.github/workflows/azure-preview-private-push.yml']
+
+permissions: {}
+
+jobs:
+  verify-and-push:
+    if: github.repository == '7spc/LI-system'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    environment: li-azure-preview-26120901
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: '21d155ebdce375e3aaf922af4d714503adb0e7a1'
+          persist-credentials: false
+      - name: Build exact synthetic preview and verify authentication
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '21d155ebdce375e3aaf922af4d714503adb0e7a1'
+          cmp Dockerfile infra/staging/Dockerfile
+          context="$(mktemp -d)"
+          git archive HEAD Dockerfile backend/composer.json backend/composer.lock backend/artisan \
+            backend/app backend/bootstrap backend/config backend/database backend/public \
+            backend/resources backend/routes infra/staging/apache.conf infra/staging/entrypoint.sh \
+            | tar -xf - -C "$context"
+          docker build --tag li-synthetic-preview:21d155e "$context"
+          bash infra/staging/check-image.sh li-synthetic-preview:21d155e
+      - name: Authenticate without persistent Azure credentials
+        uses: Azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ secrets.LI_AZURE_PREVIEW_CLIENT_ID }}
+          tenant-id: ${{ secrets.LI_AZURE_PREVIEW_TENANT_ID }}
+          subscription-id: ${{ secrets.LI_AZURE_PREVIEW_SUBSCRIPTION_ID }}
+      - name: Push to the temporary private registry only
+        run: |
+          set -euo pipefail
+          registry=liacrpreview26120901.azurecr.io
+          auth_status=$(curl --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "https://$registry/v2/")
+          test "$auth_status" = 401
+          az acr login --name liacrpreview26120901 --only-show-errors
+          trap 'docker logout "$registry" >/dev/null 2>&1 || true' EXIT
+          docker tag li-synthetic-preview:21d155e "$registry/li-system-preview:21d155e"
+          docker push "$registry/li-system-preview:21d155e"
+          docker buildx imagetools inspect "$registry/li-system-preview:21d155e" --format '{{json .Manifest.Digest}}'
