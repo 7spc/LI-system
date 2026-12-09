@@ -18,6 +18,12 @@ A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.
 credential, Sandbox identity and outbound webhook failures without sending mail.
 Offline checks only; provider result pending. No change to #65 or app runtime.
 
+## 2026-12-09 — Render/Neon synthetic preview packaging
+
+[Operator proposal](docs/operations/RENDER_NEON_SYNTHETIC_PREVIEW.md) and
+[isolated build check](.github/workflows/staging-preview-image.yml).
+No provider action, runtime feature enablement, email, or deployment.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
