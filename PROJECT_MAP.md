@@ -12,6 +12,7 @@ form exercises the existing tenant-scoped staff invitation logic using only
 event, but deliberately creates no outbox item or usable setup link. Real
 provider delivery remains off. A mobile-width Chromium regression submits
 both an invalid and a synthetic address through the actual form in CI.
+Failures log a fixed checkpoint and, when known, the HTTP status only.
 
 ## 2026-12-09 — Laboratory staff access revocation pilot
 
