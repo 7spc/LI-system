@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Audit;
 use App\Services\Provisioning;
 use App\Services\TenantAccess;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -43,6 +44,23 @@ final class FoundationController
     public function organization(Request $r, string $organization, TenantAccess $access): mixed
     {
         return $access->run($r->user(), $organization, 'organization.read', fn () => response()->json(DB::table('organizations')->where('id', $organization)->first(['id', 'display_name', 'type', 'status'])));
+    }
+
+    public function laboratoryWorkspace(Request $r, TenantAccess $access): mixed
+    {
+        abort_unless(app()->environment('local', 'testing') && WebLoginRealm::enabled(), 404);
+        $organization = $r->query('organization');
+        abort_unless(is_string($organization), 404);
+
+        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db) use ($organization) {
+            $laboratory = $db->table('organizations')->where('id', $organization)
+                ->where('type', 'laboratory')->first(['display_name', 'status']);
+            abort_if($laboratory === null, 404);
+
+            return response()->view('laboratory-workspace', ['laboratory' => $laboratory])
+                ->header('Cache-Control', 'private, no-store')
+                ->header('X-Robots-Tag', 'noindex, nofollow');
+        });
     }
 
     public function invite(Request $r, string $organization, TenantAccess $access, Provisioning $service): mixed

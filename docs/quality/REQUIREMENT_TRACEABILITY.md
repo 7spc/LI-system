@@ -249,3 +249,11 @@ remain separate coverage.
 `LaboratoryReviewQueueTest` exercises the real app screen and POST with
 synthetic verified evidence. Evidence-authoring, production matching,
 setup, activation and start-date behavior are not implemented by this candidate.
+
+### Protected laboratory workspace entry
+BR-009/010 groundwork and BR-013/014 scope only. FoundationTest covers guest,
+realm-disabled, pre-MFA, cross-tenant, malformed and platform-session denial
+and the authorized projected workspace. The restricted-runtime Chromium
+realm scenario opens a synthetic laboratory owned by the signed-in
+organization account and checks four widths. No change to role grants, tenant
+transactions, production flags, notifications, or subscription policy.

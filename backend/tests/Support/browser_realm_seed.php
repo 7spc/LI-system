@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Services\Provisioning;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,9 @@ if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || DB::connection()->ge
 // CI provisions the authoritative mode as the owner before starting the restricted HTTP runtime.
 DB::table('web_login_mode_state')->where('id', 1)->where('mode', '<>', 'separated')
     ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
-$fixtures = DB::transaction(function (): array {
+[$fixtures, $users] = DB::transaction(function (): array {
     $result = [];
+    $users = [];
     foreach (['platform', 'organization', 'platform_totp'] as $realm) {
         $code = bin2hex(random_bytes(16));
         $user = new User;
@@ -34,6 +36,7 @@ $fixtures = DB::transaction(function (): array {
         $user->mfa_confirmed_at = now();
         $user->recovery_codes = $realm === 'platform_totp' ? [] : [hash('sha256', $code)];
         $user->save();
+        $users[$realm] = $user;
         if (in_array($realm, ['platform', 'platform_totp'], true)) {
             DB::table('platform_role_assignments')->insert([
                 'id' => (string) Str::ulid(), 'user_id' => $user->id,
@@ -46,6 +49,13 @@ $fixtures = DB::transaction(function (): array {
             : ['email' => $user->email, 'code' => $code];
     }
 
-    return $result;
+    return [$result, $users];
 });
+$provisioning = app(Provisioning::class);
+$laboratory = $provisioning->create($users['platform']->refresh(), (string) Str::uuid(), 'Synthetic browser lab', $users['organization']->email);
+$invitation = DB::table('notification_outbox')->where('organization_id', $laboratory)->firstOrFail();
+$payload = json_decode(Crypt::decryptString($invitation->encrypted_payload), true, 512, JSON_THROW_ON_ERROR);
+$provisioning->accept($users['organization']->refresh(), $laboratory, $payload['token']);
+$fixtures['organization']['laboratory'] = $laboratory;
+
 echo json_encode($fixtures, JSON_THROW_ON_ERROR);

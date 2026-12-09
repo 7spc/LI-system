@@ -49,6 +49,9 @@ Route::view('/', 'landing');
 
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
+
+Route::get('/laboratory/workspace', [FoundationController::class, 'laboratoryWorkspace'])
+    ->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':organization', 'mfa']);
 Route::get('/reset-password', function () {
     abort_if(ScopedRecoveryPilot::enabled(), 404);
 

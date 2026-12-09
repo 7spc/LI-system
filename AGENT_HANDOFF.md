@@ -25,6 +25,12 @@ Offline checks only; provider result pending. No change to #65 or app runtime.
 [isolated build check](.github/workflows/staging-preview-image.yml).
 No provider action, runtime feature enablement, email, or deployment.
 
+## 2026-12-09 — Functionality before design
+
+[Current functional sequence and official release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
+The first workspace slice is local/testing only and uses existing tenant permissions.
+No production enablement, new grants, emails, or migration.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
