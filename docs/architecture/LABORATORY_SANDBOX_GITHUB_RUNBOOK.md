@@ -36,3 +36,22 @@ exact Sandbox identity and outbound webhook boundary before it can send
 once to the fixed blackhole address. A successful run is evidence of the
 Sandbox round trip only, not delivery to a real inbox or authorization
 to merge the application or publish it.
+
+## Read-only follow-up to an unverified attempt
+
+On 2026-12-08 the provider round-trip job failed with its generic unverified
+message. The observed stream activity did not show a new registration
+rehearsal. That does not identify which check failed. Do not rerun the
+send workflow based on this evidence.
+
+After independent review, the separate **Laboratory Postmark preflight
+(read only)** workflow can use a dedicated temporary Sandbox server token
+in the same protected environment. Verify that `main` is the only branch,
+the reviewer is independent and admin bypass is off. Use protected
+`main` and the verify-connection flag, not the send workflow. No sender
+variable is needed for these checks. The fixture makes only two fixed GET
+requests and reports fixed diagnostic codes without addresses, tokens or
+provider response bodies. It verifies the token works for this particular
+Sandbox server and checks the outbound-hook boundary. It does not check
+sender authorization or verify a send. Remove the temporary secret and
+revoke the temporary token after the result.
