@@ -33,6 +33,14 @@ No production enablement, new grants, emails, or migration.
 A separate default-off follow-up builds the personal lab chooser. Its staged
 database routine has no runtime grant outside the isolated test fixture.
 
+## 2026-12-09 — Laboratory staff roster rehearsal
+
+The next stacked draft adds confirmed removal of staff access from the
+roster only, behind the existing local/testing flag. It does not change the
+reviewed roster branch. Verify the actual HTTP mutation, session denial and
+audit before review. Invite UI and delivery remain separate; do not add
+delegated administrators, send mail, or enable production here.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.

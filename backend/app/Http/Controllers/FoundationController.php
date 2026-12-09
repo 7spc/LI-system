@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Iam\LaboratoryStaffRoster;
+use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
@@ -52,12 +54,19 @@ final class FoundationController
         $organization = $r->query('organization');
         abort_unless(is_string($organization), 404);
 
-        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db) use ($organization) {
+        $actor = $r->user();
+        abort_unless($actor instanceof User, 401);
+
+        return $access->run($actor, $organization, 'organization.read', function (Connection $db) use ($actor, $organization) {
             $laboratory = $db->table('organizations')->where('id', $organization)
                 ->where('type', 'laboratory')->first(['display_name', 'status']);
             abort_if($laboratory === null, 404);
 
-            return response()->view('laboratory-workspace', ['laboratory' => $laboratory])
+            return response()->view('laboratory-workspace', [
+                'laboratory' => $laboratory,
+                'organization' => $organization,
+                'showStaffRoster' => LaboratoryStaffRoster::canView($db, $actor, $organization),
+            ])
                 ->header('Cache-Control', 'private, no-store')
                 ->header('X-Robots-Tag', 'noindex, nofollow');
         });
@@ -101,20 +110,59 @@ final class FoundationController
 
     public function revoke(Request $r, string $organization, string $membership, TenantAccess $access): mixed
     {
+        return $this->revokeMembership($r, $organization, $membership, $access, false);
+    }
+
+    public function revokeLaboratoryStaff(Request $r, string $organization, string $membership, TenantAccess $access): mixed
+    {
+        abort_unless(LaboratoryWorkspaceDirectory::enabled(), 404);
+        $r->validate(['confirm' => 'required|accepted']);
+
+        return $this->revokeMembership($r, $organization, $membership, $access, true);
+    }
+
+    private function revokeMembership(Request $r, string $organization, string $membership, TenantAccess $access, bool $roster): mixed
+    {
         $this->stepUp($r);
         abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $membership), 404);
+        $actor = $r->user();
+        abort_unless($actor instanceof User, 401);
 
-        return $access->run($r->user(), $organization, 'staff.revoke', function () use ($r, $organization, $membership): mixed {
-            DB::table('organizations')->where('id', $organization)->lockForUpdate()->first();
-            $member = DB::table('organization_memberships')->where('organization_id', $organization)->where('id', $membership)->lockForUpdate()->first();
+        return $access->run($actor, $organization, 'staff.revoke', function (Connection $db) use ($actor, $organization, $membership, $roster): mixed {
+            // TenantAccess holds the organization write lock before authorizing.
+            if ($roster) {
+                abort_unless(LaboratoryStaffRoster::canView($db, $actor, $organization)
+                    && $db->table('organizations')->where('id', $organization)->where('type', 'laboratory')->exists(), 403);
+            }
+            $member = $db->table('organization_memberships')->where('organization_id', $organization)->where('id', $membership)
+                ->lockForUpdate()->first();
             abort_unless($member !== null, 404);
-            $admin = DB::table('role_assignments as a')->join('roles as r', 'r.id', '=', 'a.role_id')->where('a.membership_id', $membership)->whereNull('a.revoked_at')->where('r.key', 'organization_admin')->exists();
+            $roles = $db->table('role_assignments as a')->join('roles as r', function ($join): void {
+                $join->on('r.organization_id', '=', 'a.organization_id')->on('r.id', '=', 'a.role_id');
+            })->where('a.organization_id', $organization)->where('a.membership_id', $membership)->whereNull('a.revoked_at');
+            $admin = (clone $roles)->where('r.key', 'organization_admin')->exists();
             abort_if($admin, 403, 'Organization administrator removal requires the separately reviewed ownership recovery process.');
-            DB::table('organization_memberships')->where('id', $membership)->update(['status' => 'suspended', 'authz_version' => DB::raw('authz_version + 1'), 'updated_at' => now()]);
-            DB::table('role_assignments')->where('membership_id', $membership)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
-            Audit::record('membership.revoked', $r->user()->id, $organization, $membership);
+            if ($roster) {
+                abort_if($member->user_id === $actor->id, 403);
+                abort_unless($member->status === 'active', 409, 'Membership is no longer active.');
+                abort_unless((clone $roles)->where('r.key', 'staff')->whereNull('a.branch_id')
+                    ->where(function ($scope): void {
+                        $scope->whereNull('a.module_key')->orWhere('a.module_key', 'laboratory');
+                    })->exists() && ! (clone $roles)->where('r.key', '!=', 'staff')->exists(), 403);
+            }
+            $db->table('organization_memberships')->where('organization_id', $organization)->where('id', $membership)
+                ->update(['status' => 'suspended', 'authz_version' => DB::raw('authz_version + 1'), 'updated_at' => now()]);
+            $db->table('role_assignments')->where('organization_id', $organization)->where('membership_id', $membership)
+                ->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+            Audit::record('membership.revoked', $actor->id, $organization, $membership);
 
-            return response()->noContent();
+            if (! $roster) {
+                return response()->noContent();
+            }
+
+            return redirect()->route('laboratory.workspace.staff', ['organization' => $organization], 303)
+                ->with('staff_membership_revoked', true)
+                ->header('Cache-Control', 'private, no-store');
         });
     }
 }
