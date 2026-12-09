@@ -4,6 +4,12 @@ Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current 
 
 Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
 
+## 2026-12-09 — Back4app synthetic preview packaging
+
+[Back4app preview packaging](docs/operations/BACK4APP_SYNTHETIC_PREVIEW.md)
+adds a root alias for the reviewed preview Dockerfile. It does not change
+Laravel, Apache authentication, database requirements, or release gates.
+
 ## 2026-12-08 — Mobile Postmark Sandbox verification handoff
 
 [Manual Sandbox workflow](.github/workflows/laboratory-postmark-sandbox.yml)

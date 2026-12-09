@@ -3,6 +3,12 @@
 Last reviewed: 2026-12-03. Observed continuation baseline: e25836a9485beb96fd5b7cb82e15c51ddeb2d399.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 
+## 2026-12-09 — Back4app synthetic preview packaging
+
+[Back4app preview packaging](docs/operations/BACK4APP_SYNTHETIC_PREVIEW.md)
+adds a root alias for the reviewed preview Dockerfile. It does not change
+Laravel, Apache authentication, database requirements, or release gates.
+
 ## 2026-12-08 — Mobile Postmark Sandbox handoff proposal
 
 Standalone verification workflow for the reviewed `467e016c` laboratory
