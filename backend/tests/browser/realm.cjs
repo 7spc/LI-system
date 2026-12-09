@@ -218,7 +218,7 @@ async function main() {
             await email.fill('no-delivery@example.test');
             const rejected = workspace.waitForResponse(invitationPost);
             await submit.click();
-            await status(await rejected, 302, 'Rehearsal excludes addresses outside the reserved test domain');
+            await status(await rejected, 303, 'Browser returns to the roster after rejecting the domain');
             rehearsalPhase = 'check validation message';
             await workspace.getByRole('alert').filter({ hasText: 'أدخل عنوان تجريبي صالح ينتهي بـ example.invalid.' }).waitFor();
             rehearsalPhase = 'check mobile width';

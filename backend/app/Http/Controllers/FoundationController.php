@@ -16,6 +16,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use LiSystem\Domain\Iam\LaravelTenantTransaction;
 
@@ -90,12 +91,20 @@ final class FoundationController
 
         return $access->run($actor, $organization, 'staff.invite', function (Connection $db) use ($r, $actor, $organization, $service): mixed {
             abort_unless((new OrganizationPermissionGate($db))->allows($actor->id, $organization, 'organization.read', 'laboratory'), 403);
-            $data = $r->validate([
+            $validator = Validator::make($r->all(), [
                 'email' => ['required', 'email', 'max:254', 'ends_with:@example.invalid'],
                 'role' => 'prohibited',
                 'organization_id' => 'prohibited',
                 'platform_role' => 'prohibited',
             ]);
+            // The application's exception handler defaults to JSON. Send browser
+            // forms back to the protected roster with a field error, not raw JSON.
+            if (! $r->expectsJson() && $validator->fails()) {
+                return redirect()->route('laboratory.workspace.staff', ['organization' => $organization], 303)
+                    ->withErrors(['email' => 'Use a valid example.invalid address.'])
+                    ->header('Cache-Control', 'private, no-store');
+            }
+            $data = $validator->validate();
             $service->rehearseStaffInvitation($actor, $organization, strtolower($data['email']));
 
             return redirect()->route('laboratory.workspace.staff', ['organization' => $organization], 303)

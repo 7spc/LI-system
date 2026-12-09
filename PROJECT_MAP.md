@@ -13,6 +13,8 @@ event, but deliberately creates no outbox item or usable setup link. Real
 provider delivery remains off. A mobile-width Chromium regression submits
 both an invalid and a synthetic address through the actual form in CI.
 Failures log a fixed checkpoint and, when known, the HTTP status only.
+An invalid HTML submission redirects to the protected roster with a localized
+field error; JSON validation still responds with 422 and neither creates an invitation.
 
 ## 2026-12-09 — Laboratory staff access revocation pilot
 

@@ -531,6 +531,11 @@ final class FoundationTest extends TestCase
         $this->postJson($path, $testInput, $headers)->assertForbidden();
         $this->signIn($manager);
         $this->postJson($path, ['email' => 'never-send@example.org'], $headers)->assertUnprocessable();
+        $this->post($path, ['email' => 'never-send@example.org', '_token' => 'synthetic-csrf-token'])
+            ->assertStatus(303)->assertRedirect($roster)->assertSessionHasErrors('email');
+        $this->get($roster)->assertOk()->assertSee('أدخل عنوان تجريبي صالح ينتهي بـ example.invalid.');
+        $this->assertFalse($owner->table('organization_invitations')->where('organization_id', $laboratory)
+            ->where('recipient_hash', hash('sha256', 'never-send@example.org'))->exists());
         $this->postJson($path, $testInput + ['role' => 'organization_admin'], $headers)->assertUnprocessable();
         $this->post($path, $testInput + ['_token' => 'synthetic-csrf-token'])->assertStatus(303)->assertRedirect($roster);
         $this->postJson($path, $testInput, $headers)->assertConflict();
