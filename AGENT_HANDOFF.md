@@ -12,6 +12,13 @@ Manual dispatch and the protected environment require independent approval;
 do not create a token before the workflow and boundary are verified.
 Provider verification is NOT RUN until the authorized one-run job actually passes.
 
+## 2026-12-09 — Read-only Postmark preflight
+
+A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.yml) and
+[runbook](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md) distinguish
+credential, Sandbox identity and outbound webhook failures without sending mail.
+Offline checks only; provider result pending. No change to #65 or app runtime.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
