@@ -41,6 +41,10 @@ base=(--rm --network "$net" --entrypoint php -v "$d/certs/ca.pem:/etc/ssl/certs/
   -e APP_ENV=testing -e APP_KEY -e PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
   -e DB_HOST=pg.test -e DB_DATABASE=li_test -e DB_USERNAME=postgres -e DB_PASSWORD=synthetic-pg-owner-ci-only)
 docker run "${base[@]}" li-preflight:21d155e artisan migrate --force
+# Export only the initial state generated from public source, before any identity fixtures.
+docker exec li-preflight-pg pg_dump -U postgres -d li_test --no-owner --no-privileges --inserts --schema=public > "$d/source-init.sql"
+sha256sum "$d/source-init.sql" | awk '{print "LI_SOURCE_INIT_SHA256 " $1}'
+gzip -c "$d/source-init.sql" | base64 -w100 | sed 's/^/LI_SOURCE_INIT_CHUNK /'
 docker exec -i li-preflight-pg psql -X -v ON_ERROR_STOP=1 -U postgres -d li_test \
   -c "CREATE ROLE li_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'synthetic-pg-runtime-ci-only';" >/dev/null
 docker exec -i li-preflight-pg psql -X -v ON_ERROR_STOP=1 -U postgres -d li_test < scripts/database/grant_runtime.sql >/dev/null
