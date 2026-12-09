@@ -1,0 +1,33 @@
+name: Build-only synthetic preview verification
+
+on:
+  push:
+    branches: ['verification/azure-preview-image-20261209']
+    paths: ['.github/workflows/azure-preview-build-only.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: '21d155ebdce375e3aaf922af4d714503adb0e7a1'
+          persist-credentials: false
+      - name: Build exact reviewed source without publishing
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '21d155ebdce375e3aaf922af4d714503adb0e7a1'
+          cmp Dockerfile infra/staging/Dockerfile
+          context="$(mktemp -d)"
+          git archive HEAD Dockerfile backend/composer.json backend/composer.lock backend/artisan \
+            backend/app backend/bootstrap backend/config backend/database backend/public \
+            backend/resources backend/routes infra/staging/apache.conf infra/staging/entrypoint.sh \
+            | tar -xf - -C "$context"
+          docker build --tag li-synthetic-preview:21d155e "$context"
+          docker image inspect --format '{{.Id}}' li-synthetic-preview:21d155e
+      - name: Verify startup and HTTP authentication on loopback
+        run: bash infra/staging/check-image.sh li-synthetic-preview:21d155e
