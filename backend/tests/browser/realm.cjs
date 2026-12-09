@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const origin = 'http://127.0.0.1:58081';
 const password = 'Synthetic!Password123';
 const timeout = 15000;
+let rehearsalPhase = 'not reached';
 async function status(response, expected, label) {
     assert.ok(response, label + ': no response');
     assert.equal(response.status(), expected, label);
@@ -198,6 +199,46 @@ async function main() {
         await workspace.getByRole('heading', { name: 'مساحة المختبر' }).waitFor();
         await workspace.getByText('Synthetic browser lab', { exact: true }).waitFor();
         await widths(workspace, 'Laboratory workspace');
+        await workspace.getByRole('link', { name: 'فريق المختبر', exact: true }).click();
+        await workspace.getByRole('heading', { name: 'فريق المختبر' }).waitFor();
+        await workspace.getByText('ماكو موظفين فعّالين في هذه الصفحة.', { exact: true }).waitFor();
+        await widths(workspace, 'Staff roster');
+        const rehearsal = workspace.getByText('تجربة دعوة موظف', { exact: true });
+        if (process.env.LABORATORY_STAFF_INVITATION_REHEARSAL_ENABLED === 'true') {
+            rehearsalPhase = 'open form';
+            await workspace.setViewportSize({ width: 375, height: 812 });
+            await rehearsal.click();
+            const email = workspace.getByLabel('البريد التجريبي للموظف');
+            const submit = workspace.getByRole('button', { name: 'تسجيل دعوة تجريبية', exact: true });
+            const endpoint = origin + '/laboratory/workspace/' + encodeURIComponent(seed.organization.laboratory)
+                + '/staff/invitations/rehearse';
+            const invitationPost = response => response.url() === endpoint && response.request().method() === 'POST';
+
+            rehearsalPhase = 'submit disallowed domain';
+            await email.fill('no-delivery@example.test');
+            const rejected = workspace.waitForResponse(invitationPost);
+            await submit.click();
+            await status(await rejected, 303, 'Browser returns to the roster after rejecting the domain');
+            rehearsalPhase = 'check validation message';
+            await workspace.getByRole('alert').filter({ hasText: 'أدخل عنوان تجريبي صالح ينتهي بـ example.invalid.' }).waitFor();
+            rehearsalPhase = 'check mobile width';
+            assert.equal(await workspace.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
+                'Open invitation form overflow at mobile width');
+
+            // Only the reserved synthetic domain enters the no-delivery code path.
+            rehearsalPhase = 'submit synthetic invitation';
+            await email.fill(seed.organization.laboratory.toLowerCase() + '@example.invalid');
+            const saved = workspace.waitForResponse(invitationPost);
+            await submit.click();
+            await status(await saved, 303, 'Rehearsal created');
+            rehearsalPhase = 'check confirmation and roster';
+            await workspace.getByRole('status').filter({ hasText: 'تم تسجيل دعوة تجريبية. ما انرسل بريد، وما تنفع للتسجيل.' }).waitFor();
+            await workspace.getByText('ماكو موظفين فعّالين في هذه الصفحة.', { exact: true }).waitFor();
+            rehearsalPhase = 'completed';
+            console.log('PASS: authorized mobile browser rehearsed a staff invitation without activating membership.');
+        } else {
+            assert.equal(await rehearsal.count(), 0, 'Invitation rehearsal must be hidden by default');
+        }
         await workspace.close();
         const csrfResponse = await ordinary.request.get(origin + '/api/v1/auth/csrf');
         await status(csrfResponse, 200, 'Ordinary CSRF bootstrap');
@@ -211,8 +252,10 @@ async function main() {
         await browser.close();
     }
 }
-main().catch(() => {
+main().catch((error) => {
     // Avoid dumping Playwright request bodies, cookies or synthetic factor data.
-    console.error('FAIL: realm browser regression; inspect locally with synthetic fixtures.');
+    const observed = error instanceof assert.AssertionError && Number.isInteger(error.actual)
+        && error.actual >= 100 && error.actual <= 599 ? ' HTTP ' + error.actual + '.' : '';
+    console.error('FAIL: realm browser regression. Invitation checkpoint: ' + rehearsalPhase + '.' + observed);
     process.exitCode = 1;
 });

@@ -4,6 +4,26 @@ Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current 
 
 Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
 
+## 2026-12-09 — Laboratory staff invitation rehearsal
+
+Draft stacked on `2a106eac` (#76). A separately default-off local/testing
+form exercises the existing tenant-scoped staff invitation logic using only
+`example.invalid` addresses. It records a synthetic invitation and audit
+event, but deliberately creates no outbox item or usable setup link. Real
+provider delivery remains off. A mobile-width Chromium regression submits
+both an invalid and a synthetic address through the actual form in CI.
+Failures log a fixed checkpoint and, when known, the HTTP status only.
+An invalid HTML submission redirects to the protected roster with a localized
+field error; JSON validation still responds with 422 and neither creates an invitation.
+
+## 2026-12-09 — Laboratory staff access revocation pilot
+
+Stacked on the roster candidate `6b77108c` (#75). The local/testing-only roster
+offers an explicit POST confirmation for removing ordinary staff access,
+through the existing tenant-scoped mutation and audit path. Fresh MFA and
+CSRF remain required. No new grants, mail or migration. See the
+[release gates](docs/operations/OFFICIAL_RELEASE_GATES.md) for evidence and scope.
+
 ## 2026-12-08 — Mobile Postmark Sandbox verification handoff
 
 [Manual Sandbox workflow](.github/workflows/laboratory-postmark-sandbox.yml)
@@ -35,6 +55,14 @@ database routine has no runtime grant outside the isolated test fixture.
 ## 2026-12-09 — Scoped laboratory workspace code ownership
 
 This ownership proposal adds the existing write collaborator Hercule0 alongside 7spc on the 15 exact paths in the laboratory chooser change (#73). It does not add a wildcard or change permissions, branch rules, protection environments, or application behavior. Ownership takes effect only upon merge to `main`; recheck any subsequent chooser approval against the effective rules. Revert the ownership entries and this note together if needed.
+
+## 2026-12-09 — Laboratory staff roster rehearsal
+
+The organization workspace offers its authorized manager a bounded read-only
+active staff roster. It reuses the existing tenant transaction, MFA, and
+staff invitation permission. The default-off laboratory workspace setting
+also gates the roster. No changes to roles, grants, email or production.
+See [release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.

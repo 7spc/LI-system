@@ -419,6 +419,137 @@ final class FoundationTest extends TestCase
         }
     }
 
+    public function test_staff_roster_only_reads_active_staff_of_authorized_laboratory(): void
+    {
+        $owner = DB::connection('owner');
+        $platform = $this->user(true);
+        $manager = $this->user();
+        $otherManager = $this->user();
+        $staff = $this->user();
+        $foreignStaff = $this->user();
+        [$laboratory, $managerMembership] = $this->provision($platform, $manager);
+        [$otherLab] = $this->provision($platform, $otherManager);
+        $staffMembership = '';
+        $foreignMembership = '';
+        foreach ([[$laboratory, $manager, $staff], [$otherLab, $otherManager, $foreignStaff]] as [$id, $issuer, $employee]) {
+            $this->signIn($issuer);
+            $this->sendPost('organizations/'.$id.'/invitations', ['email' => $employee->email, 'role' => 'staff'])->assertCreated();
+            $event = $owner->table('notification_outbox')->where('organization_id', $id)->orderByDesc('id')->firstOrFail();
+            $token = json_decode(Crypt::decryptString($event->encrypted_payload), true, 512, JSON_THROW_ON_ERROR)['token'];
+            $membership = app(Provisioning::class)->accept($employee, $id, $token);
+            if ($id === $laboratory) {
+                $staffMembership = $membership;
+            } else {
+                $foreignMembership = $membership;
+            }
+        }
+
+        $this->setWebLoginRealm(true);
+        $url = '/laboratory/workspace/staff?organization='.$laboratory;
+        $revoke = '/laboratory/workspace/'.$laboratory.'/staff/'.$staffMembership.'/revoke';
+        $headers = ['X-CSRF-TOKEN' => 'synthetic-csrf-token'];
+        Auth::logout();
+        $this->get($url)->assertUnauthorized();
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($url)->assertNotFound();
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertNotFound();
+        config(['laboratory_workspace_directory.enabled' => true]);
+        $this->signIn($manager, false);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($url)->assertForbidden();
+        $this->signIn($staff);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($url)->assertForbidden();
+        $this->get('/laboratory/workspace?organization='.$laboratory)->assertOk()->assertDontSee('فريق المختبر');
+
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get('/laboratory/workspace/staff?organization='.$otherLab)->assertForbidden()->assertDontSee($foreignStaff->email);
+        $this->get($url.'&after%5B%5D=invalid')->assertNotFound();
+        $this->get($url)->assertOk()->assertSee($staff->email)->assertDontSee($foreignStaff->email)
+            ->assertDontSee($manager->email)->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $audit = $owner->table('audit_events')->where('organization_id', $laboratory)
+            ->where('event', 'organization.staff_roster.viewed');
+        $this->assertSame(1, $audit->count());
+        $this->assertSame($manager->id, $audit->first()->actor_id);
+        $this->get($url.'&after='.$staffMembership)->assertOk()->assertDontSee($staff->email);
+        $this->get($url)->assertOk()->assertSee($revoke, false)->assertSee('name="_token"', false);
+        $this->postJson($revoke, ['confirm' => true])->assertStatus(419);
+        $this->postJson($revoke, [], $headers)->assertUnprocessable();
+        $this->withSession(['step_up_at' => 0]);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden()->assertHeader('X-LI-Step-Up', 'required');
+        $this->signIn($manager);
+        $this->postJson('/laboratory/workspace/'.$laboratory.'/staff/'.$managerMembership.'/revoke', ['confirm' => true], $headers)->assertForbidden();
+        $this->postJson('/laboratory/workspace/'.$laboratory.'/staff/'.$foreignMembership.'/revoke', ['confirm' => true], $headers)->assertNotFound();
+        $this->signIn($otherManager);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden();
+        $this->signIn($staff);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertForbidden();
+        $this->signIn($manager);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertStatus(303);
+        $this->postJson($revoke, ['confirm' => true], $headers)->assertConflict();
+        $this->assertSame('suspended', $owner->table('organization_memberships')->where('id', $staffMembership)->value('status'));
+        $this->assertSame('active', $owner->table('organization_memberships')->where('id', $foreignMembership)->value('status'));
+        $this->assertSame(1, $owner->table('audit_events')->where('organization_id', $laboratory)
+            ->where('event', 'membership.revoked')->count());
+        $this->get($url)->assertOk()->assertDontSee($staff->email);
+        $this->signIn($staff);
+        $this->get('/laboratory/workspace?organization='.$laboratory)->assertForbidden();
+        $this->signIn($platform);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->get($url)->assertForbidden();
+    }
+
+    public function test_staff_invitation_rehearsal_records_only_synthetic_staff_and_never_queues_mail(): void
+    {
+        $owner = DB::connection('owner');
+        $platform = $this->user(true);
+        $manager = $this->user();
+        $outside = $this->user();
+        [$laboratory] = $this->provision($platform, $manager);
+        $this->setWebLoginRealm(true);
+        config(['laboratory_workspace_directory.enabled' => true]);
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $path = '/laboratory/workspace/'.$laboratory.'/staff/invitations/rehearse';
+        $roster = '/laboratory/workspace/staff?organization='.$laboratory;
+        $headers = ['X-CSRF-TOKEN' => 'synthetic-csrf-token'];
+        $email = 'rehearsal@example.invalid';
+        $testInput = ['email' => $email];
+        $outbox = $owner->table('notification_outbox')->where('organization_id', $laboratory);
+        $outboxCount = $outbox->count();
+
+        $this->get($roster)->assertOk()->assertDontSee($path, false);
+        $this->postJson($path, $testInput, $headers)->assertNotFound();
+        config(['laboratory_workspace_directory.staff_invitation_rehearsal_enabled' => true]);
+        $this->get($roster)->assertOk()->assertSee($path, false);
+        $this->postJson($path, $testInput)->assertStatus(419);
+        $this->withSession(['step_up_at' => 0]);
+        $this->postJson($path, $testInput, $headers)->assertForbidden()->assertHeader('X-LI-Step-Up', 'required');
+        $this->signIn($outside);
+        $this->postJson($path, $testInput, $headers)->assertForbidden();
+        $this->signIn($manager);
+        $this->postJson($path, ['email' => 'never-send@example.org'], $headers)->assertUnprocessable();
+        $this->post($path, ['email' => 'never-send@example.org', '_token' => 'synthetic-csrf-token'])
+            ->assertStatus(303)->assertRedirect($roster)->assertSessionHasErrors('email');
+        $this->get($roster)->assertOk()->assertSee('أدخل عنوان تجريبي صالح ينتهي بـ example.invalid.');
+        $this->assertFalse($owner->table('organization_invitations')->where('organization_id', $laboratory)
+            ->where('recipient_hash', hash('sha256', 'never-send@example.org'))->exists());
+        $this->postJson($path, $testInput + ['role' => 'organization_admin'], $headers)->assertUnprocessable();
+        $this->post($path, $testInput + ['_token' => 'synthetic-csrf-token'])->assertStatus(303)->assertRedirect($roster);
+        $this->postJson($path, $testInput, $headers)->assertConflict();
+
+        $rows = $owner->table('organization_invitations')->where('organization_id', $laboratory)
+            ->where('recipient_hash', hash('sha256', $email))->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame('staff', $rows[0]->role_key);
+        $this->assertNull($rows[0]->consumed_at);
+        $this->assertSame($outboxCount, $outbox->count());
+        $this->assertSame(1, $owner->table('audit_events')->where('organization_id', $laboratory)
+            ->where('event', 'invitation.staff_rehearsed')->count());
+    }
+
     public function test_invitation_recipient_replay_and_admin_escalation(): void
     {
         $p = $this->user(true);
