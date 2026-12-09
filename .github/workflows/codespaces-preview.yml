@@ -1,0 +1,50 @@
+name: Codespaces synthetic preview
+
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/**'
+      - 'backend/**'
+      - 'scripts/database/**'
+      - '.github/workflows/codespaces-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the Codespaces image
+        run: docker build -t li-codespaces-preview .devcontainer
+      - name: Run migrations and verify the preview on loopback
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f li-codespaces-test >/dev/null 2>&1 || true' EXIT
+          docker run -d --name li-codespaces-test -e CI=true -e LI_CODESPACE_CI=1 \
+            -v "$PWD:/workspace" -w /workspace li-codespaces-preview \
+            bash .devcontainer/start-preview.sh --worker
+          ready=false
+          for i in {1..90}; do
+            if docker exec li-codespaces-test curl -fsS --max-time 2 http://127.0.0.1:8080/up >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            if [[ $(docker inspect -f '{{.State.Running}}' li-codespaces-test) != true ]]; then
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" != true ]]; then
+            docker logs --tail 30 li-codespaces-test
+            exit 1
+          fi
+          docker exec li-codespaces-test curl -fsS --max-time 5 http://127.0.0.1:8080/identity >/dev/null
+          status=$(docker exec li-codespaces-test curl -sS --max-time 5 -o /dev/null \
+            -w '%{http_code}' http://127.0.0.1:8080/registration/email-confirmation)
+          test "$status" = 404
+          echo 'PASS: /up and /identity rendered; synthetic pilot intake stayed disabled.'
