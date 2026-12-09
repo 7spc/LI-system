@@ -19,6 +19,12 @@ A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.
 credential, Sandbox identity and outbound webhook failures without sending mail.
 Offline checks only; provider result pending. No change to #65 or app runtime.
 
+## 2026-12-09 — Private synthetic staging handoff
+
+[Staging readiness and operator checklist](docs/operations/PRIVATE_SYNTHETIC_STAGING.md) defines
+separate host smoke and loopback pilot gates. No target selected or deployed.
+Postmark remains paused.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.

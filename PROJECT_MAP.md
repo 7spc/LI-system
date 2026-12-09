@@ -18,6 +18,12 @@ A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.
 credential, Sandbox identity and outbound webhook failures without sending mail.
 Offline checks only; provider result pending. No change to #65 or app runtime.
 
+## 2026-12-09 — Private synthetic staging handoff
+
+[Staging readiness and operator checklist](docs/operations/PRIVATE_SYNTHETIC_STAGING.md) defines
+separate host smoke and loopback pilot gates. No target selected or deployed.
+Postmark remains paused.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
