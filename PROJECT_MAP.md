@@ -29,6 +29,8 @@ No provider action, runtime feature enablement, email, or deployment.
 [Current functional sequence and official release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
 The first workspace slice is local/testing only and uses existing tenant permissions.
 No production enablement, new grants, emails, or migration.
+A separate default-off follow-up builds the personal lab chooser. Its staged
+database routine has no runtime grant outside the isolated test fixture.
 
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.

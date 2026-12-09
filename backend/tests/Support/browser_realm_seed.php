@@ -58,4 +58,7 @@ $payload = json_decode(Crypt::decryptString($invitation->encrypted_payload), tru
 $provisioning->accept($users['organization']->refresh(), $laboratory, $payload['token']);
 $fixtures['organization']['laboratory'] = $laboratory;
 
+DB::statement('GRANT USAGE ON SCHEMA laboratory_workspace TO li_app');
+DB::statement('GRANT EXECUTE ON FUNCTION laboratory_workspace.list_for_actor(text, bigint, bigint, text) TO li_app');
+
 echo json_encode($fixtures, JSON_THROW_ON_ERROR);

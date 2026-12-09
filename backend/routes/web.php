@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Registration\LaboratoryApproval;
@@ -50,8 +51,15 @@ Route::view('/', 'landing');
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
 
-Route::get('/laboratory/workspace', [FoundationController::class, 'laboratoryWorkspace'])
-    ->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':organization', 'mfa']);
+Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':organization', 'mfa'])->group(function (): void {
+    Route::get('/laboratory/workspaces', function (Request $request, LaboratoryWorkspaceDirectory $directory) {
+        return response()->view('laboratory-workspace-directory', $directory->page($request))
+            ->header('Cache-Control', 'private, no-store')
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    })->name('laboratory.workspace.directory');
+    Route::get('/laboratory/workspace', [FoundationController::class, 'laboratoryWorkspace'])
+        ->name('laboratory.workspace');
+});
 Route::get('/reset-password', function () {
     abort_if(ScopedRecoveryPilot::enabled(), 404);
 

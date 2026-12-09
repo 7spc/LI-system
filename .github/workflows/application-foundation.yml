@@ -97,6 +97,7 @@ jobs:
         env:
           SESSION_SECURE_COOKIE: 'false'
           LI_WEB_REALM_SEPARATION_ENABLED: 'true'
+          LABORATORY_WORKSPACE_DIRECTORY_ENABLED: 'true'
         run: |
           umask 077
           export REALM_BROWSER_SEED_PATH="$(mktemp)"
