@@ -1,0 +1,31 @@
+name: Isolated HTTPS PostgreSQL dashboard rehearsal
+
+on:
+  push:
+    branches: ['verification/preview-https-postgres-20261209']
+    paths:
+      - '.github/workflows/preview-https-postgres-rehearsal.yml'
+      - 'infra/staging/check-hosted-https.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: '21d155ebdce375e3aaf922af4d714503adb0e7a1'
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: rehearsal
+          persist-credentials: false
+      - name: Check production image with isolated TLS and synthetic MFA
+        working-directory: source
+        run: |
+          bash -n ../rehearsal/infra/staging/check-hosted-https.sh
+          bash ../rehearsal/infra/staging/check-hosted-https.sh
