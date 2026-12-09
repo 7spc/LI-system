@@ -5,3 +5,20 @@
 /PROJECT_MAP.md @7spc
 /docs/legal/ @7spc
 /docs/security/ @7spc
+
+# Laboratory workspace chooser: exact files only. Keep current owners.
+/.github/workflows/application-foundation.yml @7spc @Hercule0
+/AGENT_HANDOFF.md @7spc @Hercule0
+/PROJECT_MAP.md @7spc @Hercule0
+/backend/app/Domain/Iam/LaboratoryWorkspaceDirectory.php @7spc @Hercule0
+/backend/config/laboratory_workspace_directory.php @7spc @Hercule0
+/backend/database/migrations/2026_12_09_000001_add_laboratory_workspace_directory_pilot.php @7spc @Hercule0
+/backend/resources/views/identity.blade.php @7spc @Hercule0
+/backend/resources/views/laboratory-workspace-directory.blade.php @7spc @Hercule0
+/backend/resources/views/laboratory-workspace.blade.php @7spc @Hercule0
+/backend/routes/web.php @7spc @Hercule0
+/backend/tests/Feature/FoundationTest.php @7spc @Hercule0
+/backend/tests/Support/browser_realm_seed.php @7spc @Hercule0
+/backend/tests/browser/realm.cjs @7spc @Hercule0
+/docs/operations/OFFICIAL_RELEASE_GATES.md @7spc @Hercule0
+/docs/quality/REQUIREMENT_TRACEABILITY.md @7spc @Hercule0
