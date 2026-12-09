@@ -339,6 +339,36 @@ final class FoundationTest extends TestCase
         $this->assertSame(0, DB::table('organization_memberships')->count());
     }
 
+    public function test_laboratory_workspace_requires_its_own_verified_organization_session(): void
+    {
+        $operator = $this->user(true);
+        $manager = $this->user();
+        $otherManager = $this->user();
+        [$laboratory] = $this->provision($operator, $manager);
+        [$otherLaboratory] = $this->provision($operator, $otherManager);
+        $workspace = '/laboratory/workspace?organization=';
+        $this->get($workspace.$laboratory)->assertUnauthorized();
+
+        $this->signIn($manager);
+        $this->get($workspace.$laboratory)->assertNotFound();
+
+        $this->setWebLoginRealm(true);
+        $this->signIn($manager, false);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($workspace.$laboratory)->assertForbidden();
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($workspace.$laboratory)->assertOk()
+            ->assertSee('Synthetic lab')->assertSee('نشط')->assertDontSee($manager->email)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get($workspace.$otherLaboratory)->assertForbidden()->assertDontSee('Synthetic lab');
+        $this->get('/laboratory/workspace?organization%5B%5D=not-an-id')->assertNotFound();
+
+        $this->signIn($operator);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->get($workspace.$laboratory)->assertForbidden()->assertDontSee('Synthetic lab');
+    }
+
     public function test_invitation_recipient_replay_and_admin_escalation(): void
     {
         $p = $this->user(true);

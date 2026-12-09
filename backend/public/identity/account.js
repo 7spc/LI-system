@@ -53,7 +53,13 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => {
     if (form.id === 'challenge') show('account');
     if (form.id === 'forgot') tell('إذا كان الحساب مؤهلاً، ستصلك رسالة الاستعادة.');
     if (form.id === 'reset' || form.id === 'invite') { show('login'); tell('سجّل الدخول بكلمة المرور الخاصة بحسابك.'); }
-    if (form.id === 'accept') { tell('تم تفعيل عضويتك في المختبر.'); form.reset(); document.getElementById('accept-button').disabled = true; }
+    if (form.id === 'accept') {
+      tell('تم تفعيل عضويتك في المختبر.');
+      const workspace = document.getElementById('workspace-organization');
+      if (workspace) workspace.value = data.organization_id;
+      form.reset();
+      document.getElementById('accept-button').disabled = true;
+    }
     if (form.id === 'logout') { location.replace('/identity'); }
   } catch(error) { tell(error.name === 'AbortError' ? 'انتهت مهلة الاتصال. تحقق من الاتصال قبل المحاولة.' : error.message,true); }
   finally { clearTimeout(timer); if (form.id !== 'accept' || (form.elements.namedItem('token').value && form.elements.namedItem('organization_id').value)) button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }
