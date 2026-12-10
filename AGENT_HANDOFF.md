@@ -33,6 +33,13 @@ No production enablement, new grants, emails, or migration.
 A separate default-off follow-up builds the personal lab chooser. Its staged
 database routine has no runtime grant outside the isolated test fixture.
 
+## 2026-12-09 — Laboratory staff roster rehearsal
+
+Next safe slice after the roster: connect staff invitation and removal UI to
+existing server-side controls without expanding who can grant access. Do not
+add delegated administrators, send mail, or publish production changes from
+the roster draft. Check exact-head HTTP and Chromium results before review.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.

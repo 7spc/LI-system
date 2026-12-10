@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Iam\LaboratoryStaffRoster;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
@@ -52,12 +53,19 @@ final class FoundationController
         $organization = $r->query('organization');
         abort_unless(is_string($organization), 404);
 
-        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db) use ($organization) {
+        $actor = $r->user();
+        abort_unless($actor instanceof User, 401);
+
+        return $access->run($actor, $organization, 'organization.read', function (Connection $db) use ($actor, $organization) {
             $laboratory = $db->table('organizations')->where('id', $organization)
                 ->where('type', 'laboratory')->first(['display_name', 'status']);
             abort_if($laboratory === null, 404);
 
-            return response()->view('laboratory-workspace', ['laboratory' => $laboratory])
+            return response()->view('laboratory-workspace', [
+                'laboratory' => $laboratory,
+                'organization' => $organization,
+                'showStaffRoster' => LaboratoryStaffRoster::canView($db, $actor, $organization),
+            ])
                 ->header('Cache-Control', 'private, no-store')
                 ->header('X-Robots-Tag', 'noindex, nofollow');
         });

@@ -198,6 +198,10 @@ async function main() {
         await workspace.getByRole('heading', { name: 'مساحة المختبر' }).waitFor();
         await workspace.getByText('Synthetic browser lab', { exact: true }).waitFor();
         await widths(workspace, 'Laboratory workspace');
+        await workspace.getByRole('link', { name: 'فريق المختبر', exact: true }).click();
+        await workspace.getByRole('heading', { name: 'فريق المختبر' }).waitFor();
+        await workspace.getByText('ماكو موظفين فعّالين في هذه الصفحة.', { exact: true }).waitFor();
+        await widths(workspace, 'Staff roster');
         await workspace.close();
         const csrfResponse = await ordinary.request.get(origin + '/api/v1/auth/csrf');
         await status(csrfResponse, 200, 'Ordinary CSRF bootstrap');

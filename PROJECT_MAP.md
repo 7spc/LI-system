@@ -44,6 +44,14 @@ rules. It does not change account roles, branch protection, required reviews
 or environments. Ownership takes effect only after approved merge to main.
 The author may not approve their own pull request.
 
+## 2026-12-09 — Laboratory staff roster rehearsal
+
+The organization workspace offers its authorized manager a bounded read-only
+active staff roster. It reuses the existing tenant transaction, MFA, and
+staff invitation permission. The default-off laboratory workspace setting
+also gates the roster. No changes to roles, grants, email or production.
+See [release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
