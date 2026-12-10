@@ -1,12 +1,12 @@
-# Replace with named maintainers/teams before enabling required code-owner reviews.
-* @7spc
-/.github/ @7spc
-/AGENTS.md @7spc
-/PROJECT_MAP.md @7spc
-/docs/legal/ @7spc
-/docs/security/ @7spc
+# Shared code ownership for LI-System; repository administration is unchanged.
+* @7spc @Hercule0
+/.github/ @7spc @Hercule0
+/AGENTS.md @7spc @Hercule0
+/PROJECT_MAP.md @7spc @Hercule0
+/docs/legal/ @7spc @Hercule0
+/docs/security/ @7spc @Hercule0
 
-# Laboratory workspace chooser: exact files only. Keep current owners.
+# Keep existing explicit paths; all current rules name both maintainers.
 /.github/workflows/application-foundation.yml @7spc @Hercule0
 /AGENT_HANDOFF.md @7spc @Hercule0
 /PROJECT_MAP.md @7spc @Hercule0

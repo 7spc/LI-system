@@ -36,6 +36,14 @@ database routine has no runtime grant outside the isolated test fixture.
 
 This ownership proposal adds the existing write collaborator Hercule0 alongside 7spc on the 15 exact paths in the laboratory chooser change (#73). It does not add a wildcard or change permissions, branch rules, protection environments, or application behavior. Ownership takes effect only upon merge to `main`; recheck any subsequent chooser approval against the effective rules. Revert the ownership entries and this note together if needed.
 
+## 2026-12-10 — Shared LI-System code ownership
+
+This standalone policy proposal adds the existing write collaborator
+`@Hercule0` alongside `@7spc` on the catch-all and all explicit ownership
+rules. It does not change account roles, branch protection, required reviews
+or environments. Ownership takes effect only after approved merge to main.
+The author may not approve their own pull request.
+
 ## 2026-12-09 — Laboratory staff roster rehearsal
 
 The organization workspace offers its authorized manager a bounded read-only
