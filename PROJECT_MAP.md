@@ -52,6 +52,13 @@ staff invitation permission. The default-off laboratory workspace setting
 also gates the roster. No changes to roles, grants, email or production.
 See [release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
 
+## 2026-12-10 — Carbon security maintenance
+
+Update only the locked nesbot/carbon package to 3.15.2 (upstream tag
+43b160763c066ffa86450b215fde6253e5c866b1). Package runtime requirements and
+all other versions are unchanged. The standard Composer validation,
+dependency audit and application tests are required; no audit exceptions.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
