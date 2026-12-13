@@ -22,4 +22,7 @@
     default => 'غير متاح',
 } }}</dd>
 </dl>
+@if ($showStaffRoster)
+<p><a href="{{ route('laboratory.workspace.staff', ['organization' => $organization], false) }}">فريق المختبر</a></p>
+@endif
 </main></body></html>

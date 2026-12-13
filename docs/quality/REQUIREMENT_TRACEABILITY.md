@@ -264,3 +264,11 @@ two-lab directory, other-lab redaction, inactive membership, unauthorized
 session, missing grant, and malformed/ordered cursor. The existing realm
 browser workflow follows a synthetic lab from the directory. The callable
 is not granted to ordinary runtime by migration; test fixture access only.
+
+### Laboratory staff roster rehearsal
+BR-009/010 and BR-013/014 partial: FoundationTest checks own active staff,
+foreign and suspended exclusion, platform-route isolation inherited through
+the organization realm, employee and pre-MFA denial, default-off behavior,
+cursor progression, and audit actor. Chromium exercises the manager's
+navigation from their selected laboratory and mobile layout. No staff
+mutation, permission, or production capability added.

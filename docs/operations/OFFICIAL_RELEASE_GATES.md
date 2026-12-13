@@ -67,3 +67,19 @@ created. Planned evidence: membership isolation, default-off and missing grant,
 platform/guest/pre-MFA denial, revoked membership, stable cursor order, and
 Chromium navigation into the laboratory workspace. Test execution status
 belongs to the exact-head checks.
+
+## Follow-up: active laboratory staff roster
+
+Based on `80a00a94e7d165b68d130bd1b613893c4ef7ab89` (#73 merged).
+A laboratory account must have an MFA-verified organization session, tenant
+read permission and the existing organization-wide staff invitation
+permission. The roster stays in the active tenant transaction and only lists
+active staff memberships, returning email as the existing account identifier.
+No invite, mutation, owner read, new grants, patients, or cross-tenant result.
+Each authorized read is audit recorded without a staff address in the event.
+25 entries per page, ordered by membership ID; no directory-wide lookup.
+The default-off local/testing workspace gate controls the view; switching it
+off removes the roster and chooser. Rollback is an application revert only.
+HTTP negative/visibility/audit cases and real-browser navigation have been
+added; confirm exact-head outcomes separately. Staff mutations are the next
+slice, not part of roster approval.
