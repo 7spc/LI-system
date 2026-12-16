@@ -48,7 +48,9 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
 });
 
 // Public presentation only; account actions stay disabled pending realm review.
-Route::view('/', 'landing');
+Route::get('/', function (Request $request) {
+    return response()->view(\App\Domain\Registration\LaboratoryIntake::enabled($request) ? 'laboratory-start' : 'landing');
+});
 
 Route::get('/registration/laboratory', [LaboratoryIntakeController::class, 'form'])
     ->middleware('throttle:identity');

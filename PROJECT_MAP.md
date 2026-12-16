@@ -555,3 +555,8 @@ See [impact, launcher and rollback](docs/architecture/LABORATORY_WEB_HANDOFF.md)
 Test via tests/verification/laboratory-approval/rehearse.py with upgrade, restore
 and browser options. The private local-dev inbox and gateway are disposable.
 No new production runtime grants, mail, billing, clinical data or deployment.
+
+Keep the public landing unchanged. The local pilot uses its own laboratory-start
+view. Stage4ReviewEvidenceTest includes application_rejections in its isolated
+multi-table rollback test so the same immutability assertion covers that new
+foreign key. The separate single-table FK denial remains mandatory.
