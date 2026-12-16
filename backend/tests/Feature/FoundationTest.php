@@ -339,6 +339,86 @@ final class FoundationTest extends TestCase
         $this->assertSame(0, DB::table('organization_memberships')->count());
     }
 
+    public function test_laboratory_workspace_requires_its_own_verified_organization_session(): void
+    {
+        $operator = $this->user(true);
+        $manager = $this->user();
+        $otherManager = $this->user();
+        [$laboratory] = $this->provision($operator, $manager);
+        [$otherLaboratory] = $this->provision($operator, $otherManager);
+        $workspace = '/laboratory/workspace?organization=';
+        $this->get($workspace.$laboratory)->assertUnauthorized();
+
+        $this->signIn($manager);
+        $this->get($workspace.$laboratory)->assertNotFound();
+
+        $this->setWebLoginRealm(true);
+        $this->signIn($manager, false);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($workspace.$laboratory)->assertForbidden();
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($workspace.$laboratory)->assertOk()
+            ->assertSee('Synthetic lab')->assertSee('نشط')->assertDontSee($manager->email)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get($workspace.$otherLaboratory)->assertForbidden()->assertDontSee('Synthetic lab');
+        $this->get('/laboratory/workspace?organization%5B%5D=not-an-id')->assertNotFound();
+
+        $this->signIn($operator);
+        $this->withSession(['web_login_realm' => 'platform']);
+        $this->get($workspace.$laboratory)->assertForbidden()->assertDontSee('Synthetic lab');
+    }
+
+    public function test_laboratory_directory_projects_only_current_laboratory_memberships(): void
+    {
+        $owner = DB::connection('owner');
+        $operator = $this->user(true);
+        $manager = $this->user();
+        $otherManager = $this->user();
+        [$first] = $this->provision($operator, $manager);
+        [$second] = $this->provision($operator, $manager);
+        [$foreign] = $this->provision($operator, $otherManager);
+        $owner->table('organizations')->where('id', $first)->update(['display_name' => 'Synthetic lab A']);
+        $owner->table('organizations')->where('id', $second)->update(['display_name' => 'Synthetic lab B']);
+        $owner->table('organizations')->where('id', $foreign)->update(['display_name' => 'Unrelated test lab']);
+        $path = '/laboratory/workspaces';
+        $this->setWebLoginRealm(true);
+        $this->get($path)->assertUnauthorized();
+
+        $this->signIn($manager, false);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($path)->assertForbidden();
+        $this->signIn($manager);
+        $this->withSession(['web_login_realm' => 'organization']);
+        $this->get($path)->assertNotFound();
+        config(['laboratory_workspace_directory.enabled' => true]);
+        $this->get($path)->assertStatus(503);
+
+        $owner->statement('GRANT USAGE ON SCHEMA laboratory_workspace TO li_app');
+        $owner->statement('GRANT EXECUTE ON FUNCTION laboratory_workspace.list_for_actor(text, bigint, bigint, text) TO li_app');
+        try {
+            $this->get($path)->assertOk()->assertSee('Synthetic lab A')->assertSee('Synthetic lab B')
+                ->assertDontSee('Unrelated test lab')->assertDontSee($foreign)->assertDontSee($manager->email)
+                ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+            $this->get($path.'?after%5B%5D=invalid')->assertNotFound();
+            $firstById = strcmp($first, $second) < 0 ? 'Synthetic lab A' : 'Synthetic lab B';
+            $secondById = $firstById === 'Synthetic lab A' ? 'Synthetic lab B' : 'Synthetic lab A';
+            $this->get($path.'?after='.min($first, $second))->assertOk()
+                ->assertDontSee($firstById)->assertSee($secondById)->assertDontSee('Unrelated test lab');
+            $owner->table('organization_memberships')->where('organization_id', $second)
+                ->where('user_id', $manager->id)->update(['status' => 'suspended']);
+            $this->get($path)->assertOk()->assertSee('Synthetic lab A')->assertDontSee('Synthetic lab B');
+            $this->get('/laboratory/workspace?organization='.$second)->assertForbidden();
+
+            $this->signIn($operator);
+            $this->withSession(['web_login_realm' => 'platform']);
+            $this->get($path)->assertForbidden();
+        } finally {
+            $owner->statement('REVOKE EXECUTE ON FUNCTION laboratory_workspace.list_for_actor(text, bigint, bigint, text) FROM li_app');
+            $owner->statement('REVOKE USAGE ON SCHEMA laboratory_workspace FROM li_app');
+        }
+    }
+
     public function test_invitation_recipient_replay_and_admin_escalation(): void
     {
         $p = $this->user(true);

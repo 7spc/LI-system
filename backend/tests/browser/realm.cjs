@@ -188,6 +188,17 @@ async function main() {
         await status(await post(ordinary, 'auth/mfa/challenge', { code: seed.organization.code }), 204, 'Ordinary MFA');
         await status(await ordinary.request.get(origin + '/platform/dashboard'), 403, 'MFA-verified ordinary session on dashboard');
         await status(await post(ordinary, 'platform/organizations', {}), 403, 'Ordinary session on provisioning');
+        const workspace = await ordinary.newPage();
+        const workspaceUrl = origin + '/laboratory/workspace?organization=' + encodeURIComponent(seed.organization.laboratory);
+        await status(await workspace.goto(origin + '/laboratory/workspaces'), 200, 'Authorized laboratory list');
+        await workspace.getByRole('heading', { name: 'مختبراتي' }).waitFor();
+        const choice = workspace.getByRole('link', { name: 'Synthetic browser lab', exact: true });
+        await choice.click();
+        await workspace.waitForURL(workspaceUrl);
+        await workspace.getByRole('heading', { name: 'مساحة المختبر' }).waitFor();
+        await workspace.getByText('Synthetic browser lab', { exact: true }).waitFor();
+        await widths(workspace, 'Laboratory workspace');
+        await workspace.close();
         const csrfResponse = await ordinary.request.get(origin + '/api/v1/auth/csrf');
         await status(csrfResponse, 200, 'Ordinary CSRF bootstrap');
         const { csrf_token } = await csrfResponse.json();

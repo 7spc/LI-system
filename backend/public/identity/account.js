@@ -29,6 +29,18 @@ document.querySelectorAll('[data-panel]').forEach(button => button.addEventListe
 document.getElementById('clear-recovery').addEventListener('click',() => {
   document.getElementById('recovery-codes').textContent = ''; document.getElementById('recovery-box').hidden = true;
 });
+const workspaceButton = document.getElementById('open-workspace');
+if (workspaceButton) {
+  workspaceButton.disabled = false;
+  workspaceButton.addEventListener('click', () => {
+    const organization = document.getElementById('workspace-organization').value.trim();
+    if (!/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i.test(organization)) {
+      tell('تحقّق من معرّف المختبر.', true);
+      return;
+    }
+    location.assign('/laboratory/workspace?' + new URLSearchParams({ organization }).toString());
+  });
+}
 document.querySelectorAll('form[data-endpoint]').forEach(form => {
  form.addEventListener('submit',async event => {
   event.preventDefault();
@@ -53,7 +65,13 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => {
     if (form.id === 'challenge') show('account');
     if (form.id === 'forgot') tell('إذا كان الحساب مؤهلاً، ستصلك رسالة الاستعادة.');
     if (form.id === 'reset' || form.id === 'invite') { show('login'); tell('سجّل الدخول بكلمة المرور الخاصة بحسابك.'); }
-    if (form.id === 'accept') { tell('تم تفعيل عضويتك في المختبر.'); form.reset(); document.getElementById('accept-button').disabled = true; }
+    if (form.id === 'accept') {
+      tell('تم تفعيل عضويتك في المختبر.');
+      const workspace = document.getElementById('workspace-organization');
+      if (workspace) workspace.value = data.organization_id;
+      form.reset();
+      document.getElementById('accept-button').disabled = true;
+    }
     if (form.id === 'logout') { location.replace('/identity'); }
   } catch(error) { tell(error.name === 'AbortError' ? 'انتهت مهلة الاتصال. تحقق من الاتصال قبل المحاولة.' : error.message,true); }
   finally { clearTimeout(timer); if (form.id !== 'accept' || (form.elements.namedItem('token').value && form.elements.namedItem('organization_id').value)) button.disabled = false; form.removeAttribute('aria-busy'); form.querySelectorAll('input[type=password]').forEach(input => { input.value = ''; }); }

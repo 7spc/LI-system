@@ -4,6 +4,70 @@ Last updated: 2026-12-01 (Stage 3 draft PR #53; Stage 4 planning only). Current 
 
 Current sole-owner recovery status: [policy and outstanding rehearsal](docs/architecture/STAGE3_SOLE_OWNER_RECOVERY_DRILL.md).
 
+## 2026-12-08 — Mobile Postmark Sandbox verification handoff
+
+[Manual Sandbox workflow](.github/workflows/laboratory-postmark-sandbox.yml)
+and [runbook](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md) for
+a pinned laboratory release candidate. No automatic provider, deploy or
+feature action.
+
+## 2026-12-09 — Read-only Postmark preflight
+
+A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.yml) and
+[runbook](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md) distinguish
+credential, Sandbox identity and outbound webhook failures without sending mail.
+Offline checks only; provider result pending. No change to #65 or app runtime.
+
+## 2026-12-09 — Render/Neon synthetic preview packaging
+
+[Operator proposal](docs/operations/RENDER_NEON_SYNTHETIC_PREVIEW.md) and
+[isolated build check](.github/workflows/staging-preview-image.yml).
+No provider action, runtime feature enablement, email, or deployment.
+
+## 2026-12-09 — Functionality before design
+
+[Current functional sequence and official release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
+The first workspace slice is local/testing only and uses existing tenant permissions.
+No production enablement, new grants, emails, or migration.
+A separate default-off follow-up builds the personal lab chooser. Its staged
+database routine has no runtime grant outside the isolated test fixture.
+
+## 2026-12-09 — Scoped laboratory workspace code ownership
+
+This ownership proposal adds the existing write collaborator Hercule0 alongside 7spc on the 15 exact paths in the laboratory chooser change (#73). It does not add a wildcard or change permissions, branch rules, protection environments, or application behavior. Ownership takes effect only upon merge to `main`; recheck any subsequent chooser approval against the effective rules. Revert the ownership entries and this note together if needed.
+
+## 2026-12-10 — Shared LI-System code ownership
+
+This standalone policy proposal adds the existing write collaborator
+`@Hercule0` alongside `@7spc` on the catch-all and all explicit ownership
+rules. It does not change account roles, branch protection, required reviews
+or environments. Ownership takes effect only after approved merge to main.
+The author may not approve their own pull request.
+
+## 2026-12-10 — Carbon security maintenance
+
+Update only the locked nesbot/carbon package to 3.15.2 (upstream tag
+43b160763c066ffa86450b215fde6253e5c866b1). Package runtime requirements and
+all other versions are unchanged. The standard Composer validation,
+dependency audit and application tests are required; no audit exceptions.
+
+## 2026-12-13 — Follow-up dependency security maintenance
+
+Refresh Laravel on 12.x, Guzzle on 7.x, PSR-7 and Promises on 2.x,
+and CommonMark on 2.x in the Composer lock. Promises is updated to meet
+the patched Guzzle requirement. No framework major, application code,
+workflow or audit exceptions. Verify installation, audit and regression
+tests on the exact PR revision.
+
+## 2026-12-16 — Composer audit follow-up
+
+Pin `vlucas/phpdotenv` to 5.8.1 in `backend/composer.lock`. The
+current Composer audit flagged the previously locked 5.8.0. No other
+locked package, dependency constraint, workflow, or application source
+changes in this follow-up. Verify clean install, Composer validation and
+audit, and required checks on the updated PR head before merge.
+No deployment or runtime feature change.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 

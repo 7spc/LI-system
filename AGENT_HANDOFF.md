@@ -3,6 +3,36 @@
 Last reviewed: 2026-12-03. Observed continuation baseline: e25836a9485beb96fd5b7cb82e15c51ddeb2d399.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 
+## 2026-12-08 — Mobile Postmark Sandbox handoff proposal
+
+Standalone verification workflow for the reviewed `467e016c` laboratory
+candidate. No feature or infrastructure change. See the
+[secret setup and one-run procedure](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md).
+Manual dispatch and the protected environment require independent approval;
+do not create a token before the workflow and boundary are verified.
+Provider verification is NOT RUN until the authorized one-run job actually passes.
+
+## 2026-12-09 — Read-only Postmark preflight
+
+A [manual, protected preflight](.github/workflows/laboratory-postmark-preflight.yml) and
+[runbook](docs/architecture/LABORATORY_SANDBOX_GITHUB_RUNBOOK.md) distinguish
+credential, Sandbox identity and outbound webhook failures without sending mail.
+Offline checks only; provider result pending. No change to #65 or app runtime.
+
+## 2026-12-09 — Render/Neon synthetic preview packaging
+
+[Operator proposal](docs/operations/RENDER_NEON_SYNTHETIC_PREVIEW.md) and
+[isolated build check](.github/workflows/staging-preview-image.yml).
+No provider action, runtime feature enablement, email, or deployment.
+
+## 2026-12-09 — Functionality before design
+
+[Current functional sequence and official release gates](docs/operations/OFFICIAL_RELEASE_GATES.md).
+The first workspace slice is local/testing only and uses existing tenant permissions.
+No production enablement, new grants, emails, or migration.
+A separate default-off follow-up builds the personal lab chooser. Its staged
+database routine has no runtime grant outside the isolated test fixture.
+
 ## 1. Read before changing anything
 1. [AGENTS.md](AGENTS.md) — engineering constitution and security boundaries.
 2. [PROJECT_MAP.md](PROJECT_MAP.md) — living implementation map and chronological increment record.
