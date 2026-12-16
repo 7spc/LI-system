@@ -51,6 +51,23 @@ Update only the locked nesbot/carbon package to 3.15.2 (upstream tag
 all other versions are unchanged. The standard Composer validation,
 dependency audit and application tests are required; no audit exceptions.
 
+## 2026-12-13 — Follow-up dependency security maintenance
+
+Refresh Laravel on 12.x, Guzzle on 7.x, PSR-7 and Promises on 2.x,
+and CommonMark on 2.x in the Composer lock. Promises is updated to meet
+the patched Guzzle requirement. No framework major, application code,
+workflow or audit exceptions. Verify installation, audit and regression
+tests on the exact PR revision.
+
+## 2026-12-16 — Composer audit follow-up
+
+Pin `vlucas/phpdotenv` to 5.8.1 in `backend/composer.lock`. The
+current Composer audit flagged the previously locked 5.8.0. No other
+locked package, dependency constraint, workflow, or application source
+changes in this follow-up. Verify clean install, Composer validation and
+audit, and required checks on the updated PR head before merge.
+No deployment or runtime feature change.
+
 ## 0. Mandatory agent operating protocol
 Read this map, `AGENTS.md`, `FEATURE_CHECKLIST.md` and relevant contracts before work. Inspect actual code, migrations, tests and current remote commit. Update this map with every meaningful change; never infer implementation from historical planning documents. Report PASS/FAIL/BLOCKED/NOT RUN honestly and preserve privacy. Keep changes on reviewable branches and require applicable checks/review before merge.
 
