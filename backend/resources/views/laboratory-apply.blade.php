@@ -17,7 +17,10 @@
 <li class="done">الطلب</li><li @if ($submitted) class="done" @endif>البريد</li><li>المراجعة</li><li>التفعيل</li>
 </ol>
 </div>
-@if ($submitted)
+@if ($full ?? false)
+<p role="alert">امتلأ صندوق التجربة بـ ٢٥ طلباً. أكمل الطلبات الحالية أولاً. يمكنك بعدها إيقاف النسخة وتشغيلها لبدء جلسة جديدة ببيانات فارغة.</p>
+<a class="btn btn-primary" href="/">العودة للرئيسية</a>
+@elseif ($submitted)
 <div role="status">
 <p class="lead fw-semibold">استلمنا طلبك.</p>
 <p>ارجع إلى صندوق التجربة واضغط «تحديث الرسائل»، ثم افتح رسالة تأكيد الطلب. إذا قدّمت بنفس البريد سابقاً، تابع الطلب الأول.</p>
@@ -27,7 +30,7 @@
 @else
 <p>استخدم اسماً وهمياً وبريداً تجريبياً ينتهي بـ <bdi dir="ltr">@example.test</bdi>. كل الرسائل تبقى في صندوق التجربة على جهازك.</p>
 @if ($invalid)
-<p class="alert alert-danger" role="alert">تأكّد أن الاسم يبدأ بحرف وطوله بين ٣ و٨٠ حرفاً، وأن البريد بصيغة <bdi dir="ltr">manager@example.test</bdi>.</p>
+<p class="alert alert-danger" role="alert">استخدم بريداً للمدير يختلف عن بريد السوبر أدمن. تأكّد أن الاسم يبدأ بحرف وطوله بين ٣ و٨٠ حرفاً، وأن البريد بصيغة <bdi dir="ltr">manager@example.test</bdi>.</p>
 @endif
 <form method="post" action="/registration/laboratory" autocomplete="off">
 @csrf

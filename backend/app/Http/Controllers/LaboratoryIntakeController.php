@@ -23,7 +23,7 @@ final class LaboratoryIntakeController
         $accepted = $intake->enqueue($request);
 
         return response()->view('laboratory-apply', [
-            'submitted' => $accepted, 'invalid' => ! $accepted,
-        ], $accepted ? 202 : 422)->header('X-Robots-Tag', 'noindex, nofollow');
+            'submitted' => $accepted === true, 'invalid' => $accepted === false, 'full' => $accepted === null,
+        ], $accepted === null ? 429 : ($accepted ? 202 : 422))->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

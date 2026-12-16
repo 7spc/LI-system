@@ -237,6 +237,54 @@ def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False
         run('node', 'tests/browser/laboratory-pilot.cjs', env=browser_env)
 
 
+def verify_browser_copy(folder, conn, penv):
+    """Check a populated request and rejection in a second disposable database."""
+    source, target = 'li_browser_pilot_test', 'li_browser_copy_test'
+    archive = folder / 'browser-fixture.dump'
+    digests = snapshot_digests(conn, source, penv)
+    for table in ('lab_registration.web_intakes', 'lab_registration.application_rejections'):
+        if not digests[DURABLE_TABLES.index(table)].startswith('1:'):
+            raise RuntimeError('Expected the rejected web application before backup.')
+    run('pg_dump', *conn[2:8], '--dbname=' + source, '--format=custom',
+        '--exclude-table-data=public.sessions', '--exclude-table-data=public.cache',
+        '--exclude-table-data=public.cache_locks', '--exclude-table-data=public.password_reset_tokens',
+        '--file', str(archive), env=penv)
+    run(*conn, '-d', 'postgres', env=penv, data='CREATE DATABASE li_browser_copy_test;')
+    run('pg_restore', *conn[2:8], '--dbname', target, '--exit-on-error',
+        '--single-transaction', str(archive), env=penv)
+    if snapshot_digests(conn, target, penv) != digests:
+        raise RuntimeError('Populated browser restore mismatch.')
+    run(*conn, '-d', target, env=penv, data="""
+        DO $$
+        BEGIN
+            IF current_database() <> 'li_browser_copy_test' OR NOT EXISTS (
+                SELECT 1 FROM lab_registration.web_intakes w
+                JOIN lab_registration.application_rejections r USING (application_id)
+                JOIN lab_registration.current_review_evidence e USING (application_id)
+                WHERE e.state = 'withdrawn' AND r.reason = 'licence'
+            ) OR EXISTS (SELECT 1 FROM public.sessions)
+              OR has_table_privilege('li_app','lab_registration.web_intakes','SELECT')
+              OR has_table_privilege('li_app','lab_registration.application_rejections','SELECT')
+            THEN RAISE EXCEPTION 'Unexpected restored decision, grants or sessions'; END IF;
+        END $$;
+        BEGIN;
+        SET LOCAL ROLE li_app;
+        INSERT INTO lab_registration.web_intakes(request_id,laboratory_name,email_tag,sealed_contact)
+        SELECT lpad(i::text, 26, '0'), 'Synthetic lab', lpad(i::text,64,'0'), repeat('x',80) FROM generate_series(1,24) AS i;
+        INSERT INTO lab_registration.web_intakes(request_id,laboratory_name,email_tag,sealed_contact)
+        VALUES (lpad('1',26,'0'), 'Synthetic lab', lpad('1',64,'0'), repeat('x',80)) ON CONFLICT DO NOTHING;
+        DO $$
+        BEGIN
+            INSERT INTO lab_registration.web_intakes(request_id,laboratory_name,email_tag,sealed_contact)
+            VALUES (lpad('25',26,'0'), 'Synthetic lab', lpad('25',64,'0'), repeat('x',80));
+            RAISE EXCEPTION 'Expected the inbox to stop accepting at capacity';
+        EXCEPTION WHEN SQLSTATE 'P2501' THEN NULL;
+        END $$;
+        ROLLBACK;
+    """)
+    print('PASS: restored populated intake and rejection, decision linkage, private reads, duplicate and capacity boundary.')
+
+
 def main(include_foundation, include_upgrade, include_restore, include_browser, include_postmark):
     if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
         raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
@@ -286,6 +334,8 @@ def main(include_foundation, include_upgrade, include_restore, include_browser, 
             if include_browser:
                 verify_browser(folder, owner_env, app_env, conn, penv, include_postmark)
                 if not include_postmark:
+                    if include_restore:
+                        verify_browser_copy(folder, conn, penv)
                     # Run the user-facing entry point with its own private state and DB.
                     run('python3', '-B', str(ROOT / 'local-dev/run.py'), 'serve', '--verify',
                         env=dict(BASE, TMPDIR=str(folder)))

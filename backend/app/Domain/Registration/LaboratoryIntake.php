@@ -36,6 +36,7 @@ final class LaboratoryIntake
     public static function validAddress(mixed $email): bool
     {
         return is_string($email) && preg_match('/\A[a-z0-9][a-z0-9._+\-]{0,62}@example\.test\z/', $email) === 1
+            && preg_match('/\Areviewer-[0-7][0-9a-hjkmnp-tv-z]{25}@example\.test\z/', $email) !== 1
             && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
     }
 
@@ -45,7 +46,7 @@ final class LaboratoryIntake
     }
 
     /** The web role can submit but cannot read other requests or issue proofs. */
-    public function enqueue(Request $request): bool
+    public function enqueue(Request $request): ?bool
     {
         abort_unless(self::enabled($request), 404);
         $name = $request->post('laboratory_name');
@@ -61,7 +62,10 @@ final class LaboratoryIntake
             DB::insert('INSERT INTO lab_registration.web_intakes
                 (request_id, laboratory_name, email_tag, sealed_contact) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
                 [$id, $name, self::tag($email), $sealed]);
-        } catch (QueryException) {
+        } catch (QueryException $error) {
+            if ($error->getCode() === 'P2501') {
+                return null;
+            }
             abort(503, 'Registration is temporarily unavailable.');
         }
 

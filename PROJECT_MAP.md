@@ -560,3 +560,12 @@ Keep the public landing unchanged. The local pilot uses its own laboratory-start
 view. Stage4ReviewEvidenceTest includes application_rejections in its isolated
 multi-table rollback test so the same immutability assertion covers that new
 foreign key. The separate single-table FK denial remains mandatory.
+
+## Web intake verification follow-up
+
+Reject the reserved reviewer identity pattern before queueing. In the
+disposable database only, enforce the inbox limit at insert time and preserve
+retry behavior. The local form explains a full inbox. Test manager enrollment
+away from authenticator rollover. In addition to the isolated cluster restore,
+the browser rehearsal now copies the populated intake and rejection into a
+second disposable database and verifies the decision, grants and inbox limit.

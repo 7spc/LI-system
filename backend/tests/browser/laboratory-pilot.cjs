@@ -112,6 +112,7 @@ async function clickFor(page, name, route, status) {
         const password = 'Fixture!Applicant-' + randomBytes(12).toString('hex');
         await inbox.locator('#password').fill(password);
         await inbox.locator('#password-confirmation').fill(password);
+        if (Date.now() % 30000 > 22000) await new Promise(r => setTimeout(r, 30120 - Date.now() % 30000));
         const enrollmentFrame = step() - 1;
         await inbox.locator('#code').fill(totp(secret, enrollmentFrame));
         await clickFor(inbox, 'تحقّق واحفظ الإعداد', setup + '/credentials', 200);
