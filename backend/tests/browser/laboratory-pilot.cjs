@@ -60,6 +60,10 @@ async function clickFor(page, name, route, status) {
             await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
         }
         const inbox = await manager.newPage();
+        const registration = '/registration/laboratory';
+        assert.equal((await manager.request.get(stoppedOrigin + registration)).status(), 404);
+        assert.equal((await manager.request.get(origin + registration, { headers: { Forwarded: 'for=localhost' } })).status(), 404);
+        assert.equal((await manager.request.post(origin + registration, { form: {} })).status(), 419);
         const confirmation = '/registration/email-confirmation';
         assert.equal((await inbox.goto(origin + confirmation + '#' + f.fragment)).status(), 200);
         await inbox.getByRole('button', { name: 'أكّد الطلب' }).waitFor();
@@ -78,6 +82,9 @@ async function clickFor(page, name, route, status) {
         const window = step();
         assert.equal((await auth(review, 'auth/mfa/challenge', { code: totp(f.totp, window - 1) })).status(), 204);
         assert.equal((await reviewer.goto(origin + approval)).status(), 200);
+        await reviewer.goto(origin + '/platform/dashboard');
+        await reviewer.getByRole('link', {name:'عرض طلبات المختبرات المؤكّدة'}).click();
+        await reviewer.getByRole('link', {name:f.case, exact:true}).click();
         await reviewer.locator('#issuer').fill(f.issuer);
         await reviewer.locator('#licence').fill('000-EXAMPLE-LAB/8');
         await reviewer.locator('[name=licence_checked]').check();
@@ -105,6 +112,7 @@ async function clickFor(page, name, route, status) {
         const password = 'Fixture!Applicant-' + randomBytes(12).toString('hex');
         await inbox.locator('#password').fill(password);
         await inbox.locator('#password-confirmation').fill(password);
+        if (Date.now() % 30000 > 22000) await new Promise(r => setTimeout(r, 30120 - Date.now() % 30000));
         const enrollmentFrame = step() - 1;
         await inbox.locator('#code').fill(totp(secret, enrollmentFrame));
         await clickFor(inbox, 'تحقّق واحفظ الإعداد', setup + '/credentials', 200);
@@ -145,6 +153,41 @@ async function clickFor(page, name, route, status) {
         assert.deepEqual(state(), done);
         assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + done.organization)).status(), 200);
         assert.equal((await manager.request.get(origin + '/api/v1/organizations/' + additional.organization)).status(), 200);
+        await inbox.goto(origin + '/laboratory/workspaces?open=1');
+        await textVisible(inbox, 'مختبراتي');
+        assert.equal(await inbox.locator('ul a').count(), 2);
+        const links = await inbox.locator('ul a').evaluateAll(nodes => nodes.map(node => new URL(node.href).searchParams.get('organization')));
+        assert.deepEqual(links.sort(), [done.organization, additional.organization].sort());
+        await inbox.locator('ul a').first().click();
+        await textVisible(inbox, 'مساحة المختبر');
+        assert.equal((await review.request.get(origin + '/laboratory/workspaces?open=1')).status(), 403);
+        console.log('PASS Chromium: two active labs require explicit selection and the platform session cannot enter.');
+        // Reject a second submitted case. The first approved lab must remain available.
+        const other = await browser.newContext();
+        await other.route('**/*', r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+        const application = await other.newPage();
+        await application.goto(origin + registration);
+        await application.locator('#laboratory-name').fill('مختبر تجريبي آخر');
+        await application.locator('#manager-email').fill('other-'+randomBytes(8).toString('hex')+'@example.test');
+        await clickFor(application, 'إرسال طلب التسجيل', registration, 202);
+        const pending = fixture('collect').message;
+        await application.goto(origin + confirmation + '#' + pending.fragment);
+        await clickFor(application, 'أكّد الطلب', confirmation, 200);
+        const target = '/platform/laboratory-applications/' + pending.case;
+        assert.equal((await manager.request.get(origin + target + '/approval')).status(), 403);
+        assert.equal((await reviewer.goto(origin + target + '/approval')).status(), 200);
+        await reviewer.locator('summary').click();
+        await reviewer.locator('#reason').selectOption('licence');
+        if (step() <= window) await new Promise(resolve => setTimeout(resolve, (window + 1) * 30000 - Date.now() + 150));
+        await reviewer.locator('#reject-code').fill(totp(f.totp, Math.max(window + 2, step())));
+        await clickFor(reviewer, 'تأكيد الرفض', target + '/reject', 303);
+        await textVisible(reviewer, 'تم رفض الطلب وتسجيل السبب.');
+        assert.equal((await review.request.get(origin + target + '/approval')).status(), 404);
+        assert.equal(fixture('ticket', pending.case).rejected, 'تعذّر التحقق من إجازة المختبر');
+        assert.deepEqual(fixture('state', pending.case), { review: 2, approval: 0, setup: 0, enrolled: 0, active: 0 });
+        assert.deepEqual(state(), done);
+        await other.close();
+        console.log('PASS Chromium: confirmed application rejected with a reason; no ticket, membership or activation.');
         // Exercise the stop configuration against exactly the same populated
         // database and authenticated manager/reviewer sessions.
         for (const path of [confirmation, setup, setup + '/credentials', setup + '/activate', secondPath]) {

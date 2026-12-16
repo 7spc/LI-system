@@ -542,3 +542,30 @@ enablement.
 - The [browser rehearsal](docs/architecture/LABORATORY_PILOT_BROWSER.md) also
   checks the flags-off stop switch after both synthetic activations, without
   altering runtime behavior or enabling a deployment.
+
+## 2026-12-16 · Laboratory web registration and first workspace
+
+BR-005, BR-006 to BR-008 and BR-013/014 on b57c23f3. The testing-only
+LaboratoryIntake and LaboratoryIntakeController accept encrypted requests
+in the new stage_laboratory_web_intake migration. LaboratoryApproval can
+reject a pending case with a reason. The signed recipient binds the lab name
+used by NewManagerActivation. The manager enters through the existing identity,
+directory and workspace permissions after a fresh password and MFA check.
+See [impact, launcher and rollback](docs/architecture/LABORATORY_WEB_HANDOFF.md).
+Test via tests/verification/laboratory-approval/rehearse.py with upgrade, restore
+and browser options. The private local-dev inbox and gateway are disposable.
+No new production runtime grants, mail, billing, clinical data or deployment.
+
+Keep the public landing unchanged. The local pilot uses its own laboratory-start
+view. Stage4ReviewEvidenceTest includes application_rejections in its isolated
+multi-table rollback test so the same immutability assertion covers that new
+foreign key. The separate single-table FK denial remains mandatory.
+
+## Web intake verification follow-up
+
+Reject the reserved reviewer identity pattern before queueing. In the
+disposable database only, enforce the inbox limit at insert time and preserve
+retry behavior. The local form explains a full inbox. Test manager enrollment
+away from authenticator rollover. In addition to the isolated cluster restore,
+the browser rehearsal now copies the populated intake and rejection into a
+second disposable database and verifies the decision, grants and inbox limit.

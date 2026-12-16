@@ -11,7 +11,12 @@
     <li><code>{{ $code }}</code></li>
 @endforeach
 </ul>
+@if (\App\Domain\Iam\LaboratoryWorkspaceDirectory::enabled())
+<p>احفظ الرموز قبل المتابعة. سجّل الدخول ببريد المدير وكلمة المرور اللي اخترتها، واستخدم رمزاً جديداً من تطبيق المصادقة.</p>
+<a class="btn btn-primary" href="/identity?lab=1">الدخول إلى مختبري</a>
+@else
 <a href="/identity">روح لتسجيل الدخول</a>
+@endif
 </main>
 </body>
 </html>

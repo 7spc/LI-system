@@ -67,3 +67,27 @@ ALTER FUNCTION lab_registration.lock_existing_manager_activation(text, text, big
 GRANT EXECUTE ON FUNCTION lab_registration.lock_existing_manager_activation(text, text, bigint) TO li_app;
 ALTER FUNCTION lab_registration.record_existing_manager_activation(text, text, bigint, text, bigint, lab_registration.ref) OWNER TO li_setup_fixture;
 GRANT EXECUTE ON FUNCTION lab_registration.record_existing_manager_activation(text, text, bigint, text, bigint, lab_registration.ref) TO li_app;
+
+-- Only this disposable DB has the web intake and personal chooser capabilities.
+GRANT INSERT (request_id, laboratory_name, email_tag, sealed_contact)
+    ON lab_registration.web_intakes TO li_app;
+GRANT EXECUTE ON FUNCTION lab_registration.web_review(text, bigint, bigint, text, text),
+    lab_registration.reject_application(text, bigint, bigint, text, bigint, text, text) TO li_app;
+GRANT USAGE ON SCHEMA laboratory_workspace TO li_app;
+GRANT EXECUTE ON FUNCTION laboratory_workspace.list_for_actor(text, bigint, bigint, text) TO li_app;
+
+-- The ephemeral mail viewer can hold 25 distinct applications per run.
+-- Apply this only to actual inserts, so duplicate retries still work at capacity.
+CREATE FUNCTION lab_registration.check_fixture_capacity() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtext('li.fixture.web_intakes'), 25);
+    IF EXISTS (SELECT 1 FROM lab_registration.web_intakes LIMIT 1 OFFSET 25) THEN
+        RAISE EXCEPTION 'Fixture inbox capacity reached' USING ERRCODE = 'P2501';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION lab_registration.check_fixture_capacity() FROM PUBLIC;
+CREATE TRIGGER fixture_intake_capacity AFTER INSERT ON lab_registration.web_intakes
+    FOR EACH ROW EXECUTE FUNCTION lab_registration.check_fixture_capacity();

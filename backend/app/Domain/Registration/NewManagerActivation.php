@@ -34,6 +34,8 @@ final class NewManagerActivation
             abort_unless(is_array($data) && ($data[0] ?? null) === 'initial-intake-recipient:v1'
                 && ($data[1] ?? null) === $approval->case_ref && is_string($data[2] ?? null), 409);
             $email = strtolower($data[2]);
+            $laboratoryName = $data[3] ?? 'مختبر تجريبي';
+            abort_unless(is_string($laboratoryName) && LaboratoryIntake::validName($laboratoryName), 409);
             abort_unless(strlen($email) <= 254 && str_ends_with($email, '@example.test')
                 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false, 409);
 
@@ -62,7 +64,7 @@ final class NewManagerActivation
                 'mfa_secret' => $approval->factor_ciphertext, 'mfa_confirmed_at' => $at, 'mfa_last_step' => $step,
                 'recovery_codes' => json_encode(array_map(static fn (string $code): string => hash('sha256', $code), $codes), JSON_THROW_ON_ERROR),
             ]);
-            PilotLaboratoryProvisioning::provision($primary, $tenant, $membership, $actor, $approval->reviewer);
+            PilotLaboratoryProvisioning::provision($primary, $tenant, $membership, $actor, $approval->reviewer, $laboratoryName);
             $record = $primary->selectOne('SELECT lab_registration.record_new_manager_activation(?, ?, ?, ?, ?) AS recorded',
                 [$digest, $membership, $actor, $step, strtoupper((string) Str::ulid())], false);
             abort_unless($record?->recorded === true, 409);

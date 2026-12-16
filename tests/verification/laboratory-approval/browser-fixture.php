@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Registration\LaboratoryApproval;
+use App\Domain\Registration\LaboratoryIntake;
 use App\Domain\Registration\ManagerSetupIssuer;
 use App\Domain\Registration\SyntheticInitialEmailDelivery;
 use App\Domain\Registration\SyntheticLaboratoryIntake;
@@ -26,7 +28,7 @@ if (PHP_SAPI !== 'cli' || ! $app->environment('testing') || $db->getDatabaseName
 }
 $ref = static fn (): string => strtoupper((string) Str::ulid());
 $mode = $argv[1] ?? '';
-if ($mode === 'seed') {
+if ($mode === 'seed' || $mode === 'start') {
     $db->table('web_login_mode_state')->where('id', 1)->where('mode', 'legacy')
         ->update(['mode' => 'separated', 'epoch' => DB::raw('epoch + 1')]);
     $locale = ['name_ar' => 'مكان اختبار', 'name_en' => 'Synthetic', 'source_ref' => 'test-only'];
@@ -57,10 +59,26 @@ if ($mode === 'seed') {
     $db->table('platform_role_assignments')->insert([
         'id' => $ref(), 'user_id' => $user->id, 'role_key' => 'super_admin', 'created_at' => now(), 'updated_at' => now(),
     ]);
+    if ($mode === 'start') {
+        echo json_encode(['issuer' => $issuer, 'reviewer' => $user->email, 'password' => $password, 'totp' => $secret], JSON_THROW_ON_ERROR);
+
+        return;
+    }
     $applicant = 'applicant-'.strtolower($ref()).'@example.test';
     $request = app(SyntheticLaboratoryIntake::class)->submit($db, $applicant, $gov, $district, $sub);
+    $fragment = captureConfirmation($db, $request['case'], $applicant);
+    echo json_encode([
+        'case' => $request['case'], 'issuer' => $issuer, 'fragment' => $fragment,
+        'reviewer' => $user->email, 'password' => $password, 'totp' => $secret, 'applicant' => $applicant,
+    ], JSON_THROW_ON_ERROR);
+
+    return;
+}
+
+function captureConfirmation($db, string $case, string $applicant): string
+{
     $box = new ArrayTransport;
-    if (app(SyntheticInitialEmailDelivery::class)->deliver($db, $request['case'], $box) !== 'captured') {
+    if (app(SyntheticInitialEmailDelivery::class)->deliver($db, $case, $box) !== 'captured') {
         throw new RuntimeException('Expected an in-memory synthetic envelope.');
     }
     $message = $box->messages()->sole()->getOriginalMessage();
@@ -72,10 +90,39 @@ if ($mode === 'seed') {
     if (parse_url($url, PHP_URL_PATH) !== '/registration/email-confirmation' || ! is_string($fragment)) {
         throw new RuntimeException('Synthetic confirmation envelope has the wrong form.');
     }
-    echo json_encode([
-        'case' => $request['case'], 'issuer' => $issuer, 'fragment' => $fragment,
-        'reviewer' => $user->email, 'password' => $password, 'totp' => $secret, 'applicant' => $applicant,
-    ], JSON_THROW_ON_ERROR);
+    return $fragment;
+}
+
+// Never grant the Laravel request role the issuer's or delivery worker's rights.
+if ($mode === 'collect') {
+    $request = $db->transaction(function () use ($db): ?array {
+        $pending = $db->table('lab_registration.web_intakes')->whereNull('application_id')
+            ->orderBy('submitted_at')->orderBy('request_id')->lock('for update skip locked')->first();
+        if ($pending === null) {
+            return null;
+        }
+        $sealed = json_decode(Crypt::decryptString($pending->sealed_contact), true, 8, JSON_THROW_ON_ERROR);
+        if (! is_array($sealed) || ($sealed[0] ?? null) !== 'web-intake:v1' || ($sealed[1] ?? null) !== $pending->request_id
+            || ($sealed[2] ?? null) !== $pending->laboratory_name || ! LaboratoryIntake::validName($sealed[2])
+            || ! LaboratoryIntake::validAddress($sealed[3] ?? null)
+            || ! hash_equals($pending->email_tag, LaboratoryIntake::tag($sealed[3]))) {
+            throw new RuntimeException('Invalid intake envelope.');
+        }
+        $place = $db->table('governorates as g')->join('districts as d', 'd.governorate_id', '=', 'g.id')
+            ->join('subdistricts as s', 's.district_id', '=', 'd.id')->where('g.country_id', 'ZZ')
+            ->sole(['g.id as governorate', 'd.id as district', 's.id as subdistrict']);
+        $result = app(SyntheticLaboratoryIntake::class)->submit(
+            $db, $sealed[3], $place->governorate, $place->district, $place->subdistrict, $sealed[2],
+        );
+        $db->table('lab_registration.web_intakes')->where('request_id', $pending->request_id)
+            ->update(['application_id' => $result['case']]);
+
+        return ['case' => $result['case'], 'applicant' => $sealed[3], 'name' => $sealed[2]];
+    });
+    if ($request !== null) {
+        $request['fragment'] = captureConfirmation($db, $request['case'], $request['applicant']);
+    }
+    echo json_encode(['message' => $request], JSON_THROW_ON_ERROR);
 
     return;
 }
@@ -84,6 +131,12 @@ if (preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $case) !== 1) {
     throw new RuntimeException('Unknown fixture reference.');
 }
 if ($mode === 'ticket') {
+    $rejection = $db->table('lab_registration.application_rejections')->where('application_id', $case)->value('reason');
+    if ($rejection !== null) {
+        echo json_encode(['rejected' => LaboratoryApproval::REASONS[$rejection]], JSON_THROW_ON_ERROR);
+
+        return;
+    }
     $ticket = app(ManagerSetupIssuer::class)->prepare($db, $case, 1);
     $challenge = $db->table('lab_registration.manager_setup_tickets')->where('application_id', $case)->value('recipient_challenge');
     if ($ticket === null || $challenge === null) {

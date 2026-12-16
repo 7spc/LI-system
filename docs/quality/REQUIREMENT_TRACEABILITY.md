@@ -277,3 +277,10 @@ Production issuer validation and reconciliation remain outside the pilot.
 and after evidence revision, digest-only storage, expiry window, denial of
 repeat issuance and missing app privileges. No redemption or enrollment in
 this candidate.
+
+### BR-005, BR-006–008 and BR-013/014 · Local web application to workspace
+See [the contract and test plan](../architecture/LABORATORY_WEB_HANDOFF.md).
+The existing laboratory-pilot.cjs covers rejection, blocked access and two-lab choice.
+The additional local-dev/inbox-smoke.cjs covers actual web submission, the named
+single lab, the private inbox, CSRF, password and MFA. Both run in the isolated
+browser rehearsal. Evidence belongs to the exact commit's laboratory workflow.

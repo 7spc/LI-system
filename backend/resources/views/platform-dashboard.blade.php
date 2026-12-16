@@ -39,7 +39,11 @@
 </aside>
 <main id="main" class="content">
 <header class="pagehead"><div><p class="eyebrow">لوحة الإدارة المركزية</p><h1>نظرة عامة</h1></div><span class="stage">نسخة تطويرية</span></header>
+@if (\App\Domain\Registration\ReviewQueue::enabled())
+<p class="notice" role="status">تجربة داخلية ببيانات وهمية. راجع طلبات المختبرات المؤكّدة من <a href="#approvals">قسم الطلبات</a>. مؤشرات المنصة غير متصلة.</p>
+@else
 <p class="notice" role="status">تتوفر إدارة الجلسات وتجديد دعوات مديري المختبرات. مؤشرات المنصة وقائمة طلبات التسجيل قيد التطوير.</p>
+@endif
 <section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">مؤشرات المنصة</h2><div class="metrics">
 @foreach (['المختبرات النشطة','الاشتراكات الفعالة','طلبات الموافقة','الإيرادات'] as $metric)
 <article class="panel"><h3>{{ $metric }}</h3><p class="metric">—</p><small>غير متصل بعد</small></article>

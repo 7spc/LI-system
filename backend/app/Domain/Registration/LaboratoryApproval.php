@@ -17,6 +17,13 @@ final readonly class LaboratoryApproval
 {
     public const TIERS = ['bronze' => 'برونزي', 'silver' => 'فضي', 'gold' => 'ذهبي', 'platinum' => 'بلاتيني', 'diamond' => 'ماسي'];
 
+    public const REASONS = [
+        'licence' => 'تعذّر التحقق من إجازة المختبر',
+        'authority' => 'تعذّر إثبات صلاحية مقدّم الطلب',
+        'duplicate' => 'الطلب مكرّر',
+        'incomplete' => 'معلومات الطلب غير مكتملة',
+    ];
+
     public const TERMS = ['monthly' => 'شهري', 'yearly' => 'سنوي'];
 
     public function __construct(private Mfa $mfa) {}
@@ -35,9 +42,12 @@ final readonly class LaboratoryApproval
     public function candidate(Request $request, string $case): stdClass
     {
         [$actor, $epoch] = $this->reviewer($request);
+        $query = LaboratoryIntake::enabled($request)
+            ? 'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation, laboratory_name FROM lab_registration.web_review(?, ?, ?, ?, ?)'
+            : 'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation FROM lab_registration.read_laboratory_approval(?, ?, ?, ?, ?)';
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(
-                'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation FROM lab_registration.read_laboratory_approval(?, ?, ?, ?, ?)',
+                $query,
                 [$actor->id, (int) $actor->security_version, $epoch, $case, $this->id()],
             )[0] ?? null);
         } catch (QueryException) {
@@ -72,6 +82,28 @@ final readonly class LaboratoryApproval
             abort(503, 'Laboratory review unavailable.');
         }
         abort_unless($row?->accepted === true, 409, 'Laboratory approval requires current, complete evidence.');
+    }
+
+    public function reject(Request $request, string $case): void
+    {
+        abort_unless(LaboratoryIntake::enabled($request), 404);
+        [$actor, $epoch] = $this->reviewer($request);
+        $revision = $request->post('revision');
+        $reason = $request->post('reason');
+        $code = $request->post('code');
+        abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
+            && is_string($reason) && isset(self::REASONS[$reason])
+            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 422);
+        abort_unless($this->mfa->verify($actor, $code), 403, 'Fresh authenticator code required.');
+        try {
+            $row = DB::transaction(fn () => DB::selectFromWriteConnection(
+                'SELECT lab_registration.reject_application(?, ?, ?, ?, ?, ?, ?) AS accepted',
+                [$actor->id, (int) $actor->security_version, $epoch, $case, $revision, $reason, $this->id()],
+            )[0] ?? null);
+        } catch (QueryException) {
+            abort(503, 'Laboratory review unavailable.');
+        }
+        abort_unless($row?->accepted === true, 409, 'This application is no longer pending.');
     }
 
     public static function evidenceEnabled(): bool

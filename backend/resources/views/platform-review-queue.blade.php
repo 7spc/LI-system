@@ -10,7 +10,8 @@
 <main class="container py-4">
 <a href="/platform/dashboard">رجوع إلى لوحة الإدارة</a>
 <h1 class="my-3">طلبات المختبرات المؤكّدة</h1>
-<p>للقراءة فقط. تأكيد البريد لا يعني الموافقة أو تفعيل الاشتراك.</p>
+@if (session('decision'))<p class="alert alert-info" role="status">{{ session('decision') }}</p>@endif
+<p> تأكيد البريد لا يعني الموافقة أو تفعيل الاشتراك.</p>
 @if ($rows !== [])
 <div class="table-responsive">
 <table class="table">
