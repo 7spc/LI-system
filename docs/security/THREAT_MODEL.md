@@ -169,3 +169,13 @@ Parent `bed6e5c37061390835dccd47f28c79b8b0c7736b`. The invitation worker opens o
 ## 2026-12-01 — Renew after delivery attempts are exhausted
 
 Parent `9a95ec35d3b710e0492e698c9f85c968cd4ffa11`. A current invitation whose unsent outbox row reached five attempts can now be replaced through the existing authorized pending-lab renewal command. This transaction discards its payload, revokes the previous token and queues one replacement. A retry sees the pending replacement. Newly issued messages use the invitation ID as the outbox key. Historical independently keyed exhausted messages are matched by tenant and token hash in chunks; measure large tenant backlogs before rollout. SMTP acceptance before a reported failure can still produce obsolete mail. Existing discarded_at migration required; no additional migration. Regression source covers old and new keys, four vs five attempts and repeated requests. Tests NOT RUN. No production changes.
+
+## Disposable laboratory application boundary
+A forged form, replayed setup, duplicate address or attacker-supplied organization
+must not create a membership. Use the restricted insert queue, sealed request,
+locked review/activation and fresh MFA. Do not pass issuer credentials to the web
+process. Reject unknown fields, forwarded requests and non-synthetic addresses.
+The operator inbox is local test infrastructure with its own random key. Its
+host-only app cookie is independent of the platform session. Treat all users with
+local access to the disposable environment as test operators. Maintain production
+flags off and no runtime grant until a separate reviewed rollout.

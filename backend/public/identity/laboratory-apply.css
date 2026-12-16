@@ -1,0 +1,17 @@
+:root{--ink:#123750;--accent:#0b736c}
+body{min-height:100vh;color:var(--ink);background:#f2f6f9;font:1rem/1.8 Tahoma,Arial,sans-serif}
+.wrap{width:92%;max-width:40rem;margin-inline:auto}
+header{border-bottom:1px solid #dbe4ec;background:white}
+header .wrap{max-width:68rem;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0}
+a,.kicker{color:var(--accent);font-weight:bold}
+.brand{color:var(--ink);letter-spacing:.08em;text-decoration:none;font-size:1.15rem}
+.brand span{color:var(--accent)}
+.card-form{margin-block:clamp(1.2rem,6vh,5rem);padding:clamp(1.25rem,5vw,3rem);background:white;border:1px solid #dbe4ec;border-radius:1.25rem;box-shadow:0 12px 36px #1237500b}
+h1{font-weight:700;font-size:clamp(1.65rem,4.5vw,2.2rem)}
+.kicker{font-size:.9rem}
+ol{display:flex;list-style:none;padding:0;gap:.55rem;margin:1.7rem 0}
+li{flex:1;border-top:4px solid #dce7ef;color:#566b7a;font-size:.83rem;padding-top:.5rem;text-align:center}
+.done{border-color:var(--accent);color:var(--accent);font-weight:bold}
+label{font-weight:bold}.form-control,.btn{padding:.75rem 1rem;border-radius:.65rem}
+.btn-primary{background:var(--accent);border-color:var(--accent);font-weight:bold}
+.btn-primary:hover,.btn-primary:focus{background:#075651}

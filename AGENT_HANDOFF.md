@@ -404,3 +404,7 @@ subscription receipt changes. See [browser scope](docs/architecture/LABORATORY_P
 This checks the configuration stop switch, not production worker drain,
 ACL revocation, rollback timings, or provider delivery. Revert these
 test/documentation changes together if the rehearsal itself regresses.
+
+## 2026-12-16 · BR-005 web intake and manager entry
+Source baseline b57c23f3 includes #80 and #65. Review [the web intake scope](docs/architecture/LABORATORY_WEB_HANDOFF.md).
+This follow-up submits synthetic lab requests before confirmation and takes the manager through fresh login to an authorized lab. It does not open production registration or operate a mail provider.

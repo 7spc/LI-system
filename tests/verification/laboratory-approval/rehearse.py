@@ -103,6 +103,7 @@ DURABLE_TABLES = (
     'lab_registration.licence_review_claims', 'lab_registration.manager_setup_tickets',
     'lab_registration.new_manager_setup_receipts', 'lab_registration.new_manager_enrollment_drafts',
     'lab_registration.manager_activation_receipts',
+    'lab_registration.web_intakes', 'lab_registration.application_rejections',
 )
 
 
@@ -172,6 +173,8 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
 
 
 PILOT_FLAGS = (
+    'LABORATORY_WORKSPACE_DIRECTORY_ENABLED',
+    'LABORATORY_INTAKE_PILOT_ENABLED',
     'LABORATORY_EMAIL_CONFIRMATION_ENABLED',
     'LABORATORY_REVIEW_QUEUE_ENABLED',
     'LABORATORY_APPROVAL_PILOT_ENABLED',
@@ -282,6 +285,10 @@ def main(include_foundation, include_upgrade, include_restore, include_browser, 
                 verify_populated_restore(folder, conn, app_env, penv)
             if include_browser:
                 verify_browser(folder, owner_env, app_env, conn, penv, include_postmark)
+                if not include_postmark:
+                    # Run the user-facing entry point with its own private state and DB.
+                    run('python3', '-B', str(ROOT / 'local-dev/run.py'), 'serve', '--verify',
+                        env=dict(BASE, TMPDIR=str(folder)))
         finally:
             run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
 

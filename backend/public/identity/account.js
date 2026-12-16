@@ -62,7 +62,13 @@ document.querySelectorAll('form[data-endpoint]').forEach(form => {
     if (form.id === 'login') show(result.mfa_enrolled ? 'challenge' : 'enroll');
     if (form.id === 'enroll') { document.getElementById('mfa-secret').textContent = result.secret; show('confirm'); }
     if (form.id === 'confirm') { document.getElementById('mfa-secret').textContent = ''; document.getElementById('recovery-codes').textContent = result.recovery_codes.join('\n'); document.getElementById('recovery-box').hidden = false; show('account'); }
-    if (form.id === 'challenge') show('account');
+    if (form.id === 'challenge') {
+      if (document.getElementById('laboratory-login')) {
+        location.replace('/laboratory/workspaces?open=1');
+      } else {
+        show('account');
+      }
+    }
     if (form.id === 'forgot') tell('إذا كان الحساب مؤهلاً، ستصلك رسالة الاستعادة.');
     if (form.id === 'reset' || form.id === 'invite') { show('login'); tell('سجّل الدخول بكلمة المرور الخاصة بحسابك.'); }
     if (form.id === 'accept') {

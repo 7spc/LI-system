@@ -51,7 +51,10 @@
       <div class="account-grid">
         <article class="panel" id="login">
           <h3>تسجيل الدخول</h3>
-          @if(\App\Domain\Iam\ScopedRecoveryPilot::enabled())
+          @if(\App\Domain\Registration\LaboratoryIntake::enabled(request()))
+          <p>بعد تفعيل حساب المدير، ادخل إلى مختبرك بالبريد وكلمة المرور ورمز تطبيق المصادقة.</p>
+          <a class="button primary" href="/identity?lab=1">دخول المختبر</a>
+          @elseif(\App\Domain\Iam\ScopedRecoveryPilot::enabled())
           <p>مسار اختبار تسجيل الدخول للمؤسسات؛ لا تستخدم بيانات حقيقية.</p>
           <a class="button primary" href="/identity">تسجيل الدخول التجريبي</a>
           @else
@@ -61,8 +64,13 @@
         </article>
         <article class="panel" id="register">
           <h3>إنشاء حساب</h3>
+          @if(\App\Domain\Registration\LaboratoryIntake::enabled(request()))
+          <p>قدّم طلب مختبر جديد وفعّل حساب المدير بعد الموافقة. استخدم بيانات تجريبية فقط.</p>
+          <a class="button primary" href="/registration/laboratory">تسجيل مختبر جديد</a>
+          @else
           <p>التسجيل الذاتي لمدير النظام والتحقق من البريد الإلكتروني والموافقة على الاشتراك ضمن المرحلة القادمة.</p>
           <button type="button" disabled>التسجيل غير متاح حالياً</button>
+          @endif
         </article>
       </div>
       <p class="notice">هذه واجهة أولية للتطوير والمراجعة فقط، ولا تجمع بيانات المرضى أو بيانات الدخول.</p>

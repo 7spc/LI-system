@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>LI-System — الحساب الآمن</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/account.js" defer></script></head>
 <body><main class="container py-4 py-md-5"><div class="row justify-content-center"><div class="col-12 col-lg-7 col-xl-6">
-<header class="mb-4"><div class="brand mb-2" dir="ltr">LI-System</div><h1 class="h3">الحساب الآمن</h1><p class="text-secondary">تسجيل الدخول وإدارة التحقق بخطوتين ودعوات المختبر.</p></header>
+<header class="mb-4"><div class="brand mb-2" dir="ltr">LI-System</div>@if (request()->query('lab') === '1' && \App\Domain\Iam\LaboratoryWorkspaceDirectory::enabled())
+<h1 class="h3" id="laboratory-login">الدخول إلى مختبري</h1>
+@else
+<h1 class="h3">الحساب الآمن</h1>
+@endif
+<p class="text-secondary">تسجيل الدخول وإدارة التحقق بخطوتين ودعوات المختبر.</p></header>
 <div id="notice" class="alert alert-info" role="status" aria-live="polite">اختر العملية المطلوبة.</div>
 <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="عمليات الحساب"><button class="btn btn-outline-primary" data-panel="login">تسجيل الدخول</button>@if(\App\Domain\Iam\ScopedRecoveryPilot::enabled())<a class="btn btn-outline-primary" href="/recovery/request">نسيت كلمة المرور</a>@else<button class="btn btn-outline-primary" data-panel="forgot">نسيت كلمة المرور</button>@endif<button class="btn btn-outline-primary" data-panel="invite">دعوة المختبر</button></nav>
 <noscript><p class="alert alert-warning">يلزم تفعيل JavaScript لإكمال عمليات الحساب بأمان.</p></noscript>

@@ -10,8 +10,18 @@
 <a href="/platform/laboratory-applications">رجوع لقائمة الطلبات</a>
 <h1 class="my-3">مراجعة طلب المختبر</h1>
 <p><bdi dir="ltr">{{ $case }}</bdi></p>
+@if (isset($candidate->laboratory_name))
+<h2 class="h4 text-break">{{ $candidate->laboratory_name }}</h2>
+@endif
 @if ($candidate === null)
 <p role="status">تسجّلت الموافقة. المختبر والاشتراك بانتظار التفعيل.</p>
+@if (\App\Domain\Registration\LaboratoryIntake::enabled(request()))
+<p>إذا تستخدم نفس المتصفح للتجربة، اطلع من حساب مسؤول المنصة أولاً. ارجع إلى صندوق التجربة وافتح رسالة إعداد المدير.</p>
+<form method="post" action="/platform/sign-out">
+@csrf
+<button class="btn btn-outline-primary" type="submit">خروج مسؤول المنصة</button>
+</form>
+@endif
 @elseif ($candidate->needs_invalidation)
 <p role="status">تغيّرت إثباتات الطلب بعد الموافقة. لازم تنلغي الموافقة السابقة قبل اتخاذ قرار جديد.</p>
 @elseif ($candidate->duplicate_held)
@@ -56,5 +66,25 @@
 <input class="form-control mb-3" id="code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
 <button class="btn btn-primary" type="submit">سجّل الموافقة</button>
 </form>
+@endif
+@if (isset($candidate->laboratory_name) && ! $candidate->needs_invalidation)
+<details class="my-4 border-top pt-3">
+<summary class="text-danger">رفض الطلب</summary>
+<form method="post" action="/platform/laboratory-applications/{{ $case }}/reject" autocomplete="off">
+@csrf
+<input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+<label class="form-label mt-3" for="reason">سبب الرفض</label>
+<select class="form-select mb-2" id="reason" name="reason" required>
+<option value="">اختر السبب</option>
+@foreach (\App\Domain\Registration\LaboratoryApproval::REASONS as $key => $label)
+<option value="{{ $key }}">{{ $label }}</option>
+@endforeach
+</select>
+<label for="reject-code">رمز جديد من تطبيق المصادقة</label>
+<input class="form-control mb-2" id="reject-code" name="code" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+<p>راح ينغلق هذا الطلب وما راح يتفعّل حساب المدير.</p>
+<button type="submit" class="btn btn-outline-danger">تأكيد الرفض</button>
+</form>
+</details>
 @endif
 </main></body></html>

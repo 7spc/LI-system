@@ -10,7 +10,7 @@ use LogicException;
 
 final class PilotLaboratoryProvisioning
 {
-    public static function provision(Connection $primary, string $tenant, string $membership, string $actor, string $reviewer): void
+    public static function provision(Connection $primary, string $tenant, string $membership, string $actor, string $reviewer, string $laboratoryName = 'مختبر تجريبي'): void
     {
         $scope = $primary->selectOne("SELECT current_setting('li.organization_id', true) AS tenant", [], false);
         if ($primary->transactionLevel() < 1 || $scope?->tenant !== $tenant) {
@@ -19,7 +19,7 @@ final class PilotLaboratoryProvisioning
         $at = now();
         $times = ['created_at' => $at, 'updated_at' => $at];
         $primary->table('organizations')->insert($times + [
-            'id' => $tenant, 'type' => 'laboratory', 'display_name' => 'مختبر تجريبي', 'status' => 'active',
+            'id' => $tenant, 'type' => 'laboratory', 'display_name' => $laboratoryName, 'status' => 'active',
         ]);
         $primary->table('organization_modules')->insert($times + [
             'organization_id' => $tenant, 'module_key' => 'laboratory', 'status' => 'enabled',

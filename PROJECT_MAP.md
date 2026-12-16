@@ -542,3 +542,16 @@ enablement.
 - The [browser rehearsal](docs/architecture/LABORATORY_PILOT_BROWSER.md) also
   checks the flags-off stop switch after both synthetic activations, without
   altering runtime behavior or enabling a deployment.
+
+## 2026-12-16 · Laboratory web registration and first workspace
+
+BR-005, BR-006 to BR-008 and BR-013/014 on b57c23f3. The testing-only
+LaboratoryIntake and LaboratoryIntakeController accept encrypted requests
+in the new stage_laboratory_web_intake migration. LaboratoryApproval can
+reject a pending case with a reason. The signed recipient binds the lab name
+used by NewManagerActivation. The manager enters through the existing identity,
+directory and workspace permissions after a fresh password and MFA check.
+See [impact, launcher and rollback](docs/architecture/LABORATORY_WEB_HANDOFF.md).
+Test via tests/verification/laboratory-approval/rehearse.py with upgrade, restore
+and browser options. The private local-dev inbox and gateway are disposable.
+No new production runtime grants, mail, billing, clinical data or deployment.

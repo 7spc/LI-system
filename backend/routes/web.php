@@ -8,6 +8,7 @@ use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\LaboratoryConfirmationController;
+use App\Http\Controllers\LaboratoryIntakeController;
 use App\Http\Controllers\NewLaboratoryManagerSetupController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
@@ -49,12 +50,23 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
 // Public presentation only; account actions stay disabled pending realm review.
 Route::view('/', 'landing');
 
+Route::get('/registration/laboratory', [LaboratoryIntakeController::class, 'form'])
+    ->middleware('throttle:identity');
+Route::post('/registration/laboratory', [LaboratoryIntakeController::class, 'submit'])
+    ->middleware(['throttle:identity', 'throttle:laboratory-intake']);
+
 Route::view('/identity', 'identity');
 Route::view('/invitation', 'identity');
 
 Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':organization', 'mfa'])->group(function (): void {
     Route::get('/laboratory/workspaces', function (Request $request, LaboratoryWorkspaceDirectory $directory) {
-        return response()->view('laboratory-workspace-directory', $directory->page($request))
+        $page = $directory->page($request);
+        if ($request->query('open') === '1' && $request->query('after') === null
+            && count($page['laboratories']) === 1 && $page['next'] === null) {
+            return redirect()->route('laboratory.workspace', ['organization' => $page['laboratories'][0]->organization_id]);
+        }
+
+        return response()->view('laboratory-workspace-directory', $page)
             ->header('Cache-Control', 'private, no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     })->name('laboratory.workspace.directory');
@@ -124,6 +136,11 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':pla
         $approval->attest($request, $case);
 
         return redirect('/platform/laboratory-applications/'.$case.'/approval', 303);
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+    Route::post('/platform/laboratory-applications/{case}/reject', function (Request $request, string $case, LaboratoryApproval $approval) {
+        $approval->reject($request, $case);
+
+        return redirect('/platform/laboratory-applications', 303)->with('decision', 'تم رفض الطلب وتسجيل السبب.');
     })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
     Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
         $approval->approve($request, $case);

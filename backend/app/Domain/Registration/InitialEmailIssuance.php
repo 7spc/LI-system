@@ -22,18 +22,19 @@ final readonly class InitialEmailIssuance
      * A second call never rewrites the original recipient or locality.
      */
     public function reserveSyntheticRecipient(
-        Connection $primary, string $case, string $email, string $governorate, string $district, string $subdistrict
+        Connection $primary, string $case, string $email, string $governorate, string $district, string $subdistrict,
+        ?string $laboratoryName = null
     ): bool {
         foreach ([$case, $governorate, $district, $subdistrict] as $ref) {
             if (! self::validReference($ref)) {
                 return false;
             }
         }
-        if (! self::syntheticAddress($email)) {
+        if (! self::syntheticAddress($email) || ($laboratoryName !== null && ! LaboratoryIntake::validName($laboratoryName))) {
             return false;
         }
 
-        return $primary->transaction(function () use ($primary, $case, $email, $governorate, $district, $subdistrict): bool {
+        return $primary->transaction(function () use ($primary, $case, $email, $governorate, $district, $subdistrict, $laboratoryName): bool {
             if (! $this->lockPendingCase($primary, $case)
                 || $primary->table(self::CONTACTS)->where('application_id', $case)->exists()
                 || $primary->table(self::CHALLENGES)->where('application_id', $case)->exists()) {
@@ -44,7 +45,9 @@ final readonly class InitialEmailIssuance
                 'governorate_id' => $governorate,
                 'district_id' => $district,
                 'subdistrict_id' => $subdistrict,
-                'encrypted_recipient' => $this->encrypter->encrypt(json_encode(['initial-intake-recipient:v1', $case, $email], JSON_THROW_ON_ERROR), false),
+                'encrypted_recipient' => $this->encrypter->encrypt(json_encode($laboratoryName === null
+                    ? ['initial-intake-recipient:v1', $case, $email]
+                    : ['initial-intake-recipient:v1', $case, $email, $laboratoryName], JSON_THROW_ON_ERROR), false),
             ]);
 
             return true;
