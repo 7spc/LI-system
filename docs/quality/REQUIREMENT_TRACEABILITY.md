@@ -264,3 +264,16 @@ two-lab directory, other-lab redaction, inactive membership, unauthorized
 session, missing grant, and malformed/ordered cursor. The existing realm
 browser workflow follows a synthetic lab from the directory. The callable
 is not granted to ordinary runtime by migration; test fixture access only.
+
+## 2026-12-08 — BR-005 evidence verification and duplicate hold
+
+The combined `LaboratoryReviewQueueTest` now goes through the real attestation
+form for the confirmed case, verifies independent manual attestations and audit,
+and uses a second PostgreSQL connection to exercise matching serialization.
+Production issuer validation and reconciliation remain outside the pilot.
+
+## 2026-12-08 — Stage 5 setup ticket issuance
+`LaboratoryReviewQueueTest` also exercises ticket binding, denial before approval
+and after evidence revision, digest-only storage, expiry window, denial of
+repeat issuance and missing app privileges. No redemption or enrollment in
+this candidate.

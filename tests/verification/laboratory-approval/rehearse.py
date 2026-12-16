@@ -2,19 +2,23 @@
 
 import argparse
 import base64
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import secrets
 import socket
 import subprocess
 import tempfile
+from urllib.request import urlopen
+from urllib.error import URLError
+from time import monotonic, sleep
 
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER_MIGRATION = '2026_12_05_000001_create_laboratory_approval_ledger.php'
 BINDING_MIGRATION = '2026_12_06_000002_bind_laboratory_approval_to_review_evidence.php'
-BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG') if k in os.environ}
+BASE = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'LD_LIBRARY_PATH', 'LANG', 'HOME', 'TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH') if k in os.environ}
 
 
 def run(*args, env=BASE, data=None, check=True):
@@ -89,7 +93,148 @@ def verify_binding_upgrade(owner_env, conn, penv):
     print('PASS: historical decision survives upgrade, stays ineligible, and can be invalidated', flush=True)
 
 
-def main(include_foundation, include_upgrade):
+# Fixed identifiers from the isolated schema; comparison returns only digests.
+DURABLE_TABLES = (
+    'public.users', 'public.organizations', 'public.organization_memberships',
+    'public.role_assignments', 'public.role_permissions', 'public.organization_modules',
+    'public.audit_events', 'public.web_login_mode_state', 'lab_registration.approval_cases',
+    'lab_registration.review_evidence', 'lab_registration.approval_decisions',
+    'lab_registration.initial_email_recipients', 'lab_registration.initial_email_challenges',
+    'lab_registration.licence_review_claims', 'lab_registration.manager_setup_tickets',
+    'lab_registration.new_manager_setup_receipts', 'lab_registration.new_manager_enrollment_drafts',
+    'lab_registration.manager_activation_receipts',
+)
+
+
+def snapshot_digests(conn, database, env):
+    query = "\n".join(
+        f"SELECT count(*) || ':' || encode(sha256(convert_to(COALESCE(string_agg(to_jsonb(row)::text, '\n' "
+        f"ORDER BY to_jsonb(row)::text COLLATE \"C\"), ''), 'UTF8')), 'hex') FROM {table} AS row;"
+        for table in DURABLE_TABLES
+    )
+    return subprocess.run(
+        (*conn, '-d', database), cwd=ROOT / 'backend', env=env, input=query, text=True,
+        stdout=subprocess.PIPE, check=True, timeout=45,
+    ).stdout.splitlines()
+
+
+def verify_populated_restore(folder, source_conn, app_env, source_env):
+    started = monotonic()
+    archive = folder / 'pilot-synthetic.dump'
+    run('pg_dump', *source_conn[2:8], '--dbname=li_test', '--format=custom',
+        '--exclude-table-data=public.sessions', '--exclude-table-data=public.cache',
+        '--exclude-table-data=public.cache_locks', '--exclude-table-data=public.password_reset_tokens',
+        '--file', str(archive), env=source_env)
+    original = snapshot_digests(source_conn, 'li_test', source_env)
+    if len(original) != len(DURABLE_TABLES):
+        raise RuntimeError('Incomplete snapshot fingerprint')
+
+    # A second cluster is independent of source data directories and role passwords.
+    target_data = folder / 'restore-pg'
+    target_owner = secrets.token_hex(24)
+    target_runtime = secrets.token_hex(24)
+    password_file = folder / 'restore-init-password'
+    password_file.write_text(target_owner + '\n')
+    with socket.socket() as bound:
+        bound.bind(('127.0.0.1', 0))
+        port = str(bound.getsockname()[1])
+    run('initdb', '-D', str(target_data), '-U', 'fixture_admin', '--no-locale', '--encoding=UTF8',
+        '--auth=scram-sha-256', '--pwfile', str(password_file))
+    password_file.unlink()
+    run('pg_ctl', '-D', str(target_data), '-l', str(folder / 'restore-postgres.log'), '-w', '-o',
+        f"-h 127.0.0.1 -p {port} -k '' -c statement_timeout=10000 -c timezone=UTC -c log_min_error_statement=panic", 'start')
+    try:
+        db = 'li_pilot_restored_test'
+        connection = ('-h', '127.0.0.1', '-p', port, '-U', 'fixture_admin')
+        conn = ('psql', '-XAtq', *connection, '-v', 'ON_ERROR_STOP=1')
+        target_env = dict(BASE, PGPASSWORD=target_owner, PGCONNECT_TIMEOUT='3')
+        definitions = [
+            f"CREATE DATABASE {db};",
+            f"CREATE ROLE li_app LOGIN PASSWORD '{target_runtime}' NOSUPERUSER NOBYPASSRLS;",
+            *(f"CREATE ROLE {name} NOLOGIN NOSUPERUSER NOBYPASSRLS;" for name in (
+                'li_setup_fixture', 'li_confirmation_fixture', 'li_test_recovery_intake',
+                'li_test_recovery_worker', 'li_test_recovery_redeem',
+            )),
+        ]
+        run(*conn, '-d', 'postgres', env=target_env, data='\n'.join(definitions))
+        run('pg_restore', *connection, '--dbname', db, '--exit-on-error', '--single-transaction',
+            str(archive), env=target_env)
+        if snapshot_digests(conn, db, target_env) != original:
+            raise RuntimeError('The restored durable table fingerprints do not match the source')
+        run(*conn, '-d', db, '-f', str(HERE / 'restore_checks.sql'), env=target_env)
+        restore_env = dict(app_env, DB_PORT=port, DB_DATABASE=db, DB_PASSWORD=target_runtime,
+                           TEST_OWNER_PASSWORD=target_owner)
+        run('php', 'vendor/bin/phpunit', 'tests/Verification/RestoredLaboratoryAccessTest.php', env=restore_env)
+        print(f'PASS: populated backup restored to a separate cluster; {len(DURABLE_TABLES)} durable table fingerprints match; '
+              f'{monotonic() - started:.1f}s including fresh access check', flush=True)
+    finally:
+        run('pg_ctl', '-D', str(target_data), '-w', '-m', 'fast', 'stop', check=False)
+
+
+PILOT_FLAGS = (
+    'LABORATORY_EMAIL_CONFIRMATION_ENABLED',
+    'LABORATORY_REVIEW_QUEUE_ENABLED',
+    'LABORATORY_APPROVAL_PILOT_ENABLED',
+    'LABORATORY_EVIDENCE_PILOT_ENABLED',
+    'LABORATORY_MANAGER_SETUP_PILOT_ENABLED',
+    'LABORATORY_MANAGER_ACTIVATION_PILOT_ENABLED',
+    'LABORATORY_EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED',
+)
+
+
+@contextmanager
+def disposable_web(log_path, env):
+    with socket.socket() as bound:
+        bound.bind(('127.0.0.1', 0))
+        port = str(bound.getsockname()[1])
+    origin = 'http://127.0.0.1:' + port
+    with log_path.open('w') as logfile:
+        server = subprocess.Popen(('php', '-S', '127.0.0.1:' + port, '-t', 'public', 'tests/Support/router.php'),
+                                  cwd=ROOT / 'backend', env=env, stdout=logfile, stderr=logfile)
+        try:
+            for _ in range(40):
+                try:
+                    with urlopen(origin + '/up', timeout=1) as response:
+                        if response.status == 200:
+                            break
+                except (URLError, TimeoutError):
+                    pass
+                sleep(.15)
+            else:
+                raise RuntimeError('Disposable web server did not become ready')
+            yield origin
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+
+
+def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False):
+    database = 'li_browser_pilot_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    owner = dict(owner_env, DB_DATABASE=database,
+                 LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode())
+    run('php', 'artisan', 'migrate', '--force', env=owner)
+    run(*conn, '-d', database, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
+    run(*conn, '-d', database, '-f', str(HERE / 'browser-grants.sql'), env=penv)
+    web_env = dict(app_env, DB_DATABASE=database, SESSION_SECURE_COOKIE='false',
+                   CACHE_STORE='database',
+                   LI_WEB_REALM_SEPARATION_ENABLED='true',
+                   LABORATORY_EVIDENCE_MATCHING_KEY=owner['LABORATORY_EVIDENCE_MATCHING_KEY'])
+    for secret_key in ('TEST_OWNER_USERNAME', 'TEST_OWNER_PASSWORD'):
+        web_env.pop(secret_key, None)
+    enabled = dict(web_env, **dict.fromkeys(PILOT_FLAGS, 'true'))
+    stopped = dict(web_env, **dict.fromkeys(PILOT_FLAGS, 'false'))
+    with disposable_web(folder / 'http.log', enabled) as origin, \
+         disposable_web(folder / 'http-stopped.log', stopped) as stopped_origin:
+        browser_env = dict(owner, LAB_BROWSER_ORIGIN=origin, LAB_BROWSER_STOPPED_ORIGIN=stopped_origin)
+        if verify_postmark:
+            browser_env['LI_VERIFY_POSTMARK_SANDBOX'] = '1'
+            for key in ('LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM'):
+                browser_env[key] = os.environ[key]
+        run('node', 'tests/browser/laboratory-pilot.cjs', env=browser_env)
+
+
+def main(include_foundation, include_upgrade, include_restore, include_browser, include_postmark):
     if not (ROOT / 'backend/vendor/bin/phpunit').is_file():
         raise SystemExit('Install the locked backend dependencies before running this rehearsal.')
     with tempfile.TemporaryDirectory(prefix='li-approval-storage-') as temp:
@@ -133,6 +278,10 @@ def main(include_foundation, include_upgrade):
             run('php', 'vendor/bin/phpunit', 'tests/Verification/LaboratoryReviewQueueTest.php', env=app_env)
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage5ApprovalLedgerTest.php', env=app_env)
             run('php', 'vendor/bin/phpunit', 'tests/Verification/Stage4ReviewEvidenceTest.php', env=app_env)
+            if include_restore:
+                verify_populated_restore(folder, conn, app_env, penv)
+            if include_browser:
+                verify_browser(folder, owner_env, app_env, conn, penv, include_postmark)
         finally:
             run('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', check=False)
 
@@ -141,5 +290,12 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--foundation', action='store_true', help='run the normal Laravel regression suite first')
     cli.add_argument('--upgrade', action='store_true', help='also migrate a populated synthetic predecessor database')
+    cli.add_argument('--restore', action='store_true', help='restore populated pilot data into a new disposable cluster')
+    cli.add_argument('--browser', action='store_true', help='exercise the real pilot routes in disposable Chromium')
+    cli.add_argument('--postmark-sandbox', action='store_true', help='send one blackhole-only Postmark Sandbox fixture during the browser rehearsal')
     args = cli.parse_args()
-    main(args.foundation, args.upgrade)
+    if args.postmark_sandbox and (not args.browser or not all(os.environ.get(k) for k in (
+        'LI_POSTMARK_SANDBOX_SERVER_TOKEN', 'LI_POSTMARK_SANDBOX_SERVER_ID', 'LI_POSTMARK_SANDBOX_FROM',
+    ))):
+        cli.error('--postmark-sandbox requires --browser and the securely injected Sandbox credentials')
+    main(args.foundation, args.upgrade, args.restore, args.browser, args.postmark_sandbox)
