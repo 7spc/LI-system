@@ -574,3 +574,7 @@ second disposable database and verifies the decision, grants and inbox limit.
 
 Super Admin overview in backend/resources/views/platform-dashboard.blade.php and backend/public/identity/dashboard-*.js, platform-dashboard.js and CSS. Related queue, invitation and decision views keep their own server boundaries. Registration/PlatformDashboard.php and backend/routes/web.php use the opt-in disposable reader in tests/verification/laboratory-approval/browser-grants.sql. New UI and access checks live in local-dev/inbox-smoke.cjs and backend/tests/browser/laboratory-pilot.cjs.
 [Scope, evidence and rollback](docs/architecture/PLATFORM_DASHBOARD.md).
+
+### Dashboard verification follow-up
+
+PR #82 initial application audit reported new advisories on seven locked packages. Refresh only the corresponding Guzzle 7.19.1 / PSR-7 2.13.8 pair and the six affected Symfony 7.4.27 components using their upstream release manifests and commit IDs. No version constraint, script, source, runtime grant or audit exception changed. Verify installation, full audit and regression checks on this exact revision. Distinguish initial reads from background polling and surface only sanitized test diagnostics.

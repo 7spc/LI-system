@@ -87,7 +87,27 @@ async function clickFor(page, name, route, status) {
         assert.equal((await reviewer.goto(origin + approval)).status(), 200);
         assert.equal((await review.request.get(origin + feed + '?actor=untrusted')).status(),422);
         assert.equal((await review.request.get(origin + feed,{headers:{Forwarded:'for=localhost'}})).status(),404);
-        await reviewer.goto(origin + '/platform/dashboard');
+        const firstDashboard = await review.request.get(origin + feed);
+        assert.equal(firstDashboard.status(),200,'audited dashboard JSON');
+        assert.equal((await firstDashboard.json()).rows.length,0);
+        const scriptFaults = [];
+        reviewer.on('pageerror', e => {
+            const where = String(e.stack).match(/(?:dashboard[-a-z]*|platform-dashboard)\.js:\d+:\d+/)?.[0];
+            scriptFaults.push([e.name, where]);
+            console.error('dashboard script error', e.name, where);
+        });
+        reviewer.on('console', message => {
+            if (/^Dashboard unavailable \w+ [a-z-]+\.js:\d+:\d+$/.test(message.text())) console.log(message.text());
+        });
+        reviewer.on('response', res => {
+            const path = new URL(res.url()).pathname;
+            if (path === feed || (path.startsWith('/identity/') && res.status() >= 400)) {
+                console.log('dashboard asset or read', path, res.status());
+            }
+        });
+        assert.equal((await reviewer.goto(origin + '/platform/dashboard')).status(),200);
+        assert.equal(await reviewer.locator('body').getAttribute('data-feed'),'local');
+        assert.deepEqual(scriptFaults,[]);
         await reviewer.locator('.metric.review').waitFor();
         assert.equal(await reviewer.locator('.metric.review bdi').textContent(),'0','Only confirmed web intake is counted');
         await reviewer.getByRole('link', {name:'عرض طلبات المختبرات المؤكّدة'}).click();
@@ -244,6 +264,7 @@ async function clickFor(page, name, route, status) {
     }
 })().catch(err => {
     // Keep unexpected DOM state/fixture material out of logs.
-    console.error('Laboratory pilot browser rehearsal failed:', err.name, String(err.message).split('\n')[0]);
+    console.error('Laboratory pilot browser rehearsal failed:', err.name, String(err.message).split('\n')[0],
+        String(err.stack).match(/laboratory-pilot\.cjs:\d+:\d+/)?.[0]);
     process.exitCode = 1;
 });

@@ -48,7 +48,7 @@ function collapse(on) {
     titleFor($('#fold'),on ? t('توسيع القائمة','Expand navigation') : t('طي القائمة','Collapse navigation'));
 }
 function menu(open) {
-    const active = mobile.matches && open;
+    const active = mobile.matches && open === true;
     $('#shade').hidden = !active;
     document.body.classList.toggle('menu-open',active);
     $('#surface').inert = active;
@@ -195,7 +195,7 @@ function clearFeed() {
     view.replaceChildren();hideBell();notifications();
 }
 async function refresh() {
-    if (!local || inFlight || paused || document.hidden) return;
+    if (!local || inFlight || paused || (document.hidden && lastRead > 0)) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),10000);
     inFlight = controller; lastRead = Date.now();
@@ -209,8 +209,12 @@ async function refresh() {
         if (!response.ok) throw new Error();
         const packet = await response.json();
         if (controller === inFlight) accept(packet);
-    } catch {
+    } catch (error) {
         if (controller !== inFlight) return;
+        if (error instanceof ReferenceError || error instanceof TypeError) {
+            const line = String(error.stack).match(/(?:dashboard[-a-z]*|platform-dashboard)\.js:\d+:\d+/)?.[0];
+            if (line) console.error('Dashboard unavailable', error.name, line);
+        }
         clearFeed();paused = true;
         problem = navigator.onLine ? t('تعذّر عرض البيانات. اضغط زر التحديث لإعادة المحاولة.','Unable to load. Use Refresh to retry.')
             : t('انقطع الاتصال. أعد التحديث عند عودته.','Offline. Refresh when reconnected.');
