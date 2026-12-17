@@ -299,3 +299,8 @@ It verifies pre-approval denial and exact current review, ticket digest only,
 by the app role, and no creation of the target organization. The acceptance
 and subscription workflows remain outside this candidate. Existing tests for
 forbidden truncation now include the referencing ticket table.
+
+## 2026-12-17 · Super Admin dashboard
+
+Local working tree on ea2be980, Node 24.24 and Python 3.12. npm test, npm run test:api-client, npm run test:native-auth passed 8, 4 and 14 tests. python -B scripts/quality_gate.py --strict, 3 quality tests and 6 offline Postmark tests passed. PHP/PostgreSQL/Chrome are not installed together on the editing host. Consult the exact head revision's Foundation and Laboratory pilot checks for executed integration results. Physical Windows and representative load not run.
+[Scope, evidence and rollback](../architecture/PLATFORM_DASHBOARD.md).

@@ -74,15 +74,22 @@ async function clickFor(page, name, route, status) {
         assert.deepEqual(state(), { review: 1, approval: 0, setup: 0, enrolled: 0, active: 0 });
         assert.equal((await manager.request.post(origin + confirmation, { form: Object.fromEntries(new URLSearchParams(f.fragment)) })).status(), 419);
 
+        const feed = '/api/v1/platform/dashboard';
+        assert.equal((await review.request.get(origin + feed)).status(),401);
         const approval = '/platform/laboratory-applications/' + f.case + '/approval';
         const reviewer = await review.newPage();
         assert.equal((await auth(review, 'platform/auth/login', { email: f.reviewer, password: f.password })).status(), 200);
         assert.equal((await reviewer.goto(origin + approval)).status(), 403);
+        assert.equal((await review.request.get(origin + feed)).status(),403);
         if (Date.now() % 30000 > 23500) await new Promise(r => setTimeout(r, 30000 - Date.now() % 30000 + 120));
         const window = step();
         assert.equal((await auth(review, 'auth/mfa/challenge', { code: totp(f.totp, window - 1) })).status(), 204);
         assert.equal((await reviewer.goto(origin + approval)).status(), 200);
+        assert.equal((await review.request.get(origin + feed + '?actor=untrusted')).status(),422);
+        assert.equal((await review.request.get(origin + feed,{headers:{Forwarded:'for=localhost'}})).status(),404);
         await reviewer.goto(origin + '/platform/dashboard');
+        await reviewer.locator('.metric.review').waitFor();
+        assert.equal(await reviewer.locator('.metric.review bdi').textContent(),'0','Only confirmed web intake is counted');
         await reviewer.getByRole('link', {name:'عرض طلبات المختبرات المؤكّدة'}).click();
         await reviewer.getByRole('link', {name:f.case, exact:true}).click();
         await reviewer.locator('#issuer').fill(f.issuer);
@@ -171,9 +178,27 @@ async function clickFor(page, name, route, status) {
         await application.locator('#manager-email').fill('other-'+randomBytes(8).toString('hex')+'@example.test');
         await clickFor(application, 'إرسال طلب التسجيل', registration, 202);
         const pending = fixture('collect').message;
+        assert.equal((await manager.request.get(origin + feed)).status(),403);
+        const read = async () => {
+            const result = await review.request.get(origin + feed);
+            assert.equal(result.status(),200);
+            assert.match(result.headers()['cache-control'], /no-store/);
+            const packet = await result.json();
+            assert.ok(packet.events.length <= 15);
+            for (const item of packet.events) assert.deepEqual(Object.keys(item).sort(), ['at','event']);
+            assert.doesNotMatch(JSON.stringify(packet), /@|email_tag|sealed_contact|target_id|actor_id|licence_check_ref/);
+            return packet;
+        };
+        assert.equal((await read()).rows.length,0,'Not yet confirmed');
         await application.goto(origin + confirmation + '#' + pending.fragment);
         await clickFor(application, 'أكّد الطلب', confirmation, 200);
         const target = '/platform/laboratory-applications/' + pending.case;
+        const current = await read();
+        assert.equal(current.rows.length,1);
+        assert.equal(current.rows[0].id,pending.case);
+        assert.equal(current.rows[0].phase,'review');
+        assert.deepEqual(Object.keys(current.rows[0]).sort(),
+            ['district','id','name','phase','province','started','submitted','term','tier','verified']);
         assert.equal((await manager.request.get(origin + target + '/approval')).status(), 403);
         assert.equal((await reviewer.goto(origin + target + '/approval')).status(), 200);
         await reviewer.locator('summary').click();
@@ -186,6 +211,10 @@ async function clickFor(page, name, route, status) {
         assert.equal(fixture('ticket', pending.case).rejected, 'تعذّر التحقق من إجازة المختبر');
         assert.deepEqual(fixture('state', pending.case), { review: 2, approval: 0, setup: 0, enrolled: 0, active: 0 });
         assert.deepEqual(state(), done);
+        const rejected = await read();
+        assert.equal(rejected.rows.length,0);
+        assert.ok(rejected.events.some(item => item.event === 'registration.application.rejected'));
+        console.log('PASS dashboard: authenticated, minimal, no-store, confirmed only, removed after rejection, own history.');
         await other.close();
         console.log('PASS Chromium: confirmed application rejected with a reason; no ticket, membership or activation.');
         // Exercise the stop configuration against exactly the same populated
@@ -193,7 +222,7 @@ async function clickFor(page, name, route, status) {
         for (const path of [confirmation, setup, setup + '/credentials', setup + '/activate', secondPath]) {
             assert.equal((await manager.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
         }
-        for (const path of ['/platform/laboratory-applications', approval]) {
+        for (const path of ['/platform/laboratory-applications', approval, feed]) {
             assert.equal((await review.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
         }
         const csrfResponse = await manager.request.get(stoppedOrigin + '/api/v1/auth/csrf');

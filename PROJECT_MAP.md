@@ -569,3 +569,8 @@ retry behavior. The local form explains a full inbox. Test manager enrollment
 away from authenticator rollover. In addition to the isolated cluster restore,
 the browser rehearsal now copies the populated intake and rejection into a
 second disposable database and verifies the decision, grants and inbox limit.
+
+## 2026-12-17 · Super Admin dashboard
+
+Super Admin overview in backend/resources/views/platform-dashboard.blade.php and backend/public/identity/dashboard-*.js, platform-dashboard.js and CSS. Related queue, invitation and decision views keep their own server boundaries. Registration/PlatformDashboard.php and backend/routes/web.php use the opt-in disposable reader in tests/verification/laboratory-approval/browser-grants.sql. New UI and access checks live in local-dev/inbox-smoke.cjs and backend/tests/browser/laboratory-pilot.cjs.
+[Scope, evidence and rollback](docs/architecture/PLATFORM_DASHBOARD.md).
