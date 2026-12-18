@@ -598,3 +598,7 @@ Based on 4e88c1716abb81e6994cea3bb8963d38503ea00e (#83). BR-006–012 organizati
 ### 2026-12-18 · Include renewal history in protected ledger probes
 
 The first #84 rehearsal on 0053641 reached PostgreSQL's child-FK restriction before exercising the append-only statement trigger. Stage4ReviewEvidenceTest and Stage5ApprovalLedgerTest now include the child in the complete group, retain the original SQLSTATE assertions and separately verify parent refusal, child immutability and runtime read denial. No CASCADE or runtime grant changes. Re-run the full verification suite on the new head.
+
+### 2026-12-18 · Renewal recovery and repeatable session checks
+
+All 14 jobs passed at 81c998f7, including 163 application tests, 10 pilot tests, 21 durable table fingerprints and the browser expiry/renewal race. Independent follow-up found two wall-clock dependencies in the deputy tests. Pin the old session and cross the fresh-login boundary before authentication. Keep the membership session fence active in the isolated DB if the team UI is stopped. Extend tests/verification/laboratory-approval/rehearse.py and local-dev/verify_renewals.py to restore a populated second-lab renewal, enforce immutability and prove renewal does not lift staff pauses or override manager suspension. Check the final PR head for results.

@@ -46,6 +46,13 @@ def verify_runner(cmd, pg_cli, penv, folder, script, env):
             (folder / 'finished').touch()
             clock.result(timeout=10)
 
+        # Freeze an ordinary membership in this disposable database before
+        # the next renewal. Restoring a term must never reverse a local pause.
+        sql("""
+            UPDATE public.organization_memberships m SET status='paused_by_manager'
+            FROM lab_registration.manager_activation_receipts r
+            WHERE m.organization_id=r.organization_id AND m.id<>r.membership_id AND m.status='active';
+        """)
         # Real overlapping transactions. Either writer may win the compare-and-append.
         attempt = """
             BEGIN;
@@ -81,9 +88,15 @@ def verify_runner(cmd, pg_cli, penv, folder, script, env):
                 'yearly',h.request_id,'01KD0000000000000000000009')
             OR lab_registration.renew_laboratory(h.reviewer_id::text,v,e,h.application_id::text,2,
                 'monthly',h.request_id,'01KD0000000000000000000009')
+            OR (SELECT count(*) FROM public.organization_memberships WHERE status='paused_by_manager') <> 1
             OR (SELECT count(*) FROM lab_registration.laboratory_renewals) <> 2
             OR (SELECT count(*) FROM public.audit_events WHERE event='registration.subscription.renewed') <> 2
             THEN RAISE EXCEPTION 'Incorrect term, conflict, replay or audit count'; END IF;
+            UPDATE public.organization_memberships m SET status='suspended'
+            FROM lab_registration.manager_activation_receipts r WHERE r.membership_id=m.id;
+            IF lab_registration.renew_laboratory(h.reviewer_id::text,v,e,h.application_id::text,3,
+                'monthly',gen_random_uuid(),'01KD0000000000000000000009')
+            THEN RAISE EXCEPTION 'Unexpected renewal for suspended manager'; END IF;
         END $$;
     """)
-    print('PASS late monthly restart, early yearly carry, concurrent writers, replay and audit', flush=True)
+    print('PASS late monthly restart, early yearly carry, concurrent writers, replay, audit, preserved pause and suspended manager denial', flush=True)

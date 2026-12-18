@@ -475,6 +475,7 @@ final class FoundationTest extends TestCase
         $this->enterLab($manager);
         $this->teamPost($member, ['version' => 2, 'deputy' => false] + $grant)->assertNoContent();
         $this->enterLab($staff);
+        $this->withSession(['authenticated_at' => time() - 120]);
         $this->getJson($team)->assertForbidden();
         sleep(1);
         $this->enterLab($staff);

@@ -421,3 +421,7 @@ Merged #82 at 588bbcf90f3476ab56f37da49ed3db03e1c9d34e after owner review and 12
 ## 2026-12-18 · Subscription and deputy continuation after #83
 
 Branch feat/laboratory-subscriptions, based on 4e88c1716abb81e6994cea3bb8963d38503ea00e. See [scope and evidence plan](docs/architecture/LABORATORY_RENEWALS.md). Check the exact branch head and protected review before integrating. Require the PostgreSQL foundation suite and full --upgrade --restore --browser rehearsal including the independent localhost --verify run. Keep the calendar and deputy decisions isolated pending policy review. Do not enable production, infer patient authority, charge, revoke ongoing care or revive paused members. No price, limits, rank changes or clinical functionality are part of this change.
+
+### #84 verification follow-up
+
+The complete pilot and application passed at 81c998f7. Follow-up coverage explicitly restores a populated renewal and checks paused staff and suspended administrator safeguards. Fresh logins are keyed to password authentication time. Verify the newer head independently of 81c998f7. No production approval implied.

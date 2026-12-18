@@ -137,6 +137,8 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         await m.locator('[name=deputy]').check();
         await commit(204);
         assert.equal((await staff.request.get(endpoint)).status(),403);
+        // Login, not the later authenticator challenge, stamps authenticated_at.
+        await new Promise(done=>setTimeout(done,1100));
         await s.goto(origin+'/identity?lab=1');
         await login();
         if (frame()<reportStep) await new Promise(done=>setTimeout(done,reportStep*30000-Date.now()+150));

@@ -242,9 +242,41 @@ def verify_browser(folder, owner_env, app_env, conn, penv, verify_postmark=False
 def verify_browser_copy(folder, conn, penv):
     """Check a populated request and rejection in a second disposable database."""
     source, target = 'li_browser_pilot_test', 'li_browser_copy_test'
+    # Exercise the non-web second laboratory and back up real renewal data.
+    run(*conn, '-d', source, env=penv, data="""
+        DO $$
+        DECLARE
+            second_lab lab_registration.manager_activation_receipts%ROWTYPE;
+            reviewer text;
+            actor_version bigint;
+            login_epoch bigint;
+        BEGIN
+            SELECT * INTO STRICT second_lab FROM lab_registration.manager_activation_receipts
+                WHERE activation_path='existing';
+            SELECT u.id::text,u.security_version,s.epoch INTO STRICT reviewer,actor_version,login_epoch
+                FROM public.users u JOIN public.platform_role_assignments p ON p.user_id=u.id
+                JOIN public.web_login_mode_state s ON s.id=1
+                WHERE p.role_key='super_admin' AND p.revoked_at IS NULL;
+            BEGIN
+                PERFORM lab_registration.renew_laboratory(second_lab.manager_id::text,1,login_epoch,
+                    second_lab.application_id::text,1,'yearly',gen_random_uuid(),'01KD0000000000000000000003');
+                RAISE EXCEPTION 'Manager must never be a platform reviewer';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+            IF NOT lab_registration.renew_laboratory(reviewer,actor_version,login_epoch,
+                second_lab.application_id::text,1,'yearly',gen_random_uuid(),'01KD0000000000000000000004')
+                OR (SELECT count(*) FROM lab_registration.laboratory_renewals) <> 1
+            THEN RAISE EXCEPTION 'Second lab renewal failed'; END IF;
+            BEGIN
+                UPDATE lab_registration.laboratory_renewals SET term='monthly';
+                RAISE EXCEPTION 'Renewal history was mutable';
+            EXCEPTION WHEN check_violation THEN NULL;
+            END;
+        END $$;
+    """)
     archive = folder / 'browser-fixture.dump'
     digests = snapshot_digests(conn, source, penv)
-    for table in ('lab_registration.web_intakes', 'lab_registration.application_rejections'):
+    for table in ('lab_registration.web_intakes', 'lab_registration.application_rejections', 'lab_registration.laboratory_renewals'):
         if not digests[DURABLE_TABLES.index(table)].startswith('1:'):
             raise RuntimeError('Expected the rejected web application before backup.')
     run('pg_dump', *conn[2:8], '--dbname=' + source, '--format=custom',
@@ -267,6 +299,14 @@ def verify_browser_copy(folder, conn, penv):
             ) OR EXISTS (SELECT 1 FROM public.sessions)
               OR has_table_privilege('li_app','lab_registration.web_intakes','SELECT')
               OR has_table_privilege('li_app','lab_registration.application_rejections','SELECT')
+              OR has_table_privilege('li_app','lab_registration.laboratory_renewals','SELECT,INSERT,UPDATE,DELETE')
+              OR NOT EXISTS (
+                SELECT 1 FROM lab_registration.laboratory_renewals h
+                JOIN lab_registration.manager_activation_receipts r USING (application_id)
+                WHERE r.activation_path='existing' AND h.revision=2 AND h.term='yearly'
+                    AND h.starts_at=lab_registration.term_end(r.started_at,r.term)
+                    AND h.ends_at=lab_registration.term_end(h.starts_at,h.term)
+              )
             THEN RAISE EXCEPTION 'Unexpected restored decision, grants or sessions'; END IF;
         END $$;
         BEGIN;
@@ -284,7 +324,7 @@ def verify_browser_copy(folder, conn, penv):
         END $$;
         ROLLBACK;
     """)
-    print('PASS: restored populated intake and rejection, decision linkage, private reads, duplicate and capacity boundary.')
+    print('PASS: restored intake, rejection and second-lab renewal, decision linkage, private reads, duplicate and capacity boundary.')
 
 
 def main(include_foundation, include_upgrade, include_restore, include_browser, include_postmark):
