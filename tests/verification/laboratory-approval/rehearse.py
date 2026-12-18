@@ -263,10 +263,15 @@ def verify_browser_copy(folder, conn, penv):
                 RAISE EXCEPTION 'Manager must never be a platform reviewer';
             EXCEPTION WHEN insufficient_privilege THEN NULL;
             END;
-            IF NOT lab_registration.renew_laboratory(reviewer,actor_version,login_epoch,
+            IF lab_registration.renew_laboratory(reviewer,actor_version,login_epoch,
                 second_lab.application_id::text,1,'yearly',gen_random_uuid(),'01KD0000000000000000000004')
-                OR (SELECT count(*) FROM lab_registration.laboratory_renewals) <> 1
-            THEN RAISE EXCEPTION 'Second lab renewal failed'; END IF;
+                IS DISTINCT FROM true
+            THEN RAISE EXCEPTION 'Second lab renewal denied'; END IF;
+            -- A subquery in the same statement could read its pre-write snapshot.
+            IF (SELECT count(*) FROM lab_registration.laboratory_renewals) <> 1
+                OR NOT EXISTS (SELECT 1 FROM lab_registration.laboratory_renewals h
+                    WHERE h.application_id=second_lab.application_id AND h.revision=2 AND h.term='yearly')
+            THEN RAISE EXCEPTION 'Expected one renewal of the second lab only'; END IF;
             BEGIN
                 UPDATE lab_registration.laboratory_renewals SET term='monthly';
                 RAISE EXCEPTION 'Renewal history was mutable';
@@ -278,7 +283,7 @@ def verify_browser_copy(folder, conn, penv):
     digests = snapshot_digests(conn, source, penv)
     for table in ('lab_registration.web_intakes', 'lab_registration.application_rejections', 'lab_registration.laboratory_renewals'):
         if not digests[DURABLE_TABLES.index(table)].startswith('1:'):
-            raise RuntimeError('Expected the rejected web application before backup.')
+            raise RuntimeError('Expected one row in each intake, rejection and renewal table before backup.')
     run('pg_dump', *conn[2:8], '--dbname=' + source, '--format=custom',
         '--exclude-table-data=public.sessions', '--exclude-table-data=public.cache',
         '--exclude-table-data=public.cache_locks', '--exclude-table-data=public.password_reset_tokens',
