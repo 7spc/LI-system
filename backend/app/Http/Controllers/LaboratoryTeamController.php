@@ -17,9 +17,17 @@ final class LaboratoryTeamController
     {
         abort_unless(LaboratoryTeamPolicy::enabled($request), 404);
         abort_if(array_diff(array_keys($request->all()), ['members', 'invitations']) !== [], 422);
-        $data = $request->validate(['members' => 'sometimes|required|ulid', 'invitations' => 'sometimes|required|ulid']);
+        $data = $request->validate(['members' => 'sometimes|required|string|max:640', 'invitations' => 'sometimes|required|ulid']);
 
-        return response()->json($this->team->read($request, $organization, $data['members'] ?? null, $data['invitations'] ?? null));
+        $result = $this->team->read($request, $organization, $data['members'] ?? null, $data['invitations'] ?? null);
+        $response = response()->json($result);
+        $term = $request->attributes->get('laboratory.term');
+        if ($term instanceof \stdClass) {
+            $response->header('X-LI-Term-End', (string) $term->ends)
+                ->header('X-LI-Term-Soon', $term->warning ? '1' : '0');
+        }
+
+        return $response;
     }
 
     public function invite(Request $request, string $organization): Response
@@ -44,13 +52,16 @@ final class LaboratoryTeamController
     public function change(Request $request, string $organization, string $membership): Response
     {
         $reports = $request->input('action') === 'reports';
-        $this->fields($request, $reports ? ['action', 'version', 'team', 'invitations'] : ['action', 'version']);
+        $this->fields($request, $reports ? ['action', 'version', 'team', 'invitations', 'deputy'] : ['action', 'version']);
         $data = $request->validate(['action' => 'required|string|in:pause,resume,reports']);
         if ($reports) {
+            if ($request->has('deputy')) {
+                abort_unless(is_bool($request->input('deputy')), 422);
+            }
             abort_unless(is_bool($request->input('team')) && is_bool($request->input('invitations')), 422);
         }
         $this->team->change($request, $organization, $membership, $this->version($request),
-            $data['action'], $request->only(['team', 'invitations']));
+            $data['action'], $request->only(['team', 'invitations', 'deputy']));
 
         return response()->noContent();
     }

@@ -1,5 +1,6 @@
 import { $, en, t, el, box, icon, btn, heading, empty, clock, titleFor } from './dashboard-ui.js';
 import { send, editor, errorText } from './laboratory-actions.js';
+import { dateTime, tiers } from './dashboard-ui.js';
 import { metrics, memberPanel, pendingPanel, invitationChart, accessPanel } from './laboratory-panels.js';
 
 const endpoint='/api/v1/organizations/'+encodeURIComponent(document.body.dataset.lab)+'/laboratory-team';
@@ -73,9 +74,10 @@ function go(next, status='all') {
     $('#title').focus();
     window.scrollTo(0,0);
 }
-function toggleTools(manager) {
+function toggleTools(manager, deputy=false) {
     for (const element of document.querySelectorAll('[data-manager]')) element.hidden=!manager;
-    $('#find').hidden=!manager;
+    $('[data-tab=members]').hidden=!(manager || deputy);
+    $('#find').hidden=!(manager || deputy);
 }
 async function logout() {
     signedOut=true;
@@ -97,16 +99,25 @@ function account() {
 }
 function render() {
     if (!data) return;
-    const {manager,team,invitations}=data;
-    toggleTools(manager);
-    if (!manager && ['members','invitations'].includes(tab)) tab='home';
+    const {manager,team,invitations,deputy}=data;
+    toggleTools(manager,deputy);
+    $('.lab-context .status').hidden=false;
+    const term=$('.term-info');
+    if (term && Number.isInteger(data.termEnd)) {
+        term.hidden=false;
+        term.toggleAttribute('data-warning',data.termSoon);
+        term.querySelector('strong').textContent=tiers()[term.dataset.tier]+' · '+
+            (data.termSoon?t('ينتهي قريباً','Expires soon'):t('الاشتراك','Subscription'));
+        term.querySelector('bdi').textContent=dateTime(data.termEnd);
+    }
+    if (!manager && (tab==='invitations' || (tab==='members' && !deputy))) tab='home';
     nav.forEach(a=>{
         if (a.dataset.tab===tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
     });
-    $('#who').textContent=manager?t('مدير المختبر','Laboratory manager'):t('موظف المختبر','Employee');
+    $('#who').textContent=manager?t('مدير المختبر','Laboratory manager'):deputy?t('مدير فرعي','Deputy manager'):t('موظف المختبر','Employee');
     $('#context').textContent=$('#who').textContent+' · '+nav.find(a=>a.dataset.tab===tab).querySelector('span').textContent;
     $('#sync').textContent=t('آخر تحديث ','Updated ')+clock(data.asOf,{hour:'2-digit',minute:'2-digit'});
-    search.placeholder=tab==='invitations'?t('رمز الدعوة','Invitation reference'):t('بحث بالبريد','Search email');
+    search.placeholder=deputy?t('بحث برمز الموظف','Find employee reference'):tab==='invitations'?t('رمز الدعوة','Invitation reference'):t('بحث بالبريد','Search email');
     titleFor(search,t('بحث في الصفحة الحالية','Search current page'));
     const options = {
         go, edit, cursor, query:search.value, filter, access:tab==='access',
@@ -124,7 +135,7 @@ function render() {
     if (tab==='home') {
         if (team || invitations) view.append(metrics(data,go));
         const content=box(invitations?'team-split':'single-area');
-        content.append(manager ? memberPanel(data,{...options,preview:true}) : accessPanel(data));
+        content.append(manager || deputy ? memberPanel(data,{...options,preview:true}) : accessPanel(data));
         if (invitations) content.append(invitationChart(data,go));
         view.append(content);
         if (manager) {
@@ -137,6 +148,8 @@ function render() {
     }
 }
 function clear() {
+    $('.lab-context .status').hidden=true;
+    if ($('.term-info')) $('.term-info').hidden=true;
     data=null;toggleTools(false);search.value='';
     $('#who').textContent='';$('#context').textContent='';$('#sync').textContent='';
     view.replaceChildren();
@@ -173,15 +186,15 @@ mobile.addEventListener('change',()=>menu());
 $('#invite-person').onclick=()=>{if (data?.manager) edit('invite',data.invitations);};
 $('#refresh').onclick=()=>reload();
 search.oninput=()=>{
-    if (!data?.manager) return;
-    if (!['members','access','invitations'].includes(tab)) {tab='members';filter='all';}
+    if (!data?.members) return;
+    if ((data.deputy && tab!=='members') || !['members','access','invitations'].includes(tab)) {tab='members';filter='all';}
     render();
     $('#announce').textContent=t('نتائج البحث ','Search matches ')+document.querySelectorAll('.staff-rows li').length;
 };
 document.addEventListener('keydown',event=>{
     if (dialog.open) return;
     if (event.key==='Escape') menu(false);
-    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k' && data?.manager) {
+    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k' && data?.members) {
         event.preventDefault();menu(false);search.focus();search.select();
     }
 });

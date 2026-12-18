@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const {randomBytes} = require('node:crypto');
 
-module.exports = async function verifyTeam({browser, m, p, origin, tools, key, frame, totp, say}) {
+module.exports = async function verifyTeam({browser, m, p, origin, tools, key, frame, totp, say, verifyTerm}) {
     const errors=[];
     m.on('pageerror',error=>errors.push(error.name));
     const org=new URL(m.url()).searchParams.get('organization');
@@ -124,12 +124,36 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         await new Promise(done=>setTimeout(done,1100));
         await s.goto(origin+'/identity?lab=1');
         await login();
-        await s.locator('#challenge-code').fill(totp(secret,Math.max(step+1,frame())));
+        const reportStep=Math.max(step+1,frame());
+        await s.locator('#challenge-code').fill(totp(secret,reportStep));
         await s.locator('#challenge button').click();
         await s.locator('.metric.review').waitFor();
         const scoped=await snap(staff);
         assert.equal(scoped.team.active,1);
         assert.ok(!scoped.members && !scoped.invitations && !scoped.pending && !scoped.manager);
+        await verifyTerm({m,p,staff,endpoint,org});
+        await refresh();
+        await m.locator('[data-action=reports]').click();
+        await m.locator('[name=deputy]').check();
+        await commit(204);
+        assert.equal((await staff.request.get(endpoint)).status(),403);
+        // Login, not the later authenticator challenge, stamps authenticated_at.
+        await new Promise(done=>setTimeout(done,1100));
+        await s.goto(origin+'/identity?lab=1');
+        await login();
+        if (frame()<reportStep) await new Promise(done=>setTimeout(done,reportStep*30000-Date.now()+150));
+        await s.locator('#challenge-code').fill(totp(secret,Math.max(reportStep+1,frame())));
+        await s.locator('#challenge button').click();
+        await s.locator('.staff-rows .person').waitFor();
+        const directory=await snap(staff);
+        assert.equal(directory.deputy,true);
+        assert.equal(directory.manager,false);
+        assert.ok(!directory.pending && !JSON.stringify(directory).includes(email));
+        assert.deepEqual(Object.keys(directory.members.rows[0]).sort(),['joined','reference','status']);
+        assert.equal(await s.locator('[data-action]').count(),0);
+        assert.ok(await s.locator('#invite-person').isHidden());
+        await check(s,320);
+        say('deputy read-only directory and summaries without emails or editing');
         await m.locator('[data-action=pause]').click();
         await commit(204);
         assert.equal((await staff.request.get(endpoint)).status(),403);
@@ -139,6 +163,7 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         assert.equal((await staff.request.get(endpoint)).status(),403);
         const resumed=await snap(m.context());
         assert.equal(resumed.members.rows[0].team,false);
+        assert.equal(resumed.members.rows[0].deputy,false);
         assert.equal(resumed.members.rows[0].status,'active');
         await m.locator('[data-tab=home]').click();
         for (const width of [320,390,768,1024,1440]) await check(m,width);

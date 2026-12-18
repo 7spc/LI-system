@@ -590,3 +590,19 @@ Base 588bbcf90f3476ab56f37da49ed3db03e1c9d34e includes approved #82. BR-009/010 
 ### 2026-12-18 · Small-screen verification and concurrent invitation test
 
 First #83 browser run on a185218 exposed the inherited language switch hiding at 320px. Keep it available on the manager bar and exercise the narrow control. The laboratory chooser shares the header, icons and card layout. Add two-process PostgreSQL invitation contention via backend/tests/Support/team_invite_worker.php, paginated 26-employee boundaries and redacted access-denial events. Re-run on the integrated revision.
+
+## 2026-12-18 · Shared subscription term and read-only deputy
+
+Based on 4e88c1716abb81e6994cea3bb8963d38503ea00e (#83). BR-006–012 organization isolation, IDN-002/003. [Plan, interfaces, impact checklist and recovery](docs/architecture/LABORATORY_RENEWALS.md). See backend/app/Domain/Iam/LaboratoryTerm.php, backend/app/Domain/Registration/LaboratoryApproval.php, backend/public/identity/dashboard-subscription.js, backend/app/Domain/Iam/LaboratoryTeamReader.php and tests/verification/laboratory-approval/subscription-fixture.sql. Additive ledger, renewal, shared session gate and read-only directory in the isolated pilot only. Node client suites, syntax, structural and quality controls verified locally. Application and recovery verification tracked per PR head. No production grants, patient restrictions or pricing.
+
+### 2026-12-18 · Include renewal history in protected ledger probes
+
+The first #84 rehearsal on 0053641 reached PostgreSQL's child-FK restriction before exercising the append-only statement trigger. Stage4ReviewEvidenceTest and Stage5ApprovalLedgerTest now include the child in the complete group, retain the original SQLSTATE assertions and separately verify parent refusal, child immutability and runtime read denial. No CASCADE or runtime grant changes. Re-run the full verification suite on the new head.
+
+### 2026-12-18 · Renewal recovery and repeatable session checks
+
+All 14 jobs passed at 81c998f7, including 163 application tests, 10 pilot tests, 21 durable table fingerprints and the browser expiry/renewal race. Independent follow-up found two wall-clock dependencies in the deputy tests. Pin the old session and cross the fresh-login boundary before authentication. Keep the membership session fence active in the isolated DB if the team UI is stopped. Extend tests/verification/laboratory-approval/rehearse.py and local-dev/verify_renewals.py to restore a populated second-lab renewal, enforce immutability and prove renewal does not lift staff pauses or override manager suspension. Check the final PR head for results.
+
+### 2026-12-18 · Read back the renewal before backup
+
+The a0024559 populated non-web case probe combined a write and a count in one SQL expression, which could use the pre-write snapshot. Verify the return value and then independently require exactly one row for the intended application, revision and term before testing immutability and recovery. No application or privilege change. Retain the full restore and browser run.

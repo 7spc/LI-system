@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Iam\LaboratoryTerm;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Models\User;
 use Closure;
@@ -24,7 +25,9 @@ final class TenantAccess
             // Authorization is evaluated before the callback can read or mutate its data.
             abort_unless((new OrganizationPermissionGate($db))->allows($actor->id, $organization, $permission, 'laboratory'), 403);
 
-            return $operation($db);
+            $term = LaboratoryTerm::requireAccess($db, $actor);
+
+            return $operation($db, $term);
         });
     }
 }

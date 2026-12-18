@@ -11,7 +11,7 @@ BEGIN
     END IF;
 END $$;
 -- Independently selectable, non-clinical summaries in this disposable catalog only.
-INSERT INTO public.permissions (key) VALUES ('laboratory.team.summary'), ('laboratory.invitations.summary')
+INSERT INTO public.permissions (key) VALUES ('laboratory.team.summary'), ('laboratory.invitations.summary'), ('laboratory.deputy.read')
     ON CONFLICT (key) DO NOTHING;
 GRANT USAGE ON SCHEMA lab_registration TO li_app;
 GRANT EXECUTE ON FUNCTION
@@ -95,16 +95,18 @@ REVOKE ALL ON FUNCTION lab_registration.check_fixture_capacity() FROM PUBLIC;
 CREATE TRIGGER fixture_intake_capacity AFTER INSERT ON lab_registration.web_intakes
     FOR EACH ROW EXECUTE FUNCTION lab_registration.check_fixture_capacity();
 
+\ir subscription-fixture.sql
+
 -- Disposable only, just like the bounded web intake. No dashboard routine
 -- or privilege is installed by migrations or the deployment grant bundle.
 BEGIN;
 CREATE INDEX fixture_dashboard_actor_recent ON public.audit_events
     (actor_id, created_at DESC, id DESC) WHERE event IN (
         'registration.review_queue.viewed','registration.approval_candidate.viewed',
-        'registration.evidence.attested','registration.application.rejected',
+        'registration.evidence.attested','registration.application.rejected','registration.subscription.renewed',
         'identity.password_verified','identity.logout','identity.sessions_revoked'
     );
-CREATE FUNCTION lab_registration.read_web_dashboard(actor text, version bigint, epoch bigint, audit_id text)
+CREATE FUNCTION lab_registration.read_web_dashboard(actor text, version bigint, epoch bigint, audit_id text, after_case text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 DECLARE
     summary jsonb;
@@ -126,7 +128,10 @@ BEGIN
                  WHEN e.duplicate_state = 'held' THEN 'held' ELSE 'review' END AS phase,
             e.evidence_complete AS verified, a.tier, a.term,
             floor(extract(epoch FROM w.submitted_at))::bigint AS submitted,
-            floor(extract(epoch FROM r.started_at))::bigint AS started
+            floor(extract(epoch FROM r.started_at))::bigint AS started,
+            CASE WHEN s.revision IS NOT NULL THEN jsonb_build_object(
+                'revision',s.revision,'term',s.period,'state',s.state,
+                'ends',floor(extract(epoch FROM s.ends_at))::bigint) END AS subscription
         FROM lab_registration.web_intakes w
         JOIN lab_registration.current_review_evidence e ON e.application_id = w.application_id
         JOIN lab_registration.review_evidence proof
@@ -138,26 +143,43 @@ BEGIN
         LEFT JOIN lab_registration.current_reviewed_approvals a ON a.application_id = e.application_id
         LEFT JOIN lab_registration.manager_activation_receipts r ON r.application_id = a.application_id
             AND r.approval_revision = a.approval_revision
+        LEFT JOIN LATERAL lab_registration.subscription_state(r.organization_id) s ON r.organization_id IS NOT NULL
         WHERE e.state = 'submitted'
         ORDER BY w.submitted_at, w.application_id LIMIT 25
+    ), separate AS MATERIALIZED (
+        -- A second laboratory can be activated without a web intake. Show
+        -- only confirmed activation receipts, outside the web intake metrics.
+        SELECT r.application_id::text AS id, o.display_name AS name, r.tier,
+            jsonb_build_object('revision',s.revision,'term',s.period,'state',s.state,
+                'ends',floor(extract(epoch FROM s.ends_at))::bigint) AS subscription
+        FROM lab_registration.manager_activation_receipts r
+        JOIN public.organizations o ON o.id = r.organization_id
+        CROSS JOIN LATERAL lab_registration.subscription_state(r.organization_id) s
+        WHERE (after_case IS NULL OR r.application_id > after_case)
+            AND NOT EXISTS (SELECT 1 FROM lab_registration.web_intakes w WHERE w.application_id = r.application_id)
+        ORDER BY r.application_id LIMIT 26
     ), history AS (
         SELECT h.event, floor(extract(epoch FROM h.created_at))::bigint AS at
         FROM public.audit_events h
         WHERE h.actor_id = actor::char(26) AND h.event IN (
             'registration.review_queue.viewed','registration.approval_candidate.viewed',
-            'registration.evidence.attested','registration.application.rejected',
+            'registration.evidence.attested','registration.application.rejected','registration.subscription.renewed',
             'identity.password_verified','identity.logout','identity.sessions_revoked'
         )
         ORDER BY h.created_at DESC, h.id DESC LIMIT 15
     )
     SELECT jsonb_build_object(
-        'rows', COALESCE((SELECT jsonb_agg(c ORDER BY c.submitted,c.id) FROM cases c), '[]'::jsonb),
+        'rows', COALESCE((SELECT jsonb_agg(CASE WHEN c.subscription IS NULL THEN to_jsonb(c) - 'subscription'
+            ELSE to_jsonb(c) END ORDER BY c.submitted,c.id) FROM cases c), '[]'::jsonb),
+        'additional', COALESCE((SELECT jsonb_agg(v ORDER BY v.id)
+            FROM (SELECT * FROM separate ORDER BY id LIMIT 25) v), '[]'::jsonb),
+        'more', EXISTS (SELECT 1 FROM separate OFFSET 25),
         'events', COALESCE((SELECT jsonb_agg(h ORDER BY h.at DESC) FROM history h), '[]'::jsonb),
         'asOf', floor(extract(epoch FROM statement_timestamp()))::bigint
     ) INTO summary;
     RETURN summary;
 END;
 $$;
-REVOKE ALL ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text) TO li_app;
+REVOKE ALL ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text,text) TO li_app;
 COMMIT;

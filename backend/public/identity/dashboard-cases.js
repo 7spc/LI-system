@@ -1,7 +1,9 @@
 import { $, t, el, box, icon, btn, choose, heading, empty, clock, dateTime, phases, tiers, terms,
     reviewable, badge, labBadge, normalize, elapsed, progression, titleFor, statusName } from './dashboard-ui.js';
 
-export const blank = () => ({ phase:'', place:'', tier:'', term:'', page:0, id:null, filters:false, closed:false });
+import { subscription, states, termBadge } from './dashboard-subscription.js';
+
+export const blank = () => ({ validity:'', phase:'', place:'', tier:'', term:'', page:0, id:null, filters:false, closed:false });
 export function summary(rows, select) {
     const items = box('metrics');
     const glyphs = ['requests','copy','clock','labs'];
@@ -42,10 +44,11 @@ function details(row, close, open) {
     } else {
         const list = el('dl','facts');
         for (const [key,val] of [[t('الحالة','State'),badge(row)], [t('الباقة','Plan'),tiers()[row.tier]],
-            [t('المدة','Term'),terms()[row.term]], [t('بدء الاشتراك','Start'), row.started ? dateTime(row.started) : t('بعد التفعيل','After activation')]]) {
+            [t('مدة التفعيل','Initial term'),terms()[row.term]], [t('بدء الاشتراك','Start'), row.started ? dateTime(row.started) : t('بعد التفعيل','After activation')]]) {
             list.append(el('dt','',key),el('dd','',val));
         }
-        aside.append(list,el('p','sub',t('التفعيل يبيّن بدء الاشتراك فقط.','Activation records the start of a term only.')));
+        aside.append(list);
+        if (row.subscription) aside.append(subscription(row));
     }
     return aside;
 }
@@ -58,15 +61,16 @@ export function caseList(rows, tab, state, query, asOf, go, redraw, canReview) {
     const entries = rows.filter(row => searching || (directory ? !reviewable(row) : reviewable(row)));
     const matches = entries.filter(row => (!state.phase || state.phase === row.phase)
         && (!state.place || state.place === row.province) && (!state.tier || state.tier === row.tier)
-        && (!state.term || state.term === row.term) && (!query || normalize([row.name,row.id,
-            row.province,row.district,tiers()[row.tier],terms()[row.term],statusName(row)].join(' ')).includes(query)));
+        && (!state.validity || state.validity === row.subscription?.state)
+        && (!state.term || state.term === (row.subscription?.term ?? row.term)) && (!query || normalize([row.name,row.id,
+            row.province,row.district,tiers()[row.tier],terms()[row.subscription?.term ?? row.term],statusName(row)].join(' ')).includes(query)));
     const limit = home ? 5 : 10;
     state.page = Math.min(Math.max(0, Math.ceil(matches.length / limit) - 1),state.page);
     const visible = matches.slice(state.page * limit, state.page * limit + limit);
     const selected = visible.find(r => r.id === state.id) || visible[0];
     state.id = selected?.id ?? null;
     const panel = el('section','panel table-panel');
-    const activeFilter = state.phase || state.place || state.term || state.tier;
+    const activeFilter = state.validity || state.phase || state.place || state.term || state.tier;
     const filter = btn(t('تصفية','Filter'), () => {
         state.filters = !state.filters; redraw(); $('#filters-btn')?.focus();
     },'minor' + (activeFilter ? ' applied' : ''),'filter');
@@ -87,6 +91,7 @@ export function caseList(rows, tab, state, query, asOf, go, redraw, canReview) {
         add('place',t('كل المحافظات','All locations'),[...new Set(entries.map(r => r.province))].sort().map(p => [p,p]));
         if (directory || searching) {
             add('tier',t('كل الباقات','All plans'),Object.entries(tiers()));
+            if (entries.some(r=>r.subscription)) add('validity',t('صلاحية الاشتراك','Validity'),Object.entries(states()));
             add('term',t('كل المدد','All terms'),Object.entries(terms()));
         }
         filters.append(btn(t('مسح','Reset'),() => {Object.assign(state,blank());redraw();$('#filters-btn')?.focus();},'link'));
@@ -121,8 +126,9 @@ export function caseList(rows, tab, state, query, asOf, go, redraw, canReview) {
             el('bdi','ref',row.id.length > 15 ? '…' + row.id.slice(-10) : row.id)));
         name.title = row.name + ' · ' + row.id;
         const tr = el('tr',current ? 'selected' : '');
-        const values = [name,subs ? tiers()[row.tier] : row.province,subs ? terms()[row.term] :
-            directory || searching ? clock(row.submitted,{month:'short', day:'numeric'}) : elapsed(row.submitted,asOf),badge(row)];
+        const values = [name,subs ? tiers()[row.tier] : row.province,subs ? terms()[row.subscription?.term ?? row.term] :
+            directory || searching ? clock(row.submitted,{month:'short', day:'numeric'}) : elapsed(row.submitted,asOf),
+            subs && row.subscription ? termBadge(row.subscription) : badge(row)];
         values.forEach((v,i) => {const cell = el('td','',v); cell.dataset.label = labels[i];tr.append(cell);});
         tr.addEventListener('click',e => {if (!name.contains(e.target)) select();});
         body.append(tr);

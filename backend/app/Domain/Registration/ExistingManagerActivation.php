@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Registration;
 
+use App\Domain\Iam\LaboratoryTerm;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
@@ -66,5 +67,6 @@ final readonly class ExistingManagerActivation
             ->whereNull('a.revoked_at')->whereNull('a.branch_id')->lock('FOR SHARE OF a, r')->first(['a.id']);
         abort_unless($assignment && (new OrganizationPermissionGate($primary))
             ->allows($actor->id, $first, 'staff.invite', 'laboratory'), 409);
+        LaboratoryTerm::requireAccess($primary, $actor, 409);
     }
 }

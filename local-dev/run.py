@@ -249,7 +249,8 @@ def serve(docker, verify=False):
                 for name in ('TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH'):
                     if name in os.environ:
                         test_env[name] = os.environ[name]
-                cmd('node', str(ROOT / 'local-dev/inbox-smoke.cjs'), env=test_env)
+                from verify_renewals import verify_runner
+                verify_runner(cmd, pg_cli, penv, folder, ROOT / 'local-dev/inbox-smoke.cjs', test_env)
             else:
                 server.wait()
         finally:

@@ -7,7 +7,7 @@ const reportNames = () => ({
 export function metrics(data, go) {
     const grid = box('metrics');
     const tile = (label, value, cls, glyph, target, status) => {
-        const card = data.manager ? btn('', () => go(target, status),'metric ' + cls) : box('metric ' + cls);
+        const card = data.manager || (data.deputy && target==='members') ? btn('', () => go(target, status),'metric ' + cls) : box('metric ' + cls);
         card.append(box('line',el('strong','',label),icon(glyph)),el('bdi','',String(value)));
         grid.append(card);
     };
@@ -54,6 +54,7 @@ export function accessPanel(data) {
         item(t('دخول المختبر','Workspace'), t('عرض اسم المختبر وحالته.','View the laboratory name and status.'),true),
         item(names.team,t('أعداد الموظفين وحركة الانضمام دون بيانات شخصية.','Headcounts and recent joins without personal details.'),!!data.team),
         item(names.invitations,t('نسب القبول والدعوات المعلّقة دون روابط.','Acceptance and pending totals without links.'),!!data.invitations),
+        item(t('دليل الفريق','Employee directory'),t('رموز الموظفين وحالة الوصول وتاريخ الانضمام.','Employee references, access status and join dates.'),!!data.members),
         item(t('إدارة الموظفين','Manage employees'),t('الدعوات والتحكم بوصول الموظفين لهذا المختبر.','Invite employees and manage their access to this lab.'),data.manager));
 }
 
@@ -63,7 +64,7 @@ export function memberPanel(data, options) {
         (filter==='all' || (filter==='active' && row.status==='active') ||
             (filter==='paused' && row.status==='paused_by_manager') ||
             (filter==='recent' && row.joined >= data.asOf-604800)) &&
-        normalize(row.email).includes(normalize(query)));
+        normalize(row.email ?? row.reference).includes(normalize(query)));
     const head = preview ? btn(t('عرض الكل','View all'),()=>go('members'),'link','arrow') :
         choose(t('تصفية الموظفين','Employee filter'),[
             ['all',t('كل الحالات','All statuses')],['active',t('نشط','Active')],
@@ -71,6 +72,8 @@ export function memberPanel(data, options) {
     const label = preview ? t('آخر المنضمين','Recent employees') :
         access?t('صلاحيات الموظفين','Employee permissions'):t('فريق المختبر','Laboratory team');
     const panel = box('panel team-list',heading(label,head));
+    if (data.deputy) panel.append(el('p','sub',t('عرض فقط. تظهر رموز الموظفين دون البريد أو صلاحيات التعديل.',
+        'Read-only employee references. Email addresses and editing are restricted.')));
     if (!selected.length) {
         const first = !data.team.active && !data.team.paused;
         panel.append(first ? empty(t('ابدأ بتكوين فريقك','Build your team'),
@@ -81,13 +84,16 @@ export function memberPanel(data, options) {
     for (const member of selected.slice(0,preview ? 5 : 25)) {
         const active = member.status==='active';
         const names = Object.entries(reportNames()).filter(([key])=>member[key]).map(([,value])=>value);
-        const email=el('bdi','staff-email',member.email);
+        const label=member.email ?? member.reference;
+        const email=el('bdi','staff-email',label);
+        if (member.deputy) names.unshift(t('مدير فرعي','Deputy manager'));
         email.dir='ltr';
         const detail=access ? (names.join(' · ') || t('دخول المختبر فقط','Workspace only')) :
-            t('انضمّ في ','Joined ') + dateTime(member.joined);
-        const row = el('li','person',el('span','initial',member.email.slice(0,1).toUpperCase()),
+            (member.deputy?t('مدير فرعي · ','Deputy manager · '):'') + t('انضمّ في ','Joined ') + dateTime(member.joined);
+        const row = el('li','person',el('span','initial',label.slice(0,1).toUpperCase()),
             box('person-id',email,el('span','sub',active ? detail : t('الوصول موقوف','Access paused'))),
             el('span','status ' + (active?'active':'held'),active?t('فعّال','Enabled'):t('موقوف','Paused')));
+        if (!data.manager) { list.append(row);continue; }
         const actions = box('person-actions');
         const action = (key,title,symbol,cls='minor') => {
             const button = titleFor(btn(title,()=>edit(key,member),cls,symbol),title+' · '+member.email);

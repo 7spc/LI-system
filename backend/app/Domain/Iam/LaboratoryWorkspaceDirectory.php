@@ -36,7 +36,9 @@ final class LaboratoryWorkspaceDirectory
             || (is_string($after) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $after) === 1), 404);
         try {
             $rows = DB::selectFromWriteConnection(
-                'SELECT organization_id, display_name FROM laboratory_workspace.list_for_actor(?, ?, ?, ?) ORDER BY organization_id',
+                LaboratoryTerm::enforced()
+                    ? 'SELECT organization_id, display_name, state FROM laboratory_workspace.choices(?, ?, ?, ?) ORDER BY organization_id'
+                    : 'SELECT organization_id, display_name FROM laboratory_workspace.list_for_actor(?, ?, ?, ?) ORDER BY organization_id',
                 [$actor->id, (int) $actor->security_version, $epoch, $after],
             );
         } catch (QueryException) {

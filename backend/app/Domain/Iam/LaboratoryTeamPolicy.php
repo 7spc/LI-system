@@ -44,7 +44,7 @@ final class LaboratoryTeamPolicy
     // Seconds are inclusive because the existing membership timestamp has second precision.
     public static function checkSession(Request $request, Connection $db, string $org): void
     {
-        if (! self::isolated()) {
+        if (! self::isolated() && ! LaboratoryTerm::enforced()) {
             return;
         }
         $actor = $request->user();

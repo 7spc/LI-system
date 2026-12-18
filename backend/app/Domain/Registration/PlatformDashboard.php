@@ -18,7 +18,7 @@ final class PlatformDashboard
         return config('laboratory_review_queue.dashboard') === true && LaboratoryIntake::enabled($request);
     }
 
-    /** @return array{rows: list<array<string, mixed>>, events: list<array<string, mixed>>, asOf: int} */
+    /** @return array{rows: list<array<string, mixed>>, additional: list<array<string, mixed>>, more: bool, events: list<array<string, mixed>>, asOf: int} */
     public function read(Request $request): array
     {
         abort_unless(self::enabled($request), 404);
@@ -27,14 +27,16 @@ final class PlatformDashboard
         abort_unless($actor instanceof User && is_string($epoch)
             && $request->session()->get('web_login_realm') === WebLoginRealm::PLATFORM
             && $request->session()->get('mfa_verified') === true, 403);
-        abort_if($request->all() !== [], 422);
+        $after = $request->query('after');
+        abort_unless(array_diff(array_keys($request->all()), ['after']) === []
+            && ($after === null || (is_string($after) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $after) === 1)), 422);
         try {
-            $result = DB::transaction(static function () use ($actor, $epoch): array {
+            $result = DB::transaction(static function () use ($actor, $epoch, $after): array {
                 DB::statement("SET LOCAL statement_timeout = '2000ms'");
 
                 return DB::selectFromWriteConnection(
-                    'SELECT lab_registration.read_web_dashboard(?, ?, ?, ?) AS summary',
-                    [$actor->id, (int) $actor->security_version, $epoch, Str::upper((string) Str::ulid())]
+                    'SELECT lab_registration.read_web_dashboard(?, ?, ?, ?, ?) AS summary',
+                    [$actor->id, (int) $actor->security_version, $epoch, Str::upper((string) Str::ulid()), $after]
                 );
             });
         } catch (QueryException) {
