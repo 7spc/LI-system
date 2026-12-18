@@ -578,3 +578,7 @@ Super Admin overview in backend/resources/views/platform-dashboard.blade.php and
 ### Dashboard verification follow-up
 
 PR #82 initial application audit reported new advisories on seven locked packages. Refresh only the corresponding Guzzle 7.19.1 / PSR-7 2.13.8 pair and the six affected Symfony 7.4.27 components using their upstream release manifests and commit IDs. No version constraint, script, source, runtime grant or audit exception changed. Verify installation, full audit and regression checks on this exact revision. Distinguish initial reads from background polling and surface only sanitized test diagnostics.
+
+### 2026-12-18 · Verify the current confirmation reference
+
+The application audit and 157 foundation tests passed on 1007364b. The browser test detected a failed dashboard read before presentation. The narrow current-evidence view does not project the verification reference. Resolve it from the exact (application_id, revision) ledger row, using the existing definer boundary and the current confirmed challenge. No extra fields or SELECT grants. Re-run the full lifecycle on the candidate.

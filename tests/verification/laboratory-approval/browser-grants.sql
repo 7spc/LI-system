@@ -126,8 +126,10 @@ BEGIN
             floor(extract(epoch FROM r.started_at))::bigint AS started
         FROM lab_registration.web_intakes w
         JOIN lab_registration.current_review_evidence e ON e.application_id = w.application_id
-        JOIN lab_registration.initial_email_challenges ch ON ch.application_id = e.application_id
-            AND ch.challenge_id = e.email_verification_ref AND ch.confirmed_at IS NOT NULL
+        JOIN lab_registration.review_evidence proof
+            ON proof.application_id = e.application_id AND proof.revision = e.revision
+        JOIN lab_registration.initial_email_challenges ch ON ch.application_id = proof.application_id
+            AND ch.challenge_id = proof.email_verification_ref AND ch.confirmed_at IS NOT NULL
         JOIN public.governorates g ON g.id = e.governorate_id
         JOIN public.districts d ON d.id = e.district_id AND d.governorate_id = g.id
         LEFT JOIN lab_registration.current_reviewed_approvals a ON a.application_id = e.application_id
