@@ -520,6 +520,103 @@ final class FoundationTest extends TestCase
         $this->teamPost($team.'/members/'.$membership, ['action' => 'pause', 'confirm' => true, 'version' => 1])->assertForbidden();
     }
 
+    public function test_simultaneous_staff_invitations_have_one_envelope_and_a_single_winner(): void
+    {
+        $manager = $this->user();
+        [$org] = $this->provision($this->user(true), $manager);
+        $this->enableTeamPilot();
+        $owner = DB::connection('owner');
+        $children = [];
+        $environment = [
+            'PATH' => (string) getenv('PATH'), 'APP_ENV' => 'testing', 'APP_KEY' => config('app.key'),
+            'MAIL_MAILER' => 'array', 'DB_DATABASE' => 'li_test', 'DB_USERNAME' => 'li_app',
+            'DB_HOST' => '127.0.0.1', 'DB_PORT' => (string) config('database.connections.pgsql.port'),
+            'DB_PASSWORD' => config('database.connections.pgsql.password'), 'DB_SSLMODE' => 'disable',
+            'LI_WEB_REALM_SEPARATION_ENABLED' => 'true', 'LABORATORY_WORKSPACE_DIRECTORY_ENABLED' => 'true',
+            'LABORATORY_TEAM_PILOT_ENABLED' => 'true', 'SESSION_DRIVER' => 'array',
+        ];
+        $owner->beginTransaction();
+        try {
+            $owner->table('organizations')->where('id', $org)->lockForUpdate()->first();
+            for ($i = 0; $i < 2; $i++) {
+                $pipes = [];
+                $child = proc_open([PHP_BINARY, __DIR__.'/../Support/team_invite_worker.php'],
+                    [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $environment);
+                $this->assertIsResource($child);
+                $children[] = [$child, $pipes];
+                fwrite($pipes[0], json_encode([$manager->id, $org], JSON_THROW_ON_ERROR));
+                fclose($pipes[0]);
+            }
+            $limit = microtime(true) + 1.6;
+            do {
+                $owner->select('SELECT pg_stat_clear_snapshot()');
+                $waiting = $owner->selectOne("SELECT count(*) AS total FROM pg_stat_activity
+                    WHERE datname = current_database() AND usename = 'li_app' AND wait_event_type = 'Lock'
+                    AND query LIKE '%organizations%'")->total;
+                if ((int) $waiting === 2) {
+                    break;
+                }
+                usleep(10000);
+            } while (microtime(true) < $limit);
+            $owner->commit();
+            $this->assertSame(2, (int) $waiting, 'Both real issuers must wait for the same organization.');
+            $outcomes = [];
+            foreach ($children as [$child, $pipes]) {
+                stream_set_timeout($pipes[1], 8);
+                $outcomes[] = stream_get_contents($pipes[1]);
+            }
+            sort($outcomes);
+            $this->assertSame(['201', '409'], $outcomes);
+            $this->assertSame(1, $owner->table('organization_invitations as i')
+                ->join('notification_outbox as n', 'n.id', '=', 'i.id')->where('i.organization_id', $org)
+                ->where('i.role_key', 'staff')->count());
+        } finally {
+            if ($owner->transactionLevel()) {
+                $owner->rollBack();
+            }
+            foreach ($children as [$child, $pipes]) {
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+                proc_close($child);
+            }
+        }
+    }
+
+    public function test_manager_cursor_excludes_foreign_staff_and_suspended_memberships(): void
+    {
+        $manager = $this->user();
+        $operator = $this->user(true);
+        [$org] = $this->provision($operator, $manager);
+        [$other] = $this->provision($operator, $this->user());
+        $this->enableTeamPilot();
+        $this->enterLab($manager);
+        $team = 'http://127.0.0.1/api/v1/organizations/'.$org.'/laboratory-team';
+        $owner = DB::connection('owner');
+        $hash = Hash::make(self::PASSWORD);
+        for ($i = 0; $i < 28; $i++) {
+            $tenant = $i === 27 ? $other : $org;
+            $user = (string) Str::ulid();
+            $id = (string) Str::ulid();
+            $owner->table('users')->insert(['id' => $user, 'email' => strtolower($user).'@example.test',
+                'password' => $hash, 'status' => 'active', 'email_verified_at' => now()]);
+            $owner->table('organization_memberships')->insert([
+                'id' => $id, 'organization_id' => $tenant, 'user_id' => $user, 'created_at' => now(),
+                'status' => $i === 26 ? 'suspended' : 'active',
+            ]);
+            $owner->table('role_assignments')->insert([
+                'id' => (string) Str::ulid(), 'membership_id' => $id, 'organization_id' => $tenant,
+                'role_id' => $owner->table('roles')->where('organization_id', $tenant)->where('key', 'staff')->value('id'),
+                'module_key' => 'laboratory', 'granted_by_user_id' => $manager->id,
+            ]);
+        }
+        $first = $this->getJson($team)->assertOk()->assertJsonPath('team.active', 26)
+            ->assertJsonCount(25, 'members.rows')->json('members');
+        $this->assertSame($first['rows'][24]['id'], $first['next']);
+        $last = $this->getJson($team.'?members='.$first['next'])->assertOk()
+            ->assertJsonCount(1, 'members.rows')->assertJsonPath('members.next', null)->json('members.rows.0.id');
+        $this->assertNotContains($last, array_column($first['rows'], 'id'));
+    }
+
     public function test_laboratory_workspace_requires_its_own_verified_organization_session(): void
     {
         $operator = $this->user(true);

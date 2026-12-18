@@ -18,3 +18,7 @@ Open the form, submit a fictional application, refresh the inbox, confirm the me
 The application gateway on port 8090 requires the per-run HttpOnly cookie set by opening the protected inbox on port 8091. Keep both published only on 127.0.0.1. Do not publish or share the links or log the inbox output. The local test runner uses disposable fixtures only. From the project root, after installing test dependencies and Chromium, run the following.
 
     python3 -B local-dev/run.py serve --verify
+
+### Manage the team in the local lab
+
+Use the manager's Invite employee button with a second fictional @example.test address. Note the invitation suffix and sign the manager out under My account. Refresh employee invitations in the private inbox to capture one additional message at a time. Open the matching invitation, register or sign in as the recipient, complete MFA, save the recovery codes and accept membership. Refresh the manager dashboard after signing back in. Grant the employee either aggregate report, pause access or resume at the basic level. Changes require a new employee sign-in. Never use the same account for the manager and staff member in this laboratory. See [the access contract](../docs/architecture/LABORATORY_TEAM.md) for scope and boundaries.

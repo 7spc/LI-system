@@ -586,3 +586,7 @@ The application audit and 157 foundation tests passed on 1007364b. The browser t
 ## 2026-12-18 · Manager dashboard and least-privilege staff pilot
 
 Base 588bbcf90f3476ab56f37da49ed3db03e1c9d34e includes approved #82. BR-009/010 employee scope, BR-013–016 and IDN-002/003. See [contract, verification and rollback](docs/architecture/LABORATORY_TEAM.md). The existing laboratory-workspace view selects laboratory-team.blade.php in the disposable pilot. backend/public/identity/laboratory-team.js, laboratory-actions.js, laboratory-panels.js and laboratory-team.css reuse the platform design. IAM LaboratoryTeam, LaboratoryTeamPolicy, LaboratoryTeamReader and LaboratoryTeamController guard the new web API. See backend/tests/Feature/FoundationTest.php, local-dev/team-smoke.cjs and the private browser fixture. No production rollout, clinical privileges or new administrator role.
+
+### 2026-12-18 · Small-screen verification and concurrent invitation test
+
+First #83 browser run on a185218 exposed the inherited language switch hiding at 320px. Keep it available on the manager bar and exercise the narrow control. The laboratory chooser shares the header, icons and card layout. Add two-process PostgreSQL invitation contention via backend/tests/Support/team_invite_worker.php, paginated 26-employee boundaries and redacted access-denial events. Re-run on the integrated revision.

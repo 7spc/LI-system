@@ -30,7 +30,6 @@
 .team-ring bdi{position:absolute;font-size:1.62rem;font-weight:700}
 .keys{width:100%;display:grid;gap:10px}
 .key-row{gap:9px;font-size:.93rem}
-.key-row ::selection{color:var(--text)}
 .key-row bdi{font-weight:700;margin-inline-start:auto}
 .key-row i{width:9px;height:9px;border-radius:50%;background:#93a5b6}
 .key-row .green{background:#0bad91}.key-row .purple{background:#9671dd}
@@ -84,6 +83,9 @@
     .top #q{width:100%}
 }
 @media(max-width:390px){
+    /* This toolbar has no bell. Keep the language switch available at 320px. */
+    .tools #language{display:flex}
+    #find{padding-inline:6px}
     .accept-body{flex-direction:column}
     .metric .line{gap:5px}
     .metric .ico{width:21px;height:21px}
@@ -93,3 +95,9 @@
     .capability .lab-icon{display:none}
 }
 @media print{.staff-rows,#action{display:none!important}}
+
+.lab-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;list-style:none;padding:0;margin-block:24px}
+.lab-choices a{display:flex;align-items:center;gap:12px;padding:18px;border:1px solid var(--border);border-radius:14px;color:var(--text);height:100%;overflow-wrap:anywhere}
+.lab-choices a:hover{border-color:var(--green);background:var(--mint);color:var(--green)}
+.lab-choices .ico{color:var(--green)}
+.lab-choices .ico:last-child{margin-inline-start:auto}

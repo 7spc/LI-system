@@ -13,6 +13,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class LaboratoryTeam
 {
@@ -55,6 +56,12 @@ final class LaboratoryTeam
 
                     return $operation($db, $actor, $manager, $gate);
                 });
+        } catch (HttpExceptionInterface $denied) {
+            if (in_array($denied->getStatusCode(), [403, 409], true)) {
+                // The failed transaction has rolled back. Do not attach unverified tenant or target IDs.
+                Audit::record($write ? 'laboratory.team.write_denied' : 'laboratory.team.read_denied', $actor->id);
+            }
+            throw $denied;
         } catch (QueryException) {
             abort(503, 'Team service unavailable.');
         }

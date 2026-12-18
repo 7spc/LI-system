@@ -48,6 +48,7 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
     assert.equal(await m.locator('html').getAttribute('data-theme'),'dark');
     await check(m,320);
     await m.locator('#theme').click();
+    assert.ok(await m.locator('#language').isVisible(),'Locale must be available at 320px');
     await m.locator('#language').click();
     await m.locator('#show-menu').click();
     await m.locator('[data-tab=members]').click();
