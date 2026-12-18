@@ -44,7 +44,7 @@ export function clearAudit() {
     dispose?.();
     dispose = null;
 }
-const csrf = () => $('#account input[name="_token"]').value;
+const csrf = () => $('#account > form[action="/platform/sign-out"] input[name="_token"]').value;
 const post = (route, body, signal) => fetch('/api/v1/' + route, {
     method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error', signal,
     headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf()},

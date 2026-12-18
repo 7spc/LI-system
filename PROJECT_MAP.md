@@ -610,3 +610,7 @@ The a0024559 populated non-web case probe combined a write and a count in one SQ
 ## 2026-12-19 · Administrative audit pilot
 
 The approved #84 merged to bc3b3d7 with all 16 main jobs passing. ADR 0004 step 7 adds the [restricted administrative audit pilot](docs/architecture/ADMINISTRATIVE_AUDIT_PILOT.md) to the existing platform dashboard. The deployment grants remain unchanged. See AdministrativeAudit.php, dashboard-audit.js, the staged reader-grant migration, disposable administrative-audit-v1.sql and check-audit.sql, local-dev/audit-smoke.cjs and laboratory-pilot.cjs. Keep the pilot local and synthetic. Check the exact candidate's protected workflows, 22 durable table fingerprints, browser-copy revocation and CODEOWNER approval before integrating. No production, external provider or clinical enablement. Retain the #84 fallback.
+
+### 2026-12-19 · Audit verification follow-up
+
+Candidate 51a240d passed 165 foundation tests, isolated recovery, audit SQL and HTTP, and the audit layout checks. The final throttle probe stopped at an ambiguous CSRF locator shared by two account forms. The UI and test now identify the exact sign-out form. The fixture also asserts grant lock contention using two real database connections. Recheck the complete candidate and the actor throttle on the new revision.

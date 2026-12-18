@@ -59,7 +59,7 @@ module.exports = async function verify({page, inspector, origin, caseRef, say}) 
     await page.setViewportSize({width:1366,height:900});
     await page.locator('[data-tab=activity]').click();
     assert.equal(await page.locator('.audit-panel').count(),0);
-    const csrf = await page.locator('#account input[name="_token"]').inputValue();
+    const csrf = await page.locator('#account > form[action="/platform/sign-out"] input[name="_token"]').inputValue();
     let limited = false;
     for (let i=0;i<=20;i++) {
         const r = await inspector.request.post(url,{headers:{'X-CSRF-TOKEN':csrf,Accept:'application/json'},

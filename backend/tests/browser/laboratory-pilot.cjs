@@ -283,7 +283,7 @@ async function clickFor(page, name, route, status) {
         const denials=await events({days:1,family:'denied'});
         assert.ok(denials.rows.some(r=>r.event==='platform.audit.invalid'));
         assert.ok(fixture('probe-audit').probed);
-        console.log('PASS audit SQL: exact role grants, 10k-row indexed recent plan, version, epoch, atomic read receipt.');
+        console.log('PASS audit SQL: exact role grants, 10k-row indexed recent plan, version, epoch, grant lock contention, atomic read receipt.');
         const access={days:30,family:'access'};
         const page1=await events(access);
         assert.ok(page1.next && page1.rows.length===20);

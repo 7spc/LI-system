@@ -9,6 +9,7 @@ use App\Domain\Registration\SyntheticInitialEmailDelivery;
 use App\Domain\Registration\SyntheticLaboratoryIntake;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,30 @@ function captureConfirmation($db, string $case, string $applicant): string
 // Never grant the Laravel request role the issuer's or delivery worker's rights.
 if ($mode === 'probe-audit') {
     $db->unprepared(file_get_contents(__DIR__.'/check-audit.sql'));
+    // Two real connections verify that a committed read and a concurrent
+    // revocation cannot slip past each other. Discard this probe's receipt.
+    $grant = $db->table('platform_audit.reader_grants')->whereNull('revoked_at')->sole();
+    config(['database.connections.audit_lock_probe' => $db->getConfig()]);
+    $writer = DB::connection('audit_lock_probe');
+    $db->beginTransaction();
+    try {
+        $db->statement('SET LOCAL ROLE li_app');
+        $db->selectOne(
+            "SELECT count(*) FROM platform_audit.read_page(?,?,?,'all',NULL,7,statement_timestamp(),NULL,NULL,?)",
+            [$grant->actor_id, $grant->actor_version, $grant->login_epoch, $ref()]
+        );
+        try {
+            $writer->selectOne('SELECT actor_id FROM platform_audit.reader_grants WHERE actor_id=? FOR UPDATE NOWAIT', [$grant->actor_id]);
+            throw new RuntimeException('Reader failed to fence grant revocation.');
+        } catch (QueryException $conflict) {
+            if ((string) $conflict->getCode() !== '55P03') {
+                throw $conflict;
+            }
+        }
+    } finally {
+        $db->rollBack();
+        DB::disconnect('audit_lock_probe');
+    }
     // One tied timestamp spans three pages. Unlisted events must stay invisible.
     $at = now()->startOfSecond();
     $db->table('audit_events')->insert(array_map(static fn (int $i): array => [
