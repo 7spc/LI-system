@@ -76,11 +76,15 @@ async function clickFor(page, name, route, status) {
 
         const feed = '/api/v1/platform/dashboard';
         assert.equal((await review.request.get(origin + feed)).status(),401);
+        const logRoute = 'platform/audit';
+        const auditBody = {family:'registration',days:7};
+        assert.equal((await auth(review,logRoute,auditBody)).status(),401);
         const approval = '/platform/laboratory-applications/' + f.case + '/approval';
         const reviewer = await review.newPage();
         assert.equal((await auth(review, 'platform/auth/login', { email: f.reviewer, password: f.password })).status(), 200);
         assert.equal((await reviewer.goto(origin + approval)).status(), 403);
         assert.equal((await review.request.get(origin + feed)).status(),403);
+        assert.equal((await auth(review,logRoute,auditBody)).status(),403);
         if (Date.now() % 30000 > 23500) await new Promise(r => setTimeout(r, 30000 - Date.now() % 30000 + 120));
         const window = step();
         assert.equal((await auth(review, 'auth/mfa/challenge', { code: totp(f.totp, window - 1) })).status(), 204);
@@ -239,6 +243,65 @@ async function clickFor(page, name, route, status) {
         assert.equal(rejected.rows.length,0);
         assert.ok(rejected.events.some(item => item.event === 'registration.application.rejected'));
         console.log('PASS dashboard: authenticated, minimal, no-store, confirmed only, removed after rejection, own history.');
+        const logPath = '/api/v1/'+logRoute;
+        assert.equal((await auth(manager,logRoute,auditBody)).status(),403);
+        assert.equal((await review.request.post(origin+logPath,{data:auditBody})).status(),419);
+        const auditToken = (await (await review.request.get(origin+'/api/v1/auth/csrf')).json()).csrf_token;
+        const auditPost = (data,base=origin) => review.request.post(base+logPath,{
+            data,headers:{'X-CSRF-TOKEN':auditToken,Accept:'application/json'}
+        });
+        assert.equal((await auditPost(auditBody,stoppedOrigin)).status(),404);
+        for (const bad of [{days:90},{family:'unknown'},{actor:'unknown'},{laboratory:'bad'},{cursor:'bad'}]) {
+            assert.equal((await auditPost({...auditBody,...bad})).status(),422);
+        }
+        const events = async data => {
+            const r=await auditPost(data);
+            assert.equal(r.status(),200,'private log');
+            assert.match(r.headers()['cache-control']||'',/no-store/);
+            const packet=await r.json();
+            const json=JSON.stringify(packet);
+            assert.ok(![f.reviewer,f.applicant,done.organization,additional.organization,'unlisted.sentinel']
+                .some(value=>json.includes(value)), 'no address, raw organization or unlisted event');
+            assert.ok(packet.rows.length<=20 && Number.isInteger(packet.validFor) && packet.validFor <= 300);
+            for (const event of packet.rows) {
+                assert.deepEqual(Object.keys(event).sort(),['actor','at','event','family','laboratory','ref','target']);
+                assert.equal(event.family,data.family);
+                for (const value of [event.ref,event.actor,event.target]) {
+                    if (value!==null) assert.ok(/^[A-F0-9]{12}$/.test(value));
+                }
+            }
+            return packet;
+        };
+        // The pre-existing audit timestamp may round to a whole second.
+        await new Promise(resolve=>setTimeout(resolve,1050));
+        const registrations=await events(auditBody);
+        assert.ok(registrations.rows.some(r=>r.event==='registration.application.rejected'));
+        assert.ok(registrations.rows.some(r=>r.event==='registration.application.approved' && r.laboratory===f.case));
+        const activated=await events({...auditBody,laboratory:f.case});
+        assert.ok(activated.rows.length && activated.rows.every(r=>r.laboratory===f.case));
+        assert.ok(activated.rows.some(r=>r.event==='registration.manager_setup.activated'));
+        const denials=await events({days:1,family:'denied'});
+        assert.ok(denials.rows.some(r=>r.event==='platform.audit.invalid'));
+        assert.ok(fixture('probe-audit').probed);
+        console.log('PASS audit SQL: exact role grants, 10k-row indexed recent plan, version, epoch, atomic read receipt.');
+        const access={days:30,family:'access'};
+        const page1=await events(access);
+        assert.ok(page1.next && page1.rows.length===20);
+        for (const bad of [{days:1},{family:'all'},{laboratory:f.case},{cursor:'!'+page1.next.slice(1)}]) {
+            assert.equal((await auditPost({...access,cursor:page1.next,...bad})).status(),422);
+        }
+        const page2=await events({...access,cursor:page1.next});
+        const page3=await events({...access,cursor:page2.next});
+        const sequence=[...page1.rows,...page2.rows,...page3.rows];
+        assert.equal(new Set(sequence.map(e=>e.ref)).size,sequence.length);
+        assert.equal(sequence.filter(e=>e.event==='laboratory.directory.viewed').length,41);
+        assert.ok(sequence.some(e=>e.event==='platform.audit.viewed'));
+        assert.equal(page1.asOf,page3.asOf);
+        assert.equal(fixture('revoke-audit').revoked,1);
+        assert.equal((await auditPost({...access,cursor:page1.next})).status(),403);
+        assert.equal((await auditPost(auditBody)).status(),403);
+        assert.equal((await review.request.get(origin+feed)).status(),200);
+        console.log('PASS audit HTTP: realm, MFA, CSRF, disabled, privacy, approved and rejected, tied pages, bound cursors and live revocation.');
         await other.close();
         console.log('PASS Chromium: confirmed application rejected with a reason; no ticket, membership or activation.');
         // Exercise the stop configuration against exactly the same populated

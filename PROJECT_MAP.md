@@ -606,3 +606,7 @@ All 14 jobs passed at 81c998f7, including 163 application tests, 10 pilot tests,
 ### 2026-12-18 · Read back the renewal before backup
 
 The a0024559 populated non-web case probe combined a write and a count in one SQL expression, which could use the pre-write snapshot. Verify the return value and then independently require exactly one row for the intended application, revision and term before testing immutability and recovery. No application or privilege change. Retain the full restore and browser run.
+
+## 2026-12-19 · Administrative audit pilot
+
+The approved #84 merged to bc3b3d7 with all 16 main jobs passing. ADR 0004 step 7 adds the [restricted administrative audit pilot](docs/architecture/ADMINISTRATIVE_AUDIT_PILOT.md) to the existing platform dashboard. The deployment grants remain unchanged. See AdministrativeAudit.php, dashboard-audit.js, the staged reader-grant migration, disposable administrative-audit-v1.sql and check-audit.sql, local-dev/audit-smoke.cjs and laboratory-pilot.cjs. Keep the pilot local and synthetic. Check the exact candidate's protected workflows, 22 durable table fingerprints, browser-copy revocation and CODEOWNER approval before integrating. No production, external provider or clinical enablement. Retain the #84 fallback.

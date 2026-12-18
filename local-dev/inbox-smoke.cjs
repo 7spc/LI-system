@@ -204,6 +204,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  const verifyTerm=options=>require('./subscription-smoke.cjs')({...options,inspectorPage,inspector,feed,
      inspectionStep,f,origin,frame,totp,say});
  await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say,verifyTerm});
+ await require('./audit-smoke.cjs')({page:inspectorPage,inspector,origin,caseRef:f.case,say});
  await inspector.close();
  } finally{await browser.close();}
 })().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('-smoke.cjs')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});

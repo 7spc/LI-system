@@ -59,6 +59,11 @@ if ($mode === 'seed' || $mode === 'start') {
     $db->table('platform_role_assignments')->insert([
         'id' => $ref(), 'user_id' => $user->id, 'role_key' => 'super_admin', 'created_at' => now(), 'updated_at' => now(),
     ]);
+    $db->table('platform_audit.reader_grants')->insert([
+        'actor_id' => $user->id,
+        'actor_version' => $db->table('users')->where('id', $user->id)->value('security_version'),
+        'login_epoch' => $db->table('web_login_mode_state')->where('id', 1)->value('epoch'),
+    ]);
     if ($mode === 'start') {
         echo json_encode(['issuer' => $issuer, 'reviewer' => $user->email, 'password' => $password, 'totp' => $secret], JSON_THROW_ON_ERROR);
 
@@ -94,6 +99,27 @@ function captureConfirmation($db, string $case, string $applicant): string
 }
 
 // Never grant the Laravel request role the issuer's or delivery worker's rights.
+if ($mode === 'probe-audit') {
+    $db->unprepared(file_get_contents(__DIR__.'/check-audit.sql'));
+    // One tied timestamp spans three pages. Unlisted events must stay invisible.
+    $at = now()->startOfSecond();
+    $db->table('audit_events')->insert(array_map(static fn (int $i): array => [
+        'id' => $ref(), 'event' => $i === 42 ? 'unlisted.sentinel' : 'laboratory.directory.viewed',
+        'created_at' => $at,
+    ], range(1, 42)));
+    echo json_encode(['probed' => true], JSON_THROW_ON_ERROR);
+
+    return;
+}
+
+if ($mode === 'revoke-audit') {
+    $count = $db->table('platform_audit.reader_grants')->whereNull('revoked_at')
+        ->update(['revoked_at' => DB::raw('clock_timestamp()')]);
+    echo json_encode(['revoked' => $count], JSON_THROW_ON_ERROR);
+
+    return;
+}
+
 if ($mode === 'collect') {
     $request = $db->transaction(function () use ($db): ?array {
         $pending = $db->table('lab_registration.web_intakes')->whereNull('application_id')

@@ -3,6 +3,8 @@ import { geography, planList, growth, revenue } from './dashboard-insights.js';
 import { states, subscription } from './dashboard-subscription.js';
 import { blank, caseList, summary } from './dashboard-cases.js';
 
+import { auditPanel, clearAudit } from './dashboard-audit.js';
+
 const root = document.documentElement;
 const source = document.body.dataset.feed;
 const local = source === 'local';
@@ -11,6 +13,7 @@ const nav = [...document.querySelectorAll('[data-tab]')];
 const view = $('#view'), search = $('#q'), bell = $('#bell'), alerts = $('#alerts');
 const mobile = matchMedia('(max-width: 760px)');
 const dataTabs = ['home','requests','labs','plans','chart','income','activity','search'];
+if (local && nav.some(a => a.dataset.tab === 'audit')) dataTabs.push('audit');
 let tab, state = blank(), data = null, period = 'month', amount = demo ? '50000' : '';
 let afterCase = null;
 let inFlight = null, paused = false, lastInteraction = Date.now(), lastRead = 0;
@@ -131,6 +134,7 @@ function settings() {
         btn(t('English','العربية'),() => $('#language').click()),btn(t('طباعة الصفحة','Print page'),() => window.print(),'minor','requests')));
 }
 function render() {
+    clearAudit();
     const title = tab === 'search' ? t('بحث شامل','Global search') : nav.find(a => a.dataset.tab === tab)?.querySelector('span').textContent;
     $('#title').textContent = title;document.title = title + ' | LI-System';
     for (const a of nav) {
@@ -150,6 +154,11 @@ function render() {
             t('المؤشرات غير متاحة في هذه البيئة. استخدم روابط الحساب المتاحة أدناه.',
                 'Data is disabled here. Available account actions are below.'),'security')));
         else if (!problem) view.append(box('panel loading',t('جارٍ تحديث البيانات…','Loading dashboard…')));
+        return;
+    }
+    if (tab === 'audit') {
+        if (!document.hidden) view.append(auditPanel(data));
+        else view.append(box('panel',btn(t('إعادة فتح السجل','Reopen audit log'),render,'minor','security')));
         return;
     }
     const rows = data.rows;
@@ -221,6 +230,7 @@ function accept(packet) {
     }
 }
 function clearFeed() {
+    clearAudit();
     $('#renew-dialog')?.close();
     previous = ''; data = null;notificationSeen.clear();search.value = '';
     $('#sync').textContent = '';$('#nav-count').hidden = true;
@@ -266,7 +276,7 @@ document.addEventListener('subscription-saved',async ()=>{
     }
 });
 function refreshIfActive() {
-    if (Date.now() - lastRead > 29000 && Date.now() - lastInteraction < 90000 && !document.hidden
+    if (tab !== 'audit' && Date.now() - lastRead > 29000 && Date.now() - lastInteraction < 90000 && !document.hidden
         && !$('#renew-dialog') && !$('#account details')?.open && !view.contains(document.activeElement) && alerts.hidden) refresh();
 }
 $('#theme').onclick = () => {theme(root.dataset.theme !== 'dark');pref('theme',root.dataset.theme);if (tab === 'settings') render();};
@@ -325,7 +335,10 @@ if (source === 'off') {
 render();
 if (demo) accept(JSON.parse($('#example').textContent));
 if (local) {
-    $('#refresh').onclick = () => {paused = false;refresh();};
+    $('#refresh').onclick = () => {
+        if (tab === 'audit' && data) {render();return;}
+        paused = false;refresh();
+    };
     window.addEventListener('pagehide',() => {
         inFlight?.abort();inFlight = null;clearFeed();$('#session-password').value = '';
     });
@@ -334,7 +347,12 @@ if (local) {
     window.addEventListener('offline',() => {
         paused = true;inFlight?.abort();clearFeed();notice(t('انقطع الاتصال','Offline'));
     });
-    document.addEventListener('visibilitychange',() => {if (!document.hidden) {lastInteraction = Date.now();refreshIfActive();}});
+    document.addEventListener('visibilitychange',() => {
+        if (tab === 'audit' && data) {
+            clearAudit();
+            view.replaceChildren(box('panel',btn(t('إعادة فتح السجل','Reopen audit log'),render,'minor','security')));
+        } else if (!document.hidden) {lastInteraction = Date.now();refreshIfActive();}
+    });
     refresh();
     setInterval(refreshIfActive,30000);
 }

@@ -425,3 +425,7 @@ Branch feat/laboratory-subscriptions, based on 4e88c1716abb81e6994cea3bb8963d385
 ### #84 verification follow-up
 
 The complete pilot and application passed at 81c998f7. Follow-up coverage explicitly restores a populated renewal and checks paused staff and suspended administrator safeguards. Fresh logins are keyed to password authentication time. Verify the newer head independently of 81c998f7. No production approval implied.
+
+## 2026-12-19 · Administrative audit pilot
+
+The approved #84 merged to bc3b3d7 with all 16 main jobs passing. ADR 0004 step 7 adds the [restricted administrative audit pilot](docs/architecture/ADMINISTRATIVE_AUDIT_PILOT.md) to the existing platform dashboard. The deployment grants remain unchanged. See AdministrativeAudit.php, dashboard-audit.js, the staged reader-grant migration, disposable administrative-audit-v1.sql and check-audit.sql, local-dev/audit-smoke.cjs and laboratory-pilot.cjs. Keep the pilot local and synthetic. Check the exact candidate's protected workflows, 22 durable table fingerprints, browser-copy revocation and CODEOWNER approval before integrating. No production, external provider or clinical enablement. Retain the #84 fallback.

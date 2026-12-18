@@ -183,3 +183,5 @@ $$;
 REVOKE ALL ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text,text) TO li_app;
 COMMIT;
+
+\ir administrative-audit-v1.sql

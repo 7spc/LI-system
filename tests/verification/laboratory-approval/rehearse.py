@@ -97,7 +97,7 @@ def verify_binding_upgrade(owner_env, conn, penv):
 DURABLE_TABLES = (
     'public.users', 'public.organizations', 'public.organization_memberships',
     'public.role_assignments', 'public.role_permissions', 'public.organization_modules',
-    'public.audit_events', 'public.web_login_mode_state', 'lab_registration.approval_cases',
+    'platform_audit.reader_grants', 'public.audit_events', 'public.web_login_mode_state', 'lab_registration.approval_cases',
     'lab_registration.review_evidence', 'lab_registration.approval_decisions',
     'lab_registration.initial_email_recipients', 'lab_registration.initial_email_challenges',
     'lab_registration.licence_review_claims', 'lab_registration.manager_setup_tickets',
@@ -173,6 +173,7 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
 
 
 PILOT_FLAGS = (
+    'LABORATORY_AUDIT_PILOT_ENABLED',
     'LABORATORY_TEAM_PILOT_ENABLED',
     'LABORATORY_DASHBOARD_PILOT_ENABLED',
     'LABORATORY_WORKSPACE_DIRECTORY_ENABLED',
@@ -304,6 +305,11 @@ def verify_browser_copy(folder, conn, penv):
             ) OR EXISTS (SELECT 1 FROM public.sessions)
               OR has_table_privilege('li_app','lab_registration.web_intakes','SELECT')
               OR has_table_privilege('li_app','lab_registration.application_rejections','SELECT')
+              OR has_any_column_privilege('li_app','platform_audit.reader_grants','SELECT,INSERT,UPDATE')
+              OR has_any_column_privilege('li_app','platform_audit.safe_events','SELECT')
+              OR has_any_column_privilege('li_app','public.audit_events','SELECT,UPDATE')
+              OR NOT EXISTS (SELECT 1 FROM platform_audit.reader_grants WHERE revoked_at IS NOT NULL)
+              OR NOT EXISTS (SELECT 1 FROM public.audit_events WHERE event = 'platform.audit.viewed')
               OR has_table_privilege('li_app','lab_registration.laboratory_renewals','SELECT,INSERT,UPDATE,DELETE')
               OR NOT EXISTS (
                 SELECT 1 FROM lab_registration.laboratory_renewals h

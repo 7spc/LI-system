@@ -3,6 +3,7 @@
 use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Iam\WebLoginRealm;
+use App\Domain\Registration\AdministrativeAudit;
 use App\Domain\Registration\LaboratoryApproval;
 use App\Domain\Registration\PlatformDashboard;
 use App\Domain\Registration\ReviewQueue;
@@ -138,10 +139,17 @@ Route::get('/api/v1/platform/dashboard', function (Request $request, PlatformDas
     return response()->json($dashboard->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
+Route::post('/api/v1/platform/audit', function (Request $request, AdministrativeAudit $audit) {
+    return response()->json($audit->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa', 'throttle:administrative-audit']);
+
 Route::get('/platform/dashboard', function (Request $request) {
     abort_unless(WebLoginRealm::enabled(), 404);
 
-    return response()->view('platform-dashboard', ['connected' => PlatformDashboard::enabled($request)])->header('X-Robots-Tag', 'noindex, nofollow');
+    return response()->view('platform-dashboard', [
+        'connected' => PlatformDashboard::enabled($request),
+        'auditEnabled' => AdministrativeAudit::enabled($request),
+    ])->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 Route::match(['GET', 'POST'], '/platform/laboratory-applications', function (Request $request, ReviewQueue $queue) {
