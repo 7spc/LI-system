@@ -5,8 +5,11 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>مراجعة طلب المختبر | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
 </head>
-<body><main class="container py-4">
+<body class="review-page">
+@include('platform-form-header')
+<main class="container py-4">
 <a href="/platform/laboratory-applications">رجوع لقائمة الطلبات</a>
 <h1 class="my-3">مراجعة طلب المختبر</h1>
 <p><bdi dir="ltr">{{ $case }}</bdi></p>

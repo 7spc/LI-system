@@ -408,3 +408,8 @@ test/documentation changes together if the rehearsal itself regresses.
 ## 2026-12-16 · BR-005 web intake and manager entry
 Source baseline b57c23f3 includes #80 and #65. Review [the web intake scope](docs/architecture/LABORATORY_WEB_HANDOFF.md).
 This follow-up submits synthetic lab requests before confirmation and takes the manager through fresh login to an authorized lab. It does not open production registration or operate a mail provider.
+
+## 2026-12-17 · Super Admin dashboard
+
+Continue from ea2be980 on feat/platform-dashboard. Only the isolated launcher and verification suite opt in. Check the actual branch, CI, protected approvals and open deployment gates. No real prices, billing, geography or clinical data.
+[Scope, evidence and rollback](docs/architecture/PLATFORM_DASHBOARD.md).

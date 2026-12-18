@@ -6,8 +6,11 @@
 <title>تجديد دعوة مدير مختبر | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <script src="/identity/platform-invitation-renewal.js" defer></script>
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
 </head>
-<body><main class="container py-4"><div class="row justify-content-center"><div class="col-12 col-md-8 col-lg-6">
+<body class="review-page">
+@include('platform-form-header')
+<main class="container py-4"><div class="row justify-content-center"><div class="col-12 col-md-8 col-lg-6">
 <a href="/platform/dashboard">العودة إلى لوحة الإدارة</a>
 <h1 class="h3 mt-4">تجديد دعوة مدير مختبر</h1>
 <p>للمختبر الذي ينتظر التفعيل. أدخل معرّف المختبر والبريد الذي وُجّهت إليه الدعوة الأصلية.</p>

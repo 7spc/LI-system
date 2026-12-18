@@ -5,8 +5,11 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>طلبات المختبرات | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
 </head>
-<body>
+<body class="review-page">
+@include('platform-form-header')
+
 <main class="container py-4">
 <a href="/platform/dashboard">رجوع إلى لوحة الإدارة</a>
 <h1 class="my-3">طلبات المختبرات المؤكّدة</h1>

@@ -91,3 +91,70 @@ $$;
 REVOKE ALL ON FUNCTION lab_registration.check_fixture_capacity() FROM PUBLIC;
 CREATE TRIGGER fixture_intake_capacity AFTER INSERT ON lab_registration.web_intakes
     FOR EACH ROW EXECUTE FUNCTION lab_registration.check_fixture_capacity();
+
+-- Disposable only, just like the bounded web intake. No dashboard routine
+-- or privilege is installed by migrations or the deployment grant bundle.
+BEGIN;
+CREATE INDEX fixture_dashboard_actor_recent ON public.audit_events
+    (actor_id, created_at DESC, id DESC) WHERE event IN (
+        'registration.review_queue.viewed','registration.approval_candidate.viewed',
+        'registration.evidence.attested','registration.application.rejected',
+        'identity.password_verified','identity.logout','identity.sessions_revoked'
+    );
+CREATE FUNCTION lab_registration.read_web_dashboard(actor text, version bigint, epoch bigint, audit_id text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+DECLARE
+    summary jsonb;
+BEGIN
+    IF current_database() <> 'li_browser_pilot_test' OR current_user <> 'fixture_admin' THEN
+        RAISE EXCEPTION 'Dashboard unavailable' USING ERRCODE = '42501';
+    END IF;
+    PERFORM lab_registration.fence_laboratory_reviewer(actor, version, epoch);
+    INSERT INTO public.audit_events (id, actor_id, event)
+        VALUES (audit_id::lab_registration.ref, actor::char(26), 'registration.dashboard.viewed');
+
+    -- Only confirmed, current web submissions. A superseded approval can
+    -- never confer the activated state. No email, licence, tenant or user IDs.
+    WITH cases AS (
+        SELECT w.application_id::text AS id, w.laboratory_name AS name,
+            g.name_ar AS province, d.name_ar AS district,
+            CASE WHEN a.application_id IS NOT NULL AND r.application_id IS NOT NULL THEN 'active'
+                 WHEN a.application_id IS NOT NULL THEN 'approved'
+                 WHEN e.duplicate_state = 'held' THEN 'held' ELSE 'review' END AS phase,
+            e.evidence_complete AS verified, a.tier, a.term,
+            floor(extract(epoch FROM w.submitted_at))::bigint AS submitted,
+            floor(extract(epoch FROM r.started_at))::bigint AS started
+        FROM lab_registration.web_intakes w
+        JOIN lab_registration.current_review_evidence e ON e.application_id = w.application_id
+        JOIN lab_registration.review_evidence proof
+            ON proof.application_id = e.application_id AND proof.revision = e.revision
+        JOIN lab_registration.initial_email_challenges ch ON ch.application_id = proof.application_id
+            AND ch.challenge_id = proof.email_verification_ref AND ch.confirmed_at IS NOT NULL
+        JOIN public.governorates g ON g.id = e.governorate_id
+        JOIN public.districts d ON d.id = e.district_id AND d.governorate_id = g.id
+        LEFT JOIN lab_registration.current_reviewed_approvals a ON a.application_id = e.application_id
+        LEFT JOIN lab_registration.manager_activation_receipts r ON r.application_id = a.application_id
+            AND r.approval_revision = a.approval_revision
+        WHERE e.state = 'submitted'
+        ORDER BY w.submitted_at, w.application_id LIMIT 25
+    ), history AS (
+        SELECT h.event, floor(extract(epoch FROM h.created_at))::bigint AS at
+        FROM public.audit_events h
+        WHERE h.actor_id = actor::char(26) AND h.event IN (
+            'registration.review_queue.viewed','registration.approval_candidate.viewed',
+            'registration.evidence.attested','registration.application.rejected',
+            'identity.password_verified','identity.logout','identity.sessions_revoked'
+        )
+        ORDER BY h.created_at DESC, h.id DESC LIMIT 15
+    )
+    SELECT jsonb_build_object(
+        'rows', COALESCE((SELECT jsonb_agg(c ORDER BY c.submitted,c.id) FROM cases c), '[]'::jsonb),
+        'events', COALESCE((SELECT jsonb_agg(h ORDER BY h.at DESC) FROM history h), '[]'::jsonb),
+        'asOf', floor(extract(epoch FROM statement_timestamp()))::bigint
+    ) INTO summary;
+    RETURN summary;
+END;
+$$;
+REVOKE ALL ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint,text) TO li_app;
+COMMIT;

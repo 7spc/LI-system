@@ -4,6 +4,7 @@ use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Registration\LaboratoryApproval;
+use App\Domain\Registration\PlatformDashboard;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
@@ -117,11 +118,15 @@ Route::get('/platform/sign-in', function () {
     return response()->view('platform-sign-in')->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware('throttle:identity');
 
-// No administrative data is returned until the separate audited read boundary exists.
-Route::get('/platform/dashboard', function () {
+// Only the isolated rehearsal installs the scoped, audited dashboard reader.
+Route::get('/api/v1/platform/dashboard', function (Request $request, PlatformDashboard $dashboard) {
+    return response()->json($dashboard->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
+Route::get('/platform/dashboard', function (Request $request) {
     abort_unless(WebLoginRealm::enabled(), 404);
 
-    return response()->view('platform-dashboard')->header('X-Robots-Tag', 'noindex, nofollow');
+    return response()->view('platform-dashboard', ['connected' => PlatformDashboard::enabled($request)])->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
 Route::match(['GET', 'POST'], '/platform/laboratory-applications', function (Request $request, ReviewQueue $queue) {

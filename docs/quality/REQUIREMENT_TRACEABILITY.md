@@ -284,3 +284,8 @@ The existing laboratory-pilot.cjs covers rejection, blocked access and two-lab c
 The additional local-dev/inbox-smoke.cjs covers actual web submission, the named
 single lab, the private inbox, CSRF, password and MFA. Both run in the isolated
 browser rehearsal. Evidence belongs to the exact commit's laboratory workflow.
+
+## 2026-12-17 · Super Admin dashboard
+
+BR-005/006–008/011/015–016, OPS-002 partial. Browser pilot validates the confirmed web boundary and actor activity, and the inbox smoke checks mobile, RTL/LTR, filters, analytics and activation timing.
+[Scope, evidence and rollback](../architecture/PLATFORM_DASHBOARD.md).
