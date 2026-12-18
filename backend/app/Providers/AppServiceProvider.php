@@ -20,6 +20,10 @@ final class AppServiceProvider extends ServiceProvider
         RateLimiter::for('identity', fn (Request $r) => Limit::perMinute(60)->by($r->user()->id ?? $r->ip()));
         RateLimiter::for('mfa', fn (Request $r) => Limit::perMinute(5)->by($r->user()->id ?? $r->ip()));
         RateLimiter::for('native-identity', fn (Request $r) => Limit::perMinute(30)->by('native-ip:'.$r->ip()));
+        RateLimiter::for('laboratory-team', fn (Request $r) => [
+            Limit::perMinute(24)->by('team-actor:'.$r->user()?->id),
+            Limit::perMinute(60)->by('team-lab:'.hash('sha256', (string) $r->route('organization'))),
+        ]);
         RateLimiter::for('laboratory-intake', fn (Request $r) => [
             Limit::perMinute(12)->by('intake-ip:'.$r->ip()),
             Limit::perMinute(6)->by('intake-session:'.hash('sha256', $r->session()->getId())),

@@ -179,3 +179,7 @@ The operator inbox is local test infrastructure with its own random key. Its
 host-only app cookie is independent of the platform session. Treat all users with
 local access to the disposable environment as test operators. Maintain production
 flags off and no runtime grant until a separate reviewed rollout.
+
+### Isolated manager dashboard and staff membership
+
+[Employee pilot](../architecture/LABORATORY_TEAM.md). Threats include guessed foreign memberships, overposting, mixed roles, attachment of altered permissions, replay after cancellation, stale access after pause or grant, disclosure through counts and legacy write routes. Controls are scoped live roles, explicit member shape, permission revalidation during redemption, transaction and version checks, strict pilot gating, session freshness, redacted transactional audit and a private array-only inbox. Manager-visible email is confidential. The test operator can read all synthetic mail. This must never be used with customer identities. Review session cutover, protection of browser storage, audit retention, identity policy, mobile accessibility and load independently before any wider use.

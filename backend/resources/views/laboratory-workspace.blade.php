@@ -1,3 +1,6 @@
+@if ($team)
+@include('laboratory-team')
+@else
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -23,3 +26,4 @@
 } }}</dd>
 </dl>
 </main></body></html>
+@endif

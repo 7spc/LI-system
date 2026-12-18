@@ -173,6 +173,7 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
 
 
 PILOT_FLAGS = (
+    'LABORATORY_TEAM_PILOT_ENABLED',
     'LABORATORY_DASHBOARD_PILOT_ENABLED',
     'LABORATORY_WORKSPACE_DIRECTORY_ENABLED',
     'LABORATORY_INTAKE_PILOT_ENABLED',

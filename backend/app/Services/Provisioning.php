@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Iam\LaboratoryTeamPolicy;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
@@ -143,6 +144,13 @@ final class Provisioning
             abort_unless($this->isPlatform($inviter), 422, 'Invalid invitation.');
         } else {
             abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($inviter->id, $org, 'staff.invite', 'laboratory'), 422, 'Invalid invitation.');
+            if (LaboratoryTeamPolicy::isolated()) {
+                $db = DB::connection();
+                abort_unless($invite->role_key === 'staff' && $organization?->type === 'laboratory'
+                    && LaboratoryTeamPolicy::manager($db, $inviter, $org, new OrganizationPermissionGate($db))
+                    && \App\Domain\Iam\WebLoginRealm::allows($inviter, \App\Domain\Iam\WebLoginRealm::ORGANIZATION), 422);
+                LaboratoryTeamPolicy::role($db, $org, 'staff', 'organization.read');
+            }
         }
         abort_unless(in_array($organization?->status, ['active', 'pending_activation'], true), 422, 'Invalid invitation.');
 

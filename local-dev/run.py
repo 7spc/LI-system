@@ -24,7 +24,7 @@ FIXTURE = ROOT / 'tests/verification/laboratory-approval'
 OUTER = 'http://127.0.0.1:8090'
 DB = 'li_browser_pilot_test'
 SHELL_ENV = {k: os.environ[k] for k in ('PATH', 'PHPRC', 'PHP_INI_SCAN_DIR', 'LD_LIBRARY_PATH', 'LANG', 'HOME') if k in os.environ}
-FLAGS = ('DASHBOARD_PILOT_ENABLED', 'INTAKE_PILOT_ENABLED', 'WORKSPACE_DIRECTORY_ENABLED', 'EMAIL_CONFIRMATION_ENABLED', 'REVIEW_QUEUE_ENABLED', 'APPROVAL_PILOT_ENABLED',
+FLAGS = ('TEAM_PILOT_ENABLED', 'DASHBOARD_PILOT_ENABLED', 'INTAKE_PILOT_ENABLED', 'WORKSPACE_DIRECTORY_ENABLED', 'EMAIL_CONFIRMATION_ENABLED', 'REVIEW_QUEUE_ENABLED', 'APPROVAL_PILOT_ENABLED',
          'EVIDENCE_PILOT_ENABLED', 'MANAGER_SETUP_PILOT_ENABLED',
          'MANAGER_ACTIVATION_PILOT_ENABLED', 'EXISTING_MANAGER_ACTIVATION_PILOT_ENABLED')
 STATE_BASENAME = 'li-local-owner-' + str(os.getuid())
@@ -113,7 +113,26 @@ def operator_callbacks(fixture, owner):
         tickets[case] = OUTER + '/registration/manager-setup#' + fragment
         return 200, {'url': tickets[case]}
 
-    return account, code, collect, setup
+    staff = {}
+
+    def team():
+        try:
+            data = call('team')
+            for invitation in list(staff):
+                if invitation not in data['live']:
+                    del staff[invitation]
+            item = data['mail']
+            if item is not None:
+                fragment = item.pop('fragment')
+                if not re.fullmatch(r'organization_id=[0-7][0-9A-HJKMNP-TV-Z]{25}&token=[a-f0-9]{64}', fragment, re.I):
+                    raise ValueError('Invalid invitation')
+                item['url'] = OUTER + '/invitation#' + fragment
+                staff[item['id']] = item
+            return 200, {'items': list(reversed(staff.values()))}
+        except (subprocess.SubprocessError, ValueError, KeyError):
+            return 503, {'error': 'تعذّر تحديث دعوات الفريق.'}
+
+    return account, code, collect, setup, team
 
 
 def local_info(kind):
@@ -176,7 +195,7 @@ def serve(docker, verify=False):
         env = dict(SHELL_ENV, APP_ENV='testing', APP_DEBUG='false', APP_URL=OUTER, FRONTEND_URL=OUTER,
                    APP_KEY='base64:' + base64.b64encode(secrets.token_bytes(32)).decode(),
                    DB_CONNECTION='pgsql', DB_HOST='127.0.0.1', DB_PORT=pg_port, DB_DATABASE=DB, DB_SSLMODE='disable',
-                   MAIL_MAILER='array', CACHE_STORE='database', SESSION_DRIVER='database', SESSION_SECURE_COOKIE='false',
+                   MAIL_MAILER='array', MAIL_FROM_ADDRESS='local@example.test', CACHE_STORE='database', SESSION_DRIVER='database', SESSION_SECURE_COOKIE='false',
                    LI_WEB_REALM_SEPARATION_ENABLED='true', LOG_CHANNEL='stderr',
                    LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
                    **{'LABORATORY_' + x:'true' for x in FLAGS})
