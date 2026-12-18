@@ -384,3 +384,39 @@ dialog .primary{margin-top:18px}
 #renew-dialog .primary,#renew-dialog p{margin:0}
 #renew-dialog input[type=checkbox]{accent-color:var(--green);width:19px;height:19px}
 #renew-dialog input[type=text]{letter-spacing:.28em;text-align:center}
+
+/* The administrative ledger stays separate from the personal timeline. */
+.audit-panel{min-width:0}
+.audit-filters,.audit-verify{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.35fr) auto auto;align-items:end;gap:12px;margin-block:var(--gap);background:var(--wash);padding:16px;border-radius:12px}
+.audit-verify{grid-template-columns:minmax(0,225px) auto;justify-content:center}
+.audit-verify .sub{grid-column:1/-1}
+.audit-verify input{letter-spacing:.3em;text-align:center;direction:ltr}
+.audit-panel label{display:grid;gap:6px;min-width:0;font-size:.88rem;font-weight:600}
+.audit-panel :is(select,input){width:100%;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:9px;background:var(--paper);color:var(--text);font-weight:400}
+.audit-panel button{min-height:44px;justify-content:center}
+.audit-list{list-style:none;margin:0;padding:0}
+.audit-row,.audit-what{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:center;overflow-wrap:anywhere}
+.audit-row{border-block-start:1px solid var(--rule);padding-block:12px}
+.audit-what{grid-template-columns:minmax(7em,32%) minmax(0,1fr)}
+.audit-tag{border-radius:9px;text-align:center;background:var(--sky);color:var(--blue);font-size:.8rem;font-weight:600;padding:6px}
+.audit-tag.team{color:var(--lav);background:var(--lilac)}
+.audit-tag.subscription{color:var(--green);background:var(--mint)}
+.audit-tag.access{color:var(--muted);background:var(--wash)}
+.audit-tag.denied{color:var(--danger);background:var(--wash)}
+.audit-detail summary{color:var(--green);font-size:.9rem;font-weight:600;line-height:44px;cursor:pointer}
+.audit-detail[open]{background:var(--wash);padding-inline:12px;padding-block-end:12px;border-radius:9px}
+.audit-detail>div{margin-block:4px}
+.audit-panel [role=status]{scroll-margin-top:92px}
+@media(max-width:1100px){
+    .audit-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .audit-filters label:last-of-type{grid-column:1/-1}
+    .audit-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+    .audit-what{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media(max-width:525px){
+    .audit-panel :is(.audit-filters,.audit-verify,.audit-row,.audit-what){grid-template-columns:minmax(0,1fr);gap:8px}
+    .audit-tag{justify-self:start;padding:4px 10px}
+    .audit-lab{font-size:.9rem}
+    .audit-row{gap:4px}
+}
+@media print{.audit-panel{display:none!important}}

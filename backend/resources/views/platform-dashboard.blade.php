@@ -30,6 +30,9 @@
     <a href="/platform/invitations/renew" data-tab="invite" title="دعوات المديرين"><svg aria-hidden="true" class="ico"><use href="#i-invite"></use></svg><span data-en="Invitations">دعوات المديرين</span></a>
     <hr>
     <a href="#activity" data-tab="activity" title="سجل النشاط"><svg aria-hidden="true" class="ico"><use href="#i-activity"></use></svg><span data-en="Activity">سجل النشاط</span></a>
+    @if ($auditEnabled ?? false)
+    <a href="#audit" data-tab="audit" title="سجل التدقيق"><svg aria-hidden="true" class="ico"><use href="#i-security"></use></svg><span data-en="Audit log">سجل التدقيق</span></a>
+    @endif
     <a href="#settings" data-tab="settings" title="الإعدادات"><svg aria-hidden="true" class="ico"><use href="#i-settings"></use></svg><span data-en="Settings">الإعدادات</span></a>
   </nav>
   <a class="operator" href="#settings" title="إعدادات الحساب"><svg aria-hidden="true" class="ico"><use href="#i-user"></use></svg><span><strong data-en="Platform admin">مسؤول المنصة</strong><small data-en="Account & security">الحساب والأمان</small></span><svg aria-hidden="true" class="ico"><use href="#i-settings"></use></svg></a>
