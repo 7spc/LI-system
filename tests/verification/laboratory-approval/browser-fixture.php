@@ -126,6 +126,46 @@ if ($mode === 'collect') {
 
     return;
 }
+// Operator CLI only. Capture the existing outbox worker's array transport, never a live provider.
+if ($mode === 'team' && \App\Domain\Iam\LaboratoryTeamPolicy::isolated()) {
+    $box = \Illuminate\Support\Facades\Mail::mailer()->getSymfonyTransport();
+    if (! $box instanceof ArrayTransport) {
+        throw new RuntimeException('Only disposable array mail is allowed.');
+    }
+    $pending = $db->table('organization_invitations as i')
+        ->join('organizations as o', 'o.id', '=', 'i.organization_id')
+        ->join('users as u', 'u.id', '=', 'i.invited_by_user_id')
+        ->where('o.type', 'laboratory')->where('o.status', 'active')->where('u.status', 'active')
+        ->whereColumn('u.security_version', 'i.inviter_security_version')
+        ->where('i.role_key', 'staff')->whereNull('i.consumed_at')->whereNull('i.revoked_at')
+        ->where('i.expires_at', '>', now());
+    $row = (clone $pending)->join('notification_outbox as n', 'n.id', '=', 'i.id')
+        ->whereColumn('n.organization_id', 'i.organization_id')->whereNull('n.sent_at')->whereNull('n.discarded_at')
+        ->whereNull('n.delivery_started_at')->where('n.attempts', '<', 5)->where('n.available_at', '<=', now())
+        ->orderBy('n.id')->first(['i.organization_id']);
+    $mail = null;
+    if ($row && app(\App\Services\InvitationDelivery::class)->deliverOne($row->organization_id) === 'sent') {
+        $message = $box->messages()->sole()->getOriginalMessage();
+        $email = $message->getTo()[0]->getAddress();
+        $url = trim(explode("\n", (string) $message->getTextBody(), 2)[1]);
+        $fragment = parse_url($url, PHP_URL_FRAGMENT);
+        if (! LaboratoryIntake::validAddress($email) || parse_url($url, PHP_URL_PATH) !== '/invitation'
+            || ! is_string($fragment) || ! preg_match('/^organization_id=([0-7][0-9A-HJKMNP-TV-Z]{25})&token=([a-f0-9]{64})$/Di', $fragment, $parts)
+            || $parts[1] !== $row->organization_id) {
+            throw new RuntimeException('Unexpected staff invitation.');
+        }
+        $current = (clone $pending)->where('i.organization_id', $row->organization_id)
+            ->where('i.token_hash', hash('sha256', $parts[2]))->where('i.recipient_hash', hash('sha256', $email))
+            ->first(['i.id', 'o.display_name']);
+        if ($current) {
+            $mail = ['id' => $current->id, 'name' => $current->display_name, 'email' => $email, 'fragment' => $fragment];
+        }
+    }
+    echo json_encode(['mail' => $mail, 'live' => $pending->orderByDesc('i.id')->limit(100)->pluck('i.id')], JSON_THROW_ON_ERROR);
+
+    return;
+}
+
 $case = $argv[2] ?? '';
 if (preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $case) !== 1) {
     throw new RuntimeException('Unknown fixture reference.');

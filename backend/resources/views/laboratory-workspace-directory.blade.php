@@ -5,16 +5,22 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>مختبراتي | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
+<link rel="stylesheet" href="/identity/laboratory-team.css">
 </head>
-<body><main class="container py-4">
+<body class="review-page">
+@include('platform-symbols')
+@include('platform-form-header', ['heading' => 'حساب المختبر'])
+<main class="container py-4">
 <a href="/identity">العودة إلى الحساب</a>
 <h1 class="my-3">مختبراتي</h1>
 @if ($laboratories === [])
 <p>ماكو مختبر متاح في هذه الصفحة.</p>
 @else
-<ul class="list-group mb-3">
+<p class="sub">اختر المختبر لعرض صلاحياتك وإدارة عملك فيه.</p>
+<ul class="lab-choices">
 @foreach ($laboratories as $laboratory)
-<li class="list-group-item text-break"><a href="{{ route('laboratory.workspace', ['organization' => $laboratory->organization_id], false) }}">{{ $laboratory->display_name }}</a></li>
+<li><a href="{{ route('laboratory.workspace', ['organization' => $laboratory->organization_id], false) }}"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><bdi>{{ $laboratory->display_name }}</bdi><svg aria-hidden="true" class="ico"><use href="#i-arrow"></use></svg></a></li>
 @endforeach
 </ul>
 @endif

@@ -14,7 +14,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  try{
  const ctx=await browser.newContext({viewport:{width:390,height:844}}), manager=ctx;
  for(const c of [ctx])await c.route('**/*',r=>[origin,tools].includes(new URL(r.request().url()).origin)?r.continue():r.abort());
- for(const path of ['account','code','collect','setup/01KD0000000000000000000001']){
+ for(const path of ['account','code','collect','team','setup/01KD0000000000000000000001']){
   assert.equal((await ctx.request.post(tools+'/api/'+path,{headers:{origin:tools}})).status(),403);
   assert.equal((await ctx.request.post(tools+'/api/'+path,{headers:{origin:'https://example.invalid','X-LI-Local-Owner':key}})).status(),403);
   assert.equal((await ctx.request.get(tools+'/api/'+path)).status(),404);
@@ -198,5 +198,6 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  assert.equal(active.phase,'active');
  await inspector.close();
  say('dashboard activation starts after setup only and remains isolated from manager login');
+ await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say});
  } finally{await browser.close();}
-})().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('inbox-smoke.cjs')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});
+})().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('-smoke.cjs')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});

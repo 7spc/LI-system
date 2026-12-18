@@ -10,6 +10,9 @@ BEGIN
         CREATE ROLE li_confirmation_fixture NOLOGIN NOSUPERUSER NOBYPASSRLS;
     END IF;
 END $$;
+-- Independently selectable, non-clinical summaries in this disposable catalog only.
+INSERT INTO public.permissions (key) VALUES ('laboratory.team.summary'), ('laboratory.invitations.summary')
+    ON CONFLICT (key) DO NOTHING;
 GRANT USAGE ON SCHEMA lab_registration TO li_app;
 GRANT EXECUTE ON FUNCTION
     lab_registration.read_review_queue(text, bigint, bigint, text, text),

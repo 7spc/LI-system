@@ -413,3 +413,7 @@ This follow-up submits synthetic lab requests before confirmation and takes the 
 
 Continue from ea2be980 on feat/platform-dashboard. Only the isolated launcher and verification suite opt in. Check the actual branch, CI, protected approvals and open deployment gates. No real prices, billing, geography or clinical data.
 [Scope, evidence and rollback](docs/architecture/PLATFORM_DASHBOARD.md).
+
+## 2026-12-18 · Laboratory team
+
+Merged #82 at 588bbcf90f3476ab56f37da49ed3db03e1c9d34e after owner review and 12 successful checks. The 13 main push jobs also passed. Continue on feat/laboratory-team-dashboard and consult the [pilot contract](docs/architecture/LABORATORY_TEAM.md). This reconciles the local staff work with current main. Do not layer the older conflicting #75–77 snapshots over it. Verify latest CI, role/session cases and owner approval before merge. Delegated administrator powers, entitlement policy, patient workflows, live mail and production remain gated.

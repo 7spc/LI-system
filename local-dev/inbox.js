@@ -48,3 +48,17 @@ $('setup-btn').addEventListener('click',async()=>{const b=$('setup-btn');b.disab
  showLink('setup',j.url,'/registration/manager-setup');flag('الرابط جاهز، يُستخدم مرة وحدة. افتحه حتى تكمل الإعداد.','setup-note');
 }catch(e){flag(e.message,'setup-note');}finally{b.disabled=false;}});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);flag('تم النسخ.');}catch{flag('النسخ التلقائي غير متاح، ظلّل النص وانسخه.');}}));
+$('team-refresh').addEventListener('click',async()=>{
+ const button=$('team-refresh'),list=$('team-mail');
+ button.disabled=true;list.replaceChildren();
+ try {
+  const {items}=await request('team');
+  for(const item of items){
+   const link=document.createElement('a');
+   link.textContent=item.name+' · '+item.email+' · '+item.id.slice(-8);
+   link.href=checked(item.url,'/invitation');link.target='_blank';link.rel='noopener noreferrer';
+   list.append(link);
+  }
+  flag(items.length?'اختر الدعوة حسب المختبر والبريد والرمز.':'ماكو دعوات جديدة.','team-note');
+ }catch(error){flag(error.message,'team-note');}finally{button.disabled=false;}
+});

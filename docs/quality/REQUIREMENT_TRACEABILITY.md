@@ -289,3 +289,7 @@ browser rehearsal. Evidence belongs to the exact commit's laboratory workflow.
 
 BR-005/006–008/011/015–016, OPS-002 partial. Browser pilot validates the confirmed web boundary and actor activity, and the inbox smoke checks mobile, RTL/LTR, filters, analytics and activation timing.
 [Scope, evidence and rollback](../architecture/PLATFORM_DASHBOARD.md).
+
+### BR-009/010 employee subset · BR-013–016 · IDN-002/003
+
+[Manager and employee dashboard](../architecture/LABORATORY_TEAM.md) maps the organization gate, invitation and access mutations to the team tests in FoundationTest.php and local-dev/team-smoke.cjs. Check results for the candidate SHA. No clinical role, subadmin delegation, subscription enforcement or live deployment evidence.

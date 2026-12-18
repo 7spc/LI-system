@@ -10,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\LaboratoryConfirmationController;
 use App\Http\Controllers\LaboratoryIntakeController;
+use App\Http\Controllers\LaboratoryTeamController;
 use App\Http\Controllers\NewLaboratoryManagerSetupController;
 use App\Http\Controllers\ScopedRecoveryController;
 use App\Http\Middleware\RequireWebRealm;
@@ -39,6 +40,14 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
             Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
             Route::post('platform/organizations/renew-admin-invitation', [FoundationController::class, 'renewAdminInvitation'])->middleware(RequireWebRealm::class.':platform');
             Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
+                Route::prefix('organizations/{organization}/laboratory-team')->group(function (): void {
+                    Route::get('/', [LaboratoryTeamController::class, 'index']);
+                    Route::post('invitations', [LaboratoryTeamController::class, 'invite'])->middleware('throttle:laboratory-team');
+                    Route::post('invitations/{invitation}/cancel', [LaboratoryTeamController::class, 'cancel'])
+                        ->whereUlid('invitation')->middleware('throttle:laboratory-team');
+                    Route::post('members/{membership}', [LaboratoryTeamController::class, 'change'])
+                        ->whereUlid('membership')->middleware('throttle:laboratory-team');
+                });
                 Route::post('invitations/accept', [FoundationController::class, 'accept']);
                 Route::get('organizations/{organization}', [FoundationController::class, 'organization']);
                 Route::post('organizations/{organization}/invitations', [FoundationController::class, 'invite']);
