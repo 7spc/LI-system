@@ -102,7 +102,7 @@ final class Stage4ReviewEvidenceTest extends TestCase
         try {
             $this->denied('23514', fn () => $this->owner->statement(
                 // Include the new FK-dependent table so this still reaches the immutability trigger.
-                'TRUNCATE lab_registration.review_evidence, lab_registration.application_rejections, lab_registration.approval_decisions, lab_registration.licence_review_claims, lab_registration.manager_setup_tickets, lab_registration.new_manager_setup_receipts, lab_registration.new_manager_enrollment_drafts, lab_registration.manager_activation_receipts'
+                'TRUNCATE lab_registration.review_evidence, lab_registration.application_rejections, lab_registration.approval_decisions, lab_registration.licence_review_claims, lab_registration.manager_setup_tickets, lab_registration.new_manager_setup_receipts, lab_registration.new_manager_enrollment_drafts, lab_registration.manager_activation_receipts, lab_registration.laboratory_renewals'
             ));
         } finally {
             $this->owner->rollBack();

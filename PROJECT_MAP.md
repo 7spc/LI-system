@@ -594,3 +594,7 @@ First #83 browser run on a185218 exposed the inherited language switch hiding at
 ## 2026-12-18 · Shared subscription term and read-only deputy
 
 Based on 4e88c1716abb81e6994cea3bb8963d38503ea00e (#83). BR-006–012 organization isolation, IDN-002/003. [Plan, interfaces, impact checklist and recovery](docs/architecture/LABORATORY_RENEWALS.md). See backend/app/Domain/Iam/LaboratoryTerm.php, backend/app/Domain/Registration/LaboratoryApproval.php, backend/public/identity/dashboard-subscription.js, backend/app/Domain/Iam/LaboratoryTeamReader.php and tests/verification/laboratory-approval/subscription-fixture.sql. Additive ledger, renewal, shared session gate and read-only directory in the isolated pilot only. Node client suites, syntax, structural and quality controls verified locally. Application and recovery verification tracked per PR head. No production grants, patient restrictions or pricing.
+
+### 2026-12-18 · Include renewal history in protected ledger probes
+
+The first #84 rehearsal on 0053641 reached PostgreSQL's child-FK restriction before exercising the append-only statement trigger. Stage4ReviewEvidenceTest and Stage5ApprovalLedgerTest now include the child in the complete group, retain the original SQLSTATE assertions and separately verify parent refusal, child immutability and runtime read denial. No CASCADE or runtime grant changes. Re-run the full verification suite on the new head.
