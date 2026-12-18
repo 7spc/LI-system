@@ -60,13 +60,17 @@ module.exports = async function verify({page, inspector, origin, caseRef, say}) 
     await page.locator('[data-tab=activity]').click();
     assert.equal(await page.locator('.audit-panel').count(),0);
     const csrf = await page.locator('#account > form[action="/platform/sign-out"] input[name="_token"]').inputValue();
+    const data={family:'access',days:7};
+    const headers={'X-CSRF-TOKEN':csrf,Accept:'application/json'};
+    // The loopback gateway must first deny even valid tokens from a POST
+    // without an origin. Then exercise the application limit through it.
+    assert.equal((await inspector.request.post(url,{headers,data})).status(),403);
     let limited = false;
     for (let i=0;i<=20;i++) {
-        const r = await inspector.request.post(url,{headers:{'X-CSRF-TOKEN':csrf,Accept:'application/json'},
-            data:{family:'access',days:7}});
-        if (r.status()===429) {limited=true;break;}
+        const r = await inspector.request.post(url,{headers:{...headers,Origin:origin},data});
+        if (r.status()===429) {assert.ok(i>0);limited=true;break;}
         assert.equal(r.status(),200);
     }
     assert.ok(limited);
-    say('administrative audit keyboard, RTL 320 and LTR 375, print suppression, lab filters, deputy, renewal, paging and rate limit');
+    say('administrative audit keyboard, RTL 320 and LTR 375, print suppression, lab filters, deputy, renewal, paging, origin enforcement and rate limit');
 };

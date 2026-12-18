@@ -614,3 +614,7 @@ The approved #84 merged to bc3b3d7 with all 16 main jobs passing. ADR 0004 step 
 ### 2026-12-19 · Audit verification follow-up
 
 Candidate 51a240d passed 165 foundation tests, isolated recovery, audit SQL and HTTP, and the audit layout checks. The final throttle probe stopped at an ambiguous CSRF locator shared by two account forms. The UI and test now identify the exact sign-out form. The fixture also asserts grant lock contention using two real database connections. Recheck the complete candidate and the actor throttle on the new revision.
+
+### 2026-12-19 · Local gateway and audit limit
+
+Revision 76404f8 passed the two-connection grant lock check. The direct Playwright POST in the final throttle probe lacked the loopback Origin required by the gateway. The test now asserts rejection without Origin before sending same-origin requests and requiring both successful reads and throttling. No application or gateway changes. Recheck the latest run.
