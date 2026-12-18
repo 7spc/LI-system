@@ -37,6 +37,11 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
         Route::post('auth/mfa/challenge', [AuthController::class, 'challenge'])->middleware('throttle:mfa');
         Route::post('auth/sessions/revoke-all', [AuthController::class, 'revokeAll'])->middleware('throttle:mfa');
         Route::middleware('mfa')->group(function (): void {
+            Route::post('platform/subscriptions/{case}/renew', function (Request $request, string $case, LaboratoryApproval $approval) {
+                $approval->renew($request, $case);
+
+                return response()->noContent();
+            })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware([RequireWebRealm::class.':platform', 'throttle:mfa']);
             Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
             Route::post('platform/organizations/renew-admin-invitation', [FoundationController::class, 'renewAdminInvitation'])->middleware(RequireWebRealm::class.':platform');
             Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
@@ -74,7 +79,8 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':org
     Route::get('/laboratory/workspaces', function (Request $request, LaboratoryWorkspaceDirectory $directory) {
         $page = $directory->page($request);
         if ($request->query('open') === '1' && $request->query('after') === null
-            && count($page['laboratories']) === 1 && $page['next'] === null) {
+            && count($page['laboratories']) === 1 && $page['next'] === null
+            && in_array($page['laboratories'][0]->state ?? 'active', ['active', 'soon'], true)) {
             return redirect()->route('laboratory.workspace', ['organization' => $page['laboratories'][0]->organization_id]);
         }
 

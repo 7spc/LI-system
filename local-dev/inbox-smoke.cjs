@@ -183,7 +183,8 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await inspectorPage.locator('#login button').click();
  await inspectorPage.locator('#challenge-code').waitFor();
  if(frame()<=t)await new Promise(done=>setTimeout(done,(t+1)*30000-Date.now()+150));
- await inspectorPage.locator('#challenge-code').fill(totp(f.totp,Math.max(t+2,frame())));
+ const inspectionStep=Math.max(t+2,frame());
+ await inspectorPage.locator('#challenge-code').fill(totp(f.totp,inspectionStep));
  await inspectorPage.locator('#challenge button').click();
  await inspectorPage.locator('#dashboard-link').click();
  await inspectorPage.locator('.metric.active').waitFor();
@@ -196,8 +197,13 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  assert.equal(active.id,f.case);
  assert.ok(active.started>0&&active.verified===true);
  assert.equal(active.phase,'active');
- await inspector.close();
+ assert.equal(active.subscription.state,'active');
+ assert.equal(active.subscription.revision,1);
+ assert.ok(active.subscription.ends>active.started);
  say('dashboard activation starts after setup only and remains isolated from manager login');
- await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say});
+ const verifyTerm=options=>require('./subscription-smoke.cjs')({...options,inspectorPage,inspector,feed,
+     inspectionStep,f,origin,frame,totp,say});
+ await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say,verifyTerm});
+ await inspector.close();
  } finally{await browser.close();}
 })().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('-smoke.cjs')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});

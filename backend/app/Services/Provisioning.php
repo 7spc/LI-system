@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Domain\Iam\LaboratoryTeamPolicy;
+use App\Domain\Iam\LaboratoryTerm;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
@@ -21,6 +22,8 @@ final class Provisioning
 
     public function create(User $actor, string $requestKey, string $name, string $email): string
     {
+        abort_if(LaboratoryTerm::enforced(), 404);
+
         return DB::transaction(function () use ($actor, $requestKey, $name, $email): string {
             IdentityLock::check($actor);
             abort_unless($this->isPlatform($actor), 403);
@@ -110,9 +113,10 @@ final class Provisioning
         $organization = DB::table('organizations')->where('id', $org)->lockForUpdate()->first();
         abort_unless($organization !== null, 404);
         if ($role === 'organization_admin') {
-            abort_unless($this->isPlatform($actor), 403);
+            abort_unless(! LaboratoryTerm::enforced() && $this->isPlatform($actor), 403);
         } else {
             abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($actor->id, $org, 'staff.invite', 'laboratory'), 403);
+            LaboratoryTerm::requireAccess(DB::connection(), $actor);
         }
         $selected = DB::table('roles')->where('organization_id', $org)->where('key', $role)->first();
         abort_unless($selected && ($role === 'organization_admin' || $selected->delegable), 403);
@@ -141,10 +145,11 @@ final class Provisioning
         abort_unless($invite && ! $invite->consumed_at && ! $invite->revoked_at && now()->lt($invite->expires_at) && hash_equals($invite->recipient_hash, hash('sha256', strtolower($email))), 422, 'Invalid invitation.');
         abort_unless($invite->inviter_security_version !== null && (int) $invite->inviter_security_version === (int) $inviter->security_version, 422, 'Invalid invitation.');
         if ($invite->role_key === 'organization_admin') {
-            abort_unless($this->isPlatform($inviter), 422, 'Invalid invitation.');
+            abort_unless(! LaboratoryTerm::enforced() && $this->isPlatform($inviter), 422, 'Invalid invitation.');
         } else {
             abort_unless((new OrganizationPermissionGate(DB::connection()))->allows($inviter->id, $org, 'staff.invite', 'laboratory'), 422, 'Invalid invitation.');
-            if (LaboratoryTeamPolicy::isolated()) {
+            LaboratoryTerm::requireAccess(DB::connection(), $inviter, 422);
+            if (LaboratoryTeamPolicy::isolated() || LaboratoryTerm::enforced()) {
                 $db = DB::connection();
                 abort_unless($invite->role_key === 'staff' && $organization?->type === 'laboratory'
                     && LaboratoryTeamPolicy::manager($db, $inviter, $org, new OrganizationPermissionGate($db))

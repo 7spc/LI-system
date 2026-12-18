@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Iam\LaboratoryTeamPolicy;
+use App\Domain\Iam\LaboratoryTerm;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
@@ -57,14 +58,14 @@ final class FoundationController
         $organization = $r->query('organization');
         abort_unless(is_string($organization), 404);
 
-        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db) use ($organization, $r) {
+        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db, ?\stdClass $term) use ($organization, $r) {
             LaboratoryTeamPolicy::checkSession($r, $db, $organization);
             $laboratory = $db->table('organizations')->where('id', $organization)
                 ->where('type', 'laboratory')->first(['display_name', 'status']);
             abort_if($laboratory === null, 404);
 
             return response()->view('laboratory-workspace', [
-                'laboratory' => $laboratory, 'organization' => $organization, 'team' => LaboratoryTeamPolicy::enabled($r),
+                'laboratory' => $laboratory, 'term' => $term, 'organization' => $organization, 'team' => LaboratoryTeamPolicy::enabled($r),
             ])
                 ->header('Cache-Control', 'private, no-store')
                 ->header('X-Robots-Tag', 'noindex, nofollow');
@@ -73,7 +74,7 @@ final class FoundationController
 
     public function invite(Request $r, string $organization, TenantAccess $access, Provisioning $service): mixed
     {
-        abort_if(LaboratoryTeamPolicy::isolated(), 404);
+        abort_if(LaboratoryTeamPolicy::isolated() || LaboratoryTerm::enforced(), 404);
         $this->stepUp($r);
         $d = $r->validate(['email' => 'required|email|max:254', 'role' => 'required|in:staff', 'organization_id' => 'prohibited', 'platform_role' => 'prohibited']);
 
@@ -110,7 +111,7 @@ final class FoundationController
 
     public function revoke(Request $r, string $organization, string $membership, TenantAccess $access): mixed
     {
-        abort_if(LaboratoryTeamPolicy::isolated(), 404);
+        abort_if(LaboratoryTeamPolicy::isolated() || LaboratoryTerm::enforced(), 404);
         $this->stepUp($r);
         abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $membership), 404);
 

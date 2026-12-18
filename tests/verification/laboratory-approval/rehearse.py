@@ -102,7 +102,7 @@ DURABLE_TABLES = (
     'lab_registration.initial_email_recipients', 'lab_registration.initial_email_challenges',
     'lab_registration.licence_review_claims', 'lab_registration.manager_setup_tickets',
     'lab_registration.new_manager_setup_receipts', 'lab_registration.new_manager_enrollment_drafts',
-    'lab_registration.manager_activation_receipts',
+    'lab_registration.manager_activation_receipts', 'lab_registration.laboratory_renewals',
     'lab_registration.web_intakes', 'lab_registration.application_rejections',
 )
 

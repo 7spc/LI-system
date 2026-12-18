@@ -189,6 +189,10 @@ async function clickFor(page, name, route, status) {
         await textVisible(inbox, 'مساحة المختبر');
         assert.equal((await review.request.get(origin + '/laboratory/workspaces?open=1')).status(), 403);
         console.log('PASS Chromium: two active labs require explicit selection and the platform session cannot enter.');
+        const separate = (await (await review.request.get(origin + feed)).json()).additional;
+        assert.deepEqual(separate.map(r=>r.id).sort(),[f.case,second.case].sort());
+        assert.ok(separate.every(r=>r.subscription.revision===1 && r.subscription.state==='active'));
+        assert.doesNotMatch(JSON.stringify(separate), /@|organization_id|manager_id|membership_id/);
         // Reject a second submitted case. The first approved lab must remain available.
         const other = await browser.newContext();
         await other.route('**/*', r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());

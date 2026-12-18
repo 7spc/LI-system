@@ -16,7 +16,13 @@ export async function send(url, method = 'GET', payload = null) {
         }
         const response = await fetch(url,{...options,method});
         if (!response.ok) throw response;
-        return response.status === 204 ? null : await response.json();
+        if (response.status===204) return null;
+        const packet=await response.json();
+        if (response.headers.has('X-LI-Term-End')) {
+            packet.termEnd=Number(response.headers.get('X-LI-Term-End'));
+            packet.termSoon=response.headers.get('X-LI-Term-Soon')==='1';
+        }
+        return packet;
     } finally {
         clearTimeout(timer);
     }
@@ -71,15 +77,17 @@ export function editor(endpoint, onUpdate) {
         } else {
             fields.append(el('bdi','staff-email',row.email));
             if (key==='reports') {
-                fields.append(el('p','sub',t('دخول المختبر متاح دائماً للموظف الفعّال.','Active employees can always open their workspace.')),
+                fields.append(el('p','sub',t('تُطبّق الصلاحيات على هذا المختبر فقط.','These permissions apply to this laboratory only.')),
+                    permissionOption('deputy',t('مدير فرعي · دليل الفريق والإحصائيات للقراءة فقط، دون إنشاء حسابات أو تفويض.',
+                        'Deputy manager · read-only directory and both summaries. Cannot create accounts or delegate.'),row.deputy),
                     permissionOption('team',t('أعداد الفريق والمنضمين دون الأسماء.','Team size and recent joins without names.'),row.team),
                     permissionOption('invitations',t('الأعداد ونسبة القبول دون روابط أو بريد.','Totals and acceptance rate without links or email.'),row.invitations),
                     el('p','access-note',t('يحتاج الموظف يسجّل الدخول من جديد بعد التعديل. ما يحصل على صلاحية إنشاء الحسابات.',
                         'The employee must sign in again after changes. These permissions never allow creating accounts.')));
             } else {
                 fields.append(el('p','access-note',key==='pause' ?
-                    t('راح يتوقف الدخول إلى هذا المختبر وتُسحب صلاحيات الإحصائيات. باقي المختبرات ما تتأثر.',
-                        'Access to this lab will stop and report permissions will be removed. Other labs are unaffected.') :
+                    t('راح يتوقف الدخول إلى هذا المختبر وتُسحب صلاحيات المدير الفرعي والإحصائيات. باقي المختبرات ما تتأثر.',
+                        'Access to this lab will stop and deputy and report permissions will be removed. Other labs are unaffected.') :
                     t('يقدر الموظف يدخل بعد تسجيل دخول جديد، بصلاحية دخول المختبر فقط.',
                         'After a new sign-in the employee will have basic workspace access only.')));
             }
@@ -103,6 +111,7 @@ export function editor(endpoint, onUpdate) {
                 return;
             }
         } else if (key==='reports') {
+            body.deputy=input.has('deputy');
             body.team=input.has('team');body.invitations=input.has('invitations');
         } else if (key==='cancel') {
             url=endpoint+'/invitations/'+id+'/cancel';body={version:row.version,confirm:true};

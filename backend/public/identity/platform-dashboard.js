@@ -1,5 +1,6 @@
 import { $, t, en, el, box, btn, icon, empty, heading, dateTime, clock, titleFor, normalize, phases, reviewable, numbered } from './dashboard-ui.js';
 import { geography, planList, growth, revenue } from './dashboard-insights.js';
+import { states, subscription } from './dashboard-subscription.js';
 import { blank, caseList, summary } from './dashboard-cases.js';
 
 const root = document.documentElement;
@@ -11,6 +12,7 @@ const view = $('#view'), search = $('#q'), bell = $('#bell'), alerts = $('#alert
 const mobile = matchMedia('(max-width: 760px)');
 const dataTabs = ['home','requests','labs','plans','chart','income','activity','search'];
 let tab, state = blank(), data = null, period = 'month', amount = demo ? '50000' : '';
+let afterCase = null;
 let inFlight = null, paused = false, lastInteraction = Date.now(), lastRead = 0;
 let notificationSeen = new Set(), problem = '', previous = '';
 function pref(key, value) {
@@ -87,17 +89,17 @@ function openRow(row) {
     if (matchMedia('(max-width: 980px)').matches) $('#case-detail')?.scrollIntoView();
 }
 function notifications() {
-    const items = data?.rows.filter(r => r.phase !== 'active') || [];
-    const unread = items.filter(r => !notificationSeen.has(r.id + r.phase));
+    const items = data?.rows.filter(r => r.phase !== 'active' || ['expired','soon'].includes(r.subscription?.state)) || [];
+    const unread = items.filter(r => !notificationSeen.has(r.id + (r.subscription?.state ?? r.phase)));
     $('#bell i').hidden = !unread.length;
     const mark = btn(t('تمييز كمقروء','Mark read'),() => {
-        notificationSeen = new Set(items.map(r => r.id + r.phase));notifications();bell.focus();
+        notificationSeen = new Set(items.map(r => r.id + (r.subscription?.state ?? r.phase)));notifications();bell.focus();
     },'link');
     alerts.replaceChildren(heading(t('الإشعارات','Notifications'),unread.length ? mark : ''));
     if (!items.length) alerts.append(el('p','sub',t('لا توجد إشعارات حالياً.','No notifications.')));
     for (const r of items.slice(0,8)) {
         const b = btn('',() => openRow(r),'alert-row');
-        b.append(icon(unread.includes(r) ? 'bell' : 'check'),box('',el('strong','',r.name),el('small','sub',phases()[r.phase])));
+        b.append(icon(unread.includes(r) ? 'bell' : 'check'),box('',el('strong','',r.name),el('small','sub',states()[r.subscription?.state] ?? phases()[r.phase])));
         alerts.append(b);
     }
     if (items.length > 8) alerts.append(btn(t('عرض كل النتائج','See all results'),() => go('search'),'link'));
@@ -108,6 +110,7 @@ function audit(events) {
         'registration.approval_candidate.viewed': t('فتح طلب للمراجعة','Opened an application'),
         'registration.evidence.attested': t('تسجيل نتيجة التحقق','Recorded verification'),
         'registration.application.rejected': t('رفض طلب','Rejected an application'),
+        'registration.subscription.renewed': t('تجديد اشتراك مختبر','Renewed laboratory subscription'),
         'identity.password_verified': t('تأكيد كلمة المرور','Verified password'),
         'identity.logout': t('تسجيل الخروج','Signed out'),
         'identity.sessions_revoked': t('إنهاء الجلسات','Ended sessions')
@@ -156,6 +159,16 @@ function render() {
     const map = () => geography(rows,place => go('search',{place,filters:true}));
     const toPhase = phase => go(['review','held'].includes(phase) ? 'requests' : 'labs',{phase,filters:true});
     if (tab === 'home') view.append(summary(rows,toPhase));
+    if (tab === 'plans' && plans.some(r=>r.subscription)) {
+        const cards=box('metrics');
+        for (const [key,cls] of [['active','active'],['soon','held'],['expired','review']]) {
+            const card=btn('',()=>go('plans',{validity:key,filters:true}),'metric '+cls);
+            card.append(box('line',el('bdi','',String(plans.filter(r=>r.subscription?.state===key).length)),icon('calendar')),
+                el('strong','',states()[key]));
+            cards.append(card);
+        }
+        view.append(cards);
+    }
     if (['home','requests','labs','plans','search'].includes(tab)) {
         view.append(caseList(rows,tab,state,normalize(search.value),data.asOf,go,render,local && Boolean($('#queue'))));
     }
@@ -165,19 +178,37 @@ function render() {
             numbered(t('تم التفعيل','Activated'),plans.filter(r => r.started).length,'labs')));
     }
     if (tab === 'home' || tab === 'chart') view.append(box('insights',graph(),map()));
+    if (tab === 'plans' && (data.additional?.length || afterCase)) {
+        const panel=box('panel',heading(t('اشتراكات من خارج طلبات الويب','Other activated subscriptions')));
+        const entries=box('totals');
+        for (const item of data.additional) entries.append(box('other-lab',el('strong','',item.name),
+            el('bdi','ref',item.id),subscription(item)));
+        const controls=box('quick');
+        const readPage=cursor=>{if (!inFlight) {afterCase=cursor;refresh();}};
+        if (afterCase) controls.append(btn(t('الصفحة الأولى','First page'),()=>readPage(null)));
+        if (data.more) controls.append(btn(t('التالي','Next'),()=>readPage(data.additional.at(-1).id)));
+        panel.append(entries,controls);view.append(panel);
+    }
     if (tab === 'plans' || tab === 'chart') view.append(mix());
     if (tab === 'income') view.append(revenue(rows,amount,v => {amount = v;}));
     if (tab === 'activity') view.append(audit(data.events));
     if (['home','chart','labs','plans'].includes(tab)) view.append(el('small','scope',
-        t('يشمل طلبات الويب المؤكدة الحالية فقط. التفعيل لا يحدّد صلاحية الاشتراك.',
-            'Current confirmed web applications only. Activation does not establish subscription validity.')));
+        t('الإحصائيات تخص طلبات الويب المؤكدة. المواعيد بتوقيت بغداد.',
+            'Metrics cover confirmed web applications. Dates use Baghdad time.')));
 }
 function accept(packet) {
     if (!Array.isArray(packet.rows) || !Array.isArray(packet.events) || !Number.isInteger(packet.asOf)
         || (local && (packet.rows.length > 25 || packet.events.length > 15 || packet.rows.some(r =>
             !/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(r.id) || !Object.hasOwn(phases(),r.phase)
+            || (r.subscription && (r.phase !== 'active' || !Number.isInteger(r.subscription.revision)
+                || !Number.isInteger(r.subscription.ends) || !Object.hasOwn(states(),r.subscription.state)
+                || !['monthly','yearly'].includes(r.subscription.term)))
             || typeof r.name !== 'string' || typeof r.province !== 'string' || !Number.isInteger(r.submitted))))) throw new Error();
-    const changed = JSON.stringify([packet.rows,packet.events]);
+    if (local && (!Array.isArray(packet.additional) || packet.additional.length>25 || packet.additional.some(r=>
+        !/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(r.id) || typeof r.name!=='string' || !r.subscription
+        || !Number.isInteger(r.subscription.revision) || !Number.isInteger(r.subscription.ends)
+        || !Object.hasOwn(states(),r.subscription.state)))) throw new Error();
+    const changed = JSON.stringify([packet.rows,packet.events,packet.additional,packet.more]);
     const update = previous !== changed;
     if (previous && update) $('#announce').textContent = t('تحدّثت بيانات اللوحة','Dashboard updated');
     previous = changed;data = packet;problem = '';notice('');
@@ -190,6 +221,7 @@ function accept(packet) {
     }
 }
 function clearFeed() {
+    $('#renew-dialog')?.close();
     previous = ''; data = null;notificationSeen.clear();search.value = '';
     $('#sync').textContent = '';$('#nav-count').hidden = true;
     view.replaceChildren();hideBell();notifications();
@@ -201,7 +233,7 @@ async function refresh() {
     inFlight = controller; lastRead = Date.now();
     $('#refresh').disabled = true;
     try {
-        const response = await fetch('/api/v1/platform/dashboard',{credentials:'same-origin',cache:'no-store',
+        const response = await fetch('/api/v1/platform/dashboard'+(afterCase?'?after='+encodeURIComponent(afterCase):''),{credentials:'same-origin',cache:'no-store',
             redirect:'error',signal:controller.signal,headers:{Accept:'application/json'}});
         if ([401,403,419].includes(response.status)) {
             paused = true;clearFeed();location.replace('/platform/sign-in');return;
@@ -225,9 +257,17 @@ async function refresh() {
     }
 }
 
+document.addEventListener('subscription-saved',async ()=>{
+    if (inFlight) { inFlight.abort();inFlight=null; }
+    await refresh();
+    if (data && !problem) {
+        notice(t('تم تجديد الاشتراك.','Subscription renewed.'));
+        $('#renew-subscription')?.focus();
+    }
+});
 function refreshIfActive() {
     if (Date.now() - lastRead > 29000 && Date.now() - lastInteraction < 90000 && !document.hidden
-        && !$('#account details')?.open && !view.contains(document.activeElement) && alerts.hidden) refresh();
+        && !$('#renew-dialog') && !$('#account details')?.open && !view.contains(document.activeElement) && alerts.hidden) refresh();
 }
 $('#theme').onclick = () => {theme(root.dataset.theme !== 'dark');pref('theme',root.dataset.theme);if (tab === 'settings') render();};
 $('#language').onclick = () => {
@@ -239,6 +279,7 @@ $('#hide-menu').onclick = $('#shade').onclick = () => menu(false);
 mobile.addEventListener('change',() => menu());
 document.addEventListener('keydown',event => {
     lastInteraction = Date.now();
+    if ($('#renew-dialog')) return;
     if (event.key === 'Escape') {
         if (!alerts.hidden) {hideBell();bell.focus();}
         else if (!$('#shade').hidden) menu(false);

@@ -371,3 +371,16 @@ dialog .primary{margin-top:18px}
     .review-page .btn{width:100%}
     .review-head .brand{font-size:1.2rem}
 }
+
+.status.expired,.renew-message{color:var(--danger)}
+.status.expired{border:1px solid currentColor}
+.term-card{display:grid;gap:6px;padding:14px;border-radius:12px;background:var(--wash);border:1px solid var(--rule)}
+.term-card .line{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.term-card .end-date{font-variant-numeric:tabular-nums}
+.term-card .minor{width:100%;margin-top:6px}
+#renew-dialog{max-height:92dvh;overflow:auto;background:var(--paper);margin:auto}
+#renew-dialog form,#renew-dialog label:not(.line){display:grid;gap:9px;overflow-wrap:anywhere}
+#renew-dialog .line{gap:10px;flex-wrap:wrap}
+#renew-dialog .primary,#renew-dialog p{margin:0}
+#renew-dialog input[type=checkbox]{accent-color:var(--green);width:19px;height:19px}
+#renew-dialog input[type=text]{letter-spacing:.28em;text-align:center}

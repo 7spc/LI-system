@@ -344,7 +344,7 @@ final class FoundationTest extends TestCase
         $this->setWebLoginRealm(true);
         config(['laboratory_workspace_directory.enabled' => true, 'laboratory_workspace_directory.team' => true]);
         DB::connection('owner')->table('permissions')->insertOrIgnore([
-            ['key' => 'laboratory.team.summary'], ['key' => 'laboratory.invitations.summary'],
+            ['key' => 'laboratory.team.summary'], ['key' => 'laboratory.invitations.summary'], ['key' => 'laboratory.deputy.read'],
         ]);
     }
 
@@ -417,6 +417,69 @@ final class FoundationTest extends TestCase
             ->where('role_key', 'staff')->count());
         $this->assertSame(1, $owner->table('audit_events')->where('organization_id', $org)
             ->where('event', 'laboratory.invitation.cancelled')->count());
+    }
+
+    public function test_deputy_is_an_explicit_scoped_read_only_grant_and_revocation_is_live(): void
+    {
+        $operator = $this->user(true);
+        $manager = $this->user();
+        $staff = $this->user();
+        [$org, $administrator] = $this->provision($operator, $manager);
+        [$other] = $this->provision($operator, $this->user());
+        $owner = DB::connection('owner');
+        $this->enableTeamPilot();
+        $base = 'http://127.0.0.1/api/v1/organizations/';
+        $team = $base.$org.'/laboratory-team';
+        $send = $team.'/invitations';
+        $this->enterLab($manager);
+        $input = ['email' => $staff->email, 'revision' => 0, 'confirm' => true];
+        $id = $this->teamPost($send, $input)->assertCreated()->json('id');
+        $token = json_decode(Crypt::decryptString($owner->table('notification_outbox')->where('id', $id)
+            ->value('encrypted_payload')), true, 8, JSON_THROW_ON_ERROR)['token'];
+        $this->enterLab($staff);
+        $membership = $this->sendPost('invitations/accept', ['organization_id' => $org, 'token' => $token])
+            ->assertCreated()->json('membership_id');
+        $member = $team.'/members/'.$membership;
+        $grant = ['version' => 1, 'action' => 'reports', 'team' => false, 'invitations' => false,
+            'deputy' => true, 'confirm' => true];
+        $this->teamPost($member, $grant)->assertForbidden();
+        $this->enterLab($manager);
+        $this->teamPost($member, ['deputy' => 'true'] + $grant)->assertUnprocessable();
+        $this->teamPost($member, ['staff.invite' => true] + $grant)->assertUnprocessable();
+        $this->teamPost($team.'/members/'.$administrator, $grant)->assertForbidden();
+        $this->teamPost($member, $grant)->assertNoContent();
+        $this->teamPost($member, $grant)->assertConflict();
+        $this->getJson($team)->assertOk()->assertJsonPath('members.rows.0.deputy', true);
+
+        sleep(1);
+        $this->enterLab($staff);
+        $this->getJson($team)->assertOk()->assertJsonPath('deputy', true)->assertJsonPath('manager', false)
+            ->assertJsonPath('team.active', 1)->assertJsonPath('invitations.accepted', 1)
+            ->assertJsonPath('members.rows.0.reference', strtoupper(substr($membership, -8)))
+            ->assertJsonMissingPath('members.rows.0.email')->assertJsonMissingPath('members.rows.0.id')
+            ->assertJsonMissingPath('pending')->assertDontSee($manager->email)->assertDontSee($staff->email);
+        $this->getJson($team.'?invitations='.$id)->assertForbidden();
+        $this->getJson($base.$other.'/laboratory-team')->assertForbidden();
+        $this->teamPost($send, $input)->assertForbidden();
+        $this->teamPost($send.'/'.$id.'/cancel', ['version' => 1, 'confirm' => true])->assertForbidden();
+        $this->teamPost($member, ['version' => 2] + $grant)->assertForbidden();
+        $this->teamPost($member, ['version' => 2, 'confirm' => true, 'action' => 'pause'])->assertForbidden();
+
+        $role = $owner->table('roles')->where('organization_id', $org)->where('key', 'laboratory_deputy')->value('id');
+        $this->assertFalse($owner->table('roles')->where('id', $role)->value('delegable'));
+        $owner->table('role_permissions')->insert(['role_id' => $role, 'permission_key' => 'staff.invite']);
+        $this->getJson($team)->assertForbidden();
+        $this->teamPost($send, $input)->assertForbidden();
+        $owner->table('role_permissions')->where('role_id', $role)->where('permission_key', 'staff.invite')->delete();
+
+        $this->enterLab($manager);
+        $this->teamPost($member, ['version' => 2, 'deputy' => false] + $grant)->assertNoContent();
+        $this->enterLab($staff);
+        $this->getJson($team)->assertForbidden();
+        sleep(1);
+        $this->enterLab($staff);
+        $this->getJson($team)->assertOk()->assertJsonMissingPath('deputy')->assertJsonMissingPath('members')
+            ->assertJsonMissingPath('team')->assertJsonMissingPath('invitations');
     }
 
     public function test_team_reports_are_opt_in_rechecked_and_limited_to_one_lab(): void

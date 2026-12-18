@@ -417,3 +417,7 @@ Continue from ea2be980 on feat/platform-dashboard. Only the isolated launcher an
 ## 2026-12-18 · Laboratory team
 
 Merged #82 at 588bbcf90f3476ab56f37da49ed3db03e1c9d34e after owner review and 12 successful checks. The 13 main push jobs also passed. Continue on feat/laboratory-team-dashboard and consult the [pilot contract](docs/architecture/LABORATORY_TEAM.md). This reconciles the local staff work with current main. Do not layer the older conflicting #75–77 snapshots over it. Verify latest CI, role/session cases and owner approval before merge. Delegated administrator powers, entitlement policy, patient workflows, live mail and production remain gated.
+
+## 2026-12-18 · Subscription and deputy continuation after #83
+
+Branch feat/laboratory-subscriptions, based on 4e88c1716abb81e6994cea3bb8963d38503ea00e. See [scope and evidence plan](docs/architecture/LABORATORY_RENEWALS.md). Check the exact branch head and protected review before integrating. Require the PostgreSQL foundation suite and full --upgrade --restore --browser rehearsal including the independent localhost --verify run. Keep the calendar and deputy decisions isolated pending policy review. Do not enable production, infer patient authority, charge, revoke ongoing care or revive paused members. No price, limits, rank changes or clinical functionality are part of this change.

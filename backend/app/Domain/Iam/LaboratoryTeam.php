@@ -18,6 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 final class LaboratoryTeam
 {
     public const REPORTS = [
+        'deputy' => 'laboratory.deputy.read',
         'team' => 'laboratory.team.summary',
         'invitations' => 'laboratory.invitations.summary',
     ];
@@ -44,7 +45,7 @@ final class LaboratoryTeam
 
         try {
             return $this->access->run($actor, $org, $write ? 'staff.invite' : 'organization.read',
-                function (Connection $db) use ($actor, $org, $write, $request, $operation): mixed {
+                function (Connection $db, ?\stdClass $term) use ($actor, $org, $write, $request, $operation): mixed {
                     $db->statement("SET LOCAL statement_timeout = '2000ms'");
                     abort_unless($db->table('organizations')->where('id', $org)->where('type', 'laboratory')->exists(), 403);
                     $gate = new OrganizationPermissionGate($db);
@@ -53,6 +54,10 @@ final class LaboratoryTeam
                     abort_if($write && (! $manager || ! $gate->allows($actor->id, $org, 'organization.read', 'laboratory')), 403);
                     abort_unless($request->session()->get('web_login_epoch') === WebLoginRealm::currentEpoch()
                         && WebLoginRealm::allows($actor, WebLoginRealm::ORGANIZATION), 403);
+
+                    if (! $write && $term !== null) {
+                        $request->attributes->set('laboratory.term', $term);
+                    }
 
                     return $operation($db, $actor, $manager, $gate);
                 });
@@ -71,19 +76,24 @@ final class LaboratoryTeam
     {
         return $this->run($request, $org, false,
             function (Connection $db, User $actor, bool $manager, OrganizationPermissionGate $gate) use ($org, $members, $invitations): array {
-                abort_if(! $manager && ($members !== null || $invitations !== null), 403);
+                $deputy = ! $manager && $this->reader->deputy($db, $org, $actor->id, $gate);
+                abort_if((! $manager && $invitations !== null) || (! $manager && ! $deputy && $members !== null), 403);
                 $data = ['manager' => $manager, 'asOf' => time()];
-                if ($manager || $gate->allows($actor->id, $org, self::REPORTS['team'], 'laboratory')) {
+                if ($manager || $deputy || $gate->allows($actor->id, $org, self::REPORTS['team'], 'laboratory')) {
                     $data['team'] = $this->reader->teamSummary($db, $org);
                 }
-                if ($manager || $gate->allows($actor->id, $org, self::REPORTS['invitations'], 'laboratory')) {
+                if ($manager || $deputy || $gate->allows($actor->id, $org, self::REPORTS['invitations'], 'laboratory')) {
                     $data['invitations'] = $this->reader->invitationSummary($db, $org);
+                }
+                if ($deputy) {
+                    $data['deputy'] = true;
+                    $data['members'] = $this->reader->directory($db, $org, $members);
                 }
                 if ($manager) {
                     $data['members'] = $this->reader->members($db, $org, $members);
                     $data['pending'] = $this->reader->pending($db, $org, $invitations);
                 }
-                Audit::record($manager ? 'laboratory.roster.viewed' : 'laboratory.access.viewed', $actor->id, $org);
+                Audit::record($manager ? 'laboratory.roster.viewed' : ($deputy ? 'laboratory.directory.viewed' : 'laboratory.access.viewed'), $actor->id, $org);
 
                 return $data;
             });
@@ -130,13 +140,16 @@ final class LaboratoryTeam
             $live = $db->table('role_assignments')->where('organization_id', $org)
                 ->where('membership_id', $id)->whereNull('revoked_at');
             foreach (self::REPORTS as $key => $permission) {
-                $roleKey = 'laboratory_'.$key.'_summary';
+                $roleKey = $key === 'deputy' ? 'laboratory_deputy' : 'laboratory_'.$key.'_summary';
                 $enabled = $action === 'reports' && ($reports[$key] ?? false) === true;
                 $role = LaboratoryTeamPolicy::role($db, $org, $roleKey, $permission, $enabled);
                 if ($role === null) {
                     continue;
                 }
                 $assigned = (clone $live)->where('role_id', $role);
+                if ($key === 'deputy' && $action === 'reports' && ! isset($reports['deputy'])) {
+                    abort_if($assigned->exists(), 409);
+                }
                 if (! $enabled) {
                     if ($assigned->update(['revoked_at' => now(), 'updated_at' => now()]) > 0) {
                         Audit::record('laboratory.'.$key.'.removed', $actor->id, $org, $id);

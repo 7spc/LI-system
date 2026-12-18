@@ -101,3 +101,9 @@
 .lab-choices a:hover{border-color:var(--green);background:var(--mint);color:var(--green)}
 .lab-choices .ico{color:var(--green)}
 .lab-choices .ico:last-child{margin-inline-start:auto}
+
+.lab-head{flex-wrap:wrap}
+.term-info{display:grid;gap:2px;padding:8px 14px;background:var(--mint);color:var(--green);border-radius:12px;overflow-wrap:anywhere}
+.term-info[data-warning]{background:var(--sand);color:var(--gold)}
+.term-info bdi{display:inline-block}
+@media (max-width:760px){.term-info{width:100%}}

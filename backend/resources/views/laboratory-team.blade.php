@@ -49,6 +49,12 @@
       <div class="lab-heading"><strong id="lab-name" dir="auto">{{ $laboratory->display_name }}</strong>
         <div class="lab-context"><span class="status active" data-en="Active">نشط</span><span class="sub" id="context"></span></div>
       </div>
+      @if (isset($term))
+      <div class="term-info" data-tier="{{ $term->tier }}" @if ($term->warning) data-warning @endif>
+        <strong data-en="{{ ucfirst($term->tier) }} · {{ $term->warning ? 'Expires soon' : 'Subscription' }}">{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$term->tier] }} · {{ $term->warning ? 'ينتهي قريباً' : 'الاشتراك' }}</strong>
+        <small><span data-en="Ends in Baghdad time">ينتهي بتوقيت بغداد</span> <bdi dir="ltr">{{ \Carbon\CarbonImmutable::createFromTimestampUTC($term->ends)->setTimezone('Asia/Baghdad')->format('Y-m-d H:i') }}</bdi></small>
+      </div>
+      @endif
       <button id="invite-person" class="primary" type="button" data-manager hidden><svg aria-hidden="true" class="ico"><use href="#i-invite"></use></svg><span data-en="Invite employee">دعوة موظف</span></button>
     </div>
     <p id="notice" role="status" hidden></p>

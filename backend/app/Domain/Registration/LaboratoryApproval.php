@@ -6,6 +6,7 @@ namespace App\Domain\Registration;
 
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
+use App\Services\Audit;
 use App\Services\Mfa;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -56,6 +57,43 @@ final readonly class LaboratoryApproval
         abort_unless($row instanceof stdClass, 404);
 
         return $row;
+    }
+
+    public function renew(Request $request, string $case): void
+    {
+        abort_unless(PlatformDashboard::enabled($request), 404);
+        [$actor, $epoch] = $this->reviewer($request);
+        $revision = $request->input('revision');
+        $key = $request->input('requestId');
+        $term = $request->input('term');
+        $code = $request->input('code');
+        abort_unless($request->isJson() && $request->query() === [] && $request->input('confirm') === true
+            && array_diff(array_keys($request->all()), ['revision', 'requestId', 'term', 'code', 'confirm']) === []
+            && is_int($revision) && $revision >= 1 && $revision <= 2147483646
+            && is_string($term) && isset(self::TERMS[$term])
+            && is_string($key) && Str::isUuid($key, 4)
+            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 422);
+        if (! $this->mfa->verify($actor, $code)) {
+            Audit::record('registration.subscription.denied', $actor->id);
+            abort(403, 'Fresh authenticator code required.');
+        }
+
+        try {
+            $row = DB::transaction(static function () use ($actor, $epoch, $case, $revision, $term, $key) {
+                DB::statement("SET LOCAL statement_timeout = '3000ms'");
+
+                return DB::selectFromWriteConnection(
+                    'SELECT lab_registration.renew_laboratory(?, ?, ?, ?, ?, ?, ?, ?) AS accepted',
+                    [$actor->id, (int) $actor->security_version, $epoch, $case, $revision, $term, $key, Str::upper((string) Str::ulid())]
+                )[0] ?? null;
+            });
+        } catch (QueryException) {
+            abort(503, 'Renewal unavailable.');
+        }
+        if ($row?->accepted !== true) {
+            Audit::record('registration.subscription.conflict', $actor->id);
+            abort(409, 'Subscription changed or unavailable.');
+        }
     }
 
     public function approve(Request $request, string $case): void

@@ -590,3 +590,7 @@ Base 588bbcf90f3476ab56f37da49ed3db03e1c9d34e includes approved #82. BR-009/010 
 ### 2026-12-18 · Small-screen verification and concurrent invitation test
 
 First #83 browser run on a185218 exposed the inherited language switch hiding at 320px. Keep it available on the manager bar and exercise the narrow control. The laboratory chooser shares the header, icons and card layout. Add two-process PostgreSQL invitation contention via backend/tests/Support/team_invite_worker.php, paginated 26-employee boundaries and redacted access-denial events. Re-run on the integrated revision.
+
+## 2026-12-18 · Shared subscription term and read-only deputy
+
+Based on 4e88c1716abb81e6994cea3bb8963d38503ea00e (#83). BR-006–012 organization isolation, IDN-002/003. [Plan, interfaces, impact checklist and recovery](docs/architecture/LABORATORY_RENEWALS.md). See backend/app/Domain/Iam/LaboratoryTerm.php, backend/app/Domain/Registration/LaboratoryApproval.php, backend/public/identity/dashboard-subscription.js, backend/app/Domain/Iam/LaboratoryTeamReader.php and tests/verification/laboratory-approval/subscription-fixture.sql. Additive ledger, renewal, shared session gate and read-only directory in the isolated pilot only. Node client suites, syntax, structural and quality controls verified locally. Application and recovery verification tracked per PR head. No production grants, patient restrictions or pricing.

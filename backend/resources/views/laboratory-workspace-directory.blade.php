@@ -20,7 +20,12 @@
 <p class="sub">اختر المختبر لعرض صلاحياتك وإدارة عملك فيه.</p>
 <ul class="lab-choices">
 @foreach ($laboratories as $laboratory)
+@if (in_array($laboratory->state ?? 'active', ['active','soon'], true))
 <li><a href="{{ route('laboratory.workspace', ['organization' => $laboratory->organization_id], false) }}"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><bdi>{{ $laboratory->display_name }}</bdi><svg aria-hidden="true" class="ico"><use href="#i-arrow"></use></svg></a></li>
+@else
+<li class="p-3"><bdi>{{ $laboratory->display_name }}</bdi>
+<p class="mb-0 mt-1">{{ $laboratory->state === 'expired' ? 'انتهى الاشتراك. تواصل مع إدارة المنصة لتجديده.' : 'الاشتراك غير متاح حالياً.' }}</p></li>
+@endif
 @endforeach
 </ul>
 @endif
