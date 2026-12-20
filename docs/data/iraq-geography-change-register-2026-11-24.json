@@ -1,0 +1,526 @@
+{
+  "status": "review_only_no_runtime_import",
+  "as_of": "2026-11-24",
+  "scope": "Observed Ministry announcements and selected 2023 Halabja map baseline; not exhaustive national legal directory",
+  "baseline": {
+    "path": "docs/data/iraq-official-2023-coded-partial.json",
+    "blob_sha": "cd55373602ef14bdee93b16a2f5f32e47e236b8b"
+  },
+  "legal_sources": [
+    "https://moj.gov.iq/view.9222/",
+    "https://www.moj.gov.iq/view.9248/"
+  ],
+  "records": [
+    {
+      "id": "halabja-governorate",
+      "publication_date": "2023-07-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "حلبجة",
+      "change": "governorate_created",
+      "announced_code": "16",
+      "parent_name_ar": null,
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/12510",
+      "review_note": "Map approval before Law 7/2025; statutory creation in 2025. Existing internal governorate seeded. Current child codes not supplied."
+    },
+    {
+      "id": "halabja-district",
+      "publication_date": "2023-07-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "حلبجة",
+      "change": "district_transfer",
+      "announced_code": null,
+      "parent_name_ar": "HALABJA",
+      "historical_unit_codes": [
+        "13051"
+      ],
+      "source_url": "https://mop.gov.iq/archives/12510",
+      "review_note": "Preserve old statistical reference; do not import second district under Sulaymaniyah."
+    },
+    {
+      "id": "halabja-sirwan",
+      "publication_date": "2023-07-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "سيروان",
+      "change": "subdistrict_transfer",
+      "announced_code": null,
+      "parent_name_ar": "حلبجة",
+      "historical_unit_codes": [
+        "13052"
+      ],
+      "source_url": "https://mop.gov.iq/archives/12510",
+      "review_note": "Current code not published."
+    },
+    {
+      "id": "halabja-khurmal",
+      "publication_date": "2024-05-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "خورمال",
+      "change": "district_promotion",
+      "announced_code": null,
+      "parent_name_ar": "HALABJA",
+      "historical_unit_codes": [
+        "13053"
+      ],
+      "source_url": "https://presidency.gov.krd/ar/the-president-of-the-kurdistan-region-signs-an-order-making-khurmal-an-administrative-district/",
+      "review_note": "Regional presidency order effective 2024-05-09 promotes Khurmal to a district within Halabja. 2023 federal map predates order. Draft seed retains internal ID 0103 and code, classified as district only; national code and independent review pending.",
+      "additional_sources": [
+        "https://mop.gov.iq/archives/12510",
+        "https://krso.gov.krd/en/indicator/map/halabja"
+      ]
+    },
+    {
+      "id": "halabja-biyara",
+      "publication_date": "2023-07-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "بيارة",
+      "change": "subdistrict_transfer",
+      "announced_code": null,
+      "parent_name_ar": "حلبجة",
+      "historical_unit_codes": [
+        "13054"
+      ],
+      "source_url": "https://mop.gov.iq/archives/12510",
+      "review_note": "Current code not published."
+    },
+    {
+      "id": "halabja-bamu",
+      "publication_date": "2023-07-09",
+      "governorate": "LI-IQ-HALABJA",
+      "name_ar": "بامو",
+      "change": "subdistrict_transfer",
+      "announced_code": null,
+      "parent_name_ar": "حلبجة",
+      "historical_unit_codes": [
+        "13162"
+      ],
+      "source_url": "https://mop.gov.iq/archives/12510",
+      "review_note": "Historical Khanakeen grouping differs from approved Halabja map."
+    },
+    {
+      "id": "safwan",
+      "publication_date": "2024-01-21",
+      "governorate": "LI-IQ-BASRA",
+      "name_ar": "سفوان",
+      "change": "district_promotion",
+      "announced_code": "35111",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "35032"
+      ],
+      "source_url": "https://mop.gov.iq/archives/18487",
+      "review_note": "Existing internal district seeded; historical subdistrict must not be imported as active duplicate."
+    },
+    {
+      "id": "al-khor",
+      "publication_date": "2024-01-21",
+      "governorate": "LI-IQ-BASRA",
+      "name_ar": "الخور",
+      "change": "subdistrict_created",
+      "announced_code": "35034",
+      "parent_name_ar": "الزبير",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/18487",
+      "review_note": "Creation and code confirmed by Ministry announcement; parent Al-Zubair explicitly corroborated by 2024 annual achievements report, regional and local development item 26 (parsed text; page screenshot unavailable). Migration 000007 prepared, not deployed.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf"
+      ]
+    },
+    {
+      "id": "al-rabee",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-BAGHDAD",
+      "name_ar": "الربيع",
+      "change": "map_approval",
+      "announced_code": null,
+      "parent_name_ar": "الأعظمية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry map approval names Al-Adhamiya parent; official 2024 statistical detailed table 1/5 (PDF index 13) independently lists Al-Rabee beneath Al-Adhamiya. Migration 000009 prepared using internal identifier only; official code and post-2024 legal status remain unverified.",
+      "additional_sources": [
+        "https://nogp.gov.iq/DatasetDetailsA.aspx?id=69",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "kirkuk-qara",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-KIRKUK",
+      "name_ar": "قره هنجير",
+      "change": "boundary_review",
+      "announced_code": null,
+      "parent_name_ar": "كركوك",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry boundary decision 24606 and visually verified 2024 table 1/5 PDF index 10 confirm distinct subdistrict identity and Kirkuk district parent. Migration 000010 prepared with internal ID; official code and historical code-to-name mapping remain unverified.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "kirkuk-shwan",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-KIRKUK",
+      "name_ar": "شوان",
+      "change": "boundary_review",
+      "announced_code": null,
+      "parent_name_ar": "كركوك",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry boundary decision 24606 and visually verified 2024 table 1/5 PDF index 10 confirm distinct subdistrict identity and Kirkuk district parent. Migration 000010 prepared with internal ID; official code and historical code-to-name mapping remain unverified.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "kirkuk-multaqa",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-KIRKUK",
+      "name_ar": "الملتقى",
+      "change": "boundary_review",
+      "announced_code": null,
+      "parent_name_ar": "كركوك",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry boundary decision 24606 and visually verified 2024 table 1/5 PDF index 10 confirm distinct subdistrict identity and Kirkuk district parent. Migration 000010 prepared with internal ID; official code and historical code-to-name mapping remain unverified.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "kirkuk-yaychi",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-KIRKUK",
+      "name_ar": "يايجي",
+      "change": "boundary_review",
+      "announced_code": null,
+      "parent_name_ar": "كركوك",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry boundary decision 24606 and visually verified 2024 table 1/5 PDF index 10 confirm distinct subdistrict identity and Kirkuk district parent. Migration 000010 prepared with internal ID; official code and historical code-to-name mapping remain unverified.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "kirkuk-altun",
+      "publication_date": "2024-08-15",
+      "governorate": "LI-IQ-KIRKUK",
+      "name_ar": "التون كوبري",
+      "change": "boundary_review",
+      "announced_code": null,
+      "parent_name_ar": "كركوك",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/24606",
+      "review_note": "Ministry boundary decision 24606 and visually verified 2024 table 1/5 PDF index 10 confirm distinct subdistrict identity and Kirkuk district parent. Migration 000010 prepared with internal ID; official code and historical code-to-name mapping remain unverified.",
+      "additional_sources": [
+        "https://mop.gov.iq/documents/front-end/انجازات%20وزارة%20التخطيط%20والاجهزة%20والمراكز%20التابعة%20لها%20%20السنوي%202024.pdf",
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf"
+      ]
+    },
+    {
+      "id": "izz-al-din",
+      "publication_date": "2025-06-03",
+      "governorate": "LI-IQ-BASRA",
+      "name_ar": "عز الدين سليم",
+      "change": "district_promotion",
+      "announced_code": "35121",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "35072"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31571",
+      "review_note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
+    },
+    {
+      "id": "iskandariya",
+      "publication_date": "2025-06-03",
+      "governorate": "LI-IQ-BABYLON",
+      "name_ar": "الإسكندرية",
+      "change": "district_promotion",
+      "announced_code": "35121",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "24054"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31571",
+      "review_note": "District identity and governorate confirmed by Ministry decision; migration 000007 prepared with internal identifiers only. Duplicate published official code remains unresolved and is not assigned in runtime."
+    },
+    {
+      "id": "al-tayeb",
+      "publication_date": "2025-06-22",
+      "governorate": "LI-IQ-MAYSAN",
+      "name_ar": "الطيب",
+      "change": "subdistrict_reestablished",
+      "announced_code": "34013",
+      "parent_name_ar": "العمارة",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/31734",
+      "review_note": "Ministry announcement 2025-06-22 confirms re-establishment and administrative code 34013, but does not explicitly name the parent. Indexed Al-Mirbad reports on local council recruitment and construction of the administrative headquarters both identify Amara district; the latter quotes the Amara district head as the responsible administrator. Indexed excerpts checked 2026-11-25; full local report and current authoritative directory unavailable. Draft migration 000011 prepared using internal IDs, with parent evidence reservation and independent review required before merge.",
+      "additional_sources": [
+        "https://www.al-mirbad.com/detail/206141",
+        "https://www.shafaq.com/ar/%D9%85%D8%AC%D8%AA%D9%85%D8%B9/%D9%84%D8%BA%D8%A7%D9%85-%D8%A8%D9%84%D8%A7-%D8%AE%D8%B1%D8%A7-%D8%B7-%D8%AF%D9%82%D9%8A%D9%82%D8%A9-%D8%A7%D9%84%D8%B3%D9%8A%D9%88%D9%84-%D8%AA%D8%AD%D8%B1-%D9%83-%D9%85%D8%AE%D9%84%D9%81%D8%A7%D8%AA-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8-%D9%88%D8%AA%D9%87%D8%AF%D8%AF-%D8%B3%D9%83%D8%A7%D9%86-%D9%85%D9%8A%D8%B3%D8%A7%D9%86",
+        "https://www.al-mirbad.com/detail/204637"
+      ]
+    },
+    {
+      "id": "sensel",
+      "publication_date": "2025-09-03",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "سنسل",
+      "change": "subdistrict_created",
+      "announced_code": "21024",
+      "parent_name_ar": "المقدادية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/33188",
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
+    },
+    {
+      "id": "tunis",
+      "publication_date": "2025-10-07",
+      "governorate": "LI-IQ-BABYLON",
+      "name_ar": "تونس",
+      "change": "subdistrict_created",
+      "announced_code": "24025",
+      "parent_name_ar": "المحاويل",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/33921",
+      "review_note": "Existing internal row seeded."
+    },
+    {
+      "id": "borsippa",
+      "publication_date": "2026-02-22",
+      "governorate": "LI-IQ-BABYLON",
+      "name_ar": "بورسيبا",
+      "change": "subdistrict_created",
+      "announced_code": "24082",
+      "parent_name_ar": "الكفل",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/36741",
+      "review_note": "2019 Ministry statement and 2026 Babylon governor statement identify Nukhayla (Kifl) as one district. Unreleased draft migration 000004 corrected to share district ID 0207; child IDs retained. Announced child code 24082 retained.",
+      "additional_sources": [
+        "https://ninanews.com/website/News/Details?key=1278786",
+        "https://www.alsumaria.tv/news/localnews/314125/"
+      ]
+    },
+    {
+      "id": "jalawla",
+      "publication_date": "2026-02-23",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "جلولاء",
+      "change": "district_promotion",
+      "announced_code": "21101",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "21044"
+      ],
+      "source_url": "https://mop.gov.iq/archives/36762",
+      "review_note": "Existing internal district seeded; prevent historical duplicate."
+    },
+    {
+      "id": "saadiya",
+      "publication_date": "2026-02-23",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "السعدية",
+      "change": "subdistrict_transfer",
+      "announced_code": "21102",
+      "parent_name_ar": "جلولاء",
+      "historical_unit_codes": [
+        "21045"
+      ],
+      "source_url": "https://mop.gov.iq/archives/36762",
+      "review_note": "Explicit parent change and new code; existing internal row seeded."
+    },
+    {
+      "id": "sama-tarmiya",
+      "publication_date": "2026-04-16",
+      "governorate": "LI-IQ-BAGHDAD",
+      "name_ar": "سما الطارمية",
+      "change": "subdistrict_created",
+      "announced_code": "23094",
+      "parent_name_ar": "الطارمية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/37106",
+      "review_note": "Existing internal row seeded."
+    },
+    {
+      "id": "raranjiya",
+      "publication_date": "2026-05-21",
+      "governorate": "LI-IQ-BABYLON",
+      "name_ar": "الرارنجية",
+      "change": "subdistrict_created",
+      "announced_code": null,
+      "parent_name_ar": "النخيلة",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/37601",
+      "review_note": "2019 Ministry statement and 2026 Babylon governor statement identify Nukhayla (Kifl) as one district. Unreleased draft migration 000004 corrected to share district ID 0207; child IDs retained. Official child code still unverified.",
+      "additional_sources": [
+        "https://ninanews.com/website/News/Details?key=1278786",
+        "https://www.alsumaria.tv/news/localnews/314125/"
+      ]
+    },
+    {
+      "id": "eridu",
+      "publication_date": "2026-11-22",
+      "governorate": "LI-IQ-DHI_QAR",
+      "name_ar": "أريدو",
+      "change": "subdistrict_created",
+      "announced_code": "33017",
+      "parent_name_ar": "الناصرية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/40664",
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
+    },
+    {
+      "id": "new-dhi-qar",
+      "publication_date": "2026-11-22",
+      "governorate": "LI-IQ-DHI_QAR",
+      "name_ar": "ذي قار الجديدة",
+      "change": "subdistrict_created",
+      "announced_code": "33018",
+      "parent_name_ar": "الناصرية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/40664",
+      "review_note": "Explicit parent/code; migration 000005 prepared, not deployed."
+    },
+    {
+      "id": "new-ur",
+      "publication_date": "2026-11-22",
+      "governorate": "LI-IQ-DHI_QAR",
+      "name_ar": "أور الجديدة",
+      "change": "subdistrict_created",
+      "announced_code": "33019",
+      "parent_name_ar": "الناصرية",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/40664",
+      "review_note": "Migration 000005 corrects seed label, preserves ID; historical 33016 remains separately recorded."
+    },
+    {
+      "id": "mandali",
+      "publication_date": "2023-03-12",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "مندلي",
+      "change": "district_promotion",
+      "announced_code": "21082",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "21052"
+      ],
+      "source_url": "https://mop.gov.iq/archives/10184",
+      "review_note": "Official restoration as district; code preserved verbatim, do not derive centre or subdistrict code. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "qaratapa",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "قره تبه",
+      "change": "district_promotion",
+      "announced_code": "2109",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "21055"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Four-digit district code explicitly announced. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "jabbara",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "جبارة",
+      "change": "subdistrict_transfer",
+      "announced_code": "21092",
+      "parent_name_ar": "قره تبه",
+      "historical_unit_codes": [
+        "21056"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "koks",
+      "publication_date": "2025-07-02",
+      "governorate": "LI-IQ-DIYALA",
+      "name_ar": "كوكس",
+      "change": "subdistrict_transfer",
+      "announced_code": "21093",
+      "parent_name_ar": "قره تبه",
+      "historical_unit_codes": [
+        "13145"
+      ],
+      "source_url": "https://mop.gov.iq/archives/31879",
+      "review_note": "Old Sulaymaniyah statistical group is superseded for this named unit by explicit Ministry decision; retain historical identity. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "salihiya-qatat-sikar",
+      "publication_date": "2025-09-01",
+      "governorate": "LI-IQ-DHI_QAR",
+      "name_ar": "الصالحية",
+      "change": "subdistrict_created",
+      "announced_code": "33092",
+      "parent_name_ar": "قلعة سكر",
+      "historical_unit_codes": [],
+      "source_url": "https://mop.gov.iq/archives/33156",
+      "review_note": "Explicit current parent and code. Migration 000006 prepared; not deployed."
+    },
+    {
+      "id": "khairat",
+      "publication_date": "2026-05-13",
+      "governorate": "LI-IQ-KARBALA",
+      "name_ar": "الخيرات",
+      "change": "district_promotion",
+      "announced_code": "25071",
+      "parent_name_ar": null,
+      "historical_unit_codes": [
+        "25033"
+      ],
+      "source_url": "https://mop.gov.iq/archives/37453",
+      "review_note": "Ministry explicitly approves district promotion and new code; migration 000008 prepared. Do not import former subdistrict as active duplicate."
+    },
+    {
+      "id": "zaafaraniya",
+      "publication_date": null,
+      "governorate": "LI-IQ-BAGHDAD",
+      "name_ar": "الزعفرانية",
+      "change": "subdistrict_created",
+      "announced_code": "23015",
+      "parent_name_ar": "الرصافة",
+      "historical_unit_codes": [],
+      "source_url": "https://ninanews.com/website/News/Details?Key=1026064",
+      "additional_sources": [
+        "https://cosit.gov.iq/documents/AAS2024/01.pdf",
+        "https://964media.com/48750/"
+      ],
+      "review_note": "Ministry statement reproduced in news sources explicitly gives subdistrict parent and code 23015; independently corroborated in official 2024 table 1/5 (PDF index 13). Announcement date not verified from retrieved source. Migration 000009 prepared, not deployed."
+    }
+  ],
+  "validation": {
+    "record_count": 34,
+    "unique_record_ids": 34,
+    "known_historical_references": 15,
+    "announced_code_collisions": [
+      {
+        "code": "35121",
+        "record_ids": [
+          "izz-al-din",
+          "iskandariya"
+        ]
+      }
+    ],
+    "governorate_prefix_conflicts": [
+      "iskandariya"
+    ],
+    "overlapping_historical_codes": []
+  },
+  "blocking_issues": [
+    "National current directory absent; no completeness claim.",
+    "No automatic runtime application, deletion, reparenting, or code substitution.",
+    "Migration 000005 prepares 33019 label correction; independent review pending. Historical 33016 status still unverified.",
+    "Historical Baghdad total discrepancy and Kifri/overlapping boundary cases unresolved.",
+    "Source publication date and effective date differ; no unverified effective dates assigned."
+  ]
+}

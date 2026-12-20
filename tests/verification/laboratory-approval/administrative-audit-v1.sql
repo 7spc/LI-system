@@ -38,7 +38,7 @@ LANGUAGE sql IMMUTABLE STRICT SET search_path = pg_catalog AS $$
         WHEN kind IN ('laboratory.team.write_denied','laboratory.team.read_denied',
             'registration.subscription.conflict','registration.subscription.denied',
             'platform.audit.denied','platform.audit.invalid') THEN 'denied'
-        WHEN kind IN ('platform.audit.viewed','laboratory.roster.viewed','laboratory.directory.viewed','laboratory.access.viewed') THEN 'access'
+        WHEN kind IN ('platform.geography.viewed','platform.audit.viewed','laboratory.roster.viewed','laboratory.directory.viewed','laboratory.access.viewed') THEN 'access'
     END
 $$;
 REVOKE ALL ON FUNCTION platform_audit.family(text) FROM PUBLIC;

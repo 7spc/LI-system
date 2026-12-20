@@ -75,6 +75,8 @@ async function clickFor(page, name, route, status) {
         assert.equal((await manager.request.post(origin + confirmation, { form: Object.fromEntries(new URLSearchParams(f.fragment)) })).status(), 419);
 
         const feed = '/api/v1/platform/dashboard';
+        const areas = '/api/v1/platform/geography';
+        assert.equal((await review.request.get(origin + areas)).status(), 401);
         assert.equal((await review.request.get(origin + feed)).status(),401);
         const logRoute = 'platform/audit';
         const auditBody = {family:'registration',days:7};
@@ -84,6 +86,7 @@ async function clickFor(page, name, route, status) {
         assert.equal((await auth(review, 'platform/auth/login', { email: f.reviewer, password: f.password })).status(), 200);
         assert.equal((await reviewer.goto(origin + approval)).status(), 403);
         assert.equal((await review.request.get(origin + feed)).status(),403);
+        assert.equal((await review.request.get(origin + areas)).status(), 403);
         assert.equal((await auth(review,logRoute,auditBody)).status(),403);
         if (Date.now() % 30000 > 23500) await new Promise(r => setTimeout(r, 30000 - Date.now() % 30000 + 120));
         const window = step();
@@ -91,6 +94,20 @@ async function clickFor(page, name, route, status) {
         assert.equal((await reviewer.goto(origin + approval)).status(), 200);
         assert.equal((await review.request.get(origin + feed + '?actor=untrusted')).status(),422);
         assert.equal((await review.request.get(origin + feed,{headers:{Forwarded:'for=localhost'}})).status(),404);
+        const catalog = await review.request.get(origin + areas);
+        assert.equal(catalog.status(), 200);
+        assert.match(catalog.headers()['cache-control'], /no-store/);
+        const provinces = await catalog.json();
+        assert.equal(provinces.rows.length, 19);
+        assert.equal(provinces.next, null);
+        for (const r of provinces.rows) {
+            assert.deepEqual(Object.keys(r).sort(), ['ar','code','en']);
+            assert.ok(r.code.startsWith('LI-IQ-'));
+        }
+        const later = await review.request.get(origin + areas + '?governorate=LI-IQ-HALABJA&after=LI-IQ-HALABJA-CENTRAL');
+        assert.deepEqual((await later.json()).rows.map(r=>r.code), ['LI-IQ-HALABJA-KHURMAL']);
+        assert.equal((await review.request.get(origin + areas,{headers:{Forwarded:'for=localhost'}})).status(),404);
+        console.log('PASS geography HTTP restricted reader, fields, parent-scoped navigation and cursor');
         const firstDashboard = await review.request.get(origin + feed);
         assert.equal(firstDashboard.status(),200,'audited dashboard JSON');
         assert.equal((await firstDashboard.json()).rows.length,0);
@@ -227,6 +244,7 @@ async function clickFor(page, name, route, status) {
         assert.equal(current.rows[0].phase,'review');
         assert.deepEqual(Object.keys(current.rows[0]).sort(),
             ['district','id','name','phase','province','started','submitted','term','tier','verified']);
+        assert.equal((await manager.request.get(origin + areas)).status(), 403);
         assert.equal((await manager.request.get(origin + target + '/approval')).status(), 403);
         assert.equal((await reviewer.goto(origin + target + '/approval')).status(), 200);
         await reviewer.locator('summary').click();
@@ -309,7 +327,7 @@ async function clickFor(page, name, route, status) {
         for (const path of [confirmation, setup, setup + '/credentials', setup + '/activate', secondPath]) {
             assert.equal((await manager.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
         }
-        for (const path of ['/platform/laboratory-applications', approval, feed]) {
+        for (const path of ['/platform/laboratory-applications', approval, feed, areas]) {
             assert.equal((await review.request.get(stoppedOrigin + path, { maxRedirects: 0 })).status(), 404, path);
         }
         const csrfResponse = await manager.request.get(stoppedOrigin + '/api/v1/auth/csrf');

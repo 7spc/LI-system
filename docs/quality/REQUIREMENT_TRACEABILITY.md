@@ -293,3 +293,9 @@ BR-005/006–008/011/015–016, OPS-002 partial. Browser pilot validates the con
 ### BR-009/010 employee subset · BR-013–016 · IDN-002/003
 
 [Manager and employee dashboard](../architecture/LABORATORY_TEAM.md) maps the organization gate, invitation and access mutations to the team tests in FoundationTest.php and local-dev/team-smoke.cjs. Check results for the candidate SHA. No clinical role, subadmin delegation, subscription enforcement or live deployment evidence.
+
+## 2026-12-20 · BR-018–024 partial coverage
+
+[Integration and gates](../architecture/GEOGRAPHY_INTEGRATION.md) for #52 joins 0ba979a6b8c0a7b97329631914a49a43174eb0b0 with main c97de07bd615b23c3e7cefdfe01c4d85dbfc98ec. Geography owns IraqCatalog and the optional platform directory. The ten staged migrations supply 19 governorates, 20 districts and 24 subdistricts. The historical queue remains closed. The 2026 comparison holds two discrepancies despite a balanced national total. No address backfill. Keep registration synthetic.
+
+Local evidence tests passed (4), client tests passed (8 + 4 + 14), strict quality contract passed. GeographyTest, geography_checks.sql, laboratory-pilot.cjs, geography-smoke.cjs and the 100k/1M index measurements need hosted confirmation. Recheck the exact PR head and owner review. No national completion, clinical transition or deployment. Review the 130 child candidates and current legal parents separately.

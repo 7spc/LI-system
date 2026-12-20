@@ -23,6 +23,9 @@
   <nav id="navigation" aria-label="أقسام الإدارة">
     <a href="#home" data-tab="home" title="نظرة عامة" aria-current="page"><svg aria-hidden="true" class="ico"><use href="#i-home"></use></svg><span data-en="Overview">نظرة عامة</span></a>
     <a href="#requests" data-tab="requests" title="طلبات التسجيل"><svg aria-hidden="true" class="ico"><use href="#i-requests"></use></svg><span data-en="Applications">طلبات التسجيل</span><b id="nav-count" hidden></b></a>
+    @if ($geographyEnabled ?? false)
+    <a href="#places" data-tab="places" title="دليل المناطق"><svg aria-hidden="true" class="ico"><use href="#i-places"></use></svg><span data-en="Area directory">دليل المناطق</span></a>
+    @endif
     <a href="#labs" data-tab="labs" title="المختبرات"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><span data-en="Laboratories">المختبرات</span></a>
     <a href="#plans" data-tab="plans" title="الاشتراكات"><svg aria-hidden="true" class="ico"><use href="#i-plans"></use></svg><span data-en="Subscriptions">الاشتراكات</span></a>
     <a href="#income" data-tab="income" title="الإيرادات"><svg aria-hidden="true" class="ico"><use href="#i-income"></use></svg><span data-en="Revenue">الإيرادات</span></a>

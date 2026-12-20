@@ -34,6 +34,44 @@ def migrate_before(name, database, owner_env):
     return env
 
 
+def verify_geography_upgrade(owner_env, conn, penv):
+    database = 'li_geography_upgrade_test'
+    run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
+    env = dict(owner_env, DB_DATABASE=database)
+    migrations = ROOT / 'backend/database/migrations'
+    seeds = set(migrations.glob('2026_11_2[45]_*_seed_*.php'))
+    if len(seeds) != 10:
+        raise RuntimeError('Review the geography upgrade boundary.')
+    before = sorted(set(migrations.glob('*.php')) - seeds)
+    run('php', 'artisan', 'migrate', '--force',
+        *(f'--path=database/migrations/{p.name}' for p in before), env=env)
+    run(*conn, '-d', database, env=penv, data="""
+        INSERT INTO countries VALUES ('ZZ','Z','Z','synthetic');
+        INSERT INTO governorates VALUES ('G','ZZ','G','G','G','synthetic');
+        INSERT INTO districts VALUES ('D','G','D','D','D','synthetic');
+        INSERT INTO subdistricts VALUES ('S','D','S','S','S','synthetic');
+        INSERT INTO organizations (id,type,display_name,status,governorate_id,district_id,subdistrict_id)
+        VALUES ('L','laboratory','Existing','active','G','D','S'),
+               ('N','laboratory','Unassigned','active',NULL,NULL,NULL);
+    """)
+    run('php', 'artisan', 'migrate', '--force', env=env)
+    run(*conn, '-d', database, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
+    run(*conn, '-d', database, env=penv, data="""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM organizations o JOIN governorates g ON g.id=o.governorate_id
+                  JOIN districts d ON d.id=o.district_id JOIN subdistricts s ON s.id=o.subdistrict_id
+                  WHERE o.id='L' AND g.country_id='ZZ' AND g.id='G' AND d.id='D' AND s.id='S'
+                  AND g.name_ar='G' AND d.name_ar='D' AND s.name_ar='S')
+               OR NOT EXISTS (SELECT 1 FROM organizations WHERE id='N' AND governorate_id IS NULL
+                  AND district_id IS NULL AND subdistrict_id IS NULL)
+            THEN RAISE EXCEPTION 'Changed a legacy address'; END IF;
+        END $$;
+    """)
+    run(*conn, '-d', database, '-f', str(HERE / 'geography_checks.sql'), env=penv)
+    print('PASS geography upgrade preserves an existing address, unassigned lab and reader restrictions', flush=True)
+
+
 def verify_ledger_upgrade(owner_env, conn, penv):
     database = 'li_ledger_upgrade_test'
     run(*conn, '-d', 'postgres', env=penv, data=f'CREATE DATABASE {database};')
@@ -95,6 +133,7 @@ def verify_binding_upgrade(owner_env, conn, penv):
 
 # Fixed identifiers from the isolated schema; comparison returns only digests.
 DURABLE_TABLES = (
+    'public.countries', 'public.governorates', 'public.districts', 'public.subdistricts',
     'public.users', 'public.organizations', 'public.organization_memberships',
     'public.role_assignments', 'public.role_permissions', 'public.organization_modules',
     'platform_audit.reader_grants', 'public.audit_events', 'public.web_login_mode_state', 'lab_registration.approval_cases',
@@ -163,6 +202,7 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
         if snapshot_digests(conn, db, target_env) != original:
             raise RuntimeError('The restored durable table fingerprints do not match the source')
         run(*conn, '-d', db, '-f', str(HERE / 'restore_checks.sql'), env=target_env)
+        run(*conn, '-d', db, '-f', str(HERE / 'geography_checks.sql'), env=target_env)
         restore_env = dict(app_env, DB_PORT=port, DB_DATABASE=db, DB_PASSWORD=target_runtime,
                            TEST_OWNER_PASSWORD=target_owner)
         run('php', 'vendor/bin/phpunit', 'tests/Verification/RestoredLaboratoryAccessTest.php', env=restore_env)
@@ -173,6 +213,7 @@ def verify_populated_restore(folder, source_conn, app_env, source_env):
 
 
 PILOT_FLAGS = (
+    'LABORATORY_GEOGRAPHY_PILOT_ENABLED',
     'LABORATORY_AUDIT_PILOT_ENABLED',
     'LABORATORY_TEAM_PILOT_ENABLED',
     'LABORATORY_DASHBOARD_PILOT_ENABLED',
@@ -310,6 +351,7 @@ def verify_browser_copy(folder, conn, penv):
               OR has_any_column_privilege('li_app','public.audit_events','SELECT,UPDATE')
               OR NOT EXISTS (SELECT 1 FROM platform_audit.reader_grants WHERE revoked_at IS NOT NULL)
               OR NOT EXISTS (SELECT 1 FROM public.audit_events WHERE event = 'platform.audit.viewed')
+              OR NOT EXISTS (SELECT 1 FROM public.audit_events WHERE event = 'platform.geography.viewed')
               OR has_table_privilege('li_app','lab_registration.laboratory_renewals','SELECT,INSERT,UPDATE,DELETE')
               OR NOT EXISTS (
                 SELECT 1 FROM lab_registration.laboratory_renewals h
@@ -369,6 +411,7 @@ def main(include_foundation, include_upgrade, include_restore, include_browser, 
                 f"CREATE ROLE li_app LOGIN PASSWORD '{runtime}' NOSUPERUSER NOBYPASSRLS;\n")
             owner_env = dict(base, DB_USERNAME='fixture_admin', DB_PASSWORD=admin)
             if include_upgrade:
+                verify_geography_upgrade(owner_env, conn, penv)
                 verify_ledger_upgrade(owner_env, conn, penv)
                 verify_binding_upgrade(owner_env, conn, penv)
             run('php', 'artisan', 'migrate', '--force', env=owner_env)

@@ -420,3 +420,29 @@ dialog .primary{margin-top:18px}
     .audit-row{gap:4px}
 }
 @media print{.audit-panel{display:none!important}}
+
+/* Optional reference directory. Each list owns its scroll position. */
+.area-directory,.area-grid{display:grid;gap:var(--gap);min-width:0}
+.area-header,.area-trail,.area-pages,.area-option{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.area-header,.area-option,.area-pages{justify-content:space-between}
+.area-trail{font-size:1.06rem;color:var(--green);overflow-wrap:anywhere}
+.area-warning{padding:6px 12px;border-radius:8px;background:var(--sand);color:var(--gold);font-size:.9rem;margin:0}
+.area-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.area-pane{min-width:0;scroll-margin-block-start:96px}
+.area-pane:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.area-pane h2{font-size:1.04rem}
+.area-count{color:var(--green);background:var(--mint);border-radius:10px;padding:2px 11px;font-weight:600}
+.area-note{margin-block:12px;color:var(--muted);font-size:.94rem}
+.area-filter,.area-option{width:100%}
+.area-option{padding:9px 12px;min-height:54px;border-radius:10px;text-align:start;flex-wrap:nowrap}
+.area-option .ico{width:18px;height:18px;visibility:hidden;flex-shrink:0}
+.area-option:hover{background:var(--wash)}
+.area-option[aria-pressed=true]{color:var(--green);background:var(--mint);box-shadow:inset 0 0 0 1px currentColor}
+.area-option[aria-pressed=true] .ico{visibility:visible}
+.area-label{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.area-label bdi:first-child{font-weight:600}
+.area-label bdi+bdi{font-size:.85rem;color:var(--muted)}
+.area-list{max-height:clamp(220px,52vh,620px);overflow-y:auto;margin:10px -4px 0;scroll-padding:5px;padding:4px;display:grid;gap:4px}
+.area-pages{margin-top:12px}
+@media(max-width:1020px){.area-grid{grid-template-columns:minmax(0,1fr)}.area-list{max-height:280px}}
+@media print{.area-directory{display:none!important}}

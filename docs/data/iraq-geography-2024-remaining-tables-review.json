@@ -1,0 +1,2539 @@
+{
+  "status": "review_only_statistical_comparison_not_current_directory",
+  "source_url": "https://cosit.gov.iq/documents/AAS2024/01.pdf",
+  "source_table": "1/5, administrative units as in 2024",
+  "baseline": {
+    "path": "docs/data/iraq-official-2023-coded-partial.json",
+    "blob_sha": "cd55373602ef14bdee93b16a2f5f32e47e236b8b"
+  },
+  "prior_review": "docs/data/iraq-geography-2024-visual-reconciliation.json",
+  "notes": [
+    "All remaining nine governorate tables inspected in available PDF text and screenshots; missing screenshots explicitly flagged. This is a historical-row comparison, not a certified 2024 transcription or legal register.",
+    "Additional source rows are candidates without assigned official codes; they may overlap or be reclassifications. No inferred deletion, parent change or alias mapping.",
+    "Correspondence is only statistical evidence; later Ministry decisions and independent review required."
+  ],
+  "summary": {
+    "governorates": 9,
+    "historical_rows": 251,
+    "observation_counts": {
+      "named_row_and_group_correspondence": 204,
+      "identity_review": 2,
+      "not_listed_as_group": 1,
+      "different_parent": 2,
+      "label_conflict": 2,
+      "alias_review": 5,
+      "classification_parent_ambiguous": 2,
+      "different_group_ambiguous": 2,
+      "group_ambiguous": 5,
+      "classification_conflict": 11,
+      "promoted_not_listed_as_child": 1,
+      "later_change": 3,
+      "duplicate_label_review": 1,
+      "bilingual_label_conflict": 2,
+      "not_listed_in_detail": 6,
+      "parent_ambiguous": 2
+    },
+    "additional_or_reclassified_source_rows": 13
+  },
+  "governorates": [
+    {
+      "governorate_code": "LI-IQ-NINEVEH",
+      "pdf_page_indexes": [
+        9,
+        10
+      ],
+      "visual_page_indexes": [
+        9,
+        10
+      ],
+      "parsed_only_page_indexes": [],
+      "historical_rows": [
+        {
+          "historical_key": "district:1201",
+          "historical_name_ar": "الموصل",
+          "historical_name_en": "Mosul",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12012",
+          "historical_name_ar": "بعشيقة",
+          "historical_name_en": "Bashiqa",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12013",
+          "historical_name_ar": "الشورة",
+          "historical_name_en": "Al-Shoura",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12014",
+          "historical_name_ar": "حمام العليل",
+          "historical_name_en": "Hammam Al-Alil",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12015",
+          "historical_name_ar": "القيارة",
+          "historical_name_en": "Al-Qayarra",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12016",
+          "historical_name_ar": "المحلبية",
+          "historical_name_en": "Al-Mahalabia",
+          "historical_parent": "1201",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1201",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1203",
+          "historical_name_ar": "الحمدانية",
+          "historical_name_en": "Al-Hamdaniya",
+          "historical_parent": "1203",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1203",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12033",
+          "historical_name_ar": "نمرود",
+          "historical_name_en": "Namroud",
+          "historical_parent": "1203",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1203",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12034",
+          "historical_name_ar": "برطلة",
+          "historical_name_en": "Bartilla",
+          "historical_parent": "1203",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1203",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1204",
+          "historical_name_ar": "تلكيف",
+          "historical_name_en": "Tilkaif",
+          "historical_parent": "1204",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1204",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12042",
+          "historical_name_ar": "وانة",
+          "historical_name_en": "Wana",
+          "historical_parent": "1204",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1204",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12043",
+          "historical_name_ar": "القوش",
+          "historical_name_en": "Alkoush",
+          "historical_parent": "1204",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1204",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1205",
+          "historical_name_ar": "سنجار",
+          "historical_name_en": "Sinjar",
+          "historical_parent": "1205",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1205",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12052",
+          "historical_name_ar": "الشمال",
+          "historical_name_en": "Al-Shamal",
+          "historical_parent": "1205",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1205",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12053",
+          "historical_name_ar": "القيروان",
+          "historical_name_en": "Al-Qairawan",
+          "historical_parent": "1205",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1205",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1206",
+          "historical_name_ar": "تلعفر",
+          "historical_name_en": "Telafar",
+          "historical_parent": "1206",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1206",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12062",
+          "historical_name_ar": "زمار",
+          "historical_name_en": "Zummar",
+          "historical_parent": "1206",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1206",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12063",
+          "historical_name_ar": "ربيعة",
+          "historical_name_en": "Rabia",
+          "historical_parent": "1206",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1206",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12064",
+          "historical_name_ar": "العياضية",
+          "historical_name_en": "Al-Ayadiya",
+          "historical_parent": "1206",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1206",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1207",
+          "historical_name_ar": "الشيخان",
+          "historical_name_en": "Al-Shikhan",
+          "historical_parent": "1207",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1207",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12072",
+          "historical_name_ar": "زيلكان",
+          "historical_name_en": "Zelgan",
+          "historical_parent": "1207",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1207",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1208",
+          "historical_name_ar": "الحضر",
+          "historical_name_en": "Al-Hatra",
+          "historical_parent": "1208",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1208",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12082",
+          "historical_name_ar": "التل",
+          "historical_name_en": "Al-Tal",
+          "historical_parent": "1208",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1208",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1209",
+          "historical_name_ar": "البعاج",
+          "historical_name_en": "Al-Baaj",
+          "historical_parent": "1209",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1209",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12092",
+          "historical_name_ar": "القحطانية",
+          "historical_name_en": "Al-Qahtanya",
+          "historical_parent": "1209",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1209",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1211",
+          "historical_name_ar": "مخمور",
+          "historical_name_en": "Makhmour",
+          "historical_parent": "1211",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1211",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12112",
+          "historical_name_ar": "الكوير",
+          "historical_name_en": "Al-Kuwair",
+          "historical_parent": "1211",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1211",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12113",
+          "historical_name_ar": "كنديناوة",
+          "historical_name_en": "KanDeenawa",
+          "historical_parent": "1211",
+          "observation": "identity_review",
+          "observed_group_historical_reference": "1211",
+          "note": "2024 prints Dibaga (ديبكة), not historical Kandeenawa; no alias assumed."
+        },
+        {
+          "historical_key": "subdistrict:12114",
+          "historical_name_ar": "قراج",
+          "historical_name_en": "Qarach",
+          "historical_parent": "1211",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1211",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:12115",
+          "historical_name_ar": "ملا قرة",
+          "historical_name_en": "Mulla Kara",
+          "historical_parent": "1211",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1211",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1212",
+          "historical_name_ar": "سميل",
+          "historical_name_en": "Smail",
+          "historical_parent": "1212",
+          "observation": "not_listed_as_group",
+          "observed_group_historical_reference": null,
+          "note": "Sumail group not printed in 2024 detail; aggregate still reports ten districts."
+        },
+        {
+          "historical_key": "subdistrict:12121",
+          "historical_name_ar": "فايدة",
+          "historical_name_en": "Fayda",
+          "historical_parent": "1212",
+          "observation": "different_parent",
+          "observed_group_historical_reference": "1204",
+          "note": "Fayda printed under Tilkaif; no current legal transfer inferred."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [
+        {
+          "group": "مخمور",
+          "name_ar": "ديبكة",
+          "name_en": "Dibaga",
+          "classification": "child_row",
+          "note": "Historical 12113 candidate differs; do not assign its code."
+        }
+      ],
+      "review_note": "Detailed table shows nine district groups, 22 children, 31 unit rows; aggregate gives ten districts."
+    },
+    {
+      "governorate_code": "LI-IQ-KIRKUK",
+      "pdf_page_indexes": [
+        10,
+        11
+      ],
+      "visual_page_indexes": [
+        10
+      ],
+      "parsed_only_page_indexes": [
+        11
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:1401",
+          "historical_name_ar": "كركوك",
+          "historical_name_en": "Kirkuk",
+          "historical_parent": "1401",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1401",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14012",
+          "historical_name_ar": "الملتقى (يايجي)",
+          "historical_name_en": "Yaychi (Al-Multaqa)",
+          "historical_parent": "1401",
+          "observation": "label_conflict",
+          "observed_group_historical_reference": "1401",
+          "note": "2024 prints يايجي separately, not الملتقى; historical code-to-name requires independent review."
+        },
+        {
+          "historical_key": "subdistrict:14013",
+          "historical_name_ar": "التون كوبري",
+          "historical_name_en": "Altoon Kubri",
+          "historical_parent": "1401",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1401",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14014",
+          "historical_name_ar": "ملا عبد الله",
+          "historical_name_en": "Mula Abdullah",
+          "historical_parent": "1401",
+          "observation": "label_conflict",
+          "observed_group_historical_reference": "1401",
+          "note": "2024 prints الملتقى (ملا عبد الله); historical label only ملا عبد الله."
+        },
+        {
+          "historical_key": "subdistrict:14016",
+          "historical_name_ar": "تازة خورماتو",
+          "historical_name_en": "Taza Khormato",
+          "historical_parent": "1401",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1401",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14017",
+          "historical_name_ar": "ليلان",
+          "historical_name_en": "Lilan",
+          "historical_parent": "1401",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1401",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14018",
+          "historical_name_ar": "شوان",
+          "historical_name_en": "Shwan",
+          "historical_parent": "1401",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1401",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14019",
+          "historical_name_ar": "قرة هنجير (الربيع)",
+          "historical_name_en": "Qura Hanjeer",
+          "historical_parent": "1401",
+          "observation": "alias_review",
+          "observed_group_historical_reference": "1401",
+          "note": "Qara Hanjeer (Al-Rabeea) printed; verify current name and code."
+        },
+        {
+          "historical_key": "district:1402",
+          "historical_name_ar": "الحويجة",
+          "historical_name_en": "Al-Hawiga",
+          "historical_parent": "1402",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1402",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14022",
+          "historical_name_ar": "العباسي",
+          "historical_name_en": "Al-Abbasi",
+          "historical_parent": "1402",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1402",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14023",
+          "historical_name_ar": "الرياض",
+          "historical_name_en": "Al-Riyadh",
+          "historical_parent": "1402",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1402",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14024",
+          "historical_name_ar": "الزاب",
+          "historical_name_en": "Al-Zab",
+          "historical_parent": "1402",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1402",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1403",
+          "historical_name_ar": "داقوق",
+          "historical_name_en": "Daquq",
+          "historical_parent": "1403",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1403",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14032",
+          "historical_name_ar": "الرشاد",
+          "historical_name_en": "Al-Rashad",
+          "historical_parent": "1403",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1403",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1404",
+          "historical_name_ar": "الدبس",
+          "historical_name_en": "Dibis",
+          "historical_parent": "1404",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1404",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:14042",
+          "historical_name_ar": "سركران",
+          "historical_name_en": "Sarkran",
+          "historical_parent": "1404",
+          "observation": "alias_review",
+          "observed_group_historical_reference": "1404",
+          "note": "Sarkran (Al-kds) alternative label; parsed page 11."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [],
+      "review_note": "2024 confirms distinct Yaychi and Al-Multaqa child rows under Kirkuk. Page 11 parsed only."
+    },
+    {
+      "governorate_code": "LI-IQ-DIYALA",
+      "pdf_page_indexes": [
+        11
+      ],
+      "visual_page_indexes": [],
+      "parsed_only_page_indexes": [
+        11
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:2101",
+          "historical_name_ar": "بعقوبة",
+          "historical_name_en": "Baquba",
+          "historical_parent": "2101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21012",
+          "historical_name_ar": "كنعان",
+          "historical_name_en": "Kanan",
+          "historical_parent": "2101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21013",
+          "historical_name_ar": "بني سعد",
+          "historical_name_en": "Beni Saad",
+          "historical_parent": "2101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21014",
+          "historical_name_ar": "بهرز (أشنونا)",
+          "historical_name_en": "Buhriz",
+          "historical_parent": "2101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21015",
+          "historical_name_ar": "العبارة",
+          "historical_name_en": "Al-Abbara",
+          "historical_parent": "2101",
+          "observation": "alias_review",
+          "observed_group_historical_reference": "2101",
+          "note": "Al-Abbara includes alternate label in Arabic."
+        },
+        {
+          "historical_key": "subdistrict:21016",
+          "historical_name_ar": "محمد سكران",
+          "historical_name_en": "Mohamad Sakran",
+          "historical_parent": "2101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2102",
+          "historical_name_ar": "المقدادية",
+          "historical_name_en": "Al-Muqdadiya",
+          "historical_parent": "2102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21022",
+          "historical_name_ar": "أبي صيدا",
+          "historical_name_en": "Abi Seda",
+          "historical_parent": "2102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21023",
+          "historical_name_ar": "الوجيهية",
+          "historical_name_en": "Al-Wajihia",
+          "historical_parent": "2102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2103",
+          "historical_name_ar": "الخالص",
+          "historical_name_en": "Al-Khalis",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21033",
+          "historical_name_ar": "هبهب",
+          "historical_name_en": "Hibhib",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21034",
+          "historical_name_ar": "سد العظيم",
+          "historical_name_en": "Al-Sad Al-Adhim",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21035",
+          "historical_name_ar": "السلام",
+          "historical_name_en": "Al-Salam",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21036",
+          "historical_name_ar": "جديدة الشط",
+          "historical_name_en": "Jadeedat Alshatt",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21037",
+          "historical_name_ar": "جيزان الجول",
+          "historical_name_en": "Jizany Aljaol",
+          "historical_parent": "2103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2104",
+          "historical_name_ar": "خانقين",
+          "historical_name_en": "Khanaqin",
+          "historical_parent": "2104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21044",
+          "historical_name_ar": "جلولاء",
+          "historical_name_en": "Jalawla",
+          "historical_parent": "2104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21045",
+          "historical_name_ar": "السعدية",
+          "historical_name_en": "Al-Saadiya",
+          "historical_parent": "2104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2105",
+          "historical_name_ar": "بلدروز",
+          "historical_name_en": "Baladrooz",
+          "historical_parent": "2105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:21052",
+          "historical_name_ar": "مندلي",
+          "historical_name_en": "Mendili",
+          "historical_parent": "2105",
+          "observation": "classification_parent_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Mendili still printed as subdistrict in 2024 detail despite separate district label and official promotion; retain Ministry decision."
+        },
+        {
+          "historical_key": "subdistrict:21053",
+          "historical_name_ar": "قزانية",
+          "historical_name_en": "Qazania",
+          "historical_parent": "2105",
+          "observation": "classification_parent_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Qazania appears next to Mendili but layout has intervening totals; do not infer parent."
+        },
+        {
+          "historical_key": "subdistrict:21055",
+          "historical_name_ar": "قرة تبة",
+          "historical_name_en": "Qarataba",
+          "historical_parent": "2105",
+          "observation": "different_group_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Qarataba printed in Mandhy group; prior code prefix 2105; later Ministry promotion recorded."
+        },
+        {
+          "historical_key": "subdistrict:21056",
+          "historical_name_ar": "جبارة",
+          "historical_name_en": "Jabbara",
+          "historical_parent": "2105",
+          "observation": "different_group_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Jabbara printed with Qarataba; later explicit Qara Tapa transfer supersedes."
+        },
+        {
+          "historical_key": "district:2106",
+          "historical_name_ar": "كفري",
+          "historical_name_en": "Kifri",
+          "historical_parent": "2106",
+          "observation": "group_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Kifri printed separately in table extraction without an explicit centre; aggregate district count cannot resolve grouping."
+        },
+        {
+          "historical_key": "district:2107",
+          "historical_name_ar": "المنصورية",
+          "historical_name_en": "Al-Mansuriya",
+          "historical_parent": "2107",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2107",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [],
+      "review_note": "Page 11 screenshot unavailable; parsed layout contains inconsistent group labels, totals, and classifications. No independent current parent mapping."
+    },
+    {
+      "governorate_code": "LI-IQ-NAJAF",
+      "pdf_page_indexes": [
+        17,
+        18
+      ],
+      "visual_page_indexes": [
+        17
+      ],
+      "parsed_only_page_indexes": [
+        18
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:2801",
+          "historical_name_ar": "النجف",
+          "historical_name_en": "Al-Najaf",
+          "historical_parent": "2801",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2801",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28012",
+          "historical_name_ar": "الحيدرية",
+          "historical_name_en": "Al-Haydariya",
+          "historical_parent": "2801",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2801",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28013",
+          "historical_name_ar": "الشبكة",
+          "historical_name_en": "Al-Shabaka",
+          "historical_parent": "2801",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2801",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28014",
+          "historical_name_ar": "الرضوية",
+          "historical_name_en": "Al-Radawea",
+          "historical_parent": "2801",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2801",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28015",
+          "historical_name_ar": "النور (بانيقيا)",
+          "historical_name_en": "Al-Noor",
+          "historical_parent": "2801",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2801",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2802",
+          "historical_name_ar": "الكوفة",
+          "historical_name_en": "Al-Kufa",
+          "historical_parent": "2802",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2802",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28022",
+          "historical_name_ar": "العباسية",
+          "historical_name_en": "Al-Abbassiya",
+          "historical_parent": "2802",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2802",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28023",
+          "historical_name_ar": "الحرية",
+          "historical_name_en": "Al-Huriya",
+          "historical_parent": "2802",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2802",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2803",
+          "historical_name_ar": "المناذرة",
+          "historical_name_en": "Al-Manathera",
+          "historical_parent": "2803",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2803",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28032",
+          "historical_name_ar": "الحيرة",
+          "historical_name_en": "Al-Heera",
+          "historical_parent": "2803",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2803",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:2804",
+          "historical_name_ar": "المشخاب",
+          "historical_name_en": "Al-Mishkhab",
+          "historical_parent": "2804",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2804",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:28042",
+          "historical_name_ar": "القادسية",
+          "historical_name_en": "Al-Qadisiya",
+          "historical_parent": "2804",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "2804",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [],
+      "review_note": "Four district groups and eight child rows in parsed/visual table; page 18 screenshot unavailable."
+    },
+    {
+      "governorate_code": "LI-IQ-QADISIYAH",
+      "pdf_page_indexes": [
+        18
+      ],
+      "visual_page_indexes": [],
+      "parsed_only_page_indexes": [
+        18
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:3101",
+          "historical_name_ar": "الديوانية",
+          "historical_name_en": "Al-Diwaniya",
+          "historical_parent": "3101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3102",
+          "historical_name_ar": "عفك",
+          "historical_name_en": "Afaq",
+          "historical_parent": "3102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:31022",
+          "historical_name_ar": "نفر",
+          "historical_name_en": "Nafar",
+          "historical_parent": "3102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3104",
+          "historical_name_ar": "الشامية",
+          "historical_name_en": "Al-Shamiya",
+          "historical_parent": "3104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:31044",
+          "historical_name_ar": "الصلاحية",
+          "historical_name_en": "Al-Salahiya",
+          "historical_parent": "3104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3105",
+          "historical_name_ar": "الحمزة",
+          "historical_name_en": "Al-Hamza",
+          "historical_parent": "3105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:31052",
+          "historical_name_ar": "البسامية",
+          "historical_name_en": "Al-basameea",
+          "historical_parent": "3105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3106",
+          "historical_name_ar": "غماس",
+          "historical_name_en": "Ghammas",
+          "historical_parent": "3106",
+          "observation": "alias_review",
+          "observed_group_historical_reference": "3106",
+          "note": "Centre printed Ghammas (Al-Khornaq)."
+        },
+        {
+          "historical_key": "district:3107",
+          "historical_name_ar": "البدير",
+          "historical_name_en": "Al-Bdair",
+          "historical_parent": "3107",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3107",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3108",
+          "historical_name_ar": "أكد (الدغارة)",
+          "historical_name_en": "Aqed (Al-Daghara)",
+          "historical_parent": "3108",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3108",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3109",
+          "historical_name_ar": "السنية",
+          "historical_name_en": "Al-Saniya",
+          "historical_parent": "3109",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3109",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3110",
+          "historical_name_ar": "سومر",
+          "historical_name_en": "Sumer",
+          "historical_parent": "3110",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3110",
+          "note": "English says subdistrict; Arabic says district centre and district column has named group."
+        },
+        {
+          "historical_key": "district:3111",
+          "historical_name_ar": "المهناوية",
+          "historical_name_en": "Al-Mihanawiya",
+          "historical_parent": "3111",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3111",
+          "note": "English says subdistrict; Arabic says district centre and district column has named group."
+        },
+        {
+          "historical_key": "district:3112",
+          "historical_name_ar": "الشافعية",
+          "historical_name_en": "Al-Shafeia",
+          "historical_parent": "3112",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3112",
+          "note": "English says subdistrict; Arabic says district centre and district column has named group."
+        },
+        {
+          "historical_key": "district:3113",
+          "historical_name_ar": "الشنافية",
+          "historical_name_en": "Al-Shinafiya",
+          "historical_parent": "3113",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3113",
+          "note": "English says subdistrict; Arabic says district centre and district column has named group."
+        },
+        {
+          "historical_key": "district:3114",
+          "historical_name_ar": "السدير",
+          "historical_name_en": "Al-Sadeer",
+          "historical_parent": "3114",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3114",
+          "note": "English says subdistrict; Arabic says district centre and district column has named group."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [],
+      "review_note": "Thirteen district groups and three child rows; bilingual centre classifications inconsistent."
+    },
+    {
+      "governorate_code": "LI-IQ-BASRA",
+      "pdf_page_indexes": [
+        21,
+        22
+      ],
+      "visual_page_indexes": [
+        21
+      ],
+      "parsed_only_page_indexes": [
+        22
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:3501",
+          "historical_name_ar": "البصرة",
+          "historical_name_en": "Al-Basrah",
+          "historical_parent": "3501",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3501",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3502",
+          "historical_name_ar": "أبو الخصيب",
+          "historical_name_en": "Abu Al-Khaseeb",
+          "historical_parent": "3502",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3502",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35022",
+          "historical_name_ar": "السيبة",
+          "historical_name_en": "Al-Seba",
+          "historical_parent": "3502",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3502",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3503",
+          "historical_name_ar": "الزبير",
+          "historical_name_en": "Al-Zubair",
+          "historical_parent": "3503",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3503",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35032",
+          "historical_name_ar": "سفوان",
+          "historical_name_en": "Safwan",
+          "historical_parent": "3503",
+          "observation": "promoted_not_listed_as_child",
+          "observed_group_historical_reference": null,
+          "note": "Safwan listed as separate district centre on page 22; Ministry promotion previously seeded."
+        },
+        {
+          "historical_key": "subdistrict:35033",
+          "historical_name_ar": "أم قصر",
+          "historical_name_en": "Um Qasr",
+          "historical_parent": "3503",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3503",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3504",
+          "historical_name_ar": "القرنة",
+          "historical_name_en": "Al-Qurna",
+          "historical_parent": "3504",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3504",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35045",
+          "historical_name_ar": "الثغر",
+          "historical_name_en": "Al-Thagar",
+          "historical_parent": "3504",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3504",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3505",
+          "historical_name_ar": "الفاو",
+          "historical_name_en": "Al-Faw",
+          "historical_parent": "3505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3506",
+          "historical_name_ar": "شط العرب",
+          "historical_name_en": "Shat Al-Arab",
+          "historical_parent": "3506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35063",
+          "historical_name_ar": "النشوة",
+          "historical_name_en": "Al-Nashwa",
+          "historical_parent": "3506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3507",
+          "historical_name_ar": "المدينة",
+          "historical_name_en": "Al-Midaina",
+          "historical_parent": "3507",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3507",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35072",
+          "historical_name_ar": "عز الدين سليم",
+          "historical_name_en": "Iz-Eldeen Salim",
+          "historical_parent": "3507",
+          "observation": "later_change",
+          "observed_group_historical_reference": "3507",
+          "note": "2024 still child; 2025 promotion already recorded."
+        },
+        {
+          "historical_key": "district:3508",
+          "historical_name_ar": "الهارثة",
+          "historical_name_en": "Al-Hartha",
+          "historical_parent": "3508",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3508",
+          "note": "English says subdistrict, Arabic says district centre."
+        },
+        {
+          "historical_key": "district:3509",
+          "historical_name_ar": "الدير",
+          "historical_name_en": "Al-Dair",
+          "historical_parent": "3509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35092",
+          "historical_name_ar": "الشافي",
+          "historical_name_en": "Al-Shafe",
+          "historical_parent": "3509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:35093",
+          "historical_name_ar": "المصطفى (الزوين)",
+          "historical_name_en": "Al-Mustafa",
+          "historical_parent": "3509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "3509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:3510",
+          "historical_name_ar": "الصادق",
+          "historical_name_en": "Al-Sadiq",
+          "historical_parent": "3510",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "3510",
+          "note": "English administrative-unit label Al-Zubair differs from Arabic centre Al-Sadiq."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [
+        {
+          "group": "سفوان",
+          "name_ar": "سفوان",
+          "name_en": "Safwan",
+          "classification": "district_centre",
+          "note": "Ministry promotion mapped from historical 35032; current seed exists."
+        },
+        {
+          "group": "الزبير",
+          "name_ar": "خور الزبير",
+          "name_en": "Khor Al-Zubair",
+          "classification": "child_row",
+          "note": "2024 table label corroborates parent; candidate link to announced Al-Khor 35034, already seeded."
+        }
+      ],
+      "review_note": "Eleven groups and eight child rows in detail, including Safwan centre and Khor Al-Zubair."
+    },
+    {
+      "governorate_code": "LI-IQ-DUHOK",
+      "pdf_page_indexes": [
+        22
+      ],
+      "visual_page_indexes": [],
+      "parsed_only_page_indexes": [
+        22
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:1101",
+          "historical_name_ar": "دهوك",
+          "historical_name_en": "Duhouk",
+          "historical_parent": "1101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11012",
+          "historical_name_ar": "زاويتة",
+          "historical_name_en": "Zawita",
+          "historical_parent": "1101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11013",
+          "historical_name_ar": "مانكيشك",
+          "historical_name_en": "Mangishk",
+          "historical_parent": "1101",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1101",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1102",
+          "historical_name_ar": "سميل",
+          "historical_name_en": "Sumail",
+          "historical_parent": "1102",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1102",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11023",
+          "historical_name_ar": "باتيل",
+          "historical_name_en": "Bateel",
+          "historical_parent": "1102",
+          "observation": "identity_review",
+          "observed_group_historical_reference": "1102",
+          "note": "2024 prints Ahnki (خاينك), not Batel; no mapping inferred."
+        },
+        {
+          "historical_key": "district:1103",
+          "historical_name_ar": "زاخو",
+          "historical_name_en": "Zakho",
+          "historical_parent": "1103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11032",
+          "historical_name_ar": "رزكاري",
+          "historical_name_en": "Rezgarie",
+          "historical_parent": "1103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11033",
+          "historical_name_ar": "دركار (السندي)",
+          "historical_name_en": "Darkar (Al-Syndi)",
+          "historical_parent": "1103",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1103",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11034",
+          "historical_name_ar": "باتيفا",
+          "historical_name_en": "Batifa",
+          "historical_parent": "1103",
+          "observation": "duplicate_label_review",
+          "observed_group_historical_reference": "1103",
+          "note": "Batifa appears under Zakho and as a separate group; no automatic identity merge."
+        },
+        {
+          "historical_key": "district:1104",
+          "historical_name_ar": "العمادية",
+          "historical_name_en": "Al-Amadiya",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11042",
+          "historical_name_ar": "سرسنك",
+          "historical_name_en": "Sarsank",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11043",
+          "historical_name_ar": "كاني ماسي",
+          "historical_name_en": "Kani Masi",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11044",
+          "historical_name_ar": "ديرة لوك",
+          "historical_name_en": "Deera Luk",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11045",
+          "historical_name_ar": "ضمانكي",
+          "historical_name_en": "Damanki",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11046",
+          "historical_name_ar": "بامرني",
+          "historical_name_en": "Bamerni",
+          "historical_parent": "1104",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1104",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1105",
+          "historical_name_ar": "الشيخان",
+          "historical_name_en": "Al-Sheqan",
+          "historical_parent": "1105",
+          "observation": "group_ambiguous",
+          "observed_group_historical_reference": "1105",
+          "note": "No centre printed; Sheikh group includes Kalge in 2024."
+        },
+        {
+          "historical_key": "subdistrict:11052",
+          "historical_name_ar": "قسروك",
+          "historical_name_en": "Qasruk",
+          "historical_parent": "1105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11053",
+          "historical_name_ar": "أتريش",
+          "historical_name_en": "Atreesh",
+          "historical_parent": "1105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11054",
+          "historical_name_ar": "باعذري",
+          "historical_name_en": "Bauthri",
+          "historical_parent": "1105",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1105",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1106",
+          "historical_name_ar": "ئاكرى (عقرة)",
+          "historical_name_en": "Akry (Aqra)",
+          "historical_parent": "1106",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1106",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11062",
+          "historical_name_ar": "دينارتة",
+          "historical_name_en": "Dinarta",
+          "historical_parent": "1106",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1106",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11063",
+          "historical_name_ar": "بجيل",
+          "historical_name_en": "Begeel",
+          "historical_parent": "1106",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1106",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11064",
+          "historical_name_ar": "كردسين",
+          "historical_name_en": "Kurdsein",
+          "historical_parent": "1106",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1106",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1107",
+          "historical_name_ar": "بردرش",
+          "historical_name_en": "Buradrash",
+          "historical_parent": "1107",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1107",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11072",
+          "historical_name_ar": "دارتو",
+          "historical_name_en": "Darto",
+          "historical_parent": "1107",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1107",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:11073",
+          "historical_name_ar": "روفيا",
+          "historical_name_en": "Rovia",
+          "historical_parent": "1107",
+          "observation": "bilingual_label_conflict",
+          "observed_group_historical_reference": "1107",
+          "note": "English Kardseen vs Arabic Rovia; historical Rovia candidate only."
+        },
+        {
+          "historical_key": "subdistrict:11074",
+          "historical_name_ar": "كلك",
+          "historical_name_en": "Kaliq",
+          "historical_parent": "1107",
+          "observation": "different_parent",
+          "observed_group_historical_reference": "1105",
+          "note": "Kalge printed under Sheikh, not Bardarash."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [
+        {
+          "group": "سميل",
+          "name_ar": "خاينك",
+          "name_en": "Ahnki",
+          "classification": "child_row",
+          "note": "Historical Batel candidate unverified."
+        },
+        {
+          "group": "العمادية",
+          "name_ar": "جمايكن",
+          "name_en": "Gamam;i",
+          "classification": "child_row",
+          "note": "Parsed spelling requires visual review."
+        },
+        {
+          "group": "باتيفا",
+          "name_ar": "باتيفا",
+          "name_en": "Batifa",
+          "classification": "group_with_child_label",
+          "note": "Separate group repeats Zakho child name."
+        },
+        {
+          "group": "باتيفا",
+          "name_ar": "بوفكيا",
+          "name_en": "Patefu",
+          "classification": "child_row",
+          "note": "Parsed spelling requires visual review."
+        }
+      ],
+      "review_note": "Parsed page contains changed groupings, added rows and inconsistent bilingual labels; screenshot unavailable."
+    },
+    {
+      "governorate_code": "LI-IQ-ERBIL",
+      "pdf_page_indexes": [
+        23,
+        24
+      ],
+      "visual_page_indexes": [],
+      "parsed_only_page_indexes": [
+        23,
+        24
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:1501",
+          "historical_name_ar": "أربيل",
+          "historical_name_en": "Erbil",
+          "historical_parent": "1501",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1501",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15012",
+          "historical_name_ar": "بحركة",
+          "historical_name_en": "Beharka",
+          "historical_parent": "1501",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1501",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15013",
+          "historical_name_ar": "عنكاوة",
+          "historical_name_en": "Aynkawa",
+          "historical_parent": "1501",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "subdistrict:15014",
+          "historical_name_ar": "شمامك",
+          "historical_name_en": "Shmamiq",
+          "historical_parent": "1501",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1501",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1502",
+          "historical_name_ar": "دةشتي هةولير/بنصلاوة",
+          "historical_name_en": "Dashti Hawlere/Benselawa",
+          "historical_parent": "1502",
+          "observation": "alias_review",
+          "observed_group_historical_reference": "1502",
+          "note": "Benselawa printed as group; historical alternative label retained."
+        },
+        {
+          "historical_key": "subdistrict:15022",
+          "historical_name_ar": "دارتو",
+          "historical_name_en": "Darato",
+          "historical_parent": "1502",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1502",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15023",
+          "historical_name_ar": "قوشتبة",
+          "historical_name_en": "Qushtaba",
+          "historical_parent": "1502",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1502",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15024",
+          "historical_name_ar": "كسنزان",
+          "historical_name_en": "Kasnazan",
+          "historical_parent": "1502",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1502",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1503",
+          "historical_name_ar": "سوران",
+          "historical_name_en": "Sowran",
+          "historical_parent": "1503",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1503",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15032",
+          "historical_name_ar": "خليفان",
+          "historical_name_en": "Khlephan",
+          "historical_parent": "1503",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "subdistrict:15033",
+          "historical_name_ar": "ديانا",
+          "historical_name_en": "Dayana",
+          "historical_parent": "1503",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1503",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15034",
+          "historical_name_ar": "سيدكان",
+          "historical_name_en": "Seda Kan",
+          "historical_parent": "1503",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "district:1504",
+          "historical_name_ar": "شقاوة",
+          "historical_name_en": "Shaqlawa",
+          "historical_parent": "1504",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1504",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15042",
+          "historical_name_ar": "صلاح الدين",
+          "historical_name_en": "Salah Al-Deen",
+          "historical_parent": "1504",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "subdistrict:15043",
+          "historical_name_ar": "حرير",
+          "historical_name_en": "Hareer",
+          "historical_parent": "1504",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "subdistrict:15044",
+          "historical_name_ar": "هيران",
+          "historical_name_en": "Hiran",
+          "historical_parent": "1504",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1504",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15045",
+          "historical_name_ar": "باسرمة",
+          "historical_name_en": "Basyrma",
+          "historical_parent": "1504",
+          "observation": "not_listed_in_detail",
+          "observed_group_historical_reference": null,
+          "note": "Not printed in retrieved 2024 detailed table; do not infer abolition or transfer."
+        },
+        {
+          "historical_key": "subdistrict:15046",
+          "historical_name_ar": "باليسان",
+          "historical_name_en": "Balisan",
+          "historical_parent": "1504",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1504",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1505",
+          "historical_name_ar": "جومان",
+          "historical_name_en": "Chouman",
+          "historical_parent": "1505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15052",
+          "historical_name_ar": "حاجي ئومران",
+          "historical_name_en": "Hachi Uomeran",
+          "historical_parent": "1505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15053",
+          "historical_name_ar": "سميلان",
+          "historical_name_en": "Cemellan",
+          "historical_parent": "1505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15054",
+          "historical_name_ar": "كلالة",
+          "historical_name_en": "Kalalla",
+          "historical_parent": "1505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15055",
+          "historical_name_ar": "قسري",
+          "historical_name_en": "Kasiri",
+          "historical_parent": "1505",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1505",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1506",
+          "historical_name_ar": "كويسنجق",
+          "historical_name_en": "Koisanjaq",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15062",
+          "historical_name_ar": "طق طق",
+          "historical_name_en": "Taq taq",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15063",
+          "historical_name_ar": "شورش",
+          "historical_name_en": "Showrash",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15064",
+          "historical_name_ar": "ئاشتي",
+          "historical_name_en": "Nashti",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15065",
+          "historical_name_ar": "سكتان",
+          "historical_name_en": "Cektan",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15066",
+          "historical_name_ar": "سيكردكان",
+          "historical_name_en": "Cekerdkan",
+          "historical_parent": "1506",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1506",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1508",
+          "historical_name_ar": "ميركة سور",
+          "historical_name_en": "Merka Sour",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15082",
+          "historical_name_ar": "بارزان",
+          "historical_name_en": "Barzan",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15083",
+          "historical_name_ar": "بيران",
+          "historical_name_en": "Beeran",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15084",
+          "historical_name_ar": "شيروان مزن",
+          "historical_name_en": "Sheerwan Mezen",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15085",
+          "historical_name_ar": "مزني",
+          "historical_name_en": "Mezni",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15086",
+          "historical_name_ar": "كورتو",
+          "historical_name_en": "Koratwo",
+          "historical_parent": "1508",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1508",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1509",
+          "historical_name_ar": "خبات",
+          "historical_name_en": "Khabat",
+          "historical_parent": "1509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15092",
+          "historical_name_ar": "دارة شكران",
+          "historical_name_en": "Dara Shaqran",
+          "historical_parent": "1509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15093",
+          "historical_name_ar": "خبات/رزكاري",
+          "historical_name_en": "Khabat/Razkari",
+          "historical_parent": "1509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15094",
+          "historical_name_ar": "كوَركة كؤسر",
+          "historical_name_en": "Kwarakozak",
+          "historical_parent": "1509",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1509",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1510",
+          "historical_name_ar": "رواندوز",
+          "historical_name_en": "Rawandooz",
+          "historical_parent": "1510",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1510",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:15102",
+          "historical_name_ar": "ورتة",
+          "historical_name_en": "Warati",
+          "historical_parent": "1510",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1510",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [],
+      "review_note": "Nine district groups and 26 child rows in detail vs aggregate 41 unit rows; six historical children omitted in detail."
+    },
+    {
+      "governorate_code": "LI-IQ-SULAYMANIYAH",
+      "pdf_page_indexes": [
+        24,
+        25,
+        26
+      ],
+      "visual_page_indexes": [
+        25,
+        26
+      ],
+      "parsed_only_page_indexes": [
+        24
+      ],
+      "historical_rows": [
+        {
+          "historical_key": "district:1301",
+          "historical_name_ar": "السليمانية",
+          "historical_name_en": "Al-Sulaimaniya",
+          "historical_parent": "1301",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1301",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13012",
+          "historical_name_ar": "بكرة جو",
+          "historical_name_en": "Bakra Jo",
+          "historical_parent": "1301",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1301",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13013",
+          "historical_name_ar": "بازيان",
+          "historical_name_en": "Bazian",
+          "historical_parent": "1301",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1301",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13014",
+          "historical_name_ar": "تانجرو",
+          "historical_name_en": "Tanjerow",
+          "historical_parent": "1301",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1301",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1302",
+          "historical_name_ar": "قره داغ",
+          "historical_name_en": "Kara Daq",
+          "historical_parent": "1302",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1302",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13022",
+          "historical_name_ar": "سيا ستان",
+          "historical_name_en": "Ciya Citan",
+          "historical_parent": "1302",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1302",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1303",
+          "historical_name_ar": "شهرزور",
+          "historical_name_en": "Sharazoor",
+          "historical_parent": "1303",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "1303",
+          "note": "Sharazoor group printed with Halabja Taza subdistrict, not district centre."
+        },
+        {
+          "historical_key": "subdistrict:13032",
+          "historical_name_ar": "وارماوة",
+          "historical_name_en": "Warmawa",
+          "historical_parent": "1303",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1303",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1304",
+          "historical_name_ar": "سيد صادق",
+          "historical_name_en": "Sead Sadiq",
+          "historical_parent": "1304",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1304",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13042",
+          "historical_name_ar": "سرجوك",
+          "historical_name_en": "Serjook",
+          "historical_parent": "1304",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1304",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1305",
+          "historical_name_ar": "حلبجة",
+          "historical_name_en": "Halabja",
+          "historical_parent": "1305",
+          "observation": "later_change",
+          "observed_group_historical_reference": "1305",
+          "note": "2024 statistical grouping precedes governorate creation; Halabja seed separate."
+        },
+        {
+          "historical_key": "subdistrict:13052",
+          "historical_name_ar": "سيروان",
+          "historical_name_en": "Serwan",
+          "historical_parent": "1305",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1305",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13053",
+          "historical_name_ar": "خورمال",
+          "historical_name_en": "Khourmal",
+          "historical_parent": "1305",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1305",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13054",
+          "historical_name_ar": "بيارة",
+          "historical_name_en": "Biara",
+          "historical_parent": "1305",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1305",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1306",
+          "historical_name_ar": "بنجوين",
+          "historical_name_en": "Panjwin",
+          "historical_parent": "1306",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1306",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13062",
+          "historical_name_ar": "كرمك",
+          "historical_name_en": "Karmak",
+          "historical_parent": "1306",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1306",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13063",
+          "historical_name_ar": "تالبريز",
+          "historical_name_en": "Talbareez",
+          "historical_parent": "1306",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1306",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1307",
+          "historical_name_ar": "شهربازير",
+          "historical_name_en": "Sharbazeere",
+          "historical_parent": "1307",
+          "observation": "group_ambiguous",
+          "observed_group_historical_reference": "1307",
+          "note": "No centre printed."
+        },
+        {
+          "historical_key": "subdistrict:13071",
+          "historical_name_ar": "جوراتة",
+          "historical_name_en": "Jurata",
+          "historical_parent": "1307",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1307",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13072",
+          "historical_name_ar": "سيوتيل",
+          "historical_name_en": "Ceyouteel",
+          "historical_parent": "1307",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1307",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13073",
+          "historical_name_ar": "سيتك",
+          "historical_name_en": "Cetaq",
+          "historical_parent": "1307",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1307",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13074",
+          "historical_name_ar": "زيلان",
+          "historical_name_en": "Zellan",
+          "historical_parent": "1307",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1307",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13075",
+          "historical_name_ar": "كابليون",
+          "historical_name_en": "Kabellyon",
+          "historical_parent": "1307",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1307",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1308",
+          "historical_name_ar": "ماوت",
+          "historical_name_en": "Maut",
+          "historical_parent": "1308",
+          "observation": "bilingual_label_conflict",
+          "observed_group_historical_reference": "1308",
+          "note": "English Maut centre, Arabic Zellan subdistrict."
+        },
+        {
+          "historical_key": "district:1309",
+          "historical_name_ar": "بشدر",
+          "historical_name_en": "Beshdar",
+          "historical_parent": "1309",
+          "observation": "group_ambiguous",
+          "observed_group_historical_reference": "1309",
+          "note": "Kalladza district and Beshdar subdistrict printed under Beshdar group."
+        },
+        {
+          "historical_key": "subdistrict:13091",
+          "historical_name_ar": "قلعة دزة",
+          "historical_name_en": "Kalladza",
+          "historical_parent": "1309",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "1309",
+          "note": "English Kalladza district, Arabic subdistrict."
+        },
+        {
+          "historical_key": "subdistrict:13092",
+          "historical_name_ar": "هيرو",
+          "historical_name_en": "Hero",
+          "historical_parent": "1309",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1309",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13093",
+          "historical_name_ar": "هه وشل",
+          "historical_name_en": "Helsho",
+          "historical_parent": "1309",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1309",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13094",
+          "historical_name_ar": "ذاراو",
+          "historical_name_en": "Tharaw",
+          "historical_parent": "1309",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1309",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13095",
+          "historical_name_ar": "نودشت",
+          "historical_name_en": "Nawdasht",
+          "historical_parent": "1309",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1309",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13096",
+          "historical_name_ar": "ئيسيوي",
+          "historical_name_en": "Esyawi",
+          "historical_parent": "1309",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1309",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1310",
+          "historical_name_ar": "رانية",
+          "historical_name_en": "Rania",
+          "historical_parent": "1310",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1310",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13102",
+          "historical_name_ar": "جوار قرنة",
+          "historical_name_en": "Juwar Qurna",
+          "historical_parent": "1310",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1310",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13103",
+          "historical_name_ar": "حاجي ئاوة",
+          "historical_name_en": "Hachi Awe",
+          "historical_parent": "1310",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1310",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13104",
+          "historical_name_ar": "بيتونة",
+          "historical_name_en": "Bitwana",
+          "historical_parent": "1310",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1310",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13105",
+          "historical_name_ar": "سركه بكان",
+          "historical_name_en": "Ceraka Bakan",
+          "historical_parent": "1310",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1310",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1311",
+          "historical_name_ar": "دوكان",
+          "historical_name_en": "Dokan",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13112",
+          "historical_name_ar": "سوردش",
+          "historical_name_en": "Sourdash",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13113",
+          "historical_name_ar": "بيرة مكرون",
+          "historical_name_en": "Beera Maqroun",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13114",
+          "historical_name_ar": "خالة كان",
+          "historical_name_en": "Khalla Kan",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13115",
+          "historical_name_ar": "خدران",
+          "historical_name_en": "Khadran",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13116",
+          "historical_name_ar": "بنكرد",
+          "historical_name_en": "Benkard",
+          "historical_parent": "1311",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1311",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1312",
+          "historical_name_ar": "دربندخان",
+          "historical_name_en": "Derbendikhan",
+          "historical_parent": "1312",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1312",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13122",
+          "historical_name_ar": "باوخشين",
+          "historical_name_en": "Bawkhousheen",
+          "historical_parent": "1312",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "1312",
+          "note": "Bawkhousheen labelled district centre in 2024."
+        },
+        {
+          "historical_key": "district:1313",
+          "historical_name_ar": "كلار",
+          "historical_name_en": "Kalar",
+          "historical_parent": "1313",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1313",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13132",
+          "historical_name_ar": "رزكاري",
+          "historical_name_en": "Rizgary",
+          "historical_parent": "1313",
+          "observation": "classification_conflict",
+          "observed_group_historical_reference": "1313",
+          "note": "Razkari printed as part of Kalar centre label; no independent Rizgary child row."
+        },
+        {
+          "historical_key": "subdistrict:13133",
+          "historical_name_ar": "بي باز",
+          "historical_name_en": "Bebaz",
+          "historical_parent": "1313",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1313",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13134",
+          "historical_name_ar": "شيخ طويل",
+          "historical_name_en": "Sheeq Ta Weel",
+          "historical_parent": "1313",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1313",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1314",
+          "historical_name_ar": "كفري",
+          "historical_name_en": "Kifri",
+          "historical_parent": "1314",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1314",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13142",
+          "historical_name_ar": "ئاوة سبي",
+          "historical_name_en": "Awa Cepi",
+          "historical_parent": "1314",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1314",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13143",
+          "historical_name_ar": "سرقة لا",
+          "historical_name_en": "Cerakoulla",
+          "historical_parent": "1314",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1314",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13144",
+          "historical_name_ar": "نوجول",
+          "historical_name_en": "Nojwal",
+          "historical_parent": "1314",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1314",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13145",
+          "historical_name_ar": "كوكس",
+          "historical_name_en": "Kokass",
+          "historical_parent": "1314",
+          "observation": "later_change",
+          "observed_group_historical_reference": "1314",
+          "note": "Koks still printed under Kifri in 2024; later Ministry transfer to Qara Tapa recorded."
+        },
+        {
+          "historical_key": "district:1315",
+          "historical_name_ar": "جمجمال",
+          "historical_name_en": "Chamchamal",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13152",
+          "historical_name_ar": "شورش",
+          "historical_name_en": "Shorush",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13153",
+          "historical_name_ar": "سنكاو",
+          "historical_name_en": "Cenkaw",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13154",
+          "historical_name_ar": "تكية",
+          "historical_name_en": "Ta kya",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13155",
+          "historical_name_ar": "ناغجة لر",
+          "historical_name_en": "Agjalare",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13156",
+          "historical_name_ar": "قادر كرم",
+          "historical_name_en": "Kadr karam",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13157",
+          "historical_name_ar": "تكية جباري",
+          "historical_name_en": "Tak ya gebari",
+          "historical_parent": "1315",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1315",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "district:1316",
+          "historical_name_ar": "خانقين",
+          "historical_name_en": "Khanakeen",
+          "historical_parent": "1316",
+          "observation": "group_ambiguous",
+          "observed_group_historical_reference": "1316",
+          "note": "Khanakeen historical group without centre; adjacent Bazyan/Haji Awa group labels and unassigned Kourato row."
+        },
+        {
+          "historical_key": "subdistrict:13161",
+          "historical_name_ar": "ميدان",
+          "historical_name_en": "Meedan",
+          "historical_parent": "1316",
+          "observation": "named_row_and_group_correspondence",
+          "observed_group_historical_reference": "1316",
+          "note": "Name/group correspondence in statistical table only; inherited spelling and historical code not independently certified."
+        },
+        {
+          "historical_key": "subdistrict:13162",
+          "historical_name_ar": "بامو",
+          "historical_name_en": "Bamo",
+          "historical_parent": "1316",
+          "observation": "parent_ambiguous",
+          "observed_group_historical_reference": "1316",
+          "note": "Bamo printed under Khanakeen; possible Bama row also under Halabja in parsed page 24; separate Ministry Halabja mapping remains."
+        },
+        {
+          "historical_key": "subdistrict:13163",
+          "historical_name_ar": "قورة تو",
+          "historical_name_en": "Kourato",
+          "historical_parent": "1316",
+          "observation": "parent_ambiguous",
+          "observed_group_historical_reference": null,
+          "note": "Kourato printed after Bazyan and Haji Awa group labels; no unambiguous parent."
+        }
+      ],
+      "additional_or_reclassified_source_rows": [
+        {
+          "group": "شهرزور",
+          "name_ar": "حلبجة تازة",
+          "name_en": "Halabja Taza",
+          "classification": "child_row",
+          "note": "Historical 13031 centre candidate, no code reassignment."
+        },
+        {
+          "group": "حلبجة",
+          "name_ar": "بومة",
+          "name_en": null,
+          "classification": "unclassified_row",
+          "note": "Parsed Arabic label, screenshot unavailable; possible Bamo spelling, no identity assumed."
+        },
+        {
+          "group": "بشدر",
+          "name_ar": "بشدر",
+          "name_en": "Beshdar",
+          "classification": "child_row",
+          "note": "2024 explicit child row, not separately coded in historical snapshot."
+        },
+        {
+          "group": "كلار",
+          "name_ar": "ثيبز",
+          "name_en": "Tebz",
+          "classification": "child_row",
+          "note": "Spelling requires independent check."
+        },
+        {
+          "group": "بازيان",
+          "name_ar": "بازيان",
+          "name_en": "Bazyan",
+          "classification": "group_and_child_label",
+          "note": "Also Bazian under Sulaymaniyah; do not deduplicate by name."
+        },
+        {
+          "group": "حاجي ئاوا",
+          "name_ar": "حاجي ئاوا",
+          "name_en": "Haji Awa",
+          "classification": "group_and_child_label",
+          "note": "Also appears under Rania; separate source row preserved."
+        }
+      ],
+      "review_note": "Mixed parsed and visual evidence; ambiguous overlapping groups and centre/child classifications cannot be normalized into current legal hierarchy."
+    }
+  ],
+  "import_gate": false
+}

@@ -3,6 +3,7 @@ import { geography, planList, growth, revenue } from './dashboard-insights.js';
 import { states, subscription } from './dashboard-subscription.js';
 import { blank, caseList, summary } from './dashboard-cases.js';
 
+import { areaDirectory, closeDirectory } from './dashboard-geography.js';
 import { auditPanel, clearAudit } from './dashboard-audit.js';
 
 const root = document.documentElement;
@@ -13,6 +14,7 @@ const nav = [...document.querySelectorAll('[data-tab]')];
 const view = $('#view'), search = $('#q'), bell = $('#bell'), alerts = $('#alerts');
 const mobile = matchMedia('(max-width: 760px)');
 const dataTabs = ['home','requests','labs','plans','chart','income','activity','search'];
+if (local && nav.some(a => a.dataset.tab === 'places')) dataTabs.push('places');
 if (local && nav.some(a => a.dataset.tab === 'audit')) dataTabs.push('audit');
 let tab, state = blank(), data = null, period = 'month', amount = demo ? '50000' : '';
 let afterCase = null;
@@ -134,6 +136,7 @@ function settings() {
         btn(t('English','العربية'),() => $('#language').click()),btn(t('طباعة الصفحة','Print page'),() => window.print(),'minor','requests')));
 }
 function render() {
+    closeDirectory();
     clearAudit();
     const title = tab === 'search' ? t('بحث شامل','Global search') : nav.find(a => a.dataset.tab === tab)?.querySelector('span').textContent;
     $('#title').textContent = title;document.title = title + ' | LI-System';
@@ -154,6 +157,11 @@ function render() {
             t('المؤشرات غير متاحة في هذه البيئة. استخدم روابط الحساب المتاحة أدناه.',
                 'Data is disabled here. Available account actions are below.'),'security')));
         else if (!problem) view.append(box('panel loading',t('جارٍ تحديث البيانات…','Loading dashboard…')));
+        return;
+    }
+    if (tab === 'places') {
+        if (!document.hidden) view.append(areaDirectory());
+        else view.append(box('panel',btn(t('إعادة فتح الدليل','Reopen directory'),render)));
         return;
     }
     if (tab === 'audit') {
@@ -230,6 +238,7 @@ function accept(packet) {
     }
 }
 function clearFeed() {
+    closeDirectory();
     clearAudit();
     $('#renew-dialog')?.close();
     previous = ''; data = null;notificationSeen.clear();search.value = '';
@@ -276,7 +285,7 @@ document.addEventListener('subscription-saved',async ()=>{
     }
 });
 function refreshIfActive() {
-    if (tab !== 'audit' && Date.now() - lastRead > 29000 && Date.now() - lastInteraction < 90000 && !document.hidden
+    if (!['audit','places'].includes(tab) && Date.now() - lastRead > 29000 && Date.now() - lastInteraction < 90000 && !document.hidden
         && !$('#renew-dialog') && !$('#account details')?.open && !view.contains(document.activeElement) && alerts.hidden) refresh();
 }
 $('#theme').onclick = () => {theme(root.dataset.theme !== 'dark');pref('theme',root.dataset.theme);if (tab === 'settings') render();};
@@ -336,7 +345,7 @@ render();
 if (demo) accept(JSON.parse($('#example').textContent));
 if (local) {
     $('#refresh').onclick = () => {
-        if (tab === 'audit' && data) {render();return;}
+        if (['audit','places'].includes(tab) && data) {render();return;}
         paused = false;refresh();
     };
     window.addEventListener('pagehide',() => {
@@ -348,7 +357,10 @@ if (local) {
         paused = true;inFlight?.abort();clearFeed();notice(t('انقطع الاتصال','Offline'));
     });
     document.addEventListener('visibilitychange',() => {
-        if (tab === 'audit' && data) {
+        if (tab === 'places' && data) {
+            closeDirectory();
+            view.replaceChildren(box('panel',btn(t('إعادة فتح الدليل','Reopen directory'),render)));
+        } else if (tab === 'audit' && data) {
             clearAudit();
             view.replaceChildren(box('panel',btn(t('إعادة فتح السجل','Reopen audit log'),render,'minor','security')));
         } else if (!document.hidden) {lastInteraction = Date.now();refreshIfActive();}

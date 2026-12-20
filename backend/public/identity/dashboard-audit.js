@@ -30,6 +30,7 @@ const labels = () => ({
     'laboratory.roster.viewed': t('عرض قائمة الفريق','Roster viewed'),
     'laboratory.directory.viewed': t('عرض دليل الموظفين','Directory viewed'),
     'laboratory.access.viewed': t('مراجعة الصلاحيات الشخصية','Personal access viewed'),
+    'platform.geography.viewed': t('تصفّح دليل المناطق','Area directory viewed'),
     'platform.audit.viewed': t('قراءة سجل التدقيق','Audit log read'),
     'platform.audit.denied': t('منع قراءة سجل التدقيق','Audit read denied'),
     'platform.audit.invalid': t('طلب تدقيق غير صالح','Invalid audit request')

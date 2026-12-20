@@ -5,6 +5,7 @@ use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Registration\AdministrativeAudit;
 use App\Domain\Registration\LaboratoryApproval;
+use App\Domain\Geography\IraqCatalog;
 use App\Domain\Registration\PlatformDashboard;
 use App\Domain\Registration\ReviewQueue;
 use App\Http\Controllers\AuthController;
@@ -139,6 +140,11 @@ Route::get('/api/v1/platform/dashboard', function (Request $request, PlatformDas
     return response()->json($dashboard->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
 
+Route::get('/api/v1/platform/geography', function (Request $request, IraqCatalog $catalog) {
+    return response()->json($catalog->read($request))
+        ->header('Cache-Control', 'private, no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+})->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
+
 Route::post('/api/v1/platform/audit', function (Request $request, AdministrativeAudit $audit) {
     return response()->json($audit->read($request))->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa', 'throttle:administrative-audit']);
@@ -148,6 +154,7 @@ Route::get('/platform/dashboard', function (Request $request) {
 
     return response()->view('platform-dashboard', [
         'connected' => PlatformDashboard::enabled($request),
+        'geographyEnabled' => IraqCatalog::enabled($request),
         'auditEnabled' => AdministrativeAudit::enabled($request),
     ])->header('X-Robots-Tag', 'noindex, nofollow');
 })->middleware(['throttle:identity', 'identity', RequireWebRealm::class.':platform', 'mfa']);
