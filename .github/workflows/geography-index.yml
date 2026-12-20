@@ -1,7 +1,7 @@
 name: Geographic index evidence
 on:
   pull_request:
-    paths: ['backend/database/migrations/**', 'backend/composer.*', 'backend/tests/Feature/GeographyTest.php', 'scripts/database/geography_benchmark.sql', '.github/workflows/geography-index.yml']
+    paths: ['backend/database/migrations/**', 'backend/composer.*', 'backend/tests/Feature/GeographyTest.php', 'scripts/database/geography_benchmark.sql', 'scripts/database/*geography*.mjs', 'scripts/database/*census*.mjs', 'tests/geography/**', 'docs/data/iraq-*.json', '.github/workflows/geography-index.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,11 @@ jobs:
       PGPASSWORD: synthetic-ci-only
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Evidence pins, coverage and closed import gate
+        run: node --test tests/geography/*.test.mjs
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'

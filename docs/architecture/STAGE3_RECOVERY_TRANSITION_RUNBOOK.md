@@ -1,0 +1,18 @@
+# E3b — synthetic transition rehearsal and production prerequisites
+Baseline c7faf49bf44973e94388abc45d82984d5427cb17; ADR 0004 BR-001/002, BR-025–028, SEC-T04. Owner approved recovery policy; independent security/S0 and operations approvals remain outstanding.
+
+## Synthetic procedure (not executed)
+Use a disposable database named li_test with synthetic accounts only. Stop every recovery HTTP/worker process, including in-flight deliveries. In a dedicated test harness opt in to the existing ScopedRecoveryPilot and the separate default-false scoped_recovery_transition_test_enabled configuration. Invoke ScopedRecoveryTransition::invalidate('cutover') or ::invalidate('rollback') while quiesced; no public endpoint or Artisan command exposes this primitive. Owner connection is test-fixture-only. Both directions clear both recovery queues and both token stores atomically under bounded table locks; append an audit event. Do not invoke against real records. No user, session, MFA, audit history or generation changes. After successful cutover keep pilot enabled; after successful rollback disable pilot; do not switch on failure. Restart only the intended worker. Exercise with fresh synthetic request, old links rejected, MFA preserved. A test-only service does not verify process quiescence, so table locks alone cannot protect from a stale process restarting later.
+
+## Production prerequisites (not implemented)
+- Named security/operations approvals, separately reviewed full-factor-loss recovery and tested operator access, notice to affected users, approved retention/expiry policy, backup/recovery rehearsal and explicit authorization before destructive work.
+- Coordinated version deployment across HTTP/worker instances, persistent authoritative mode/epoch or reviewed equivalent fencing; deny mismatched process modes and stop all issuance, redemption and delivery before changing mode. Do not rely on a process-local flag or table locks alone. Drain/expire old queues/tokens, verify counts without secrets; no old-link fallback or restoration from stale backups without re-invalidation.
+- Review least-privilege grants, real SMTP transport deadlines and race window, expiry cleanup, audit/monitoring, production failure and rollback gates. Keep both new recovery and public activation off until approved and verified. A safe rollback invalidates both stores and queues before returning to the old mode; preserve all account security counters and audit history.
+- Test actual PostgreSQL competing workers, crash/lease recovery, stale process fencing, timeout and transaction rollback, browser flows, shared rate limits, mail failure, restart and backup restore. Stop if any old token redeems or queued delivery escapes the selected mode.
+
+## Impact and evidence
+No migration, dependency, runtime grant, UI/API, production command or deployment change. Only a guarded synthetic service, configuration and tests. Delete workload is global and potentially expensive: no capacity claim; production must design reviewed bounded invalidation/epoch alternative. Source revert removes the test primitive; deletion itself cannot be undone without restore. Neither procedure nor tests executed. PHPUnit, lint, PHPStan, browser, scans, concurrency/performance and independent review NOT RUN/NOT VERIFIED.
+
+H4a adds the private persistent mode/epoch and synthetic fenced operation/transition primitive; see STAGE3_H4_MODE_FENCE.md. The existing runbook still requires external quiescence; no route/worker integration or production rollout authorized.
+
+H4c1 adds synthetic shared-lock timeout and audit-failure rollback tests. No execution, approval or production quiescence evidence; H4c2 legacy queue pending.

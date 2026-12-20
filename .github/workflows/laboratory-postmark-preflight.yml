@@ -1,0 +1,39 @@
+name: Laboratory Postmark preflight (read only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_connection:
+        description: Verify the Sandbox connection without sending mail
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laboratory-postmark-sandbox
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: >-
+      github.repository == '7spc/LI-system' &&
+      !github.event.repository.private &&
+      github.ref == 'refs/heads/main' &&
+      github.ref_protected &&
+      inputs.verify_connection
+    environment: li-postmark-sandbox
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Exercise offline preflight cases without credentials
+        run: python3 -B -m unittest discover -s tests/verification/postmark-preflight
+      - name: Check Sandbox identity and webhook boundary without sending
+        env:
+          LI_POSTMARK_SANDBOX_SERVER_TOKEN: ${{ secrets.LI_POSTMARK_SANDBOX_SERVER_TOKEN }}
+        run: python3 -B tests/verification/postmark-preflight/preflight.py

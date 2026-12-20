@@ -6,6 +6,9 @@ on:
       - 'packages/**'
       - 'scripts/check-client-foundation.mjs'
       - 'tests/client-foundation.test.mjs'
+      - 'backend/routes/web.php'
+      - 'backend/app/Http/Controllers/**'
+      - 'backend/app/Http/Middleware/**'
       - 'package.json'
       - '.github/workflows/client-foundation.yml'
   push:
@@ -15,6 +18,9 @@ on:
       - 'packages/**'
       - 'scripts/check-client-foundation.mjs'
       - 'tests/client-foundation.test.mjs'
+      - 'backend/routes/web.php'
+      - 'backend/app/Http/Controllers/**'
+      - 'backend/app/Http/Middleware/**'
       - 'package.json'
       - '.github/workflows/client-foundation.yml'
 permissions:

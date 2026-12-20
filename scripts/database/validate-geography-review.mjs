@@ -1,10 +1,10 @@
 // Read-only structural audit. Does not establish legal completeness or authorize import.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-function validate(cross, inputs) {
+export function validate(cross, inputs) {
     const errors = [];
     const check = (condition, message) => { if (!condition) errors.push(message); };
     const counts = rows => Object.fromEntries([...new Set(rows.map(r => r.status))].sort().map(s => [s, rows.filter(r => r.status === s).length]));
@@ -15,7 +15,22 @@ function validate(cross, inputs) {
     for (const i of cross.inputs) {
         check(!pins.has(i.path), "duplicate input: " + i.path);
         pins.add(i.path);
-        check(inputs[i.path]?.sha === i.blob_sha, "input blob mismatch: " + i.path);
+        check(Object.hasOwn(inputs, i.path) && /^[a-f0-9]{40}$/.test(i.blob_sha) && inputs[i.path].sha === i.blob_sha, "input blob mismatch: " + i.path);
+    }
+    check(permitted.every(p => pins.has(p)) && pins.size === permitted.length, 'expected all four inputs');
+    const evidence = new Map();
+    for (const path of permitted.slice(2)) {
+        const data = inputs[path].data;
+        check(data.import_gate === false && data.baseline.blob_sha === inputs[permitted[0]].sha &&
+            data.baseline.path === permitted[0], 'invalid statistical source ' + path);
+        for (const group of data.governorates) {
+            const keys = group.historical_rows?.map(r => r.historical_key) ??
+                group.districts.flatMap(d => [d.historical_district_key, ...d.children.map(r => r.historical_key)]);
+            for (const key of keys.filter(Boolean)) {
+                check(!evidence.has(key), 'duplicate evidence ' + key);
+                evidence.set(key, { path, governorate: group.governorate_code, pages: group.pdf_page_indexes });
+            }
+        }
     }
     const basePath = "docs/data/iraq-official-2023-coded-partial.json";
     const registerPath = "docs/data/iraq-geography-change-register-2026-11-24.json";
@@ -49,7 +64,12 @@ function validate(cross, inputs) {
         check(!actual.has(r.historical_key), "duplicate crosswalk key: " + r.historical_key);
         actual.add(r.historical_key);
         check(e && e.governorate === r.governorate && e.parent === r.district_code && e.unit === r.unit_code, "baseline identity mismatch: " + r.historical_key);
-        check(r.statistical_2024_evidence && pins.has(r.statistical_2024_evidence.source_path), "missing pinned 2024 evidence: " + r.historical_key);
+        const source = evidence.get(r.historical_key), citation = r.statistical_2024_evidence;
+        check(source && source.governorate === r.governorate && source.path === citation?.source_path &&
+            citation.pdf_page_indexes.length > 0 && citation.pdf_page_indexes.every(p => source.pages.includes(p)),
+            'missing pinned evidence ' + r.historical_key);
+        if (r.target) check(seeds.has(r.target.seed_code) && r.target.seed_code.startsWith(r.target.governorate + '-'),
+            'unknown seed ' + r.historical_key);
         if (r.target?.change_id || refs.has(r.unit_code)) check(refs.get(r.unit_code) === r.target?.change_id, "change reference mismatch: " + r.historical_key);
     }
     check(actual.size === expected.size && [...expected.keys()].every(k => actual.has(k)), "historical coverage mismatch");
@@ -60,6 +80,7 @@ function validate(cross, inputs) {
         changes.add(r.id);
         check(src && src.governorate === r.governorate && src.announced_code === r.announced_code && equal(src.historical_unit_codes,r.historical_unit_codes), "change source mismatch: " + r.id);
         if (r.seed_code) {
+            check(seeds.has(r.seed_code), 'unknown seed ' + r.id);
             check(!seedCodes.has(r.seed_code), "duplicate seed code: " + r.seed_code);
             seedCodes.add(r.seed_code);
         }
@@ -84,13 +105,16 @@ function validate(cross, inputs) {
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const migrations = resolve(root, 'backend/database/migrations');
+const seeds = new Set(readdirSync(migrations).filter(name => /^2026_11_2[45]_\d+_seed_.*\.php$/.test(name))
+    .flatMap(name => readFileSync(resolve(migrations, name), 'utf8').match(/LI-IQ-[A-Z0-9_-]+/g) ?? []));
 const permitted = [
     'docs/data/iraq-official-2023-coded-partial.json',
     'docs/data/iraq-geography-change-register-2026-11-24.json',
     'docs/data/iraq-geography-2024-visual-reconciliation.json',
     'docs/data/iraq-geography-2024-remaining-tables-review.json',
 ];
-try {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) try {
     const cross = JSON.parse(readFileSync(resolve(root, 'docs/data/iraq-geography-reconciliation-2026-11-24.json'), 'utf8'));
     const inputs = {};
     for (const path of permitted) {

@@ -1,0 +1,8 @@
+# H4c1 — transition lock and audit rollback regressions
+Baseline 117afc0b1df147f60ff7a115837b363b9ae48acc; ADR 0004 BR-001/002, BR-015/016, BR-025–028, SEC-T04; S0-02/06 open.
+
+Correct the malformed dollar quote in the unapplied H4b2 migration. Add a two-connection PostgreSQL regression holding the singleton shared mode lock while a peer requests transition: expect SQLSTATE 55P03 and unchanged mode/epoch. Add a rollback-only synthetic audit CHECK failure fixture: expect SQLSTATE 23514 and verify both token stores, both queues, mode/epoch and user version remain unchanged. Existing test-only gates, owner connection and disposable li_test; no new grants.
+
+The tests model overlapping transactions and atomic rollback, not deployment quiescence, process termination, restored backups or real transport. Legacy queue remains email-only, may issue a new token after identity changes, lacks age limit and holds queue lock during network I/O. H4c2 must design encrypted identity snapshot, bounded age, durable preparation/lease and dispatch outside account lock; preserve generic response and shared abuse controls. Do not simply lock user during send. Legacy processes are not production-fenced. No mode or epoch changes executed. All tests, migrations, lint, PHPStan, browser, scans and performance NOT RUN; independent review NOT VERIFIED. No deployment, merge or database changes. Source revert before application only; never restore invalid SQL or unbound redemption.
+
+H4c2 implements legacy queue binding, bounded age and durable delivery; see STAGE3_H4_LEGACY_QUEUE_ISOLATION.md. NOT RUN; real transport and deployment gates remain.

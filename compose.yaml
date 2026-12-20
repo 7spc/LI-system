@@ -1,0 +1,13 @@
+name: li-system-local
+services:
+  app:
+    build:
+      context: .
+      dockerfile: local-dev/Dockerfile
+    init: true
+    ports:
+      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8091:8091"
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 20s

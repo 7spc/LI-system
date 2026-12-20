@@ -4,14 +4,15 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-function validate(review,inputs){
+export function validate(review,inputs){
  const errors=[],check=(v,m)=>{if(!v)errors.push(m)};
  const cp="docs/data/iraq-geography-reconciliation-2026-11-24.json",ap="docs/data/iraq-geography-2024-count-reconciliation.json";
  check(review.allow_runtime_import===false,"census review cannot authorize import");
  check(review.inputs.length===2&&new Set(review.inputs.map(i=>i.path)).size===2,"expected two distinct input pins");
- for(const i of review.inputs)check(inputs[i.path]?.sha===i.blob_sha,"stale input pin "+i.path);
+ for(const i of review.inputs)check(Object.hasOwn(inputs, i.path) && /^[a-f0-9]{40}$/.test(i.blob_sha) && inputs[i.path].sha === i.blob_sha,"stale input pin "+i.path);
  const c=inputs[cp]?.data,a=inputs[ap]?.data;
  if(!c||!a)return [...errors,"missing comparison inputs"];
+ check([cp,ap].every(path => review.inputs.some(i => i.path === path)), 'incorrect census source set');
  const known=new Map(c.historical_rows.filter(r=>r.historical_key.startsWith("district:")).map(r=>[r.historical_key,r]));
  const groups=new Set(),keys=new Set(),sourceIds=new Set(),counts={};let population=0,n=0;
  for(const g of review.governorates){
@@ -39,7 +40,7 @@ function validate(review,inputs){
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-try {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) try {
  const review = JSON.parse(readFileSync(resolve(root, 'docs/data/iraq-geography-2024-census-district-review.json'), 'utf8'));
  const inputs = {};
  for (const p of ['docs/data/iraq-geography-reconciliation-2026-11-24.json','docs/data/iraq-geography-2024-count-reconciliation.json']) {

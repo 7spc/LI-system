@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Domain\Iam\LaboratoryTerm;
 use App\Domain\Iam\OrganizationPermissionGate;
 use App\Models\User;
 use Closure;
@@ -14,7 +15,7 @@ final class TenantAccess
 {
     public function run(User $actor, string $organization, string $permission, Closure $operation): mixed
     {
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $organization), 404);
+        abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $organization), 404);
 
         return (new LaravelTenantTransaction(DB::connection()))->run($organization, function ($db) use ($actor, $organization, $permission, $operation): mixed {
             IdentityLock::check($actor);
@@ -24,7 +25,9 @@ final class TenantAccess
             // Authorization is evaluated before the callback can read or mutate its data.
             abort_unless((new OrganizationPermissionGate($db))->allows($actor->id, $organization, $permission, 'laboratory'), 403);
 
-            return $operation($db);
+            $term = LaboratoryTerm::requireAccess($db, $actor);
+
+            return $operation($db, $term);
         });
     }
 }

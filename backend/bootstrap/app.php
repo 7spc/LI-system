@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Http\Middleware\Csrf;
+use App\Services\RecoveryModeMismatch;
 use App\Http\Middleware\RequireMfa;
 use App\Http\Middleware\SafeRuntime;
 use App\Http\Middleware\SecurityHeaders;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['identity' => SessionIdentity::class, 'mfa' => RequireMfa::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(fn (RecoveryModeMismatch $e) => response()->json(['message' => 'Recovery is temporarily unavailable.'], 503));
         $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $e) => true);
         $exceptions->report(function (QueryException $e): bool {
             Log::error('Database operation failed.', ['sqlstate' => $e->getCode()]);

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Iam\LaboratoryTeamPolicy;
+use App\Domain\Iam\LaboratoryTerm;
+use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
 use App\Services\Provisioning;
 use App\Services\TenantAccess;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +22,7 @@ final class FoundationController
 {
     private function stepUp(Request $r): void
     {
-        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.');
+        abort_if(time() - (int) $r->session()->get('step_up_at', 0) > config('foundation.step_up_seconds'), 403, 'Fresh MFA required.', ['X-LI-Step-Up' => 'required']);
     }
 
     public function create(Request $r, Provisioning $service): mixed
@@ -29,13 +33,48 @@ final class FoundationController
         return response()->json(['organization_id' => $service->create($r->user(), $d['request_key'], $d['name'], strtolower($d['email']))], 201);
     }
 
+    public function renewAdminInvitation(Request $r, Provisioning $service): mixed
+    {
+        abort_unless(WebLoginRealm::enabled(), 404);
+        $this->stepUp($r);
+        $data = $r->validate(['organization_id' => 'required|ulid', 'email' => 'required|email|max:254']);
+        $service->renewAdminInvitation($r->user(), $data['organization_id'], strtolower($data['email']));
+
+        return response()->noContent();
+    }
+
     public function organization(Request $r, string $organization, TenantAccess $access): mixed
     {
-        return $access->run($r->user(), $organization, 'organization.read', fn () => response()->json(DB::table('organizations')->where('id', $organization)->first(['id', 'display_name', 'type', 'status'])));
+        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db) use ($r, $organization) {
+            LaboratoryTeamPolicy::checkSession($r, $db, $organization);
+
+            return response()->json($db->table('organizations')->where('id', $organization)->first(['id', 'display_name', 'type', 'status']));
+        });
+    }
+
+    public function laboratoryWorkspace(Request $r, TenantAccess $access): mixed
+    {
+        abort_unless(app()->environment('local', 'testing') && WebLoginRealm::enabled(), 404);
+        $organization = $r->query('organization');
+        abort_unless(is_string($organization), 404);
+
+        return $access->run($r->user(), $organization, 'organization.read', function (Connection $db, ?\stdClass $term) use ($organization, $r) {
+            LaboratoryTeamPolicy::checkSession($r, $db, $organization);
+            $laboratory = $db->table('organizations')->where('id', $organization)
+                ->where('type', 'laboratory')->first(['display_name', 'status']);
+            abort_if($laboratory === null, 404);
+
+            return response()->view('laboratory-workspace', [
+                'laboratory' => $laboratory, 'term' => $term, 'organization' => $organization, 'team' => LaboratoryTeamPolicy::enabled($r),
+            ])
+                ->header('Cache-Control', 'private, no-store')
+                ->header('X-Robots-Tag', 'noindex, nofollow');
+        });
     }
 
     public function invite(Request $r, string $organization, TenantAccess $access, Provisioning $service): mixed
     {
+        abort_if(LaboratoryTeamPolicy::isolated() || LaboratoryTerm::enforced(), 404);
         $this->stepUp($r);
         $d = $r->validate(['email' => 'required|email|max:254', 'role' => 'required|in:staff', 'organization_id' => 'prohibited', 'platform_role' => 'prohibited']);
 
@@ -52,7 +91,7 @@ final class FoundationController
             $u->email = strtolower($d['email']);
             $u->password = Hash::make($d['password']);
             $u->email_verified_at = now();
-            $u->status = 'active';
+            // The database supplies ordinary account status and initial counters.
             $u->save();
             Audit::record('identity.invitation_registration', $u->id);
         });
@@ -72,8 +111,9 @@ final class FoundationController
 
     public function revoke(Request $r, string $organization, string $membership, TenantAccess $access): mixed
     {
+        abort_if(LaboratoryTeamPolicy::isolated() || LaboratoryTerm::enforced(), 404);
         $this->stepUp($r);
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $membership), 404);
+        abort_unless(preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $membership), 404);
 
         return $access->run($r->user(), $organization, 'staff.revoke', function () use ($r, $organization, $membership): mixed {
             DB::table('organizations')->where('id', $organization)->lockForUpdate()->first();

@@ -1,0 +1,61 @@
+name: Laboratory Postmark Sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      send_one:
+        description: Send one synthetic message to the Postmark blackhole
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laboratory-postmark-sandbox
+  cancel-in-progress: false
+
+jobs:
+  sandbox:
+    if: >-
+      github.repository == '7spc/LI-system' &&
+      github.ref == 'refs/heads/main' &&
+      github.ref_protected &&
+      inputs.send_one
+    environment: li-postmark-sandbox
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Fixed pilot candidate from PR #65; no user-controlled ref.
+          ref: '467e016c6f04850e8bd2d96fcc657ac98ccb982f'
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, pdo_pgsql, curl, fileinfo
+          tools: composer:v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Prepare local fixture tooling without provider access
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          pg_config --bindir >> "$GITHUB_PATH"
+          composer install --working-dir=backend --no-interaction --prefer-dist --no-progress
+          npm ci --prefix backend/tests/browser
+          cd backend/tests/browser
+          npx --no-install playwright install --with-deps chromium
+      - name: Verify checked-out revision and offline safeguards
+        run: |
+          test "$(git rev-parse HEAD)" = '467e016c6f04850e8bd2d96fcc657ac98ccb982f'
+          python3 -B tests/verification/laboratory-approval/test-postmark-sandbox.py
+      - name: Verify one authorized provider round trip
+        env:
+          LI_POSTMARK_SANDBOX_SERVER_ID: '21355188'
+          LI_POSTMARK_SANDBOX_FROM: ${{ vars.LI_POSTMARK_SANDBOX_FROM }}
+          LI_POSTMARK_SANDBOX_SERVER_TOKEN: ${{ secrets.LI_POSTMARK_SANDBOX_SERVER_TOKEN }}
+        run: python3 -B tests/verification/laboratory-approval/rehearse.py --browser --postmark-sandbox

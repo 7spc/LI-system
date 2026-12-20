@@ -1,0 +1,24 @@
+name: Synthetic preview image
+
+on:
+  pull_request:
+    paths:
+      - 'infra/staging/**'
+      - 'backend/**'
+      - '.github/workflows/staging-preview-image.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  image-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build isolated preview
+        run: docker build --tag li-synthetic-preview --file infra/staging/Dockerfile .
+      - name: Verify fail-closed startup and HTTP authentication
+        run: bash infra/staging/check-image.sh li-synthetic-preview

@@ -39,7 +39,7 @@ final class TenantTransaction
      */
     public function run(string $trustedOrganizationUlid, Closure $operation): mixed
     {
-        if (!preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $trustedOrganizationUlid)) {
+        if (!preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $trustedOrganizationUlid)) {
             throw new InvalidArgumentException('Invalid organization ULID');
         }
         if ($this->active || $this->pdo->inTransaction()) {

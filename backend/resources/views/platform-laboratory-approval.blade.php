@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>مراجعة طلب المختبر | LI-System</title>
+<link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="/identity/platform-dashboard.css">
+</head>
+<body class="review-page">
+@include('platform-form-header')
+<main class="container py-4">
+<a href="/platform/laboratory-applications">رجوع لقائمة الطلبات</a>
+<h1 class="my-3">مراجعة طلب المختبر</h1>
+<p><bdi dir="ltr">{{ $case }}</bdi></p>
+@if (isset($candidate->laboratory_name))
+<h2 class="h4 text-break">{{ $candidate->laboratory_name }}</h2>
+@endif
+@if ($candidate === null)
+<p role="status">تسجّلت الموافقة. المختبر والاشتراك بانتظار التفعيل.</p>
+@if (\App\Domain\Registration\LaboratoryIntake::enabled(request()))
+<p>إذا تستخدم نفس المتصفح للتجربة، اطلع من حساب مسؤول المنصة أولاً. ارجع إلى صندوق التجربة وافتح رسالة إعداد المدير.</p>
+<form method="post" action="/platform/sign-out">
+@csrf
+<button class="btn btn-outline-primary" type="submit">خروج مسؤول المنصة</button>
+</form>
+@endif
+@elseif ($candidate->needs_invalidation)
+<p role="status">تغيّرت إثباتات الطلب بعد الموافقة. لازم تنلغي الموافقة السابقة قبل اتخاذ قرار جديد.</p>
+@elseif ($candidate->duplicate_held)
+<p role="status">الطلب موقوف للمطابقة، ما تگدر توافق عليه هسه.</p>
+@elseif (!$candidate->evidence_complete)
+<p role="status">تأكيد الإيميل وحده ما يكفي. لازم يكتمل التحقق من الإجازة وصفة مقدّم الطلب والمطابقة.</p>
+@if (\App\Domain\Registration\LaboratoryApproval::evidenceEnabled())
+<form method="post" action="/platform/laboratory-applications/{{ $case }}/evidence" autocomplete="off">
+@csrf
+<input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+<label class="form-label" for="issuer">معرّف الجهة المصدرة المعتمدة</label>
+<input class="form-control mb-2" id="issuer" name="issuer" maxlength="26" required>
+<label class="form-label" for="licence">رقم الإجازة كما هو، بما في ذلك الأصفار</label>
+<input class="form-control mb-2" id="licence" name="licence" maxlength="64" required>
+<p><label><input type="checkbox" name="licence_checked" value="yes" required> راجعت صحة الإجازة عند الجهة المصدرة</label></p>
+<p><label><input type="checkbox" name="authority_checked" value="yes" required> تحققت بصورة منفصلة من صلاحية مقدّم الطلب</label></p>
+<label class="form-label" for="evidence-code">رمز جديد من تطبيق المصادقة</label>
+<input class="form-control mb-2" id="evidence-code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
+<button class="btn btn-primary" type="submit">سجّل نتيجة التحقق</button>
+</form>
+@endif
+@else
+<p>إثباتات المراجعة مكتملة. الموافقة ما تبدأ الاشتراك.</p>
+<form method="post" action="/platform/laboratory-applications/{{ $case }}/approval">
+@csrf
+<input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+<label class="form-label" for="tier">الباقة</label>
+<select class="form-select mb-2" name="tier" id="tier" required>
+<option value="">اختار باقة</option>
+@foreach (\App\Domain\Registration\LaboratoryApproval::TIERS as $key => $label)
+<option value="{{ $key }}">{{ $label }}</option>
+@endforeach
+</select>
+<label class="form-label" for="term">مدة الاشتراك</label>
+<select class="form-select mb-2" name="term" id="term" required>
+<option value="">اختار المدة</option>
+@foreach (\App\Domain\Registration\LaboratoryApproval::TERMS as $key => $label)
+<option value="{{ $key }}">{{ $label }}</option>
+@endforeach
+</select>
+<label class="form-label" for="code">رمز جديد من تطبيق المصادقة</label>
+<input class="form-control mb-3" id="code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
+<button class="btn btn-primary" type="submit">سجّل الموافقة</button>
+</form>
+@endif
+@if (isset($candidate->laboratory_name) && ! $candidate->needs_invalidation)
+<details class="my-4 border-top pt-3">
+<summary class="text-danger">رفض الطلب</summary>
+<form method="post" action="/platform/laboratory-applications/{{ $case }}/reject" autocomplete="off">
+@csrf
+<input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+<label class="form-label mt-3" for="reason">سبب الرفض</label>
+<select class="form-select mb-2" id="reason" name="reason" required>
+<option value="">اختر السبب</option>
+@foreach (\App\Domain\Registration\LaboratoryApproval::REASONS as $key => $label)
+<option value="{{ $key }}">{{ $label }}</option>
+@endforeach
+</select>
+<label for="reject-code">رمز جديد من تطبيق المصادقة</label>
+<input class="form-control mb-2" id="reject-code" name="code" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+<p>راح ينغلق هذا الطلب وما راح يتفعّل حساب المدير.</p>
+<button type="submit" class="btn btn-outline-danger">تأكيد الرفض</button>
+</form>
+</details>
+@endif
+</main></body></html>

@@ -1,0 +1,9 @@
+# Stage 3 increment E1 — account form fail-closed hardening
+Baseline dc507c471cc5250dae73aa585554a51c1edafa70. BR-001/002, BR-025–028; SEC-T04. Owner: web identity presentation. Scope is pre-cutover hardening, not activation.
+- Inspected existing rules/map/ADR, S0, authorization, privacy, SDLC, incident response, security test matrix, quality evidence, routes, CSRF/session middleware, realm policy, forms, JS, browser/HTTP tests and prior integration. Existing backend authentication, recovery, database grants and contracts unchanged.
+- Threat: native GET form submission if JS unavailable could disclose credentials or codes in URLs. Use explicit fixed same-origin POST actions, CSRF fields, initially disabled submit controls, JS attaches handler before enabling, noscript notice. No token persistence or new privilege. Native POST can still be manually attempted; server authorization/CSRF remain authoritative.
+- Maintain existing invite/accept fragment semantics, reset and logout, MFA and fetch CSRF rotation. Accept requires token and organization ID. No new network endpoints, schema, dependencies, retry behavior or data retention. Existing 15-second request deadline retained.
+- Tests: HTTP markup for every form on both realms, browser no-JS disabled controls, existing real browser invitation/MFA flow unchanged. Full negative, staging and independent review pending.
+- NOT RUN: PHP lint/static analysis, PHPUnit, Node/browser, security scans and performance. Actions budget reported exhausted; no waiver. Rollback by reverting commit (reintroduces legacy form risk; review before rollback). Keep public landing account buttons disabled and realm flag false. S0 approvals and recovery cutover remain blocked; no production change.
+
+E2a follow-up: see STAGE3_RECOVERY_IMPACT.md for shared recovery hardening, test plan and remaining realm-binding policy gates.

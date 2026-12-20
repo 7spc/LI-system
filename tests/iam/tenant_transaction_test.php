@@ -82,4 +82,18 @@ try {
     expect($db->rolledBack, 'outer rollback missing');
 }
 
+$db = new FakePgPdo();
+$lower = strtolower($ulid);
+(new TenantTransaction($db))->run($lower, static fn (PDO $connection) => null);
+expect($db->committed && $db->statement->values === [$lower], 'lowercase ID must be preserved exactly');
+foreach ([str_repeat('Z', 26), $ulid . "\n", '01ARZ3NDEKTSV4RRFFQ69G5FAI'] as $invalid) {
+    $db = new FakePgPdo();
+    try {
+        (new TenantTransaction($db))->run($invalid, static fn (PDO $connection) => null);
+        throw new RuntimeException('Expected invalid ULID rejection');
+    } catch (InvalidArgumentException $e) {
+        expect(!$db->transaction && !$db->committed && $db->query === '', 'invalid ID reached SQL');
+    }
+}
+
 echo "Tenant transaction unit scenarios passed\n";

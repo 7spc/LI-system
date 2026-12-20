@@ -24,7 +24,7 @@ final class LaravelTenantTransaction
 
     public function run(string $authorizedOrganizationUlid, Closure $operation): mixed
     {
-        if (!preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/D', $authorizedOrganizationUlid)) {
+        if (!preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/Di', $authorizedOrganizationUlid)) {
             throw new InvalidArgumentException('Invalid organization ULID');
         }
 

@@ -23,6 +23,7 @@ Never sacrifice a higher priority for a lower one.
 - Do not silently change requirements. Ask for clarification when a security-sensitive ambiguity materially changes behavior. Stop safely when blocked.
 
 ## 3. Mandatory pre-change inspection
+Start with [AGENT_HANDOFF.md](AGENT_HANDOFF.md) if present and verify current remote refs, pending decisions and the next safe task against PROJECT_MAP, source and actual evidence. Keep the handoff index current when the task, branch, policy or blocker changes; preserve exact baselines and distinguish proposed, implemented-unverified, verified and blocked. Never infer approval from documentation alone.
 Before editing: read repository README, architecture decisions, applicable module contracts, package manifests, CI configuration, relevant tests, schema/migrations, and recent related changes. Search for existing features to reuse. Identify owning module, call paths, affected clients, authorization boundary, data ownership, failure modes, observability, compatibility, and rollback. Record a brief change plan and test plan. Never rewrite unrelated code.
 
 ## 4. Module architecture
