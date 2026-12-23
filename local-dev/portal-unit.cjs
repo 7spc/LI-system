@@ -33,4 +33,18 @@ const doc={documentElement:{lang:'ar'},querySelector:()=>({addEventListener:(n,f
 vm.runInNewContext(script('portal'),{document:doc});
 handlers.click();assert.equal(title.textContent,'Laboratories');assert.equal(doc.documentElement.dir,'ltr');
 handlers.click();assert.equal(title.textContent,'المختبرات');assert.equal(doc.documentElement.dir,'rtl');
-console.log('PASS validation, five plan summaries, back, early submit, Arabic/English');
+const status = {scrollIntoView(){}};
+ui['#send-status'] = status;
+const submit = {};
+ui['#apply'].querySelector = () => submit;
+const sandbox = {document:{querySelector:q=>ui[q],createElement:item},FormData:class {},AbortSignal,
+    fetch:async()=>({status:422})};
+vm.runInNewContext(script('apply'),sandbox);
+(async()=>{
+    for (let i=0;i<4;i++) ui['#next'].onclick();
+    await handlers.submit({preventDefault(){}});
+    assert.match(status.textContent,/السابق/);
+    assert.equal(submit.disabled,false);
+    assert.equal(ui['#back'].disabled,false);
+    console.log('PASS validation, five plan summaries, back, early submit, Arabic/English and 422 retry');
+})().catch(error=>{console.error(error);process.exitCode=1;});

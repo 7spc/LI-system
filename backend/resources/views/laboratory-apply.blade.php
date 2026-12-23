@@ -33,6 +33,7 @@
 @if ($invalid)
 <p class="alert alert-danger" role="alert">تعذّر قبول الطلب. راجع الحقول وأحجام الصور، واستخدم بريداً تجريبياً مختلفاً عن بريد مسؤول المنصة.</p>
 @endif
+<p id="send-status" role="alert" class="alert alert-warning" hidden></p>
 <form id="apply" method="post" action="/registration/laboratory" enctype="multipart/form-data" autocomplete="off">
 @csrf
 @foreach (['مالك المختبر' => ['owner','capacity','phone','email'], 'تفاصيل المختبر' => ['laboratory_name','english_name','lab_phone','lab_email','licence','governorate','district','subdistrict','address','hours','location']] as $section => $keys)

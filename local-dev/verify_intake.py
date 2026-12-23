@@ -1,0 +1,111 @@
+"""Two synthetic requests in a fresh runner only. Never use an external URL."""
+from http.client import HTTPConnection
+from http.cookies import SimpleCookie
+from urllib.parse import urlencode, parse_qsl, urlsplit
+import json
+import re
+
+
+def require(condition, step):
+    if not condition:
+        raise RuntimeError('Intake check failed at ' + step)
+
+
+def run_checks(key):
+    cookies = {}
+    csrf = ''
+
+    def call(path, data=None, *, expected=200, inbox=False, as_json=False):
+        port = 8091 if inbox else 8090
+        headers = {'Origin': 'http://127.0.0.1:' + str(port), 'Accept': 'application/json'}
+        if inbox:
+            headers['X-LI-Local-Owner'] = key
+        else:
+            headers['Cookie'] = '; '.join(k + '=' + v for k, v in cookies.items())
+            if csrf:
+                headers['X-CSRF-TOKEN'] = csrf
+        body = None
+        if data is not None:
+            body = json.dumps(data) if as_json else urlencode(data)
+            headers['Content-Type'] = 'application/json' if as_json else 'application/x-www-form-urlencoded'
+        conn = HTTPConnection('127.0.0.1', port, timeout=25)
+        try:
+            conn.request('GET' if data is None else 'POST', path, body, headers)
+            response = conn.getresponse()
+            raw = response.read().decode()
+            require(response.status == expected, path.split('/setup/')[0] + ' HTTP ' + str(response.status))
+            for name, value in response.getheaders():
+                if name.lower() == 'set-cookie':
+                    for item in SimpleCookie(value).values():
+                        cookies[item.key] = item.value
+            return json.loads(raw) if raw and 'application/json' in response.getheader('Content-Type', '') else raw
+        finally:
+            conn.close()
+
+    def token():
+        return call('/api/v1/auth/csrf')['csrf_token']
+
+    def inbox(action, status=200):
+        return call('/api/' + action, {}, inbox=True, expected=status)
+
+    def revision(page):
+        require('name="code"' not in page, 'unexpected second challenge')
+        match = re.search(r'name="revision" value="([0-9]+)"', page)
+        require(match, 'review revision')
+        return match.group(1)
+
+    operator = inbox('account')
+    home = call('/')
+    require('/platform/sign-in' not in home and all('tier=' + tier in home for tier in
+            ('bronze', 'silver', 'gold', 'platinum', 'diamond')), 'landing')
+    csrf = token()
+    path = '/registration/laboratory'
+    require('name="consent"' in call(path), 'application form')
+    sample = dict(owner='Sample Manager', capacity='Owner', phone='07700000000', lab_phone='07700000001',
+                  english_name='Sample lab', lab_email='lab@example.test', governorate='Demo',
+                  district='Test', subdistrict='Test', address='Demo street', hours='08-16', consent='yes')
+    cases = []
+    for tier, term in [('bronze', 'monthly'), ('gold', 'yearly')]:
+        form = dict(sample, email=tier+'@example.test', laboratory_name='Sample '+tier,
+                    licence='DEMO-'+tier, tier=tier, term=term)
+        if not cases:
+            call(path, dict(form, tier='unknown'), expected=422)
+            call(path, dict(form, slots='9000'), expected=422)
+        call(path, form, expected=202)
+        mail = next(m for m in inbox('collect')['items'] if m['applicant'] == form['email'])
+        fields = dict(parse_qsl(urlsplit(mail['confirmation']).fragment))
+        require(call('/registration/email-confirmation', fields)['confirmed'], 'email confirmation')
+        cases.append(mail['case'])
+    print('PASS landing, two applications, validation and email confirmation', flush=True)
+    call('/api/v1/platform/auth/login', dict(email=operator['email'], password=operator['password']), as_json=True)
+    csrf = token()
+    feed = '/api/v1/platform/dashboard'
+    call(feed, expected=403)
+    call('/api/v1/auth/mfa/challenge', {'code': inbox('code')['code']}, expected=204, as_json=True)
+    csrf = token()
+    rows = {row['id']: row for row in call(feed)['rows']}
+    rejected, approved = cases
+    require(rows[rejected]['requestedSlots'] == 150 and rows[approved]['requestedSlots'] == 750, 'requested quotas')
+    require('email' not in rows[approved] and 'sealed_profile' not in rows[approved], 'summary privacy')
+    base = '/platform/laboratory-applications/'
+    refusal = base + rejected
+    rev = revision(call(refusal + '/approval'))
+    call(refusal + '/reject', dict(revision=rev, reason='incomplete'), expected=303)
+    require('رُفض' in inbox('setup/'+rejected, 409)['error'], 'rejection blocks setup')
+    print('PASS session MFA and rejection with reason', flush=True)
+    target = base + approved
+    page = call(target+'/approval')
+    require('Sample Manager' in page and '750' in page, 'sealed profile')
+    call(target+'/evidence', dict(revision=revision(page), issuer=operator['issuer'], licence='DEMO-gold',
+                                authority_checked='yes', licence_checked='yes'), expected=303)
+    decision = dict(revision=revision(call(target+'/approval')), tier='gold', term='yearly')
+    call(target+'/approval', dict(decision, tier='diamond'), expected=409)
+    call(target+'/approval', dict(decision, term='monthly'), expected=409)
+    call(target+'/approval', decision)
+    updated = {row['id']: row for row in call(feed)['rows']}
+    require(rejected not in updated and updated[approved]['phase'] == 'approved'
+            and updated[approved]['tier'] == 'gold' and updated[approved]['term'] == 'yearly', 'final decisions')
+    require('/registration/manager-setup#' in inbox('setup/'+approved)['url'], 'manager invitation')
+    call('/api/v1/auth/logout', {}, expected=204)
+    call(feed, expected=401)
+    print('PASS approval, plan integrity, invitation, logout. INTAKE CHECK COMPLETE', flush=True)

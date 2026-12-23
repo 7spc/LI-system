@@ -60,8 +60,10 @@ final class LaboratoryIntake
         $sealed = Crypt::encryptString(json_encode(['web-intake:v1', $id, $name, $email], JSON_THROW_ON_ERROR));
         try {
             DB::insert('INSERT INTO lab_registration.web_intakes
-                (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
-                [$id, $name, self::tag($email), $sealed, $profile]);
+                (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile, requested_tier, requested_term, requested_slots)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+                [$id, $name, self::tag($email), $sealed, $profile, $request->post('tier'), $request->post('term'),
+                    config('booking_slots.monthly_by_tier.'.$request->post('tier'))]);
         } catch (QueryException $error) {
             if ($error->getCode() === 'P2501') {
                 return null;

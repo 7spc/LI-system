@@ -159,7 +159,7 @@ def local_info(kind):
         print('Open the private inbox with OPEN-INBOX.cmd and select the submitted laboratory.')
 
 
-def serve(docker, verify=False):
+def serve(docker, verify=False, check_intake=False):
     if docker and os.environ.get('LI_LOCAL_CONTAINER') != '1':
         raise SystemExit('Container mode is only allowed through the localhost Compose service.')
     p = state_path()
@@ -242,9 +242,13 @@ def serve(docker, verify=False):
             inbox_thread.start()
             mode600(p, json.dumps({'fixture':fixture, 'operator_token':key}))
             state_created = True
-            print('LOCAL READY:', 'open the private inbox first', flush=True)
-            print('Double-click OPEN-INBOX.cmd for the local browser inbox.', flush=True)
-            if verify:
+            if not check_intake:
+                print('LOCAL READY:', 'open the private inbox first', flush=True)
+                print('Double-click OPEN-INBOX.cmd for the local browser inbox.', flush=True)
+            if check_intake:
+                from verify_intake import run_checks
+                run_checks(key)
+            elif verify:
                 test_env = dict(SHELL_ENV, PLAYWRIGHT_PATH=str(BACKEND / 'tests/browser/node_modules/playwright'))
                 for name in ('TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH'):
                     if name in os.environ:
@@ -280,11 +284,12 @@ if __name__ == '__main__':
     ap.add_argument('action', choices=('serve','account','code','setup','inbox'))
     ap.add_argument('--container', action='store_true')
     ap.add_argument('--verify', action='store_true')
+    ap.add_argument('--check-intake', action='store_true')
     a = ap.parse_args()
     if a.action == 'serve':
         signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
         try:
-            serve(a.container, a.verify)
+            serve(a.container, a.verify, a.check_intake)
         except KeyboardInterrupt:
             pass
     else:

@@ -23,6 +23,13 @@ function details(row, close, open) {
     aside.append(heading(reviewable(row) ? t('تفاصيل الطلب','Application') : t('تفاصيل المختبر','Lab details'),closeBtn),
         box('identity',labBadge(row),box('',el('h3','',row.name),el('bdi','ref',row.id))),
         box('location',icon('pin'),[...new Set([row.province,row.district])].filter(Boolean).join(t('، ', ', '))));
+    if (row.requestedTier && Object.hasOwn(tiers(),row.requestedTier)
+        && Object.hasOwn(terms(),row.requestedTerm) && Number.isInteger(row.requestedSlots)) {
+        const choice = [tiers()[row.requestedTier], terms()[row.requestedTerm],
+            row.requestedSlots.toLocaleString('en-US') + t(' حجز شهرياً',' bookings per month')];
+        aside.append(el('h3','section-title',t('اختيار مقدّم الطلب','Requested plan')),
+            el('p','requested-plan',choice.join(' · ')));
+    }
     if (reviewable(row)) {
         aside.append(el('h3','section-title',t('خطوات التحقق','Verification')),progression(row));
         if (row.phase === 'held') aside.append(el('p','sub',t('الموافقة متوقفة لحين حسم المطابقة.','Approval is blocked pending a match check.')));
@@ -63,7 +70,7 @@ export function caseList(rows, tab, state, query, asOf, go, redraw, canReview) {
         && (!state.place || state.place === row.province) && (!state.tier || state.tier === row.tier)
         && (!state.validity || state.validity === row.subscription?.state)
         && (!state.term || state.term === (row.subscription?.term ?? row.term)) && (!query || normalize([row.name,row.id,
-            row.province,row.district,tiers()[row.tier],terms()[row.subscription?.term ?? row.term],statusName(row)].join(' ')).includes(query)));
+            row.province,row.district,tiers()[row.requestedTier],tiers()[row.tier],terms()[row.subscription?.term ?? row.term],statusName(row)].join(' ')).includes(query)));
     const limit = home ? 5 : 10;
     state.page = Math.min(Math.max(0, Math.ceil(matches.length / limit) - 1),state.page);
     const visible = matches.slice(state.page * limit, state.page * limit + limit);

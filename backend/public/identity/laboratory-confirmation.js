@@ -28,8 +28,16 @@ if (fields.size !== 3) {
                 method: 'POST', headers: { Accept: 'application/json' }, body, redirect: 'error',
             });
             if (reply.ok && (await reply.json()).confirmed === true) {
+                const reference = fields.get('case');
                 fields.clear();
                 status.textContent = 'تأكد الإيميل. الطلب بانتظار المراجعة.';
+                const receipt = document.createElement('p');
+                const number = document.createElement('bdi');
+                number.dir = 'ltr';
+                number.textContent = reference;
+                receipt.append('رقم طلبك للمطابقة مع صندوق التجربة ', number);
+                status.after(receipt);
+                button.hidden = true;
                 return;
             }
         } catch {

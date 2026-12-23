@@ -72,7 +72,7 @@ ALTER FUNCTION lab_registration.record_existing_manager_activation(text, text, b
 GRANT EXECUTE ON FUNCTION lab_registration.record_existing_manager_activation(text, text, bigint, text, bigint, lab_registration.ref) TO li_app;
 
 -- Only this disposable DB has the web intake and personal chooser capabilities.
-GRANT INSERT (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile)
+GRANT INSERT (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile, requested_tier, requested_term, requested_slots)
     ON lab_registration.web_intakes TO li_app;
 GRANT EXECUTE ON FUNCTION lab_registration.profile_review(text, bigint, bigint, text, text),
     lab_registration.web_review(text, bigint, bigint, text, text),
@@ -128,6 +128,8 @@ BEGIN
                  WHEN a.application_id IS NOT NULL THEN 'approved'
                  WHEN e.duplicate_state = 'held' THEN 'held' ELSE 'review' END AS phase,
             e.evidence_complete AS verified, a.tier, a.term,
+            w.requested_tier AS "requestedTier", w.requested_term AS "requestedTerm",
+            w.requested_slots AS "requestedSlots",
             floor(extract(epoch FROM w.submitted_at))::bigint AS submitted,
             floor(extract(epoch FROM r.started_at))::bigint AS started,
             CASE WHEN s.revision IS NOT NULL THEN jsonb_build_object(

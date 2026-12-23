@@ -687,3 +687,9 @@ Based on eb4bfe88 and booking defaults 443c08bb. The bilingual landing leads to 
 Local only. Use @example.test. The typed location is unverified and the fixture still uses ZZ. No patient booking enforcement, real provider, pricing, clinical data, deployment or app release. The patient store URLs are optional environment settings. The migration is additive. Roll back the code together with the compatible local fixture in a new disposable instance, preserving the original environment if needed.
 
 Passed node local-dev/portal-unit.cjs (DOM doubles), node --check for changed client and smoke scripts, Python gateway parsing and git diff --cached --check. Full browser and PHP/PostgreSQL integration, security scans, load tests and protected CI NOT RUN in this workspace. Verify the Docker flow for both outcomes, plan tampering, reviewer authorisation and session expiry before merging. Independent security review pending.
+
+## 2026-12-24 · BR-005/011 · Local intake verification and receipt
+
+From 4d3dfb0f. A reference is displayed after confirmed email. The form retains inputs on failed submission. The reviewer dashboard reads requested term, tier and capacity separately from approved subscriptions. Existing nullable records remain readable. The new columns are additive and the grants are fixture-only. Roll back with the previous pilot on its own disposable database.
+
+Passed node local-dev/portal-unit.cjs, node --check on changed scripts, Python syntax checks, git diff --cached --check and isolated gateway HTTP checks (204, 400, 403). CHECK-INTAKE.cmd runs docker compose run --build --rm --no-deps app --check-intake on a disposable database with no published ports. The HTTP check covers confirmation, one platform MFA, separate rejection and approval, changed plan/term denial, invitation and logout. NOT RUN here: Docker/PHP/PostgreSQL, browser, protected CI and security/load suites. No production approval.
