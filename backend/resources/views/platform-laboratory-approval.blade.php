@@ -16,6 +16,23 @@
 @if (isset($candidate->laboratory_name))
 <h2 class="h4 text-break">{{ $candidate->laboratory_name }}</h2>
 @endif
+@if (isset($candidate->profile))
+@php($profile = $candidate->profile)
+<section class="card p-3 my-3 text-break">
+<h3 class="h5">اختيار مقدّم الطلب</h3>
+<p class="alert alert-success">{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$profile['tier']] }} · {{ \App\Domain\Registration\LaboratoryApproval::TERMS[$profile['term']] }} · {{ number_format($profile['slots']) }} حجز شهرياً</p>
+<dl class="row">
+@foreach (\App\Domain\Registration\LaboratoryProfile::FIELDS as $key => $label)
+<dt class="col-sm-4">{{ $label }}</dt><dd class="col-sm-8"><bdi>{{ $profile[$key] ?? '—' }}</bdi></dd>
+@endforeach
+</dl>
+@foreach (\App\Domain\Registration\LaboratoryProfile::IMAGES as $key => $label)
+@if (isset($profile[$key]))
+<details><summary>{{ $label }}</summary><img class="img-fluid" src="{{ $profile[$key] }}" alt="{{ $label }}"></details>
+@endif
+@endforeach
+</section>
+@endif
 @if ($candidate === null)
 <p role="status">تسجّلت الموافقة. المختبر والاشتراك بانتظار التفعيل.</p>
 @if (\App\Domain\Registration\LaboratoryIntake::enabled(request()))
@@ -38,11 +55,9 @@
 <label class="form-label" for="issuer">معرّف الجهة المصدرة المعتمدة</label>
 <input class="form-control mb-2" id="issuer" name="issuer" maxlength="26" required>
 <label class="form-label" for="licence">رقم الإجازة كما هو، بما في ذلك الأصفار</label>
-<input class="form-control mb-2" id="licence" name="licence" maxlength="64" required>
+<input class="form-control mb-2" id="licence" @isset($profile) value="{{ $profile['licence'] }}" readonly @endisset name="licence" maxlength="64" required>
 <p><label><input type="checkbox" name="licence_checked" value="yes" required> راجعت صحة الإجازة عند الجهة المصدرة</label></p>
 <p><label><input type="checkbox" name="authority_checked" value="yes" required> تحققت بصورة منفصلة من صلاحية مقدّم الطلب</label></p>
-<label class="form-label" for="evidence-code">رمز جديد من تطبيق المصادقة</label>
-<input class="form-control mb-2" id="evidence-code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
 <button class="btn btn-primary" type="submit">سجّل نتيجة التحقق</button>
 </form>
 @endif
@@ -51,6 +66,10 @@
 <form method="post" action="/platform/laboratory-applications/{{ $case }}/approval">
 @csrf
 <input type="hidden" name="revision" value="{{ $candidate->review_revision }}">
+@isset($profile)
+<input type="hidden" id="tier" name="tier" value="{{ $profile['tier'] }}">
+<input type="hidden" id="term" name="term" value="{{ $profile['term'] }}">
+@else
 <label class="form-label" for="tier">الباقة</label>
 <select class="form-select mb-2" name="tier" id="tier" required>
 <option value="">اختار باقة</option>
@@ -65,8 +84,7 @@
 <option value="{{ $key }}">{{ $label }}</option>
 @endforeach
 </select>
-<label class="form-label" for="code">رمز جديد من تطبيق المصادقة</label>
-<input class="form-control mb-3" id="code" name="code" type="password" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
+@endisset
 <button class="btn btn-primary" type="submit">سجّل الموافقة</button>
 </form>
 @endif
@@ -83,8 +101,6 @@
 <option value="{{ $key }}">{{ $label }}</option>
 @endforeach
 </select>
-<label for="reject-code">رمز جديد من تطبيق المصادقة</label>
-<input class="form-control mb-2" id="reject-code" name="code" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
 <p>راح ينغلق هذا الطلب وما راح يتفعّل حساب المدير.</p>
 <button type="submit" class="btn btn-outline-danger">تأكيد الرفض</button>
 </form>

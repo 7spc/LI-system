@@ -43,7 +43,7 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
                 $approval->renew($request, $case);
 
                 return response()->noContent();
-            })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware([RequireWebRealm::class.':platform', 'throttle:mfa']);
+            })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware([RequireWebRealm::class.':platform', 'throttle:platform-decisions']);
             Route::post('platform/organizations', [FoundationController::class, 'create'])->middleware(RequireWebRealm::class.':platform');
             Route::post('platform/organizations/renew-admin-invitation', [FoundationController::class, 'renewAdminInvitation'])->middleware(RequireWebRealm::class.':platform');
             Route::middleware(RequireWebRealm::class.':organization')->group(function (): void {
@@ -64,9 +64,9 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
     });
 });
 
-// Public presentation only; account actions stay disabled pending realm review.
+// Offer registration only when the isolated intake is available.
 Route::get('/', function (Request $request) {
-    return response()->view(\App\Domain\Registration\LaboratoryIntake::enabled($request) ? 'laboratory-start' : 'landing');
+    return response()->view('laboratory-start', ['intake' => \App\Domain\Registration\LaboratoryIntake::enabled($request)]);
 });
 
 Route::get('/registration/laboratory', [LaboratoryIntakeController::class, 'form'])
@@ -173,18 +173,18 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':pla
         $approval->attest($request, $case);
 
         return redirect('/platform/laboratory-applications/'.$case.'/approval', 303);
-    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:platform-decisions');
     Route::post('/platform/laboratory-applications/{case}/reject', function (Request $request, string $case, LaboratoryApproval $approval) {
         $approval->reject($request, $case);
 
         return redirect('/platform/laboratory-applications', 303)->with('decision', 'تم رفض الطلب وتسجيل السبب.');
-    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:platform-decisions');
     Route::post('/platform/laboratory-applications/{case}/approval', function (Request $request, string $case, LaboratoryApproval $approval) {
         $approval->approve($request, $case);
 
         return response()->view('platform-laboratory-approval', ['case' => $case, 'candidate' => null])
             ->header('X-Robots-Tag', 'noindex, nofollow');
-    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:mfa');
+    })->where('case', '[0-7][0-9A-HJKMNP-TV-Z]{25}')->middleware('throttle:platform-decisions');
 });
 
 Route::get('/platform/invitations/renew', function () {

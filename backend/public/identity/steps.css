@@ -1,0 +1,11 @@
+.card-form{max-width:46rem;margin-block:2rem}
+legend{font-weight:bold;color:var(--accent)}
+.form-control,.form-select{padding:.65rem;border-radius:.7rem}
+.choice,.steps{display:flex;align-items:center;gap:.7rem}
+.choice{cursor:pointer;border:1px solid #ccdeda;padding:.9rem;border-radius:.9rem;margin-bottom:.75rem}
+.choice:has(:checked){border-color:#0b736c;background:#eaf9f4}
+.choice span{margin-inline-start:auto}
+input{accent-color:#0b736c}
+.steps{justify-content:space-between;margin-top:1.3rem}
+dd{overflow-wrap:anywhere;margin:0 0 12px}
+dt{font-size:.9rem;color:#52687a}

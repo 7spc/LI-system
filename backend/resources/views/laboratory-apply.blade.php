@@ -6,6 +6,7 @@
 <title>طلب مختبر جديد | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/laboratory-apply.css">
+<link rel="stylesheet" href="/identity/steps.css">
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="/" dir="ltr">LI<span>+</span> SYSTEM</a><a href="/identity?lab=1">دخول المختبر</a></div></header>
@@ -28,20 +29,65 @@
 </div>
 <a class="btn btn-primary" href="/">العودة للرئيسية</a>
 @else
-<p>استخدم اسماً وهمياً وبريداً تجريبياً ينتهي بـ <bdi dir="ltr">@example.test</bdi>. كل الرسائل تبقى في صندوق التجربة على جهازك.</p>
+<p>للتجربة المحلية فقط. استخدم بيانات وصوراً وهمية وبريداً ينتهي بـ <bdi dir="ltr">@example.test</bdi>.</p>
 @if ($invalid)
-<p class="alert alert-danger" role="alert">استخدم بريداً للمدير يختلف عن بريد السوبر أدمن. تأكّد أن الاسم يبدأ بحرف وطوله بين ٣ و٨٠ حرفاً، وأن البريد بصيغة <bdi dir="ltr">manager@example.test</bdi>.</p>
+<p class="alert alert-danger" role="alert">تعذّر قبول الطلب. راجع الحقول وأحجام الصور، واستخدم بريداً تجريبياً مختلفاً عن بريد مسؤول المنصة.</p>
 @endif
-<form method="post" action="/registration/laboratory" autocomplete="off">
+<form id="apply" method="post" action="/registration/laboratory" enctype="multipart/form-data" autocomplete="off">
 @csrf
-<label class="form-label" for="laboratory-name">اسم المختبر</label>
-<input class="form-control mb-3" id="laboratory-name" name="laboratory_name" placeholder="مختبر النور" minlength="3" maxlength="80" required>
-<label class="form-label" for="manager-email">بريد مدير المختبر</label>
-<input class="form-control" id="manager-email" name="email" type="email" inputmode="email" dir="ltr"
-       placeholder="manager@example.test" pattern="[^@]+@example\.test" maxlength="76" required>
-<p class="form-text">راح تستخدم نفس هذا البريد من تدخل لمختبرك بعد التفعيل.</p>
+@foreach (['مالك المختبر' => ['owner','capacity','phone','email'], 'تفاصيل المختبر' => ['laboratory_name','english_name','lab_phone','lab_email','licence','governorate','district','subdistrict','address','hours','location']] as $section => $keys)
+<fieldset><legend>{{ $section }}</legend>
+@foreach ($keys as $key)
+@php
+    $mail = in_array($key, ['email','lab_email']);
+    $phone = in_array($key, ['phone','lab_phone']);
+    $id = ['email'=>'manager-email','laboratory_name'=>'laboratory-name'][$key] ?? $key;
+@endphp
+<label for="{{ $id }}">{{ \App\Domain\Registration\LaboratoryProfile::FIELDS[$key] }}</label>
+<input class="form-control mb-3" name="{{ $key }}" id="{{ $id }}" dir="auto"
+    type="{{ $mail ? 'email' : ($phone ? 'tel' : 'text') }}"
+    maxlength="{{ ['email'=>76,'laboratory_name'=>80,'lab_email'=>100,'licence'=>64][$key] ?? 160 }}"
+    @if ($mail) pattern="[^@]+@example\.test" placeholder="manager@example.test"
+    @elseif ($phone) pattern="\+?[0-9]{8,15}" placeholder="07700000000"
+    @elseif ($key === 'licence') pattern="[A-Za-z0-9][A-Za-z0-9.\/\-]{0,63}" placeholder="DEMO-101"
+    @elseif ($key === 'location') placeholder="اختياري · 33.42, 43.30" pattern="(?:[0-8]?\d(?:\.\d{1,8})?|90),\s*(?:1[0-7]\d|\d{1,2})(?:\.\d{1,8})?"
+    @elseif ($key === 'laboratory_name') minlength="3" placeholder="مختبر النور"
+    @else minlength="2" @endif
+    @if ($key !== 'location') required @endif>
+@endforeach
+</fieldset>
+@endforeach
+<fieldset><legend>المرفقات</legend>
+<p>اختيارية للتجربة. صور JPG أو PNG فقط، بحد أقصى 512 كيلوبايت و3000 بكسل لكل بُعد.</p>
+@foreach (\App\Domain\Registration\LaboratoryProfile::IMAGES as $key => $label)
+<label for="{{ $key }}">{{ $label }}</label>
+<input class="form-control mb-3" id="{{ $key }}" name="{{ $key }}" type="file" accept="image/png,image/jpeg">
+@endforeach
+</fieldset>
+<fieldset><legend>الباقة والمدة</legend>
+<p>السعة تخص حجوزات تطبيق المريض شهرياً. زيارة واحدة تُحسب حجزاً واحداً مهما تعددت التحاليل. الحضور المباشر خارج الحصة.</p>
+@foreach (config('booking_slots.monthly_by_tier') as $key => $slots)
+<label class="choice"><input type="radio" name="tier" value="{{ $key }}" required @checked(request()->query('tier') === $key)>
+<b>{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}</b>
+<span>{{ number_format($slots) }} حجز شهرياً</span></label>
+@endforeach
+<label for="term">مدة الاشتراك</label>
+<select id="term" name="term" class="form-select" required><option value="">اختر المدة</option>
+@foreach (\App\Domain\Registration\LaboratoryApproval::TERMS as $key => $label)
+<option value="{{ $key }}">{{ $label }}</option>
+@endforeach
+</select>
+<p class="form-text">السعة تتجدد كل شهر لكلا الخيارين. يبدأ الاشتراك عند التفعيل. لا توجد مدفوعات في التجربة.</p>
+</fieldset>
+<fieldset><legend>مراجعة الطلب</legend>
+<dl id="summary"></dl>
+<p>بعد الإرسال أكّد بريدك من صندوق التجربة. عند الموافقة تصلك رسالة إعداد كلمة المرور وتفعيل الحساب.</p>
+<label><input type="checkbox" name="consent" required value="yes"> أؤكد صحة الاختيارات وأوافق على إرسال البيانات إلى إدارة المنصة للمراجعة.</label>
 <button class="btn btn-primary w-100 mt-3" type="submit">إرسال طلب التسجيل</button>
+</fieldset>
+<div class="steps"><button type="button" id="back" class="btn btn-outline-secondary">السابق</button>
+<span id="counter" role="status"></span><button type="button" id="next" class="btn btn-primary">التالي</button></div>
 </form>
+<script src="/identity/apply.js"></script>
 @endif
-</main>
-</body></html>
+</main></body></html>

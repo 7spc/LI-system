@@ -37,7 +37,7 @@ def build_gateway(address, port, gate):
                 return self.stop(400)
             if (not self.path.startswith('/') or url.scheme or url.netloc or '\\' in self.path
                     or len(self.path) > 4096 or len(self.headers.get_all('Content-Length', [])) > 1
-                    or self.headers.get('Transfer-Encoding') or length < 0 or length > 32768):
+                    or self.headers.get('Transfer-Encoding') or length < 0 or length > (1700000 if self.command == 'POST' and self.path == '/registration/laboratory' else 32768)):
                 return self.stop(400)
             if (self.headers.get_all('Host') != [HOST]
                     or any(h.lower().startswith(('forwarded', 'x-forwarded-', 'x-real-ip')) for h in self.headers)

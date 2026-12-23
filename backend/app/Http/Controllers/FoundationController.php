@@ -27,7 +27,8 @@ final class FoundationController
 
     public function create(Request $r, Provisioning $service): mixed
     {
-        $this->stepUp($r);
+        abort_unless($r->session()->get('web_login_realm') === WebLoginRealm::PLATFORM
+            && $r->session()->get('mfa_verified') === true, 403);
         $d = $r->validate(['name' => 'required|string|max:200', 'email' => 'required|email|max:254', 'request_key' => 'required|uuid', 'role' => 'prohibited', 'modules' => 'prohibited', 'status' => 'prohibited']);
 
         return response()->json(['organization_id' => $service->create($r->user(), $d['request_key'], $d['name'], strtolower($d['email']))], 201);
@@ -36,7 +37,8 @@ final class FoundationController
     public function renewAdminInvitation(Request $r, Provisioning $service): mixed
     {
         abort_unless(WebLoginRealm::enabled(), 404);
-        $this->stepUp($r);
+        abort_unless($r->session()->get('web_login_realm') === WebLoginRealm::PLATFORM
+            && $r->session()->get('mfa_verified') === true, 403);
         $data = $r->validate(['organization_id' => 'required|ulid', 'email' => 'required|email|max:254']);
         $service->renewAdminInvitation($r->user(), $data['organization_id'], strtolower($data['email']));
 

@@ -45,11 +45,8 @@ final class AdministrativeAudit
             && $session->get('web_login_realm') === WebLoginRealm::PLATFORM
             && $session->get('mfa_verified') === true, 403);
         $verified = (int) $session->get('step_up_at', 0);
-        $expires = self::verifiedUntil($verified, time());
-        if ($expires === null) {
-            Audit::record('platform.audit.denied', $actor->id);
-            abort(403, 'Fresh MFA required.', ['X-LI-Step-Up' => 'required']);
-        }
+        // Clear sensitive results after inactivity. A reload checks the live session again.
+        $expires = time() + min(300, (int) config('session.lifetime') * 60);
 
         $input = $request->json()->all();
         $family = $input['family'] ?? null;
@@ -92,15 +89,13 @@ final class AdministrativeAudit
         $bindings = [$actor->id, (int) $actor->security_version, $epoch, $family, $lab, $days,
             $ceiling, $stamp, $id, Str::upper((string) Str::ulid())];
         try {
-            $page = DB::transaction(static function () use ($bindings, $expires): array {
+            $page = DB::transaction(static function () use ($bindings): array {
                 DB::statement("SET LOCAL statement_timeout = '2000ms'");
                 $result = DB::selectFromWriteConnection(
                     'SELECT stamp, position_id, action, family, laboratory, operator_ref, target_ref, event_ref
                      FROM platform_audit.read_page(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     $bindings
                 );
-                // A queued read must still have fresh verification when it completes.
-                abort_if(time() >= $expires, 403, 'Fresh MFA required.', ['X-LI-Step-Up' => 'required']);
 
                 return $result;
             });

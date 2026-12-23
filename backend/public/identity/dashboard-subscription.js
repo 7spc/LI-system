@@ -31,8 +31,6 @@ function renewal(row) {
     const title = heading(t('تجديد الاشتراك','Renew subscription'), icon('plans'));
     title.querySelector('h2').id='renew-title';
     const period=choose(t('المدة الجديدة','New term'),Object.entries(terms()),s.term,()=>{});
-    const field = el('input');
-    Object.assign(field,{type:'text',inputMode:'numeric',pattern:'[0-9]{6}',maxLength:6,required:true,autocomplete:'one-time-code',dir:'ltr'});
     const confirm=el('input');
     Object.assign(confirm,{type:'checkbox',required:true});
     const message=el('p','renew-message');
@@ -45,20 +43,19 @@ function renewal(row) {
         el('label','',t('المدة الجديدة','New term'),period),
         el('p','sub',t('تُضاف المدة إلى نهاية الاشتراك الساري. إذا انتهى، تبدأ من وقت التجديد. تبقى الباقة نفسها.',
             'Time is added to the existing end, or starts at renewal if expired. The plan stays the same.')),
-        el('label','',t('رمز تحقق جديد من ٦ أرقام','Fresh six-digit authenticator code'),field),
         el('label','line',confirm,t('أؤكد المختبر والمدة','I confirm the lab and term')),message,box('line',save,cancel));
     dialog.append(form);
     document.body.append(dialog);
     let busy=false;
     dialog.oncancel=event=>{ if (busy) event.preventDefault(); };
-    dialog.onclose=()=>{field.value='';dialog.remove();};
+    dialog.onclose=()=>{dialog.remove();};
     form.onsubmit=async event=>{
         event.preventDefault();
         if (busy || save.disabled) return;
         busy=true;
-        save.disabled=period.disabled=cancel.disabled=field.disabled=confirm.disabled=true;
-        const payload={term:period.value,revision:s.revision,requestId,code:field.value,confirm:confirm.checked};
-        field.value='';
+        save.disabled=period.disabled=cancel.disabled=confirm.disabled=true;
+        const payload={term:period.value,revision:s.revision,requestId,confirm:confirm.checked};
+
         message.textContent=t('جارٍ الحفظ…','Saving…');
         const controller=new AbortController();
         const timer=setTimeout(()=>controller.abort(),10000);
@@ -79,10 +76,9 @@ function renewal(row) {
         }
         cancel.disabled=false;
         if ([403,422,429].includes(status)) {
-            save.disabled=period.disabled=field.disabled=confirm.disabled=false;
+            save.disabled=period.disabled=confirm.disabled=false;
             message.textContent=status===429?t('انتظر قليلاً قبل إعادة المحاولة.','Wait before retrying.'):
-                t('تحقّق من صلاحيتك واستخدم رمزاً جديداً.','Check access and use a new code.');
-            field.focus();
+                t('تحقّق من صلاحية الجلسة والمدة.','Check your session and term.');
             return;
         }
         message.textContent=status===409?t('تغيّر الاشتراك أو تعذّر تجديده. حدّث البيانات.','Subscription changed or unavailable. Refresh first.'):

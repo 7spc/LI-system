@@ -32,14 +32,23 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await m.locator('#manager-email').waitFor();
  const address='manager-'+randomBytes(5).toString('hex')+'@example.test';
  const name='مختبر الرافدين';
- const form={email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
+ const form={owner:'Demo Manager',capacity:'Owner',phone:'07700000000',lab_phone:'07700000001',
+ english_name:'Demo lab',lab_email:'demo@example.test',licence:'000-EXAMPLE-LAB/8',governorate:'Demo',
+ district:'Test',subdistrict:'Test',address:'Test street',hours:'08-16',tier:'gold',term:'yearly',consent:'yes',email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
  const post=fields=>ctx.request.post(formPath,{form:fields,headers:{Origin:origin}});
  assert.equal((await post({...form,email:'person@example.org'})).status(),422);
  assert.equal((await post({...form,email:f.reviewer})).status(),422);
  assert.equal((await post({...form,role:'super_admin'})).status(),422);
  assert.equal((await post({...form,laboratory_name:'<em>name</em>'})).status(),422);
- await m.locator('#laboratory-name').fill(name);
- await m.locator('#manager-email').fill(address);
+ for(const group of [['owner','capacity','phone','email'],['laboratory_name','english_name','lab_phone','lab_email','licence','governorate','district','subdistrict','address','hours'],[]]){
+   for(const key of group) await m.locator('[name='+key+']').fill(form[key]);
+   await m.locator('#next').click();
+ }
+ await m.locator('[value=gold]').check();
+ await m.locator('#term').selectOption('yearly');
+ await m.locator('#next').click();
+ assert.match(await m.locator('#summary').innerText(),/750/);
+ await m.locator('[name=consent]').check();
  await m.getByRole('button',{name:'إرسال طلب التسجيل'}).click();
  await m.getByText('استلمنا طلبك.').waitFor();
  assert.equal((await post(form)).status(),202);
@@ -121,11 +130,15 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  say('dashboard Chromium: 320 to 1440, Arabic and English, theme, search, filters, mobile navigation, details, alerts, map and charts');
  await r.getByRole('link',{name:'عرض طلبات المختبرات المؤكّدة'}).click();
  await r.getByRole('link',{name:f.case,exact:true}).click();await r.getByRole('heading',{name,exact:true}).waitFor();await r.locator('#issuer').fill(await p.locator('#issuer').textContent());
- await r.locator('#licence').fill('000-EXAMPLE-LAB/8');
+ assert.equal(await r.locator('#licence').inputValue(),form.licence);
  await r.locator('[name=licence_checked]').check();await r.locator('[name=authority_checked]').check();
- await r.locator('#evidence-code').fill(totp(f.totp,t));await r.getByRole('button',{name:'سجّل نتيجة التحقق'}).click();
- await r.locator('#tier').selectOption('gold');await r.locator('#term').selectOption('yearly');
- await r.locator('#code').fill(totp(f.totp,t+1));await r.getByRole('button',{name:'سجّل الموافقة'}).click();
+ assert.equal(await r.locator('[name=code]').count(),0);await r.getByRole('button',{name:'سجّل نتيجة التحقق'}).click();
+ assert.equal(await r.locator('#tier').inputValue(),'gold');assert.equal(await r.locator('#term').inputValue(),'yearly');
+ const approvalForm=r.locator('form[action$="/approval"]');
+ const submitted=await approvalForm.evaluate(el=>Object.fromEntries(new FormData(el)));
+ const changed=await ctx.request.post(r.url(),{form:{...submitted,tier:'diamond'},headers:{Origin:origin}});
+ assert.equal(changed.status(),409);
+ assert.equal(await r.locator('[name=code]').count(),0);await r.getByRole('button',{name:'سجّل الموافقة'}).click();
  await r.getByText('المختبر والاشتراك بانتظار التفعيل',{exact:false}).first().waitFor();
  const approved=(await (await ctx.request.get(feed)).json()).rows;
  assert.equal(approved.length,1);

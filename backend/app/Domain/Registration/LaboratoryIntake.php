@@ -52,16 +52,16 @@ final class LaboratoryIntake
         $name = $request->post('laboratory_name');
         $email = $request->post('email');
         $email = is_string($email) ? strtolower(trim($email)) : '';
+        $id = strtoupper((string) Str::ulid());
         if (! self::validName($name) || ! self::validAddress($email)
-            || array_diff(array_keys($request->all()), ['_token', 'email', 'laboratory_name']) !== []) {
+            || ($profile = LaboratoryProfile::seal($request, $id, $email)) === null) {
             return false;
         }
-        $id = strtoupper((string) Str::ulid());
         $sealed = Crypt::encryptString(json_encode(['web-intake:v1', $id, $name, $email], JSON_THROW_ON_ERROR));
         try {
             DB::insert('INSERT INTO lab_registration.web_intakes
-                (request_id, laboratory_name, email_tag, sealed_contact) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
-                [$id, $name, self::tag($email), $sealed]);
+                (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+                [$id, $name, self::tag($email), $sealed, $profile]);
         } catch (QueryException $error) {
             if ($error->getCode() === 'P2501') {
                 return null;

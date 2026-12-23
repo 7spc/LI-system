@@ -7,7 +7,6 @@ namespace App\Domain\Registration;
 use App\Domain\Iam\WebLoginRealm;
 use App\Models\User;
 use App\Services\Audit;
-use App\Services\Mfa;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +26,6 @@ final readonly class LaboratoryApproval
 
     public const TERMS = ['monthly' => 'شهري', 'yearly' => 'سنوي'];
 
-    public function __construct(private Mfa $mfa) {}
 
     public static function enabled(): bool
     {
@@ -44,7 +42,7 @@ final readonly class LaboratoryApproval
     {
         [$actor, $epoch] = $this->reviewer($request);
         $query = LaboratoryIntake::enabled($request)
-            ? 'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation, laboratory_name FROM lab_registration.web_review(?, ?, ?, ?, ?)'
+            ? 'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation, laboratory_name, request_id, sealed_profile FROM lab_registration.profile_review(?, ?, ?, ?, ?)'
             : 'SELECT review_revision, evidence_complete, duplicate_held, needs_invalidation FROM lab_registration.read_laboratory_approval(?, ?, ?, ?, ?)';
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(
@@ -56,6 +54,11 @@ final readonly class LaboratoryApproval
         }
         abort_unless($row instanceof stdClass, 404);
 
+        if (isset($row->sealed_profile)) {
+            $row->profile = LaboratoryProfile::open($row->sealed_profile, $row->request_id);
+            unset($row->sealed_profile);
+        }
+
         return $row;
     }
 
@@ -66,17 +69,11 @@ final readonly class LaboratoryApproval
         $revision = $request->input('revision');
         $key = $request->input('requestId');
         $term = $request->input('term');
-        $code = $request->input('code');
         abort_unless($request->isJson() && $request->query() === [] && $request->input('confirm') === true
-            && array_diff(array_keys($request->all()), ['revision', 'requestId', 'term', 'code', 'confirm']) === []
+            && array_diff(array_keys($request->all()), ['revision', 'requestId', 'term', 'confirm']) === []
             && is_int($revision) && $revision >= 1 && $revision <= 2147483646
             && is_string($term) && isset(self::TERMS[$term])
-            && is_string($key) && Str::isUuid($key, 4)
-            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 422);
-        if (! $this->mfa->verify($actor, $code)) {
-            Audit::record('registration.subscription.denied', $actor->id);
-            abort(403, 'Fresh authenticator code required.');
-        }
+            && is_string($key) && Str::isUuid($key, 4), 422);
 
         try {
             $row = DB::transaction(static function () use ($actor, $epoch, $case, $revision, $term, $key) {
@@ -102,15 +99,14 @@ final readonly class LaboratoryApproval
         $revision = $request->post('revision');
         $tier = $request->post('tier');
         $term = $request->post('term');
-        $code = $request->post('code');
         abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
             && is_string($tier) && isset(self::TIERS[$tier])
-            && is_string($term) && isset(self::TERMS[$term])
-            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 422);
+            && is_string($term) && isset(self::TERMS[$term]), 422);
 
-        // Do not roll back the consumed TOTP step if the decision is unavailable.
-        // Release the identity row lock before taking the database mode and case locks.
-        abort_unless($this->mfa->verify($actor, $code), 403, 'Fresh authenticator code required.');
+        $profile = LaboratoryIntake::enabled($request) ? ($this->candidate($request, $case)->profile ?? null) : null;
+        if ($profile !== null) {
+            abort_unless($profile['tier'] === $tier && $profile['term'] === $term, 409);
+        }
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(
                 'SELECT lab_registration.approve_laboratory_application(?, ?, ?, ?, ?, ?, ?, ?) AS accepted',
@@ -128,11 +124,8 @@ final readonly class LaboratoryApproval
         [$actor, $epoch] = $this->reviewer($request);
         $revision = $request->post('revision');
         $reason = $request->post('reason');
-        $code = $request->post('code');
         abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
-            && is_string($reason) && isset(self::REASONS[$reason])
-            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 422);
-        abort_unless($this->mfa->verify($actor, $code), 403, 'Fresh authenticator code required.');
+            && is_string($reason) && isset(self::REASONS[$reason]), 422);
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(
                 'SELECT lab_registration.reject_application(?, ?, ?, ?, ?, ?, ?) AS accepted',
@@ -158,16 +151,17 @@ final readonly class LaboratoryApproval
         $revision = $request->post('revision');
         $issuer = $request->post('issuer');
         $number = $request->post('licence');
-        $code = $request->post('code');
         // Preserve significant zeros and punctuation. Issuer-specific normalization remains a release gate.
         abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
             && is_string($issuer) && preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $issuer) === 1
             && is_string($number) && preg_match('/^[A-Za-z0-9][A-Za-z0-9.\/-]{0,63}$/D', $number) === 1
-            && is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1
             && $request->post('licence_checked') === 'yes' && $request->post('authority_checked') === 'yes', 422);
 
-        abort_unless($this->mfa->verify($actor, $code), 403, 'Fresh authenticator code required.');
-        // Do not put a raw licence number in any SQL bindings, view, or audit log.
+        $profile = LaboratoryIntake::enabled($request) ? ($this->candidate($request, $case)->profile ?? null) : null;
+        if ($profile !== null) {
+            abort_unless($profile['licence'] === $number, 409);
+        }
+        // Keep the licence out of SQL bindings and logs. Only the scoped reviewer can read the sealed form.
         $digest = hash_hmac('sha256', "registration.licence.v1\0".$issuer."\0".$number, $key);
         $keyTag = hash_hmac('sha256', 'registration.licence.matching-key.v1', $key);
         try {

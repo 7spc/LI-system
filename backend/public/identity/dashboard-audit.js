@@ -51,32 +51,6 @@ const post = (route, body, signal) => fetch('/api/v1/' + route, {
     headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf()},
     body: JSON.stringify(body)
 });
-function challenge() {
-    const code = el('input');
-    code.inputMode = 'numeric';code.maxLength = 6;code.pattern = '[0-9]{6}';
-    code.autocomplete = 'one-time-code';code.required = true;
-    const submit = el('button','primary',t('تحقّق','Verify'));
-    const hint = el('span','sub');
-    hint.setAttribute('role','alert');
-    const form = el('form','audit-verify',el('label','',t('رمز تطبيق المصادقة','Authenticator code'),code),submit,hint);
-    form.onsubmit = async event => {
-        event.preventDefault();
-        if (submit.disabled) return;
-        submit.disabled = true;
-        const body = {code:code.value};
-        code.value = '';
-        try {
-            const r = await post('auth/mfa/challenge', body, AbortSignal.timeout(10000));
-            // Reacquire CSRF and all server state after session rotation.
-            if (r.ok || [401,419].includes(r.status)) {location.reload();return;}
-            hint.textContent = r.status === 429 ? t('انتظر دقيقة.','Wait a minute.') :
-                t('تعذّر التحقق. جرّب رمزاً جديداً.','Verification failed. Try a fresh code.');
-        } catch {hint.textContent = t('أعد تحميل الصفحة وحاول مجدداً.','Reload and retry.');}
-        submit.disabled = false;code.focus();
-    };
-    return box('',empty(t('جدّد التحقق لفتح السجل','Verify again to open the log'),
-        t('تنتهي مهلة الاطلاع بعد خمس دقائق.','Access lasts five minutes.'),'security'),form);
-}
 function row(item, names, title, families) {
     const {event, family, at, actor, target, ref, laboratory} = item;
     if (!Object.hasOwn(title,event) || !Object.hasOwn(families,family) || !Number.isSafeInteger(at)
@@ -127,7 +101,7 @@ export function auditPanel(data) {
             'Newest first in Baghdad time. Each read is logged. People have separate references per lab.')),
         filters,status,results);
     function lock() {
-        stop();history = [];results.append(challenge());
+        stop();history = [];results.append(btn(t('تحديث السجل','Reload audit'),()=>load([])));
     }
     async function load(cursors, focus = true) {
         stop();

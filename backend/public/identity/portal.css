@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6faf9;color:#103847;font:17px/1.8 Tahoma,Arial,sans-serif}
+.frame{width:min(1120px,92%);margin:auto}
+header{background:white;border-bottom:1px solid #dde9eb}
+.bar,nav,.services,.plans{display:flex;align-items:center;gap:22px}
+.bar{padding-block:18px;gap:14px}
+.logo{margin-inline-end:auto;color:#113a49;letter-spacing:1px}
+.logo b{background:#096659;color:white;padding:8px;border-radius:10px}
+a,button{font:inherit;font-weight:bold;color:#006a5d;text-decoration:none}
+button{cursor:pointer;border:0;background:none}
+a:hover,summary:hover{text-decoration:underline}
+.action{display:inline-block;background:#086c60;color:white;border-radius:12px;padding:11px 20px}
+.action:hover{background:#084b48}
+nav,button,.bar .action,small{font-size:14px}
+nav{margin-inline-end:20px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;padding-block:62px}
+h1,h2,h3{line-height:1.35;margin:12px 0}
+h1{font-size:clamp(38px,5vw,65px);letter-spacing:-1px}
+h2{font-size:32px}
+p{color:#496270;max-width:740px;margin:10px 0 28px}
+.link{margin-inline-start:20px}
+aside,#patient{border-radius:26px;padding:32px;background:linear-gradient(140deg,#0d374a,#075950);color:#fff}
+aside{text-align:center}
+svg{display:block;color:#8df5da;width:100%;max-height:220px}
+aside span,#patient p{color:#cff3ee}
+strong,span{display:block;font-size:15px}
+strong{font-size:21px}
+small{font-weight:bold;color:#087566}
+.services,.plans{align-items:stretch;gap:12px}
+article{background:#fff;border:1px solid #d7e7e4;border-radius:18px;flex:1;padding:24px}
+article span{color:#516878}
+.plans article{padding:20px 14px;text-align:center}
+.plans strong{font:700 34px Arial;color:#05645c}
+.plans a{display:block;margin-top:22px;background:#e4f6ef;border-radius:9px;padding:8px}
+.plans article:hover{border-color:#0c8473}
+section,footer.frame{margin-block:52px}
+.hero{margin-block:0}
+details,footer{border-top:1px solid #dbe5e7;padding:16px 0}
+summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){nav{display:none}.plans,.services{flex-wrap:wrap}article{flex:1 1 175px}.hero{grid-template-columns:1fr;gap:30px;padding-block:35px}}
+@media(max-width:520px){.bar{gap:5px}.logo{font-size:12px}.bar .action{padding:8px;font-size:12px}button{font-size:12px}.link{margin-inline-start:6px}.hero a{font-size:14px}.plans article{flex-basis:135px}.plans span{font-size:13px}aside{padding:20px}}

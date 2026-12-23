@@ -72,9 +72,10 @@ ALTER FUNCTION lab_registration.record_existing_manager_activation(text, text, b
 GRANT EXECUTE ON FUNCTION lab_registration.record_existing_manager_activation(text, text, bigint, text, bigint, lab_registration.ref) TO li_app;
 
 -- Only this disposable DB has the web intake and personal chooser capabilities.
-GRANT INSERT (request_id, laboratory_name, email_tag, sealed_contact)
+GRANT INSERT (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile)
     ON lab_registration.web_intakes TO li_app;
-GRANT EXECUTE ON FUNCTION lab_registration.web_review(text, bigint, bigint, text, text),
+GRANT EXECUTE ON FUNCTION lab_registration.profile_review(text, bigint, bigint, text, text),
+    lab_registration.web_review(text, bigint, bigint, text, text),
     lab_registration.reject_application(text, bigint, bigint, text, bigint, text, text) TO li_app;
 GRANT USAGE ON SCHEMA laboratory_workspace TO li_app;
 GRANT EXECUTE ON FUNCTION laboratory_workspace.list_for_actor(text, bigint, bigint, text) TO li_app;

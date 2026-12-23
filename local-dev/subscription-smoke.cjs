@@ -18,7 +18,7 @@ module.exports=async function verify({m,p,staff,endpoint,org,inspectorPage:page,
         assert.ok(fs.existsSync(marker+'-ready'));
     };
     const renewal=origin+'/api/v1/platform/subscriptions/'+f.case+'/renew';
-    const invalid={term:'monthly',revision:1,code:'000000',confirm:true,requestId:randomUUID()};
+    const invalid={term:'monthly',revision:1,confirm:true,requestId:randomUUID()};
     assert.equal((await post(manager,renewal,invalid)).status(),403);
     const address='boundary-'+randomBytes(4).toString('hex')+'@example.test';
     const invite={revision:1,email:address,confirm:true};
@@ -63,7 +63,7 @@ module.exports=async function verify({m,p,staff,endpoint,org,inspectorPage:page,
     await page.setViewportSize({width:320,height:790});
     assert.ok(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth));
     if(frame()<inspectionStep) await pause(inspectionStep*30000-Date.now()+180);
-    await modal.locator('[type=text]').fill(totp(f.totp,Math.max(inspectionStep+1,frame())));
+    assert.equal(await modal.locator('[type=text]').count(),0);
     const result=page.waitForResponse(r=>r.url()===renewal);
     await modal.locator('[type=submit]').click();
     assert.equal((await result).status(),204);
@@ -75,5 +75,5 @@ module.exports=async function verify({m,p,staff,endpoint,org,inspectorPage:page,
     for (const ctx of [manager,staff]) assert.equal((await ctx.request.get(endpoint)).status(),200);
     const cancel=await post(manager,endpoint+'/invitations/'+id+'/cancel',{version:1,confirm:true});
     assert.equal(cancel.status(),204);
-    say('reviewer-only renewal, fresh MFA and live recovery of eligible members after lapse');
+    say('reviewer-only renewal, session MFA and live recovery of eligible members after lapse');
 };
