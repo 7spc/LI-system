@@ -457,3 +457,7 @@ Passed node local-dev/portal-unit.cjs (DOM doubles), node --check for changed cl
 From 4d3dfb0f. A reference is displayed after confirmed email. The form retains inputs on failed submission. The reviewer dashboard reads requested term, tier and capacity separately from approved subscriptions. Existing nullable records remain readable. The new columns are additive and the grants are fixture-only. Roll back with the previous pilot on its own disposable database.
 
 Passed node local-dev/portal-unit.cjs, node --check on changed scripts, Python syntax checks, git diff --cached --check and isolated gateway HTTP checks (204, 400, 403). CHECK-INTAKE.cmd runs docker compose run --build --rm --no-deps app --check-intake on a disposable database with no published ports. The HTTP check covers confirmation, one platform MFA, separate rejection and approval, changed plan/term denial, invitation and logout. NOT RUN here: Docker/PHP/PostgreSQL, browser, protected CI and security/load suites. No production approval.
+
+## 2026-12-24 · BR-005 · Plan selection
+
+The local registration step previews the configured monthly quota, illustrative average over 26 working days and annual total of 12 monthly allocations. No changes to authorisation, billing or booking enforcement. Revert the Blade, CSS and JS together to restore the former picker. Passed node local-dev/portal-unit.cjs (DOM doubles, five tiers and both terms) and node --check backend/public/identity/apply.js. Browser, PHP, database, CI and deployment not run.

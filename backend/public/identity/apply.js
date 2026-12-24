@@ -5,6 +5,26 @@ const back = document.querySelector('#back');
 const summary = document.querySelector('#summary');
 let index = 0;
 
+function updatePlan() {
+    const plan = document.querySelector('input[name=tier]:checked');
+    const term = document.querySelector('#term').value;
+    const slots = Number(plan?.dataset.slots);
+    const number = n => n.toLocaleString('en-US');
+    document.querySelector('#plan-title').textContent = plan ? 'تفاصيل الباقة · ' + plan.dataset.name : 'تفاصيل الباقة';
+    document.querySelector('#plan-capacity').textContent = plan
+        ? number(slots) + ' حجز شهرياً عبر تطبيق المريض' : 'اختر إحدى الباقات أعلاه لمعاينة السعة.';
+    document.querySelector('#plan-daily').textContent = plan
+        ? 'حوالي ' + number(Math.round(slots / 26)) + ' حجز باليوم على أساس 26 يوم عمل. هذا متوسط تقريبي وليس حدّاً يومياً.' : '';
+    document.querySelector('#plan-period').textContent = term === 'yearly'
+        ? 'اشتراك سنوي لمدة 12 شهراً. تتجدد الحصة شهرياً.' +
+          (plan ? ' مجموع الحصص خلال السنة ' + number(slots * 12) + ' حجز.' : '')
+        : term === 'monthly' ? 'اشتراك شهري لمدة شهر واحد. تتجدد الحصة مع تجديد الاشتراك.'
+        : 'اختر مدة الاشتراك لعرض تفاصيلها.';
+}
+form.addEventListener('change', event => {
+    if (['tier','term'].includes(event.target.name)) updatePlan();
+});
+
 function review() {
     summary.replaceChildren();
     for (const field of form.querySelectorAll('input,select')) {
@@ -23,6 +43,7 @@ function show(i) {
     steps.forEach((step,j) => {step.hidden = j !== i;});
     back.disabled = !i;
     next.hidden = i === steps.length - 1;
+    if (i === 3) updatePlan();
     if (next.hidden) review();
     next.textContent = i === steps.length - 2 ? 'مراجعة الطلب' : 'التالي';
     document.querySelector('#counter').textContent = (i+1)+' / '+steps.length;

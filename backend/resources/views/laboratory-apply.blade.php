@@ -66,19 +66,32 @@
 @endforeach
 </fieldset>
 <fieldset><legend>الباقة والمدة</legend>
-<p>السعة تخص حجوزات تطبيق المريض شهرياً. زيارة واحدة تُحسب حجزاً واحداً مهما تعددت التحاليل. الحضور المباشر خارج الحصة.</p>
+<p>اختر الباقة لعرض تفاصيلها. الأرقام تبيّن عدد حجوزات تطبيق المريض في الشهر.</p>
+<div class="plan-grid">
 @foreach (config('booking_slots.monthly_by_tier') as $key => $slots)
-<label class="choice"><input type="radio" name="tier" value="{{ $key }}" required @checked(request()->query('tier') === $key)>
+<label class="choice"><input type="radio" name="tier" data-slots="{{ $slots }}" data-name="{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}" value="{{ $key }}" required @checked(request()->query('tier') === $key)>
 <b>{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}</b>
 <span>{{ number_format($slots) }} حجز شهرياً</span></label>
 @endforeach
+</div>
 <label for="term">مدة الاشتراك</label>
 <select id="term" name="term" class="form-select" required><option value="">اختر المدة</option>
 @foreach (\App\Domain\Registration\LaboratoryApproval::TERMS as $key => $label)
 <option value="{{ $key }}">{{ $label }}</option>
 @endforeach
 </select>
-<p class="form-text">السعة تتجدد كل شهر لكلا الخيارين. يبدأ الاشتراك عند التفعيل. لا توجد مدفوعات في التجربة.</p>
+<section class="plan-detail" aria-live="polite" aria-atomic="true">
+<h2 id="plan-title">تفاصيل الباقة</h2>
+<p id="plan-capacity">اختر إحدى الباقات أعلاه لمعاينة السعة.</p>
+<p id="plan-daily" class="plan-note"></p>
+<p id="plan-period"></p>
+<ul>
+<li>تُحسب الزيارة المحجوزة عبر التطبيق مرة واحدة مهما تعددت التحاليل.</li>
+<li>المراجعون حضورياً من دون حجز عبر التطبيق لا يستهلكون الحصة.</li>
+<li>تبدأ المدة بعد موافقة الإدارة وإكمال تفعيل الحساب.</li>
+</ul>
+<p class="plan-note">حجوزات التطبيق قيد التطوير. الأسعار لم تُعتمد بعد، ولا يوجد دفع في التجربة.</p>
+</section>
 </fieldset>
 <fieldset><legend>مراجعة الطلب</legend>
 <dl id="summary"></dl>

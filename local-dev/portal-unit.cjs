@@ -6,11 +6,13 @@ const script = name => fs.readFileSync(__dirname+'/../backend/public/identity/'+
 const item = () => ({focus(){},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},children:[]});
 const steps = Array.from({length:5},()=>({elements:[],querySelector:item}));
 const fields = ['bronze','silver','gold','platinum','diamond'].map((value,i)=>({
-    type:'radio',value,labels:[{textContent:String([150,350,750,1500,3000][i])}]
+    type:'radio',value,dataset:{name:value,slots:[150,350,750,1500,3000][i]},labels:[{textContent:String([150,350,750,1500,3000][i])}]
 }));
 const handlers = {};
 const ui = {'#apply':{querySelectorAll:q=>q==='fieldset'?steps:q==='input,select'?fields:[],
     addEventListener:(name,fn)=>handlers[name]=fn},'#next':item(),'#back':item(),'#summary':item(),'#counter':item()};
+for (const id of ['term','plan-title','plan-capacity','plan-daily','plan-period']) ui['#'+id]=item();
+Object.defineProperty(ui,'input[name=tier]:checked',{get:()=>fields.find(f=>f.checked)});
 vm.runInNewContext(script('apply'),{document:{querySelector:q=>ui[q],createElement:item}});
 const forward=ui['#next'].onclick;
 steps[0].elements=[{reportValidity:()=>false}];
@@ -19,7 +21,17 @@ assert.equal(steps[0].hidden,false);
 steps[0].elements=[];
 forward();forward();forward();
 for(const field of fields){
-    field.checked=true;forward();
+    field.checked=true;
+    handlers.change({target:{name:'tier'}});
+    assert.ok(ui['#plan-title'].textContent.includes(field.value));
+    assert.ok(ui['#plan-capacity'].textContent.includes(field.dataset.slots.toLocaleString('en-US')));
+    ui['#term'].value='yearly';
+    handlers.change({target:{name:'term'}});
+    assert.ok(ui['#plan-period'].textContent.includes((field.dataset.slots*12).toLocaleString('en-US')));
+    ui['#term'].value='monthly';
+    handlers.change({target:{name:'term'}});
+    assert.match(ui['#plan-period'].textContent,/شهر واحد/);
+    forward();
     assert.equal(ui['#summary'].children.length,2);
     assert.equal(ui['#summary'].children[1].textContent,field.labels[0].textContent);
     assert.equal(ui['#next'].hidden,true);

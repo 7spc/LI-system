@@ -1,10 +1,19 @@
 .card-form{max-width:46rem;margin-block:2rem}
 legend{font-weight:bold;color:var(--accent)}
 .form-control,.form-select{padding:.65rem;border-radius:.7rem}
-.choice,.steps{display:flex;align-items:center;gap:.7rem}
-.choice{cursor:pointer;border:1px solid #ccdeda;padding:.9rem;border-radius:.9rem;margin-bottom:.75rem}
-.choice:has(:checked){border-color:#0b736c;background:#eaf9f4}
-.choice span{margin-inline-start:auto}
+.steps{display:flex;align-items:center;gap:.7rem}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.6rem),1fr));gap:.5rem;margin-bottom:1rem}
+.choice{cursor:pointer;display:grid;justify-items:center;align-content:center;border:1px solid #bbcfce;border-radius:.8rem;padding:.7rem .25rem;gap:.25rem}
+.choice span{font-size:.8rem;text-align:center}
+.choice:has(:checked){border-color:#0b736c;background:#eaf9f4;box-shadow:inset 0 0 0 1px #0b736c}
+.choice:focus-within{outline:3px solid #3775ac;outline-offset:2px}
+.plan-detail{background:#f2faf8;border:1px solid #cfe5df;border-inline-start:4px solid #087264;border-radius:1rem;padding:1rem;margin-top:1rem}
+.plan-detail h2{font-size:1.15rem;font-weight:700;color:#08554d}
+.plan-detail p{margin:0}
+.plan-detail ul{padding-inline-start:1.2rem;margin-block:.7rem;font-size:.92rem}
+.plan-note{font-size:.83rem;color:#446273}
+#plan-capacity{font-weight:bold;font-size:1.08rem}
+#plan-period{margin-top:.6rem}
 input{accent-color:#0b736c}
 .steps{justify-content:space-between;margin-top:1.3rem}
 dd{overflow-wrap:anywhere;margin:0 0 12px}
