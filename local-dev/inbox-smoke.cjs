@@ -34,7 +34,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  const name='مختبر الرافدين';
  const form={owner:'Demo Manager',capacity:'Owner',phone:'07700000000',lab_phone:'07700000001',
  english_name:'Demo lab',lab_email:'demo@example.test',licence:'000-EXAMPLE-LAB/8',governorate:'Demo',
- district:'Test',subdistrict:'Test',address:'Test street',hours:'08-16',tier:'gold',term:'yearly',consent:'yes',email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
+ district:'Test',subdistrict:'Test',address:'Test street',hours:'08-16',tier:'gold',term:'yearly',plan_revision:'1',consent:'yes',email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
  const post=fields=>ctx.request.post(formPath,{form:fields,headers:{Origin:origin}});
  assert.equal((await post({...form,email:'person@example.org'})).status(),422);
  assert.equal((await post({...form,email:f.reviewer})).status(),422);

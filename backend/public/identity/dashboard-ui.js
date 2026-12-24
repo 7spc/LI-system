@@ -48,10 +48,14 @@ export const phases = () => ({
     review: t('بانتظار المراجعة', 'Awaiting review'), held: t('موقوفة للمطابقة', 'On hold'),
     approved: t('بانتظار التفعيل', 'Awaiting activation'), active: t('مختبرات مفعّلة', 'Activated labs')
 });
-export const tiers = () => ({
+export const tiers = () => {
+    const names = [...document.querySelectorAll('#catalog-names [data-plan]')];
+    if (names.length) return Object.fromEntries(names.map(n=>[n.dataset.plan,en()?n.dataset.english:n.dataset.arabic]));
+    return ({
     diamond:t('ماسي','Diamond'), platinum:t('بلاتيني','Platinum'), gold:t('ذهبي','Gold'),
     silver:t('فضي','Silver'), bronze:t('برونزي','Bronze')
 });
+};
 export const terms = () => ({ monthly:t('شهري','Monthly'), yearly:t('سنوي','Annual') });
 export const reviewable = row => row.phase === 'review' || row.phase === 'held';
 export const statusName = row => ({

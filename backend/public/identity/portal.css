@@ -39,3 +39,7 @@ details,footer{border-top:1px solid #dbe5e7;padding:16px 0}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:900px){nav{display:none}.plans,.services{flex-wrap:wrap}article{flex:1 1 175px}.hero{grid-template-columns:1fr;gap:30px;padding-block:35px}}
 @media(max-width:520px){.bar{gap:5px}.logo{font-size:12px}.bar .action{padding:8px;font-size:12px}button{font-size:12px}.link{margin-inline-start:6px}.hero a{font-size:14px}.plans article{flex-basis:135px}.plans span{font-size:13px}aside{padding:20px}}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.plans article{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.plans small{margin-block:10px 20px}
+.plans article a{margin-top:auto}

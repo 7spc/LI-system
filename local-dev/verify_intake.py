@@ -67,9 +67,9 @@ def run_checks(key):
     cases = []
     for tier, term in [('bronze', 'monthly'), ('gold', 'yearly')]:
         form = dict(sample, email=tier+'@example.test', laboratory_name='Sample '+tier,
-                    licence='DEMO-'+tier, tier=tier, term=term)
+                    licence='DEMO-'+tier, tier=tier, term=term, plan_revision='1')
         if not cases:
-            call(path, dict(form, tier='unknown'), expected=422)
+            call(path, dict(form, tier='unknown'), expected=409)
             call(path, dict(form, slots='9000'), expected=422)
         call(path, form, expected=202)
         mail = next(m for m in inbox('collect')['items'] if m['applicant'] == form['email'])
@@ -81,8 +81,24 @@ def run_checks(key):
     csrf = token()
     feed = '/api/v1/platform/dashboard'
     call(feed, expected=403)
+    call('/platform/plans', expected=403)
     call('/api/v1/auth/mfa/challenge', {'code': inbox('code')['code']}, expected=204, as_json=True)
     csrf = token()
+    require('إدارة' in call('/platform/dashboard'), 'admin dashboard')
+    require('name="monthly_iqd"' in call('/platform/plans'), 'plan editor')
+    package = dict(code='gold',revision='1',ar='ذهبي',en='Gold',active='1',staff='12',deputies='2',
+                   slots='900',priority='3',branches='0',monthly_iqd='50000',yearly_usd='300',discount='10')
+    call('/platform/plans', package, expected=302)
+    catalog = call('/registration/plans')
+    require('45,000' in catalog and '270.00' in catalog and 'data-slots="900"' in catalog,'published prices')
+    call('/platform/plans', dict(package,slots='999'), expected=302)
+    require('data-slots="900"' in call('/registration/plans'), 'stale update refused')
+    call('/platform/plans', dict(package,code='new',revision='0',ar='تجريبية',en='Trial',slots='456'), expected=302)
+    trial = re.search(r'value="(p_[a-f0-9]+)"',call('/registration/plans'))
+    require(trial, 'custom plan creation')
+    call('/platform/plans', dict(package,code=trial.group(1),ar='تجريبية',en='Trial',active='0'),expected=302)
+    require(trial.group(1) not in call('/registration/plans'), 'archived plan hidden')
+    call(path, form, expected=409)
     rows = {row['id']: row for row in call(feed)['rows']}
     rejected, approved = cases
     require(rows[rejected]['requestedSlots'] == 150 and rows[approved]['requestedSlots'] == 750, 'requested quotas')

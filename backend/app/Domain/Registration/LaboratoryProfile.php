@@ -23,7 +23,7 @@ final class LaboratoryProfile
 
     public const IMAGES = ['logo' => 'شعار المختبر', 'permit' => 'صورة الإجازة', 'authority' => 'الملكية أو التخويل'];
 
-    public static function seal(Request $request, string $id, string $email): ?string
+    public static function seal(Request $request, string $id, string $email, array $plan): ?string
     {
         $data = $request->all();
         $data['email'] = $email;
@@ -32,7 +32,8 @@ final class LaboratoryProfile
         $rules['lab_email'] = ['required', 'string', 'max:100', 'email:rfc', 'ends_with:@example.test'];
         $rules['licence'] = ['required', 'string', 'regex:~^[A-Za-z0-9][A-Za-z0-9./-]{0,63}$~D'];
         $rules['location'] = ['nullable', 'string', 'regex:/^(?:[0-8]?\d(?:\.\d{1,8})?|90),\s*(?:1[0-7]\d|\d{1,2})(?:\.\d{1,8})?$/D'];
-        $rules['tier'] = ['required', 'string', Rule::in(array_keys(LaboratoryApproval::TIERS))];
+        $rules['tier'] = ['required', 'string'];
+        $rules['plan_revision'] = ['required','integer','min:1'];
         $rules['term'] = ['required', 'string', Rule::in(array_keys(LaboratoryApproval::TERMS))];
         $rules['consent'] = ['required', 'accepted'];
         foreach (self::IMAGES as $key => $label) {
@@ -44,7 +45,9 @@ final class LaboratoryProfile
         $profile = array_intersect_key($data, self::FIELDS);
         $profile['tier'] = $data['tier'];
         $profile['term'] = $data['term'];
-        $profile['slots'] = config('booking_slots.monthly_by_tier.'.$data['tier']);
+        $profile['slots'] = $plan['slots'];
+        $profile['plan'] = $plan;
+        $profile['price'] = PlanCatalog::prices($plan, $data['term']);
         $profile['request'] = $id;
         foreach (self::IMAGES as $key => $label) {
             if ($file = $request->file($key)) {
@@ -61,7 +64,7 @@ final class LaboratoryProfile
 
     public static function open(string $sealed, string $id): array
     {
-        $profile = json_decode(Crypt::decryptString($sealed), true, 4, JSON_THROW_ON_ERROR);
+        $profile = json_decode(Crypt::decryptString($sealed), true, 8, JSON_THROW_ON_ERROR);
         abort_unless(($profile['request'] ?? null) === $id, 409);
 
         return $profile;

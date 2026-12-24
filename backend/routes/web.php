@@ -4,6 +4,7 @@ use App\Domain\Iam\LaboratoryWorkspaceDirectory;
 use App\Domain\Iam\ScopedRecoveryPilot;
 use App\Domain\Iam\WebLoginRealm;
 use App\Domain\Registration\AdministrativeAudit;
+use App\Domain\Registration\PlanCatalog;
 use App\Domain\Registration\LaboratoryApproval;
 use App\Domain\Geography\IraqCatalog;
 use App\Domain\Registration\PlatformDashboard;
@@ -68,6 +69,15 @@ Route::prefix('api/v1')->middleware('throttle:identity')->group(function (): voi
 Route::get('/', function (Request $request) {
     return response()->view('laboratory-start', ['intake' => \App\Domain\Registration\LaboratoryIntake::enabled($request)]);
 });
+
+Route::get('/registration/plans', function (Request $request) {
+    abort_unless(\App\Domain\Registration\LaboratoryIntake::enabled($request),404);
+
+    return response()->view('plan-choices', ['plans'=>PlanCatalog::all()]);
+})->middleware('throttle:60,1');
+
+Route::match(['GET','POST'],'/platform/plans',[PlanCatalog::class,'manage'])
+    ->middleware(['throttle:identity','identity',RequireWebRealm::class.':platform','mfa','throttle:platform-decisions']);
 
 Route::get('/registration/laboratory', [LaboratoryIntakeController::class, 'form'])
     ->middleware('throttle:identity');

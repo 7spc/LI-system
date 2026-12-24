@@ -6,12 +6,12 @@ const script = name => fs.readFileSync(__dirname+'/../backend/public/identity/'+
 const item = () => ({focus(){},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},children:[]});
 const steps = Array.from({length:5},()=>({elements:[],querySelector:item}));
 const fields = ['bronze','silver','gold','platinum','diamond'].map((value,i)=>({
-    type:'radio',value,dataset:{name:value,slots:[150,350,750,1500,3000][i]},labels:[{textContent:String([150,350,750,1500,3000][i])}]
+    type:'radio',value,dataset:{name:value,revision:'3',monthly:'30 USD',yearly:'300 USD',staff:'6',deputies:'1',priority:'3',branches:'0',flags:'AI',slots:[150,350,750,1500,3000][i]},labels:[{textContent:String([150,350,750,1500,3000][i])}]
 }));
 const handlers = {};
 const ui = {'#apply':{querySelectorAll:q=>q==='fieldset'?steps:q==='input,select'?fields:[],
     addEventListener:(name,fn)=>handlers[name]=fn},'#next':item(),'#back':item(),'#summary':item(),'#counter':item()};
-for (const id of ['term','plan-title','plan-capacity','plan-daily','plan-period']) ui['#'+id]=item();
+for (const id of ['plan-revision','plan-staff','plan-flags','plan-price','term','plan-title','plan-capacity','plan-daily','plan-period']) ui['#'+id]=item();
 Object.defineProperty(ui,'input[name=tier]:checked',{get:()=>fields.find(f=>f.checked)});
 vm.runInNewContext(script('apply'),{document:{querySelector:q=>ui[q],createElement:item}});
 const forward=ui['#next'].onclick;
@@ -27,13 +27,16 @@ for(const field of fields){
     assert.ok(ui['#plan-capacity'].textContent.includes(field.dataset.slots.toLocaleString('en-US')));
     ui['#term'].value='yearly';
     handlers.change({target:{name:'term'}});
+    assert.equal(ui['#plan-price'].textContent,'300 USD');
     assert.ok(ui['#plan-period'].textContent.includes((field.dataset.slots*12).toLocaleString('en-US')));
     ui['#term'].value='monthly';
     handlers.change({target:{name:'term'}});
+    assert.equal(ui['#plan-price'].textContent,'30 USD');
+    assert.equal(ui['#plan-revision'].value,'3');
     assert.match(ui['#plan-period'].textContent,/شهر واحد/);
     forward();
     assert.equal(ui['#summary'].children.length,2);
-    assert.equal(ui['#summary'].children[1].textContent,field.labels[0].textContent);
+    assert.ok(ui['#summary'].children[1].textContent.includes('30 USD'));
     assert.equal(ui['#next'].hidden,true);
     ui['#back'].onclick();field.checked=false;
 }

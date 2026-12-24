@@ -67,13 +67,11 @@
 </fieldset>
 <fieldset><legend>الباقة والمدة</legend>
 <p>اختر الباقة لعرض تفاصيلها. الأرقام تبيّن عدد حجوزات تطبيق المريض في الشهر.</p>
-<div class="plan-grid">
-@foreach (config('booking_slots.monthly_by_tier') as $key => $slots)
-<label class="choice"><input type="radio" name="tier" data-slots="{{ $slots }}" data-name="{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}" value="{{ $key }}" required @checked(request()->query('tier') === $key)>
-<b>{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}</b>
-<span>{{ number_format($slots) }} حجز شهرياً</span></label>
-@endforeach
+<div id="plan-options">
+@include('plan-choices',['plans'=>\App\Domain\Registration\PlanCatalog::all()])
 </div>
+<input type="hidden" id="plan-revision" name="plan_revision">
+<p role="status" id="plan-change" class="alert alert-warning" hidden></p>
 <label for="term">مدة الاشتراك</label>
 <select id="term" name="term" class="form-select" required><option value="">اختر المدة</option>
 @foreach (\App\Domain\Registration\LaboratoryApproval::TERMS as $key => $label)
@@ -85,12 +83,15 @@
 <p id="plan-capacity">اختر إحدى الباقات أعلاه لمعاينة السعة.</p>
 <p id="plan-daily" class="plan-note"></p>
 <p id="plan-period"></p>
+<div id="plan-price"></div>
+<p id="plan-staff"></p>
+<p id="plan-flags" class="plan-note"></p>
 <ul>
 <li>تُحسب الزيارة المحجوزة عبر التطبيق مرة واحدة مهما تعددت التحاليل.</li>
 <li>المراجعون حضورياً من دون حجز عبر التطبيق لا يستهلكون الحصة.</li>
 <li>تبدأ المدة بعد موافقة الإدارة وإكمال تفعيل الحساب.</li>
 </ul>
-<p class="plan-note">حجوزات التطبيق قيد التطوير. الأسعار لم تُعتمد بعد، ولا يوجد دفع في التجربة.</p>
+<p class="plan-note">حجوزات التطبيق قيد التطوير. لا يوجد دفع في التجربة.</p>
 </section>
 </fieldset>
 <fieldset><legend>مراجعة الطلب</legend>

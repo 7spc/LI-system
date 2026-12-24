@@ -27,6 +27,14 @@
     <a href="#places" data-tab="places" title="دليل المناطق"><svg aria-hidden="true" class="ico"><use href="#i-places"></use></svg><span data-en="Area directory">دليل المناطق</span></a>
     @endif
     <a href="#labs" data-tab="labs" title="المختبرات"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><span data-en="Laboratories">المختبرات</span></a>
+    @if ($connected)
+    <a href="/platform/plans"><svg aria-hidden="true" class="ico"><use href="#i-plans"></use></svg><span data-en="Plan settings">إدارة الباقات والأسعار</span></a>
+    <div id="catalog-names" hidden>
+    @foreach (\App\Domain\Registration\PlanCatalog::all(true) as $key=>$pkg)
+    <span data-plan="{{ $key }}" data-arabic="{{ $pkg['ar'] }}" data-english="{{ $pkg['en'] }}"></span>
+    @endforeach
+    </div>
+    @endif
     <a href="#plans" data-tab="plans" title="الاشتراكات"><svg aria-hidden="true" class="ico"><use href="#i-plans"></use></svg><span data-en="Subscriptions">الاشتراكات</span></a>
     <a href="#income" data-tab="income" title="الإيرادات"><svg aria-hidden="true" class="ico"><use href="#i-income"></use></svg><span data-en="Revenue">الإيرادات</span></a>
     <a href="#chart" data-tab="chart" title="التحليلات"><svg aria-hidden="true" class="ico"><use href="#i-chart"></use></svg><span data-en="Analytics">التحليلات</span></a>

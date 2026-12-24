@@ -100,12 +100,14 @@ final readonly class LaboratoryApproval
         $tier = $request->post('tier');
         $term = $request->post('term');
         abort_unless(is_string($revision) && preg_match('/^[1-9][0-9]{0,17}$/D', $revision) === 1
-            && is_string($tier) && isset(self::TIERS[$tier])
+            && is_string($tier)
             && is_string($term) && isset(self::TERMS[$term]), 422);
 
         $profile = LaboratoryIntake::enabled($request) ? ($this->candidate($request, $case)->profile ?? null) : null;
         if ($profile !== null) {
             abort_unless($profile['tier'] === $tier && $profile['term'] === $term, 409);
+        } else {
+            abort_unless(isset(self::TIERS[$tier]), 422);
         }
         try {
             $row = DB::transaction(fn () => DB::selectFromWriteConnection(

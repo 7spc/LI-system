@@ -53,18 +53,27 @@ final class LaboratoryIntake
         $email = $request->post('email');
         $email = is_string($email) ? strtolower(trim($email)) : '';
         $id = strtoupper((string) Str::ulid());
+        $tier = $request->post('tier');
+        if (!is_string($tier)) {
+            return false;
+        }
+        $plan = PlanCatalog::all()[$tier] ?? null;
+        abort_unless($plan !== null, 409);
+        $revision = $request->post('plan_revision');
+        abort_unless(is_string($revision) && $revision === (string) $plan['revision'], 409);
         if (! self::validName($name) || ! self::validAddress($email)
-            || ($profile = LaboratoryProfile::seal($request, $id, $email)) === null) {
+            || ($profile = LaboratoryProfile::seal($request, $id, $email, $plan)) === null) {
             return false;
         }
         $sealed = Crypt::encryptString(json_encode(['web-intake:v1', $id, $name, $email], JSON_THROW_ON_ERROR));
         try {
             DB::insert('INSERT INTO lab_registration.web_intakes
-                (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile, requested_tier, requested_term, requested_slots)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+                (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile, requested_tier, requested_term, requested_slots, plan_revision)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
                 [$id, $name, self::tag($email), $sealed, $profile, $request->post('tier'), $request->post('term'),
-                    config('booking_slots.monthly_by_tier.'.$request->post('tier'))]);
+                    $plan['slots'], $plan['revision']]);
         } catch (QueryException $error) {
+            abort_if($error->getCode() === 'P2502', 409);
             if ($error->getCode() === 'P2501') {
                 return null;
             }

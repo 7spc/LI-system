@@ -188,3 +188,18 @@ GRANT EXECUTE ON FUNCTION lab_registration.read_web_dashboard(text,bigint,bigint
 COMMIT;
 
 \ir administrative-audit-v1.sql
+
+GRANT SELECT ON lab_registration.current_plans TO li_app;
+GRANT INSERT(plan_revision) ON lab_registration.web_intakes TO li_app;
+GRANT EXECUTE ON FUNCTION lab_registration.publish_plan(text,bigint,bigint,text,integer,jsonb) TO li_app;
+CREATE FUNCTION laboratory_workspace.member_plan(actor text)
+RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT v.details FROM lab_registration.manager_activation_receipts r
+ JOIN lab_registration.web_intakes w ON w.application_id=r.application_id
+ JOIN lab_registration.plan_versions v ON v.code=w.requested_tier AND v.revision=w.plan_revision
+ JOIN public.organization_memberships m ON m.organization_id=r.organization_id
+ WHERE r.organization_id::text=current_setting('li.organization_id',true)
+ AND m.user_id::text=actor AND m.status='active' AND current_database()='li_browser_pilot_test'
+$$;
+REVOKE ALL ON FUNCTION laboratory_workspace.member_plan(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION laboratory_workspace.member_plan(text) TO li_app;

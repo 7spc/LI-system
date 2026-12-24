@@ -40,9 +40,10 @@
 <h2 data-en="Choose your laboratory plan">اختر باقة مختبرك</h2>
 <p data-en="Each visit booked through the patient app counts once, regardless of test count. Walk-ins are excluded. Capacity resets monthly even with annual billing.">كل زيارة محجوزة من التطبيق تُحسب مرة واحدة مهما كان عدد التحاليل. المراجعات الحضورية خارج الحصة. تتجدد السعة شهرياً حتى بالاشتراك السنوي.</p>
 <div class="plans">
-@foreach (config('booking_slots.monthly_by_tier') as $key => $slots)
-<article><h3 data-en="{{ ucfirst($key) }}">{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$key] }}</h3>
-<strong>{{ number_format($slots) }}</strong><span data-en="app bookings per month">حجز من التطبيق شهرياً</span>
+@foreach (($intake ? \App\Domain\Registration\PlanCatalog::all() : []) as $key => $pkg)
+<article><h3 data-en="{{ $pkg['en'] }}">{{ $pkg['ar'] }}</h3>
+<strong>{{ number_format($pkg['slots']) }}</strong><span data-en="app bookings per month">حجز من التطبيق شهرياً</span>
+<small>{{ \App\Domain\Registration\PlanCatalog::prices($pkg,'monthly') }} / شهر</small>
 @if ($intake)
 <a href="/registration/laboratory?tier={{ $key }}" data-en="Choose plan">اختيار الباقة</a>
 @endif

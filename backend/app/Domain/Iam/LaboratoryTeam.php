@@ -155,6 +155,12 @@ final class LaboratoryTeam
                         Audit::record('laboratory.'.$key.'.removed', $actor->id, $org, $id);
                     }
                 } elseif (! $assigned->exists()) {
+                    if ($key === 'deputy' && LaboratoryTerm::enforced()) {
+                        $limits = \App\Domain\Registration\PlanCatalog::limits($db, $actor->id);
+                        $count = $db->table('role_assignments')->where('organization_id',$org)
+                            ->where('role_id',$role)->whereNull('revoked_at')->count();
+                        abort_if($limits !== null && $count >= $limits['deputies'],409,'Deputy capacity reached.');
+                    }
                     $db->table('role_assignments')->insert([
                         'id' => (string) Str::ulid(), 'organization_id' => $org, 'membership_id' => $id,
                         'role_id' => $role, 'module_key' => 'laboratory', 'granted_by_user_id' => $actor->id,

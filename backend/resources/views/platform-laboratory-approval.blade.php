@@ -20,7 +20,15 @@
 @php($profile = $candidate->profile)
 <section class="card p-3 my-3 text-break">
 <h3 class="h5">اختيار مقدّم الطلب</h3>
-<p class="alert alert-success">{{ \App\Domain\Registration\LaboratoryApproval::TIERS[$profile['tier']] }} · {{ \App\Domain\Registration\LaboratoryApproval::TERMS[$profile['term']] }} · {{ number_format($profile['slots']) }} حجز شهرياً</p>
+<p class="alert alert-success">{{ $profile['plan']['ar'] ?? \App\Domain\Registration\LaboratoryApproval::TIERS[$profile['tier']] }} · {{ \App\Domain\Registration\LaboratoryApproval::TERMS[$profile['term']] }} · {{ number_format($profile['slots']) }} حجز شهرياً</p>
+@isset($profile['plan'])
+<p>السعر عند التقديم {{ $profile['price'] }} · إصدار {{ $profile['plan']['revision'] }}</p>
+<p>الموظفون {{ $profile['plan']['staff'] }} · النواب {{ $profile['plan']['deputies'] }} · الفروع الإضافية {{ $profile['plan']['branches'] }} · أولوية البحث {{ $profile['plan']['priority'] }}</p>
+<p>المزايا المخطط لها · {{ implode('، ',array_intersect_key(\App\Domain\Registration\PlanCatalog::FLAGS,array_flip($profile['plan']['features']))) ?: 'لا توجد' }}</p>
+@if (!empty($profile['plan']['extra']))
+<p>{{ $profile['plan']['extra'] }}</p>
+@endif
+@endisset
 <dl class="row">
 @foreach (\App\Domain\Registration\LaboratoryProfile::FIELDS as $key => $label)
 <dt class="col-sm-4">{{ $label }}</dt><dd class="col-sm-8"><bdi>{{ $profile[$key] ?? '—' }}</bdi></dd>

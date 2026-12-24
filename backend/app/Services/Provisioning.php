@@ -122,6 +122,16 @@ final class Provisioning
         abort_unless($selected && ($role === 'organization_admin' || $selected->delegable), 403);
         $recipient = hash('sha256', strtolower($email));
         DB::table('organization_invitations')->where('organization_id', $org)->where('recipient_hash', $recipient)->whereNull('consumed_at')->whereNull('revoked_at')->update(['revoked_at' => now()]);
+        if ($role === 'staff' && LaboratoryTerm::enforced()) {
+            $db = DB::connection();
+            $limits = \App\Domain\Registration\PlanCatalog::limits($db, $actor->id);
+            if ($limits !== null) {
+                $used = app(\App\Domain\Iam\LaboratoryTeamReader::class)->eligible($db,$org)->count();
+                $pending = $db->table('organization_invitations')->where('organization_id',$org)->where('role_key','staff')
+                    ->whereNull('revoked_at')->whereNull('consumed_at')->where('expires_at','>',now())->count();
+                abort_if($used+$pending >= $limits['staff'], 409, 'Staff capacity reached.');
+            }
+        }
         $id = (string) Str::ulid();
         $token = bin2hex(random_bytes(32));
         DB::table('organization_invitations')->insert(['id' => $id, 'organization_id' => $org, 'invited_by_user_id' => $actor->id, 'inviter_security_version' => $actor->security_version, 'recipient_hash' => $recipient, 'token_hash' => hash('sha256', $token), 'role_key' => $role, 'expires_at' => now()->addHours(24), 'created_at' => now(), 'updated_at' => now()]);

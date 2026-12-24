@@ -18,3 +18,10 @@ input{accent-color:#0b736c}
 .steps{justify-content:space-between;margin-top:1.3rem}
 dd{overflow-wrap:anywhere;margin:0 0 12px}
 dt{font-size:.9rem;color:#52687a}
+#plan-price{font-weight:700;color:#065a50;background:white;padding:.6rem;border-radius:.6rem;margin-block:.7rem}
+#plan-price:empty{display:none}
+#plan-staff{font-weight:bold;margin-block:.7rem}
+#plan-flags{border-top:1px solid #bbdcd4;padding-top:.7rem}
+#plan-flags:empty{display:none}
+.choice{overflow-wrap:anywhere;min-width:0;text-align:center}
+#plan-options .plan-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
