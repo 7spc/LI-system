@@ -122,7 +122,7 @@ def run_checks(key):
     page = call(target+'/approval')
     require('Sample Manager' in page and '750' in page, 'sealed profile')
     call(target+'/evidence', dict(revision=revision(page), issuer=operator['issuer'], licence='DEMO-gold',
-                                authority_checked='yes', licence_checked='yes'), expected=303)
+                                authority_checked='yes', licence_checked='yes', address_checked='yes'), expected=303)
     decision = dict(revision=revision(call(target+'/approval')), tier='gold', term='yearly')
     call(target+'/approval', dict(decision, tier='diamond'), expected=409)
     call(target+'/approval', dict(decision, term='monthly'), expected=409)

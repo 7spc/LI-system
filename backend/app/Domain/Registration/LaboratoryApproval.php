@@ -56,6 +56,7 @@ final readonly class LaboratoryApproval
 
         if (isset($row->sealed_profile)) {
             $row->profile = LaboratoryProfile::open($row->sealed_profile, $row->request_id);
+            $row->location_basis = \App\Domain\Geography\RegistrationDirectory::basis($row->profile);
             unset($row->sealed_profile);
         }
 
@@ -161,6 +162,7 @@ final readonly class LaboratoryApproval
 
         $profile = LaboratoryIntake::enabled($request) ? ($this->candidate($request, $case)->profile ?? null) : null;
         if ($profile !== null) {
+            abort_unless($request->post('address_checked') === 'yes', 422);
             abort_unless($profile['licence'] === $number, 409);
         }
         // Keep the licence out of SQL bindings and logs. Only the scoped reviewer can read the sealed form.

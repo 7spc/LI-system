@@ -173,3 +173,19 @@ Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): i
 
     return 0;
 })->purpose('Process scoped recovery using synthetic array mail only');
+
+Artisan::command('registration:mail-config', function (): int {
+    $missing = \App\Domain\Registration\RegistrationMail::missing();
+    $this->line($missing ? 'Review settings '.implode(', ', $missing) : 'Configuration present. Connectivity and sender unverified.');
+    return $missing ? 1 : 0;
+})->purpose('Inspect registration SMTP settings without sending or printing credentials');
+
+Artisan::command('registration:notice {case}', function (): int {
+    try {
+        $result = \App\Domain\Registration\RegistrationMail::dispatch((string)$this->argument('case'));
+    } catch (Throwable) {
+        $result = 'blocked-or-uncertain';
+    }
+    $this->line($result);
+    return in_array($result,['accepted','skipped'],true) ? 0 : 1;
+})->purpose('Deliver one eligible notice from authoritative registration state');

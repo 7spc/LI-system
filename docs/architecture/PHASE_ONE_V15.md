@@ -1,0 +1,35 @@
+# Phase one handoff · 24 December 2026
+
+Base bf82ce56685d022b4823f77a2f9c0c598e1caa17 on config/monthly-app-booking-slots. Static review and implementation only. Owner deferred execution. No new acceptance, migration, browser, SMTP, database or Docker tests. No reviewed merge, staging activation, production authorization, legal certification or clinical release. Keep LIS implementation separate.
+
+## Geography reconciliation
+
+[Arabic source ledger](registration-geography-v15.csv) maps all 440 statistical rows, including 130 historical comparisons, to registration choices. The [source manifest](registration-census.json) preserves the Ministry census table 26 for 2024 and its extraction identifiers. Source districts and effective choices differ. Extra registered units are added by the SQL union and are outside the 440 statistical input rows. Historical IDs are comparison keys only. No population-based inference, replacement of old IDs or automatic approval of candidate geographic units.
+
+[Ministry Jalawla and Saadiya](https://mop.gov.iq/archives/36762), [Qara Tapa](https://mop.gov.iq/archives/31879), [Nasiriya](https://mop.gov.iq/archives/40664), [Nukhayla](https://mop.gov.iq/archives/37601) and [Borsippa](https://mop.gov.iq/archives/36741) anchor the effective parent choices. Refer to [the catalog](IRAQ_GEOGRAPHY_CATALOG.md) and migration source_ref fields for additional evidence. Preserve the v14 archive, including both Kut and Ali al-Gharbi population differences. Do not manufacture codes. The temporary form labels for Kifl, Multaqa and Qara Hanjeer now resolve to the seeded spellings. Older submissions retain their original submitted details in encrypted profiles.
+
+The local SQL overlay in tests/verification/laboratory-approval/phase-one.sql classifies named triples, district centres, statistical selections and the reserved Tayeb parent. An exact name match means a match to the local register only. No complete, current national legal register was established. Regional parent decisions, ambiguous transcriptions, official codes and Tayeb parent remain review items. The existing synthetic fallback ZZ is restricted to the fixture. It must never create a real organization. Prior cases are not automatically reassigned. A new address acknowledgement is mandatory at the evidence stage for profiled requests. It forms part of the existing attestation, with no separate statutory certificate or retrospective assertion for old decisions.
+
+## Static authorization review
+
+- Public form and directory use the isolated intake gate. An unavailable intake skips the pilot-only landing publication query. Public registration places contain names and source categories only.
+- Platform decisions still require the platform realm, verified MFA session, security version and epoch fence. No extra OTP route was added. Verify the supplied licence against the encrypted request. The server now also requires address_checked=yes. Compare the tier and term at approval. Neither an application number nor a reset message confers administrative access.
+- The private owner inbox is a shared synthetic operator tool. Never expose it to applicants. Status, edit and recovery messages in this harness remain local. Correction is one-time and same-address. The 25-case limit includes replaced cases.
+- Organization membership filters remain scoped. No new general user grant or role promotion. IAM and tenancy changes need independent review. Inspect effective database grants, inherited roles and protected branch requirements before release.
+- No production patient booking, payment or clinical processing. No credentials are provided in this package.
+
+## SMTP preparation
+
+The Laravel command registration:mail-config reports missing setting names only. It performs no connection and proves no provider authorization. See local-dev/registration-mail.env.example for names. Supply actual values only to a separate worker through managed secrets. Use a verified sender and provider-approved domain records. The profile expects implicit TLS on port 465, a fixed HTTPS origin, debugging off and the identical independently reviewed confirmation origin. Keep tracking and link rewriting disabled at the provider. No automatic provider setup.
+
+The migration 2026_12_24_000006_prepare_registration_mail.php adds a private claim ledger and two revoked functions. scripts/database/registration_mail_worker.sql is a separate reviewed grant template for a pre-provisioned restricted li_notice_worker. Never grant that role to li_app. Do not run the grant script inside the pilot. No cron, real recipients, live keys or sender setup were installed. The existing public registration intake and confirmation endpoints still require the isolated sandbox. Real recipient issuance, approved public HTTPS confirmation, separation of applicant identity from the local owner inbox, provider onboarding and operational review are activation blockers. Keep LI_REGISTRATION_MAIL_ENABLED false and LI_REVIEWED_CONFIRMATION_ORIGIN unset until those dependencies are met.
+
+Once independently authorized, registration:notice accepts a case reference only. The database derives the recipient envelope and current event. The worker checks the encrypted binding and suppresses synthetic destinations. A confirmed active decision can generate approval, rejection or upcoming expiry notices. Confirmation requires a current proof with at least one minute remaining. An accepted handoff is not proof of inbox delivery. A held or interrupted claim must be reconciled with the provider before any follow-up. Never replay a claim blindly. Do not put links, proofs, recipient data, credentials or exception payloads in logs.
+
+## Deferred acceptance and recovery
+
+1. Use an isolated restored copy. Review pending migrations, cold copy and restore instructions from LOCAL_PHASE_ONE.md before updating. Stop workers before switching versions. Preserve the delivery ledger and reconcile in-flight messages. Disable dispatch and revoke the two worker grants for containment. Do not drop history.
+2. Run CHECK-INTAKE.cmd and the browser harness later. Cover old, ambiguous and exact geographic triples, aliases, missing address acknowledgement, custom plans, edited requests, expired coupons, term boundaries and restart. Verify mobile and desktop usability.
+3. Exercise wrong realm, anonymous and pre-MFA denials, revoked security versions, stale revisions, cross-lab access denial and secret-free logs. Review stale cases predating address confirmation manually.
+4. With isolated fakes first, cover email configuration rejection, wrong database role, expired or changed envelopes, duplicated dispatch, transport uncertainty, expiry after renewal, SMTP rejection and no accidental pilot delivery. Verify confirmation links and provider acceptance in authorized staging only. No real email is authorized by this handoff.
+5. Record results against the exact commit and obtain independent owner review before merge. All above checks remain NOT RUN for v15.

@@ -716,3 +716,8 @@ Passed python -B local-dev/test_durable.py (filesystem isolation and lock, priva
 ### 2026-12-24 · Local pilot v14, phase one review pending
 
 Base `ee5a634fbea10e40bf6a507d50588428ce87d15e` on `config/monthly-app-booking-slots`. Local synthetic pilot only. No LIS, live mail, production access, deployment, release approval or merge. See [phase one](docs/architecture/LOCAL_PHASE_ONE.md) for evidence, limitations, acceptance checks, geographic provenance and recovery constraints.
+
+
+### 2026-12-24 · Phase one v15 implementation handoff
+
+Base bf82ce56685d022b4823f77a2f9c0c598e1caa17. [Review, remaining gates and rollback](docs/architecture/PHASE_ONE_V15.md) and [geography ledger](docs/architecture/registration-geography-v15.csv). Updated selection aliases, address attestation, disabled-intake rendering, isolated SMTP preparation and restricted worker grants. All v15 execution tests NOT RUN by owner request. Real sender, reviewed HTTPS intake and confirmation, full legal geography, CODEOWNERS and protected merge remain pending. No live activation or LIS changes.

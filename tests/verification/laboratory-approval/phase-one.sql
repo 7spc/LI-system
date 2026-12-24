@@ -12,10 +12,25 @@ CREATE OR REPLACE VIEW lab_registration.registration_places AS
  FROM public.governorates g JOIN public.districts d ON d.governorate_id=g.id WHERE g.country_id='IQ'
  UNION SELECT province,district,area FROM lab_registration.census_directory
  WHERE (province,district,area) NOT IN (
+    ('بابل','الكفل (النخيلة)','مركز الكفل (النخيلة)'),
+    ('كركوك','كركوك','قرة هنجير (الربيع)'),('كركوك','كركوك','الملتقى'),
     ('بابل','المسيب','الإسكندرية'),('البصرة','المدينة','عز الدين سليم'),('ديالى','كفري','جبارة'),('ذي قار','الناصرية','أور'),
     ('ديالى','خانقين','جلولاء'),('ديالى','خانقين','السعدية'),('كربلاء','الهندية','الخيرات')
  );
 GRANT SELECT ON lab_registration.registration_places TO li_app;
+-- The public directory exposes no applicant, reviewer or tenant identifiers.
+CREATE OR REPLACE VIEW lab_registration.place_sources AS
+ SELECT p.province,p.district,p.area,
+ CASE WHEN s.code='LI-IQ-MAYSAN-TAYEB' OR (p.province='ميسان' AND p.area='الطيب') THEN 'parent_review'
+      WHEN count(s.id) OVER (PARTITION BY p.province,p.district,p.area)=1 THEN 'catalog'
+      WHEN d.id IS NOT NULL AND p.area='مركز '||p.district THEN 'centre'
+      ELSE 'statistical' END AS basis
+ FROM lab_registration.registration_places p
+ JOIN public.governorates g ON g.country_id='IQ' AND g.name_ar=p.province
+ LEFT JOIN public.districts d ON d.governorate_id=g.id AND d.name_ar=p.district
+ LEFT JOIN public.subdistricts s ON s.district_id=d.id AND s.name_ar=p.area
+ WHERE p.area IS NOT NULL;
+GRANT SELECT ON lab_registration.place_sources TO li_app;
 CREATE TABLE IF NOT EXISTS lab_registration.monthly_boost (
  application_id lab_registration.ref REFERENCES lab_registration.manager_activation_receipts(application_id),
  month_start date NOT NULL,

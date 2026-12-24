@@ -220,7 +220,9 @@ if ($mode === 'collect') {
                 ->where('g.name_ar', $profile['governorate'])->where('d.name_ar', $profile['district'])
                 ->where('s.name_ar', $profile['subdistrict'])
                 ->limit(2)->get(['g.id as governorate', 'd.id as district', 's.id as subdistrict']);
-            if ($exact->count() === 1) {
+            $mapped = $exact->count() === 1
+                && \App\Domain\Geography\RegistrationDirectory::basis($profile) === 'catalog';
+            if ($mapped) {
                 $place = $exact->first();
             }
         }
@@ -230,7 +232,7 @@ if ($mode === 'collect') {
         if (isset($profile)) {
             $db->table('lab_registration.declared_locations')->insert([
                 'application_id'=>$result['case'], 'province'=>$profile['governorate'],
-                'district'=>$profile['district'], 'verified_match'=>$exact->count() === 1,
+                'district'=>$profile['district'], 'verified_match'=>$mapped,
             ]);
         }
         $db->table('lab_registration.web_intakes')->where('request_id', $pending->request_id)

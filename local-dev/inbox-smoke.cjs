@@ -131,6 +131,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await r.getByRole('link',{name:'عرض طلبات المختبرات المؤكّدة'}).click();
  await r.getByRole('link',{name:f.case,exact:true}).click();await r.getByRole('heading',{name,exact:true}).waitFor();await r.locator('#issuer').fill(await p.locator('#issuer').textContent());
  assert.equal(await r.locator('#licence').inputValue(),form.licence);
+ await r.locator('[name=address_checked]').check();
  await r.locator('[name=licence_checked]').check();await r.locator('[name=authority_checked]').check();
  assert.equal(await r.locator('[name=code]').count(),0);await r.getByRole('button',{name:'سجّل نتيجة التحقق'}).click();
  assert.equal(await r.locator('#tier').inputValue(),'gold');assert.equal(await r.locator('#term').inputValue(),'yearly');

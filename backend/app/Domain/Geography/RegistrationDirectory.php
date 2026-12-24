@@ -20,10 +20,19 @@ final class RegistrationDirectory
         return $tree;
     }
 
+    public static function basis(array $data): string
+    {
+        $rows = \Illuminate\Support\Facades\DB::selectFromWriteConnection(
+            'SELECT basis FROM lab_registration.place_sources WHERE province=? AND district=? AND area=? LIMIT 2',
+            [$data['governorate'], $data['district'], $data['subdistrict']]
+        );
+
+        return count($rows) === 1 ? $rows[0]->basis : 'review';
+    }
+
     public static function contains(array $data): bool
     {
-        $children = self::tree()[$data['governorate']][$data['district']] ?? [];
-        if (! in_array($data['subdistrict'], $children, true)) {
+        if (self::basis($data) === 'review') {
             return false;
         }
         if (! empty($data['location'])) {

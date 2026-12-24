@@ -18,7 +18,13 @@
 @endif
 @if (isset($candidate->profile))
 @php($profile = $candidate->profile)
-<p class="alert alert-warning">العنوان مصرّح به من مقدم الطلب. طابق المحافظة والقضاء والناحية مع وثائق المختبر قبل الموافقة.</p>
+<p class="alert alert-warning">{{ match ($candidate->location_basis) {
+    'catalog' => 'العنوان يطابق أسماء السجل الإداري المحلي.',
+    'centre' => 'القضاء موجود في السجل، والمركز خيار إحصائي.',
+    'statistical' => 'العنوان من دليل التعداد ويحتاج تأكيداً إدارياً.',
+    'parent_review' => 'تبعية هذه الناحية للقضاء تحتاج سنداً إدارياً.',
+    default => 'هذا العنوان قديم أو تغيّرت تسميته. أعد الطلب للتصحيح عند الحاجة.'
+} }} طابق المحافظة والقضاء والناحية مع وثائق المختبر قبل الموافقة.</p>
 <section class="card p-3 my-3 text-break">
 <h3 class="h5">اختيار مقدّم الطلب</h3>
 <p class="alert alert-success">{{ $profile['plan']['ar'] ?? \App\Domain\Registration\LaboratoryApproval::TIERS[$profile['tier']] }} · {{ \App\Domain\Registration\LaboratoryApproval::TERMS[$profile['term']] }} · {{ number_format($profile['slots']) }} حجز شهرياً</p>
@@ -68,6 +74,9 @@
 <input class="form-control mb-2" id="issuer" name="issuer" maxlength="26" required>
 <label class="form-label" for="licence">رقم الإجازة كما هو، بما في ذلك الأصفار</label>
 <input class="form-control mb-2" id="licence" @isset($profile) value="{{ $profile['licence'] }}" readonly @endisset name="licence" maxlength="64" required>
+@isset($profile)
+<p><label><input type="checkbox" name="address_checked" value="yes" required> طابقت العنوان والتبعية الإدارية مع وثائق المختبر</label></p>
+@endisset
 <p><label><input type="checkbox" name="licence_checked" value="yes" required> راجعت صحة الإجازة عند الجهة المصدرة</label></p>
 <p><label><input type="checkbox" name="authority_checked" value="yes" required> تحققت بصورة منفصلة من صلاحية مقدّم الطلب</label></p>
 <button class="btn btn-primary" type="submit">سجّل نتيجة التحقق</button>
