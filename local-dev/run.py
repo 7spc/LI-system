@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disposable localhost runner for the real Laravel laboratory pilot."""
+"""Persistent Docker pilot with isolated disposable verification runs."""
 import argparse
 import base64
 import contextlib
@@ -17,6 +17,7 @@ from threading import Thread
 
 from inbox import INBOX, build_server
 from gateway import build_gateway
+import durable
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKEND = ROOT / 'backend'
@@ -63,9 +64,11 @@ def current_code(seed):
     return value
 
 
-def operator_callbacks(fixture, owner):
-    messages = {}
-    tickets = {}
+def operator_callbacks(fixture, owner, mailbox):
+    state = durable.read(mailbox)
+    messages = state['messages']
+    tickets = state['tickets']
+    staff = state['staff']
 
     def call(*args):
         result = subprocess.run(('php', str(FIXTURE / 'browser-fixture.php'), *args),
@@ -85,6 +88,7 @@ def operator_callbacks(fixture, owner):
                         raise ValueError('Invalid reference')
                     messages[case] = {'case': case, 'applicant': mail['applicant'], 'name': mail['name'],
                         'confirmation': OUTER + '/registration/email-confirmation#' + mail['fragment']}
+                    durable.store(mailbox, state)
             return 200, {'items': list(reversed(messages.values()))}
         except (subprocess.SubprocessError, ValueError, KeyError):
             return 503, {'error': 'تعذّر تحديث الرسائل حالياً.'}
@@ -111,9 +115,9 @@ def operator_callbacks(fixture, owner):
         except (subprocess.SubprocessError, ValueError, KeyError):
             return 409, {'error':'رابط الإعداد مو جاهز. أكمل الموافقة واختيار الباقة من الداشبورد أولاً.'}
         tickets[case] = OUTER + '/registration/manager-setup#' + fragment
+        durable.store(mailbox, state)
         return 200, {'url': tickets[case]}
 
-    staff = {}
 
     def team():
         try:
@@ -128,6 +132,7 @@ def operator_callbacks(fixture, owner):
                     raise ValueError('Invalid invitation')
                 item['url'] = OUTER + '/invitation#' + fragment
                 staff[item['id']] = item
+            durable.store(mailbox, state)
             return 200, {'items': list(reversed(staff.values()))}
         except (subprocess.SubprocessError, ValueError, KeyError):
             return 503, {'error': 'تعذّر تحديث دعوات الفريق.'}
@@ -163,7 +168,7 @@ def serve(docker, verify=False, check_intake=False):
     if docker and os.environ.get('LI_LOCAL_CONTAINER') != '1':
         raise SystemExit('Container mode is only allowed through the localhost Compose service.')
     p = state_path()
-    if p.exists():
+    if p.exists() and not docker:
         raise SystemExit('Server state already exists. Stop the running copy first.')
     if not (BACKEND / 'vendor/autoload.php').is_file():
         raise SystemExit('Laravel packages are missing. Run composer install in backend first.')
@@ -177,106 +182,159 @@ def serve(docker, verify=False, check_intake=False):
                 raise SystemExit(f'Port {port} is already in use. Stop the other local service first.')
     with tempfile.TemporaryDirectory(prefix='li-localhost-') as folder:
         folder = Path(folder)
-        pgdata = folder / 'pg'
-        passfile = folder / 'pgpw'
+        persistent = docker and not verify and not check_intake
+        root = Path('/var/lib/li/pilot') if persistent else folder/'scratch'
+        with durable.locked(root) as (home, existing):
+            if docker:
+                p.unlink(missing_ok=True)
+            run_instance(home, existing, docker, verify, check_intake, p, folder)
+        if check_intake:
+            with durable.locked(root) as (home, existing):
+                if not existing:
+                    raise RuntimeError('Missing restart data')
+                run_instance(home, True, docker, False, True, p, folder)
+
+
+def run_instance(home, existing, docker, verify, check_intake, p, folder):
+    pgdata = home/'pg'
+    config = home/'instance.json'
+    if existing:
+        saved = durable.read(config)
+        if saved['schema'] != 13:
+            raise RuntimeError('Unsupported pilot version. Existing files preserved.')
+        pw, runtime_pw = saved['pg'], saved['runtime']
+        app_key, match_key = saved['app'], saved['match']
+    else:
         pw, runtime_pw = secrets.token_hex(24), secrets.token_hex(24)
+        app_key = 'base64:' + base64.b64encode(secrets.token_bytes(32)).decode()
+        match_key = base64.b64encode(secrets.token_bytes(32)).decode()
+        passfile = folder/'pgpw'
         mode600(passfile, pw + '\n')
-        with socket.socket() as bound:
-            bound.bind(('127.0.0.1', 0))
-            pg_port = str(bound.getsockname()[1])
         cmd('initdb', '-D', str(pgdata), '-U', 'fixture_admin', '--no-locale', '--encoding=UTF8',
             '--auth=scram-sha-256', '--pwfile', str(passfile), capture=True)
         passfile.unlink()
-        cmd('pg_ctl', '-D', str(pgdata), '-l', str(folder / 'postgres.log'), '-w', '-o',
+    with socket.socket() as bound:
+        bound.bind(('127.0.0.1', 0))
+        pg_port = str(bound.getsockname()[1])
+    def start(data):
+        cmd('pg_ctl', '-D', str(data), '-l', str(folder/'postgres.log'), '-w', '-o',
             f"-h 127.0.0.1 -p {pg_port} -k '' -c timezone=UTC -c log_min_error_statement=panic",
             'start', capture=True)
-        pg_cli = ('psql', '-XAtq', '-h', '127.0.0.1', '-p', pg_port, '-U', 'fixture_admin', '-v', 'ON_ERROR_STOP=1')
-        penv = dict(SHELL_ENV, PGPASSWORD=pw)
-        env = dict(SHELL_ENV, APP_ENV='testing', APP_DEBUG='false', APP_URL=OUTER, FRONTEND_URL=OUTER,
-                   APP_KEY='base64:' + base64.b64encode(secrets.token_bytes(32)).decode(),
-                   DB_CONNECTION='pgsql', DB_HOST='127.0.0.1', DB_PORT=pg_port, DB_DATABASE=DB, DB_SSLMODE='disable',
-                   MAIL_MAILER='array', MAIL_FROM_ADDRESS='local@example.test', CACHE_STORE='database', SESSION_DRIVER='database', SESSION_SECURE_COOKIE='false',
-                   LI_WEB_REALM_SEPARATION_ENABLED='true', LOG_CHANNEL='stderr',
-                   LABORATORY_EVIDENCE_MATCHING_KEY=base64.b64encode(secrets.token_bytes(32)).decode(),
-                   **{'LABORATORY_' + x:'true' for x in FLAGS})
-        owner = dict(env, DB_USERNAME='fixture_admin', DB_PASSWORD=pw)
-        app = dict(env, DB_USERNAME='li_app', DB_PASSWORD=runtime_pw)
-        server = None
-        inbox_server = None
-        inbox_thread = None
-        gateway = None
-        gateway_thread = None
-        state_created = False
-        try:
+    start(pgdata)
+    pg_cli = ('psql', '-XAtq', '-h', '127.0.0.1', '-p', pg_port, '-U', 'fixture_admin', '-v', 'ON_ERROR_STOP=1')
+    penv = dict(SHELL_ENV, PGPASSWORD=pw)
+    env = dict(SHELL_ENV, APP_ENV='testing', APP_DEBUG='false', APP_URL=OUTER, FRONTEND_URL=OUTER,
+               APP_KEY=app_key,
+               DB_CONNECTION='pgsql', DB_HOST='127.0.0.1', DB_PORT=pg_port, DB_DATABASE=DB, DB_SSLMODE='disable',
+               MAIL_MAILER='array', MAIL_FROM_ADDRESS='local@example.test', CACHE_STORE='database', SESSION_DRIVER='database', SESSION_SECURE_COOKIE='false',
+               LI_WEB_REALM_SEPARATION_ENABLED='true', LOG_CHANNEL='stderr',
+               LABORATORY_EVIDENCE_MATCHING_KEY=match_key,
+               **{'LABORATORY_' + x:'true' for x in FLAGS})
+    owner = dict(env, DB_USERNAME='fixture_admin', DB_PASSWORD=pw)
+    app = dict(env, DB_USERNAME='li_app', DB_PASSWORD=runtime_pw)
+    server = None
+    inbox_server = None
+    inbox_thread = None
+    gateway = None
+    gateway_thread = None
+    state_created = False
+    try:
+        if existing:
+            fixture = saved['fixture']
+            cmd(*pg_cli, '-d', DB, env=penv, text='SELECT 1 FROM lab_registration.current_plans LIMIT 1;', capture=True)
+        else:
             cmd(*pg_cli, '-d', 'postgres', env=penv, text=f"CREATE DATABASE {DB};\n"
                 f"CREATE ROLE li_app LOGIN PASSWORD '{runtime_pw}' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;\n")
             cmd('php', 'artisan', 'migrate', '--force', '--no-interaction', env=owner, capture=True)
             cmd(*pg_cli, '-d', DB, '-f', str(ROOT / 'scripts/database/grant_runtime.sql'), env=penv)
             cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'browser-grants.sql'), env=penv)
             fixture = json.loads(cmd('php', str(FIXTURE / 'browser-fixture.php'), 'start', env=owner, capture=True))
-            # The only network listener beyond this container is the explicit host-loopback mapping.
-            host = '0.0.0.0' if docker else '127.0.0.1'
-            with socket.socket() as listener:
-                listener.bind(('127.0.0.1', 0))
-                port = listener.getsockname()[1]
-            server = subprocess.Popen(('php', '-S', '127.0.0.1:' + str(port), '-t', 'public', 'tests/Support/router.php'),
-                                      cwd=BACKEND, env=app)
-            with contextlib.suppress(OSError):
-                for _ in range(100):
-                    if server.poll() is not None:
-                        break
-                    try:
-                        with socket.create_connection(('127.0.0.1', port), timeout=.2):
-                            break
-                    except OSError:
-                        time.sleep(.08)
-            if server.poll() is not None:
-                raise RuntimeError('Laravel failed to bind localhost.')
-            key = secrets.token_urlsafe(32)
-            gate = secrets.token_urlsafe(32)
-            gateway = build_gateway((host, 8090), port, gate)
-            gateway_thread = Thread(target=gateway.serve_forever, daemon=True)
-            gateway_thread.start()
-            inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner))
-            inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
-            inbox_thread.start()
-            mode600(p, json.dumps({'fixture':fixture, 'operator_token':key}))
-            state_created = True
-            if not check_intake:
-                print('LOCAL READY:', 'open the private inbox first', flush=True)
-                print('Double-click OPEN-INBOX.cmd for the local browser inbox.', flush=True)
-            if check_intake:
-                from verify_intake import run_checks
-                run_checks(key)
-            elif verify:
-                test_env = dict(SHELL_ENV, PLAYWRIGHT_PATH=str(BACKEND / 'tests/browser/node_modules/playwright'))
-                for name in ('TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH'):
-                    if name in os.environ:
-                        test_env[name] = os.environ[name]
-                from verify_renewals import verify_runner
-                verify_runner(cmd, pg_cli, penv, folder, ROOT / 'local-dev/inbox-smoke.cjs', test_env)
-            else:
-                server.wait()
-        finally:
-            if gateway is not None:
-                if gateway_thread is not None and gateway_thread.is_alive():
-                    gateway.shutdown()
-                gateway.server_close()
-            if state_created:
-                p.unlink(missing_ok=True)
-            if inbox_server is not None:
-                if inbox_thread is not None and inbox_thread.is_alive():
-                    inbox_server.shutdown()
-                    inbox_thread.join(timeout=5)
-                inbox_server.server_close()
-            if server is not None and server.poll() is None:
-                server.terminate()
+            durable.store(config, {'schema':13,'pg':pw,'runtime':runtime_pw,'app':app_key,'match':match_key,'fixture':fixture})
+            durable.store(home/'inbox.json', {'messages':{},'tickets':{},'staff':{}})
+            cmd('pg_ctl','-D',str(pgdata),'-w','-m','fast','stop',capture=True)
+            home = home.rename(home.parent/'live')
+            pgdata = home/'pg'
+            start(pgdata)
+        if check_intake and existing:
+            state = durable.read(home/'inbox.json')
+            if len(state['messages']) != 2 or len(state['tickets']) != 1:
+                raise RuntimeError('Restart failed to restore the test inbox.')
+            result = cmd(*pg_cli, '-d', DB, env=penv, capture=True,
+                         text="SELECT count(*) FROM lab_registration.current_plans WHERE code='gold' AND details->>'slots'='900';")
+            if result.strip() != '1':
+                raise RuntimeError('Restart failed to restore the test subscription.')
+            cmd('php','-r',r'''require "vendor/autoload.php";
+$app = require "bootstrap/app.php";
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$row = Illuminate\Support\Facades\DB::table("lab_registration.portal_support")->first();
+$data = json_decode(Illuminate\Support\Facades\Crypt::decryptString($row->payload), true);
+if ($data["message"] !== "Test local support") exit(2);
+''',env=owner,capture=True)
+            print('PASS database restart, retained plan, inbox and encrypted support. INTAKE CHECK COMPLETE',flush=True)
+            return
+        # The only network listener beyond this container is the explicit host-loopback mapping.
+        host = '0.0.0.0' if docker else '127.0.0.1'
+        with socket.socket() as listener:
+            listener.bind(('127.0.0.1', 0))
+            port = listener.getsockname()[1]
+        server = subprocess.Popen(('php', '-S', '127.0.0.1:' + str(port), '-t', 'public', 'tests/Support/router.php'),
+                                  cwd=BACKEND, env=app)
+        with contextlib.suppress(OSError):
+            for _ in range(100):
+                if server.poll() is not None:
+                    break
                 try:
-                    server.wait(timeout=8)
-                except subprocess.TimeoutExpired:
-                    server.kill()
-                    server.wait()
-            cmd('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', capture=True)
+                    with socket.create_connection(('127.0.0.1', port), timeout=.2):
+                        break
+                except OSError:
+                    time.sleep(.08)
+        if server.poll() is not None:
+            raise RuntimeError('Laravel failed to bind localhost.')
+        key = secrets.token_urlsafe(32)
+        gate = secrets.token_urlsafe(32)
+        gateway = build_gateway((host, 8090), port, gate)
+        gateway_thread = Thread(target=gateway.serve_forever, daemon=True)
+        gateway_thread.start()
+        inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, home/'inbox.json'))
+        inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
+        inbox_thread.start()
+        mode600(p, json.dumps({'fixture':fixture, 'operator_token':key}))
+        state_created = True
+        if not check_intake:
+            print('LOCAL READY:', 'open the private inbox first', flush=True)
+            print('Double-click OPEN-INBOX.cmd for the local browser inbox.', flush=True)
+        if check_intake:
+            from verify_intake import run_checks
+            run_checks(key)
+        elif verify:
+            test_env = dict(SHELL_ENV, PLAYWRIGHT_PATH=str(BACKEND / 'tests/browser/node_modules/playwright'))
+            for name in ('TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH'):
+                if name in os.environ:
+                    test_env[name] = os.environ[name]
+            from verify_renewals import verify_runner
+            verify_runner(cmd, pg_cli, penv, folder, ROOT / 'local-dev/inbox-smoke.cjs', test_env)
+        else:
+            server.wait()
+    finally:
+        if gateway is not None:
+            if gateway_thread is not None and gateway_thread.is_alive():
+                gateway.shutdown()
+            gateway.server_close()
+        if state_created:
+            p.unlink(missing_ok=True)
+        if inbox_server is not None:
+            if inbox_thread is not None and inbox_thread.is_alive():
+                inbox_server.shutdown()
+                inbox_thread.join(timeout=5)
+            inbox_server.server_close()
+        if server is not None and server.poll() is None:
+            server.terminate()
+            try:
+                server.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                server.kill()
+                server.wait()
+        cmd('pg_ctl', '-D', str(pgdata), '-w', '-m', 'fast', 'stop', capture=True)
 
 
 if __name__ == '__main__':

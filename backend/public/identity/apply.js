@@ -49,6 +49,8 @@ function review() {
 }
 function show(i) {
     index = i;
+    const progress = document.querySelector('#progress');
+    if (progress) progress.value = i+1;
     steps.forEach((step,j) => {step.hidden = j !== i;});
     back.disabled = !i;
     next.hidden = i === steps.length - 1;

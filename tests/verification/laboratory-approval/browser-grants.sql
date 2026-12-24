@@ -203,3 +203,5 @@ RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog AS $$
 $$;
 REVOKE ALL ON FUNCTION laboratory_workspace.member_plan(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION laboratory_workspace.member_plan(text) TO li_app;
+GRANT INSERT(id,payload) ON lab_registration.portal_support TO li_app;
+GRANT EXECUTE ON FUNCTION lab_registration.support_inbox(text,bigint,bigint,text) TO li_app;

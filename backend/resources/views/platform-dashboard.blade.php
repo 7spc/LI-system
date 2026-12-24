@@ -28,6 +28,7 @@
     @endif
     <a href="#labs" data-tab="labs" title="المختبرات"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><span data-en="Laboratories">المختبرات</span></a>
     @if ($connected)
+    <a href="/platform/support"><svg aria-hidden="true" class="ico"><use href="#i-activity"></use></svg><span data-en="Support inbox">رسائل الدعم</span></a>
     <a href="/platform/plans"><svg aria-hidden="true" class="ico"><use href="#i-plans"></use></svg><span data-en="Plan settings">إدارة الباقات والأسعار</span></a>
     <div id="catalog-names" hidden>
     @foreach (\App\Domain\Registration\PlanCatalog::all(true) as $key=>$pkg)

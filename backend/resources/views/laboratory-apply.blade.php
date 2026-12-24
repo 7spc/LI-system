@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/laboratory-apply.css">
 <link rel="stylesheet" href="/identity/steps.css">
-</head>
+<link rel="stylesheet" href="/identity/entry.css"></head>
 <body>
 <header><div class="wrap"><a class="brand" href="/" dir="ltr">LI<span>+</span> SYSTEM</a><a href="/identity?lab=1">دخول المختبر</a></div></header>
 <main class="wrap card-form">
@@ -19,7 +19,7 @@
 </ol>
 </div>
 @if ($full ?? false)
-<p role="alert">امتلأ صندوق التجربة بـ ٢٥ طلباً. أكمل الطلبات الحالية أولاً. يمكنك بعدها إيقاف النسخة وتشغيلها لبدء جلسة جديدة ببيانات فارغة.</p>
+<p role="alert">امتلأ صندوق التجربة بـ ٢٥ طلباً. توقّف استقبال طلبات جديدة في هذه التجربة. إيقاف Docker لا يمسح الطلبات.</p>
 <a class="btn btn-primary" href="/">العودة للرئيسية</a>
 @elseif ($submitted)
 <div role="status">
@@ -36,6 +36,7 @@
 <p id="send-status" role="alert" class="alert alert-warning" hidden></p>
 <form id="apply" method="post" action="/registration/laboratory" enctype="multipart/form-data" autocomplete="off">
 @csrf
+<progress id="progress" value="1" max="5" aria-label="تقدّم تعبئة الطلب"></progress>
 @foreach (['مالك المختبر' => ['owner','capacity','phone','email'], 'تفاصيل المختبر' => ['laboratory_name','english_name','lab_phone','lab_email','licence','governorate','district','subdistrict','address','hours','location']] as $section => $keys)
 <fieldset><legend>{{ $section }}</legend>
 @foreach ($keys as $key)
@@ -75,7 +76,7 @@
 <label for="term">مدة الاشتراك</label>
 <select id="term" name="term" class="form-select" required><option value="">اختر المدة</option>
 @foreach (\App\Domain\Registration\LaboratoryApproval::TERMS as $key => $label)
-<option value="{{ $key }}">{{ $label }}</option>
+<option value="{{ $key }}" @selected(request()->query('term') === $key)>{{ $label }}</option>
 @endforeach
 </select>
 <section class="plan-detail" aria-live="polite" aria-atomic="true">

@@ -5,9 +5,14 @@ services:
       context: .
       dockerfile: local-dev/Dockerfile
     init: true
+    volumes:
+      - pilot:/var/lib/li
     ports:
       - "127.0.0.1:8090:8090"
       - "127.0.0.1:8091:8091"
     security_opt:
       - no-new-privileges:true
-    stop_grace_period: 20s
+    stop_grace_period: 60s
+volumes:
+  pilot:
+    name: li-system-pilot-v13

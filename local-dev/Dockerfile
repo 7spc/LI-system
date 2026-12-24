@@ -5,6 +5,7 @@ RUN apt-get update  && apt-get install -y --no-install-recommends ca-certificate
 COPY --from=composer_binary /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 COPY --chown=li:li . /app
+RUN install -d -m 0700 -o li -g li /var/lib/li/pilot
 USER li
 RUN composer install --working-dir=backend --no-dev --no-interaction --no-progress --prefer-dist
 ENV LI_LOCAL_CONTAINER=1

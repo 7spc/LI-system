@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>LI-System — الحساب الآمن</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/account.js" defer></script></head>
-<body><main class="container py-4 py-md-5"><div class="row justify-content-center"><div class="col-12 col-lg-7 col-xl-6">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>LI-System — الحساب الآمن</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/account.js" defer></script><link rel="stylesheet" href="/identity/entry.css"></head>
+<body><div class="entry-top"><a href="/" dir="ltr">LI+ System</a>
+@if (\App\Domain\Registration\LaboratoryIntake::enabled(request()))
+<a href="/registration/laboratory">تسجيل مختبر جديد</a>
+@endif
+<a href="/#help">المساعدة</a></div><main class="container py-4 py-md-5"><div class="row justify-content-center"><div class="col-12 col-lg-7 col-xl-6">
 <header class="mb-4"><div class="brand mb-2" dir="ltr">LI-System</div>@if (request()->query('lab') === '1' && \App\Domain\Iam\LaboratoryWorkspaceDirectory::enabled())
 <h1 class="h3" id="laboratory-login">الدخول إلى مختبري</h1>
 @else

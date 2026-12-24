@@ -70,6 +70,11 @@ Route::get('/', function (Request $request) {
     return response()->view('laboratory-start', ['intake' => \App\Domain\Registration\LaboratoryIntake::enabled($request)]);
 });
 
+Route::post('/portal/support', [\App\Http\Controllers\PortalSupportController::class,'send'])
+    ->middleware('throttle:4,1,portal-support');
+Route::get('/platform/support', [\App\Http\Controllers\PortalSupportController::class,'inbox'])
+    ->middleware(['throttle:identity','identity',RequireWebRealm::class.':platform','mfa']);
+
 Route::get('/registration/plans', function (Request $request) {
     abort_unless(\App\Domain\Registration\LaboratoryIntake::enabled($request),404);
 

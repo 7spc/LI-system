@@ -59,6 +59,7 @@ def run_checks(key):
     require('/platform/sign-in' not in home and all('tier=' + tier in home for tier in
             ('bronze', 'silver', 'gold', 'platinum', 'diamond')), 'landing')
     csrf = token()
+    call('/portal/support',dict(email='tester@example.test',topic='plans',message='Test local support'),expected=201)
     path = '/registration/laboratory'
     require('name="consent"' in call(path), 'application form')
     sample = dict(owner='Sample Manager', capacity='Owner', phone='07700000000', lab_phone='07700000001',
@@ -82,8 +83,10 @@ def run_checks(key):
     feed = '/api/v1/platform/dashboard'
     call(feed, expected=403)
     call('/platform/plans', expected=403)
+    call('/platform/support', expected=403)
     call('/api/v1/auth/mfa/challenge', {'code': inbox('code')['code']}, expected=204, as_json=True)
     csrf = token()
+    require('Test local support' in call('/platform/support'), 'authorised support read')
     require('إدارة' in call('/platform/dashboard'), 'admin dashboard')
     require('name="monthly_iqd"' in call('/platform/plans'), 'plan editor')
     package = dict(code='gold',revision='1',ar='ذهبي',en='Gold',active='1',staff='12',deputies='2',
@@ -124,4 +127,4 @@ def run_checks(key):
     require('/registration/manager-setup#' in inbox('setup/'+approved)['url'], 'manager invitation')
     call('/api/v1/auth/logout', {}, expected=204)
     call(feed, expected=401)
-    print('PASS approval, plan integrity, invitation, logout. INTAKE CHECK COMPLETE', flush=True)
+    print('PASS approval, plan integrity, invitation, logout. Checking restart next.', flush=True)
