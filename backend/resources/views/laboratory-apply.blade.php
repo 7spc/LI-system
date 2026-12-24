@@ -34,6 +34,7 @@
 <p class="alert alert-danger" role="alert">تعذّر قبول الطلب. راجع الحقول وأحجام الصور، واستخدم بريداً تجريبياً مختلفاً عن بريد مسؤول المنصة.</p>
 @endif
 <p id="send-status" role="alert" class="alert alert-warning" hidden></p>
+<div hidden id="iraq-directory" data-tree="{{ json_encode(\App\Domain\Geography\RegistrationDirectory::tree(), JSON_UNESCAPED_UNICODE) }}"></div>
 <form id="apply" method="post" action="/registration/laboratory" enctype="multipart/form-data" autocomplete="off">
 @csrf
 <progress id="progress" value="1" max="5" aria-label="تقدّم تعبئة الطلب"></progress>
@@ -46,6 +47,12 @@
     $id = ['email'=>'manager-email','laboratory_name'=>'laboratory-name'][$key] ?? $key;
 @endphp
 <label for="{{ $id }}">{{ \App\Domain\Registration\LaboratoryProfile::FIELDS[$key] }}</label>
+@if (in_array($key, ['governorate','district','subdistrict'], true))
+<select class="form-control mb-3" name="{{ $key }}" id="{{ $key }}" required></select>
+@if ($key === 'subdistrict')
+<p>دليل إحصائي للتسجيل يستند إلى تعداد ٢٠٢٤ مع فصل حلبجة. اكتب أي اختلاف إداري في العنوان التفصيلي للتدقيق.</p>
+@endif
+@else
 <input class="form-control mb-3" name="{{ $key }}" id="{{ $id }}" dir="auto"
     type="{{ $mail ? 'email' : ($phone ? 'tel' : 'text') }}"
     maxlength="{{ ['email'=>76,'laboratory_name'=>80,'lab_email'=>100,'licence'=>64][$key] ?? 160 }}"
@@ -56,6 +63,10 @@
     @elseif ($key === 'laboratory_name') minlength="3" placeholder="مختبر النور"
     @else minlength="2" @endif
     @if ($key !== 'location') required @endif>
+@if ($key === 'location')
+<a hidden id="show-point" target="_blank" rel="noopener noreferrer">عرض النقطة على OpenStreetMap (يرسل الإحداثيات عند الضغط)</a>
+@endif
+@endif
 @endforeach
 </fieldset>
 @endforeach
@@ -84,6 +95,10 @@
 <p id="plan-capacity">اختر إحدى الباقات أعلاه لمعاينة السعة.</p>
 <p id="plan-daily" class="plan-note"></p>
 <p id="plan-period"></p>
+<input type="hidden" name="offer_version" id="offer-version">
+<label for="coupon">رمز خصم اختياري</label>
+<input name="coupon" id="coupon" dir="ltr" maxlength="24" pattern="[A-Za-z0-9\-]{3,24}" class="form-control">
+<p>إذا كان الرمز صالحاً يظهر السعر النهائي أدناه بعد الخصمين.</p>
 <div id="plan-price"></div>
 <p id="plan-staff"></p>
 <p id="plan-flags" class="plan-note"></p>

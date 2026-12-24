@@ -145,6 +145,56 @@ if ($mode === 'revoke-audit') {
     return;
 }
 
+if ($mode === 'progress') {
+    $updates = [];
+    $rows = $db->select(<<<'SQL'
+SELECT w.application_id AS id, w.request_id, j.reason, a.application_id AS approved,
+ r.application_id AS active, EXISTS (SELECT 1 FROM lab_registration.initial_email_challenges ch
+ WHERE ch.application_id=w.application_id AND ch.confirmed_at IS NOT NULL) AS confirmed,
+ (SELECT ceil(extract(epoch FROM s.ends_at-clock_timestamp())/86400)
+ FROM lab_registration.subscription_state(r.organization_id) s WHERE r.organization_id IS NOT NULL) AS days
+FROM lab_registration.web_intakes w
+LEFT JOIN lab_registration.application_rejections j ON j.application_id=w.application_id
+LEFT JOIN lab_registration.current_reviewed_approvals a ON a.application_id=w.application_id
+LEFT JOIN lab_registration.manager_activation_receipts r ON r.application_id=a.application_id
+ AND r.approval_revision=a.approval_revision
+WHERE w.application_id IS NOT NULL LIMIT 25
+SQL);
+    foreach ($rows as $row) {
+        $state = $row->confirmed ? 'قيد التدقيق' : 'بانتظار تأكيد البريد';
+        if ($row->approved) {
+            $state = 'تمت الموافقة، افتح رابط إعداد المدير';
+        }
+        if ($row->active) {
+            $state = 'حساب مفعّل';
+            if ($row->days !== null && $row->days <= 7) {
+                $state .= $row->days <= 0 ? ' · انتهى الاشتراك' : ' · متبقي على انتهاء الاشتراك '.$row->days.' يوم';
+            }
+        }
+        if ($row->reason) {
+            $state = 'مرفوض · '.(['incomplete'=>'بيانات ناقصة','duplicate'=>'طلب مكرر',
+                'licence'=>'الإجازة','authority'=>'التخويل'][$row->reason] ?? 'راجع الإدارة');
+        }
+        $updates[$row->id] = ['status'=>$state];
+        if ($row->reason === 'incomplete') {
+            $key = hash_hmac('sha256', 'correction:'.$row->request_id, config('app.key'));
+            $db->statement("INSERT INTO lab_registration.corrections(original,proof,valid_until)
+                VALUES (?,?,clock_timestamp()+interval '7 days') ON CONFLICT DO NOTHING",
+                [$row->request_id, hash('sha256', $key)]);
+            $record = $db->table('lab_registration.corrections')->where('original',$row->request_id)->first();
+            if ($record->replacement) {
+                $updates[$row->id]['status'] = 'أُعيد التقديم بطلب جديد';
+            } elseif (now()->lt($record->valid_until)) {
+                $updates[$row->id]['edit'] = $key;
+            } else {
+                $updates[$row->id]['status'] = 'انتهت مهلة التصحيح';
+            }
+        }
+    }
+    echo json_encode((object) $updates, JSON_THROW_ON_ERROR);
+    return;
+}
+
 if ($mode === 'collect') {
     $request = $db->transaction(function () use ($db): ?array {
         $pending = $db->table('lab_registration.web_intakes')->whereNull('application_id')
@@ -162,9 +212,27 @@ if ($mode === 'collect') {
         $place = $db->table('governorates as g')->join('districts as d', 'd.governorate_id', '=', 'g.id')
             ->join('subdistricts as s', 's.district_id', '=', 'd.id')->where('g.country_id', 'ZZ')
             ->sole(['g.id as governorate', 'd.id as district', 's.id as subdistrict']);
+        if ($pending->sealed_profile !== null) {
+            $profile = \App\Domain\Registration\LaboratoryProfile::open($pending->sealed_profile, $pending->request_id);
+            // Never promote a statistical suggestion to a legal ID. ZZ remains the local pilot sentinel.
+            $exact = $db->table('governorates as g')->join('districts as d', 'd.governorate_id', '=', 'g.id')
+                ->join('subdistricts as s', 's.district_id', '=', 'd.id')->where('g.country_id', 'IQ')
+                ->where('g.name_ar', $profile['governorate'])->where('d.name_ar', $profile['district'])
+                ->where('s.name_ar', $profile['subdistrict'])
+                ->limit(2)->get(['g.id as governorate', 'd.id as district', 's.id as subdistrict']);
+            if ($exact->count() === 1) {
+                $place = $exact->first();
+            }
+        }
         $result = app(SyntheticLaboratoryIntake::class)->submit(
             $db, $sealed[3], $place->governorate, $place->district, $place->subdistrict, $sealed[2],
         );
+        if (isset($profile)) {
+            $db->table('lab_registration.declared_locations')->insert([
+                'application_id'=>$result['case'], 'province'=>$profile['governorate'],
+                'district'=>$profile['district'], 'verified_match'=>$exact->count() === 1,
+            ]);
+        }
         $db->table('lab_registration.web_intakes')->where('request_id', $pending->request_id)
             ->update(['application_id' => $result['case']]);
 

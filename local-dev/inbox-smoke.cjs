@@ -33,15 +33,15 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  const address='manager-'+randomBytes(5).toString('hex')+'@example.test';
  const name='مختبر الرافدين';
  const form={owner:'Demo Manager',capacity:'Owner',phone:'07700000000',lab_phone:'07700000001',
- english_name:'Demo lab',lab_email:'demo@example.test',licence:'000-EXAMPLE-LAB/8',governorate:'Demo',
- district:'Test',subdistrict:'Test',address:'Test street',hours:'08-16',tier:'gold',term:'yearly',plan_revision:'1',consent:'yes',email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
+ english_name:'Demo lab',lab_email:'demo@example.test',licence:'000-EXAMPLE-LAB/8',governorate:'الأنبار',
+ district:'الرمادي',subdistrict:'الوفاء',address:'Test street',hours:'08-16',tier:'gold',term:'yearly',plan_revision:'1',consent:'yes',email:address,laboratory_name:name,_token:await m.locator('[name=_token]').inputValue()};
  const post=fields=>ctx.request.post(formPath,{form:fields,headers:{Origin:origin}});
  assert.equal((await post({...form,email:'person@example.org'})).status(),422);
  assert.equal((await post({...form,email:f.reviewer})).status(),422);
  assert.equal((await post({...form,role:'super_admin'})).status(),422);
  assert.equal((await post({...form,laboratory_name:'<em>name</em>'})).status(),422);
  for(const group of [['owner','capacity','phone','email'],['laboratory_name','english_name','lab_phone','lab_email','licence','governorate','district','subdistrict','address','hours'],[]]){
-   for(const key of group) await m.locator('[name='+key+']').fill(form[key]);
+   for(const key of group) await m.locator('[name='+key+']')[['governorate','district','subdistrict'].includes(key)?'selectOption':'fill'](form[key]);
    await m.locator('#next').click();
  }
  await m.locator('[value=gold]').check();

@@ -13,6 +13,16 @@ function updatePlan() {
     document.querySelector('#plan-revision').value = data?.revision ?? '';
     document.querySelector('#plan-price').textContent = plan ? (term ? data[term] :
         'شهري · '+data.monthly+' | سنوي · '+data.yearly) : '';
+    const coupon = document.querySelector('#coupon');
+    const offerVersion = document.querySelector('#offer-version');
+    if (coupon && offerVersion && typeof coupon.value === 'string') {
+        offerVersion.value = data?.offer || '';
+        const code = coupon.value.trim().toUpperCase();
+        coupon.setCustomValidity(code && code !== data?.coupon ? 'الرمز غير صالح أو انتهت مدة العرض.' : '');
+        if (code && code === data?.coupon && term) {
+            document.querySelector('#plan-price').textContent = data['deal'+term];
+        }
+    }
     document.querySelector('#plan-staff').textContent = plan ?
         'حسابات الموظفين '+data.staff+'، من ضمنها '+data.deputies+' لمناصب نواب المدير.' : '';
     document.querySelector('#plan-flags').textContent = plan ?
@@ -119,7 +129,7 @@ form.addEventListener('submit', async event => {
         }
         const messages = {
             419:'انتهت صلاحية الجلسة. افتح الاستمارة مجدداً قبل الإرسال.',
-            422:'راجع الاسم والبريد التجريبي وحجم الصور. استخدم زر السابق لتصحيح المعلومات.',
+            422:'راجع الاسم والبريد التجريبي وحجم الصور وصلاحية الكوبون ورابط التصحيح. استخدم زر السابق لتصحيح المعلومات.',
             429:'تعذّر استقبال طلب جديد الآن. انتظر قليلاً وراجع صندوق التجربة قبل إعادة المحاولة.'
         };
         message(messages[response.status] || 'تعذّر إرسال الطلب. بقيت بياناتك في هذه الصفحة.');
@@ -137,7 +147,7 @@ show(0);
 const options = document.querySelector('#plan-options');
 let polling = false;
 function versionList(root) {
-    return [...root.querySelectorAll('input[name=tier]')].map(el=>el.value+':'+el.dataset.revision).join(',');
+    return [...root.querySelectorAll('input[name=tier]')].map(el=>el.value+':'+el.dataset.revision+':'+(el.dataset.offer || '')).join(',');
 }
 async function refreshPlans(force = false) {
     if (!options?.isConnected || sending || (polling && !force) || document.hidden) return;
@@ -157,7 +167,7 @@ async function refreshPlans(force = false) {
         delete notice.dataset.error;
         const selected = options.querySelector('input:checked');
         const retained = [...grid.querySelectorAll('input')].find(el=>el.value===selected?.value &&
-            el.dataset.revision===selected.dataset.revision);
+            el.dataset.revision===selected.dataset.revision && el.dataset.offer===selected.dataset.offer);
         const hadFocus = options.contains(document.activeElement);
         options.replaceChildren(grid);
         if (retained && !force) {
@@ -190,4 +200,58 @@ if (options && 'BroadcastChannel' in window) {
     const changes = new BroadcastChannel('li-public-plan-changes');
     changes.onmessage = () => { if (!document.hidden) refreshPlans(); };
     window.addEventListener('pagehide',()=>changes.close(),{once:true});
+}
+
+function bindDirectory(container) {
+    const tree = JSON.parse(container.dataset.tree);
+    const province = document.querySelector('#governorate');
+    const district = document.querySelector('#district');
+    const area = document.querySelector('#subdistrict');
+    function populate(field, names, prompt) {
+        field.replaceChildren(new Option(prompt, ''), ...names.map(name => new Option(name, name)));
+        field.disabled = names.length === 0;
+    }
+    function updateAreas() {
+        populate(area, tree[province.value]?.[district.value] || [], 'اختر الناحية أو المركز');
+    }
+    function updateDistricts() {
+        populate(district, Object.keys(tree[province.value] || {}), 'اختر القضاء');
+        updateAreas();
+    }
+    function resetDirectory() {
+        populate(province, Object.keys(tree).sort((a,b)=>a.localeCompare(b,'ar')), 'اختر المحافظة');
+        updateDistricts();
+    }
+    const point = document.querySelector('#location');
+    const map = document.querySelector('#show-point');
+    function preview() {
+        const [lat, lon] = point.value.split(',').map(Number);
+        const valid = !point.validity.patternMismatch && lat >= 29 && lat <= 37.5 && lon >= 38.7 && lon <= 48.7;
+        point.setCustomValidity(!point.value || valid ? '' : 'تحقق من الإحداثيات ضمن نطاق العراق، مثال 33.42, 43.30');
+        map.hidden = !valid;
+        if (valid) map.href = 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=16/'+lat+'/'+lon;
+        else map.removeAttribute('href');
+    }
+    point.addEventListener('input',preview);
+    province.addEventListener('change',updateDistricts);
+    district.addEventListener('change',updateAreas);
+    form.addEventListener('reset',()=>queueMicrotask(()=>{resetDirectory();preview();}));
+    resetDirectory();
+}
+const directory = document.querySelector('#iraq-directory');
+if (directory?.dataset?.tree) {
+    bindDirectory(directory);
+    document.querySelector('#coupon').addEventListener('input',updatePlan);
+    const correction = new URLSearchParams(location.hash.slice(1)).get('correct');
+    if (correction) {
+        history.replaceState(null,'',location.pathname);
+        const token = document.createElement('input');
+        token.type = 'hidden';
+        token.name = 'correction';
+        token.value = correction;
+        form.append(token);
+        const note = document.createElement('p');
+        note.textContent = 'استكمال طلب سابق. أعد إدخال البيانات المصححة بنفس البريد واختر الباقة مجدداً.';
+        form.prepend(note);
+    }
 }

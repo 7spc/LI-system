@@ -15,4 +15,4 @@ services:
     stop_grace_period: 60s
 volumes:
   pilot:
-    name: li-system-pilot-v13
+    name: ${LI_PILOT_VOLUME:-li-system-pilot-v13}

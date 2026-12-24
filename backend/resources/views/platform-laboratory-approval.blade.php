@@ -18,10 +18,14 @@
 @endif
 @if (isset($candidate->profile))
 @php($profile = $candidate->profile)
+<p class="alert alert-warning">العنوان مصرّح به من مقدم الطلب. طابق المحافظة والقضاء والناحية مع وثائق المختبر قبل الموافقة.</p>
 <section class="card p-3 my-3 text-break">
 <h3 class="h5">اختيار مقدّم الطلب</h3>
 <p class="alert alert-success">{{ $profile['plan']['ar'] ?? \App\Domain\Registration\LaboratoryApproval::TIERS[$profile['tier']] }} · {{ \App\Domain\Registration\LaboratoryApproval::TERMS[$profile['term']] }} · {{ number_format($profile['slots']) }} حجز شهرياً</p>
 @isset($profile['plan'])
+@isset($profile['offer'])
+<p>كوبون {{ $profile['offer'][1] }} · خصم إضافي {{ $profile['offer'][2] }}٪</p>
+@endisset
 <p>السعر عند التقديم {{ $profile['price'] }} · إصدار {{ $profile['plan']['revision'] }}</p>
 <p>الموظفون {{ $profile['plan']['staff'] }} · النواب {{ $profile['plan']['deputies'] }} · الفروع الإضافية {{ $profile['plan']['branches'] }} · أولوية البحث {{ $profile['plan']['priority'] }}</p>
 <p>المزايا المخطط لها · {{ implode('، ',array_intersect_key(\App\Domain\Registration\PlanCatalog::FLAGS,array_flip($profile['plan']['features']))) ?: 'لا توجد' }}</p>

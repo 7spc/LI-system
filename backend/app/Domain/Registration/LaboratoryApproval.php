@@ -21,7 +21,7 @@ final readonly class LaboratoryApproval
         'licence' => 'تعذّر التحقق من إجازة المختبر',
         'authority' => 'تعذّر إثبات صلاحية مقدّم الطلب',
         'duplicate' => 'الطلب مكرّر',
-        'incomplete' => 'معلومات الطلب غير مكتملة',
+        'incomplete' => 'إرجاع لاستكمال المعلومات بطلب مصحّح',
     ];
 
     public const TERMS = ['monthly' => 'شهري', 'yearly' => 'سنوي'];

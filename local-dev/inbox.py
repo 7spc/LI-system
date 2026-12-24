@@ -14,11 +14,13 @@ STATIC = {'/': ('inbox.html','text/html; charset=utf-8'),
           '/inbox.css': ('inbox.css','text/css; charset=utf-8')}
 
 
-def build_server(address, key, gate, account, code, collect, setup, team=None):
+def build_server(address, key, gate, account, code, collect, setup, team=None, recovery=None):
     # Credentials are not served by Laravel; only this explicit synthetic owner tool receives them.
     actions = {'/api/account': account, '/api/code': code, '/api/collect': collect}
     if team is not None:
         actions['/api/team'] = team
+    if recovery is not None:
+        actions['/api/recovery'] = recovery
     setup_lock = Lock()
 
     class InboxHandler(BaseHTTPRequestHandler):
@@ -71,7 +73,7 @@ def build_server(address, key, gate, account, code, collect, setup, team=None):
             action = actions.get(self.path)
             if action is None:
                 return self.send_json(404, {'error':'المسار غير موجود.'})
-            if self.path in ('/api/collect', '/api/team'):
+            if self.path in ('/api/collect', '/api/team', '/api/recovery'):
                 with setup_lock:
                     result = action()
             else:

@@ -711,3 +711,8 @@ From b318985a. The Arabic/English home page includes an animated SVG with motion
 Docker v13 normal starts use the named li-system-pilot-v13 volume. The pilot directory contains PostgreSQL, private local operator state, application keys and the simulated inbox. Treat the whole volume as sensitive. Protect the Docker host. Shut down with STOP.cmd, never delete the volume to restart. A normal restart reuses the cluster and keys. The gateway URL changes and expiring proofs remain time limited. Verification uses a separate temporary cluster. No automatic import of ephemeral v12. Preserve the volume on rollback and use an independent v12 environment. Future schema upgrades require explicit migration handling. The 25 application fixture limit remains.
 
 Passed python -B local-dev/test_durable.py (filesystem isolation and lock, private atomic state, repeated reopen and incomplete state rejection), node local-dev/landing-unit.cjs, portal-unit.cjs and plan-refresh.cjs (DOM doubles), Python AST and Compose YAML checks, git diff --cached --check. NOT RUN here: real browser rendering and device tests, PHP/Blade, Docker/PostgreSQL, protected CI, security and performance suites. Run CHECK-INTAKE.cmd to exercise authenticated support, plan edits, decisions and restart/decryption in isolation, then verify normal Docker stop/start with synthetic data before release.
+
+
+### 2026-12-24 · Local pilot v14, phase one review pending
+
+Base `ee5a634fbea10e40bf6a507d50588428ce87d15e` on `config/monthly-app-booking-slots`. Local synthetic pilot only. No LIS, live mail, production access, deployment, release approval or merge. See [phase one](docs/architecture/LOCAL_PHASE_ONE.md) for evidence, limitations, acceptance checks, geographic provenance and recovery constraints.

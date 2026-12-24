@@ -14,6 +14,39 @@
 @if (session('plan_error'))
 <p role="alert" class="alert alert-danger">{{ session('plan_error') }}</p>
 @endif
+<details><summary>زيادة حجوزات مختبر مفعّل لهذا الشهر</summary>
+<p>تُضاف إلى الحصة الأساسية حتى بداية الشهر التالي بتوقيت بغداد. الحفظ يستبدل الزيادة السابقة. ضع صفراً للإلغاء.</p>
+@forelse ($boosts as $lab)
+<form method="post" action="/platform/plans">
+@csrf
+<input type="hidden" name="boost" value="{{ $lab->ref }}">
+<input type="hidden" name="expected" value="{{ $lab->rev }}">
+<input type="hidden" name="cycle" value="{{ $lab->cycle }}">
+<p>{{ $lab->title }} · <bdi>{{ $lab->ref }}</bdi> · {{ $lab->base }} + {{ $lab->extra }} = {{ $lab->base + $lab->extra }}</p>
+<label>الحجوزات الإضافية<input class="form-control" required type="number" name="amount" min="0" max="1000000" value="{{ $lab->extra }}"></label>
+<button class="btn btn-primary" type="submit">تحديث الزيادة</button>
+</form>
+@empty
+<p>لا يوجد مختبر مفعّل باشتراك ساري.</p>
+@endforelse
+</details>
+@php($portal = \App\Domain\Registration\PortalPublication::current())
+<details @if(old('publication')) open @endif>
+<summary>الصفحة الرئيسية والتواصل وروابط التطبيق وكوبون التسجيل</summary>
+<form method="post" action="/platform/plans" enctype="multipart/form-data">
+@csrf
+<label>شعار مربّع بصيغة PNG حتى ٥١٢ بكسل و٩٦ كيلوبايت<input class="form-control" type="file" name="badge" accept="image/png"></label>
+@if(!empty($portal['logo']))
+<img src="{{ $portal['logo'] }}" alt="الشعار الحالي" width="43" height="43">
+<label><input type="checkbox" name="clear_badge" value="yes"> إزالة الصورة والعودة لحروف الشعار</label>
+@endif
+<input type="hidden" name="publication" value="{{ $portal['revision'] }}">
+@foreach (\App\Domain\Registration\PortalPublication::LABELS as $field=>$label)
+<label>{{ $label }}<input class="form-control" name="{{ $field }}" type="{{ $field==='until'?'date':($field==='percent'?'number':'text') }}" value="{{ old($field,$portal[$field] ?? '') }}"></label>
+@endforeach
+<p>لتعطيل العرض امسح الرمز والنسبة والتاريخ معاً. لا تُدخل معلومات سرية، هذه الإعدادات عامة.</p>
+<button type="submit" class="btn btn-primary">نشر التعديلات</button>
+</form></details>
 @foreach (['new'=>['ar'=>'','en'=>'','active'=>true,'revision'=>0,'features'=>[]]] + $plans as $key=>$p)
 @php($retry = old('code') === $key)
 <details id="{{ $key }}" @if ($retry) open @endif>

@@ -1,0 +1,16 @@
+services:
+  copy:
+    build:
+      context: .
+      dockerfile: local-dev/Dockerfile
+    network_mode: none
+    entrypoint: ["python3","-B","/app/local-dev/snapshot.py"]
+    volumes:
+      - source:/source:ro
+      - destination:/var/lib/li
+volumes:
+  source:
+    external: true
+    name: ${LI_SOURCE:?Source volume required}
+  destination:
+    name: ${LI_DEST:?New destination required}

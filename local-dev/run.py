@@ -64,7 +64,7 @@ def current_code(seed):
     return value
 
 
-def operator_callbacks(fixture, owner, mailbox):
+def operator_callbacks(fixture, owner, app, mailbox):
     state = durable.read(mailbox)
     messages = state['messages']
     tickets = state['tickets']
@@ -89,7 +89,9 @@ def operator_callbacks(fixture, owner, mailbox):
                     messages[case] = {'case': case, 'applicant': mail['applicant'], 'name': mail['name'],
                         'confirmation': OUTER + '/registration/email-confirmation#' + mail['fragment']}
                     durable.store(mailbox, state)
-            return 200, {'items': list(reversed(messages.values()))}
+            updates = call('progress')
+            return 200, {'items': [dict(item, **updates.get(item['case'], {}))
+                                   for item in reversed(messages.values())]}
         except (subprocess.SubprocessError, ValueError, KeyError):
             return 503, {'error': 'تعذّر تحديث الرسائل حالياً.'}
 
@@ -137,7 +139,15 @@ def operator_callbacks(fixture, owner, mailbox):
         except (subprocess.SubprocessError, ValueError, KeyError):
             return 503, {'error': 'تعذّر تحديث دعوات الفريق.'}
 
-    return account, code, collect, setup, team
+    def recovery():
+        try:
+            result = subprocess.run(('php', str(FIXTURE/'recovery-mail.php')), cwd=BACKEND, env=app,
+                                    capture_output=True, text=True, timeout=20, check=True)
+            return 200, json.loads(result.stdout)
+        except (subprocess.SubprocessError, ValueError):
+            return 503, {'error':'تعذّر جلب رسائل الاستعادة.'}
+
+    return account, code, collect, setup, team, recovery
 
 
 def local_info(kind):
@@ -147,7 +157,7 @@ def local_info(kind):
         raise SystemExit('Local server not ready. Start it and wait for LOCAL READY.')
     f = s['fixture']
     if kind == 'account':
-        print('LOCAL TEST ACCOUNT (discarded when stopped)')
+        print('LOCAL TEST ACCOUNT (private sandbox)')
         print('Sign-in URL:', OUTER + '/platform/sign-in')
         print('Email:', f['reviewer'])
         print('Password:', f['password'])
@@ -241,6 +251,7 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
     try:
         if existing:
             fixture = saved['fixture']
+            cmd('php','artisan','migrate','--force','--no-interaction',env=owner,capture=True)
             cmd(*pg_cli, '-d', DB, env=penv, text='SELECT 1 FROM lab_registration.current_plans LIMIT 1;', capture=True)
         else:
             cmd(*pg_cli, '-d', 'postgres', env=penv, text=f"CREATE DATABASE {DB};\n"
@@ -255,6 +266,11 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
             home = home.rename(home.parent/'live')
             pgdata = home/'pg'
             start(pgdata)
+        cmd(*pg_cli, '-d', DB, env=penv, text=(
+            'GRANT EXECUTE ON FUNCTION lab_registration.correct_intake(text,text,text,text,text,text,text,text,integer,integer) TO li_app; '
+            'GRANT SELECT ON lab_registration.live_portal TO li_app; '
+            'GRANT EXECUTE ON FUNCTION lab_registration.publish_portal(text,bigint,bigint,integer,jsonb) TO li_app;'))
+        cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'phase-one.sql'), env=penv)
         if check_intake and existing:
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:
@@ -295,7 +311,7 @@ if ($data["message"] !== "Test local support") exit(2);
         gateway = build_gateway((host, 8090), port, gate)
         gateway_thread = Thread(target=gateway.serve_forever, daemon=True)
         gateway_thread.start()
-        inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, home/'inbox.json'))
+        inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, app, home/'inbox.json'))
         inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
         inbox_thread.start()
         mode600(p, json.dumps({'fixture':fixture, 'operator_token':key}))

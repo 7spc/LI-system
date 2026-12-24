@@ -1,3 +1,4 @@
+@php($portal = \App\Domain\Registration\PortalPublication::current())
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +8,7 @@
 </head><body>
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>
 <header><div class="frame top">
-<a class="logo" href="#main" dir="ltr"><i>LI</i> System</a>
+<a class="logo" href="#main" dir="ltr">@if(!empty($portal['logo']))<img width="43" height="43" alt="{{ $portal['mark'] ?? 'LI' }}" src="{{ $portal['logo'] }}">@else<i>{{ $portal['mark'] ?? 'LI' }}</i>@endif System</a>
 <nav id="links"><a href="#services" data-en="Services">الخدمات</a><a href="#plans" data-en="Plans">الباقات</a><a href="#patient" data-en="Patient app">تطبيق المريض</a><a href="#help" data-en="Support">الدعم</a></nav>
 <button id="language" type="button">English</button>
 <a class="login" href="/identity?lab=1" data-en="Lab sign in">دخول المختبر</a>
@@ -16,7 +17,8 @@
 <main id="main">
 <section class="hero"><div class="frame split">
 <div class="intro"><small class="eyebrow" data-en="LABORATORY PORTAL  /  LOCAL PREVIEW">بوابة المختبرات · تجربة محلية</small>
-<h1><span data-en="Your laboratory,">مختبرك وفريقك</span><em data-en="one shared space.">في مكان واحد.</em></h1>
+<h1>@if(!empty($portal['headline']))<span data-en="{{ $portal['english'] ?? $portal['headline'] }}">{{ $portal['headline'] }}</span>@else<span data-en="Your laboratory,">مختبرك وفريقك</span><em data-en="one shared space.">في مكان واحد.</em>@endif</h1>
+@if(!empty($portal['contact']))<p dir="auto">{{ $portal['contact'] }}</p>@endif
 <p data-en="Choose a plan, submit your application and invite your team after approval. Manage roles and subscriptions from your workspace.">اختَر باقتك وقدّم طلب تسجيل مختبرك. بعد الموافقة، ادعُ فريقك ونظّم صلاحيات الموظفين وتابع الاشتراك من لوحة واحدة.</p>
 <div class="actions">
 @if ($intake)
@@ -60,6 +62,9 @@
 <small class="eyebrow" data-en="02   /   SUBSCRIPTIONS">02 · الاشتراكات</small>
 <div class="sectionbar"><h2 data-en="Compare laboratory plans">قارن باقات المختبر</h2>
 <div class="switch"><button data-term="monthly" aria-pressed="true" data-en="Monthly">شهري</button><button data-term="yearly" aria-pressed="false" data-en="Annual">سنوي</button></div></div>
+@if(!empty($portal['coupon']) && $portal['until'] >= now('Asia/Baghdad')->toDateString())
+<p>رمز التسجيل <bdi>{{ $portal['coupon'] }}</bdi> لخصم إضافي {{ $portal['percent'] }}٪ حتى {{ $portal['until'] }}</p>
+@endif
 <p data-en="The booking allowance renews each month, including on annual plans. Walk-ins are excluded. App bookings are in development.">حصة حجوزات التطبيق تتجدد شهرياً حتى مع الاشتراك السنوي، ولا تشمل المراجعين حضورياً. الحجز عبر التطبيق قيد التطوير.</p>
 @if ($intake)
 <div class="plans">
@@ -88,7 +93,7 @@
 <h2 data-en="Your next visit, on your phone">زيارتك القادمة من موبايلك</h2>
 <p data-en="Explore a sample screen. Finding a laboratory, booking appointments and viewing results are planned features. This preview makes no actual bookings.">جرّب التنقّل بين شاشات التطبيق المقترحة للبحث عن مختبر وحجز زيارة ومتابعة النتائج. المعاينة توضيحية ولا تُنشئ حجزاً فعلياً.</p>
 <div class="actions">
-@foreach (config('patient_app.stores') as $store => $link)
+@foreach (['Google Play'=>($portal['android'] ?? config('patient_app.stores.Google Play')), 'App Store'=>($portal['ios'] ?? config('patient_app.stores.App Store'))] as $store => $link)
 @if (is_string($link) && str_starts_with($link, 'https://'))
 <a class="store" href="{{ $link }}" rel="noopener noreferrer">{{ $store }}</a>
 @else
@@ -122,7 +127,7 @@
 @endif
 </section>
 </main>
-<footer><div class="frame top"><a class="logo" dir="ltr" href="#main"><i>LI</i> System</a><button data-dialog="privacy" data-en="Privacy">الخصوصية</button><button data-dialog="terms" data-en="Terms of use">شروط الاستخدام</button><a href="#help" data-en="Support">الدعم</a></div></footer>
+<footer><div class="frame top"><a class="logo" dir="ltr" href="#main">@if(!empty($portal['logo']))<img width="43" height="43" alt="{{ $portal['mark'] ?? 'LI' }}" src="{{ $portal['logo'] }}">@else<i>{{ $portal['mark'] ?? 'LI' }}</i>@endif System</a><button data-dialog="privacy" data-en="Privacy">الخصوصية</button><button data-dialog="terms" data-en="Terms of use">شروط الاستخدام</button><a href="#help" data-en="Support">الدعم</a></div></footer>
 <dialog id="privacy"><h2 data-en="Local privacy notice">خصوصية التجربة المحلية</h2>
 <p data-en="Use fictional data only. The local database holds lab and owner details, test attachments, contact messages, accounts and activity records for review and access management.">استخدم معلومات وهمية فقط. تخزّن قاعدة البيانات المحلية بيانات المختبر والمالك والمرفقات التجريبية ورسائل الدعم والحسابات وسجلات النشاط لأغراض المراجعة وإدارة الدخول.</p>
 <p data-en="Authorised administrators can review applications and support messages. The database, local inbox and keys remain in the Docker volume after shutdown. Protect access to your computer and Docker. Sessions use cookies. No external mail is sent.">يستطيع المسؤول المخوّل مراجعة الطلبات ورسائل الدعم. تبقى القاعدة وصندوق التجربة والمفاتيح في وحدة Docker بعد الإطفاء. احمِ الوصول إلى الحاسبة وDocker. تُستخدم ملفات تعريف الارتباط للجلسات ولا تُرسل رسائل بريد خارجية.</p>

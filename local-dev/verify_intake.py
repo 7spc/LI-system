@@ -63,8 +63,8 @@ def run_checks(key):
     path = '/registration/laboratory'
     require('name="consent"' in call(path), 'application form')
     sample = dict(owner='Sample Manager', capacity='Owner', phone='07700000000', lab_phone='07700000001',
-                  english_name='Sample lab', lab_email='lab@example.test', governorate='Demo',
-                  district='Test', subdistrict='Test', address='Demo street', hours='08-16', consent='yes')
+                  english_name='Sample lab', lab_email='lab@example.test', governorate='الأنبار',
+                  district='الرمادي', subdistrict='الوفاء', address='Demo street', hours='08-16', consent='yes')
     cases = []
     for tier, term in [('bronze', 'monthly'), ('gold', 'yearly')]:
         form = dict(sample, email=tier+'@example.test', laboratory_name='Sample '+tier,
@@ -72,6 +72,7 @@ def run_checks(key):
         if not cases:
             call(path, dict(form, tier='unknown'), expected=409)
             call(path, dict(form, slots='9000'), expected=422)
+            call(path, dict(form, district='الموصل'), expected=422)
         call(path, form, expected=202)
         mail = next(m for m in inbox('collect')['items'] if m['applicant'] == form['email'])
         fields = dict(parse_qsl(urlsplit(mail['confirmation']).fragment))
@@ -89,10 +90,14 @@ def run_checks(key):
     require('Test local support' in call('/platform/support'), 'authorised support read')
     require('إدارة' in call('/platform/dashboard'), 'admin dashboard')
     require('name="monthly_iqd"' in call('/platform/plans'), 'plan editor')
+    publication = dict(publication='1',mark='LI',headline='تجربة التسجيل',coupon='TEST20',percent='20',until='2099-12-31')
+    call('/platform/plans', publication, expected=302)
+    require('تجربة التسجيل' in call('/'), 'portal publication')
     package = dict(code='gold',revision='1',ar='ذهبي',en='Gold',active='1',staff='12',deputies='2',
                    slots='900',priority='3',branches='0',monthly_iqd='50000',yearly_usd='300',discount='10')
     call('/platform/plans', package, expected=302)
     catalog = call('/registration/plans')
+    require('36,000' in catalog and 'data-coupon="TEST20"' in catalog, 'coupon after plan discount')
     require('45,000' in catalog and '270.00' in catalog and 'data-slots="900"' in catalog,'published prices')
     call('/platform/plans', dict(package,slots='999'), expected=302)
     require('data-slots="900"' in call('/registration/plans'), 'stale update refused')
@@ -105,6 +110,7 @@ def run_checks(key):
     rows = {row['id']: row for row in call(feed)['rows']}
     rejected, approved = cases
     require(rows[rejected]['requestedSlots'] == 150 and rows[approved]['requestedSlots'] == 750, 'requested quotas')
+    require(rows[approved]['province'] == 'الأنبار' and rows[approved]['district'] == 'الرمادي', 'declared location')
     require('email' not in rows[approved] and 'sealed_profile' not in rows[approved], 'summary privacy')
     base = '/platform/laboratory-applications/'
     refusal = base + rejected
@@ -125,6 +131,9 @@ def run_checks(key):
     require(rejected not in updated and updated[approved]['phase'] == 'approved'
             and updated[approved]['tier'] == 'gold' and updated[approved]['term'] == 'yearly', 'final decisions')
     require('/registration/manager-setup#' in inbox('setup/'+approved)['url'], 'manager invitation')
+    states = {item['case']: item for item in inbox('collect')['items']}
+    require('edit' in states[rejected] and 'edit' not in states[approved], 'correction eligibility')
+    require('الموافقة' in states[approved]['status'], 'approval notification')
     call('/api/v1/auth/logout', {}, expected=204)
     call(feed, expected=401)
     print('PASS approval, plan integrity, invitation, logout. Checking restart next.', flush=True)

@@ -14,6 +14,8 @@
 <dl><dt>بريد المدير للدخول بعد التفعيل</dt>
 <dd><code id="applicant"></code> <button data-copy="applicant" type="button" hidden>نسخ</button></dd>
 <dt>رقم الطلب للمطابقة مع لوحة الإدارة</dt><dd><code id="case-ref"></code></dd></dl>
+<p role="status" id="decision"></p>
+<a id="correct" target="_blank" rel="noopener noreferrer" hidden>إكمال البيانات بطلب جديد بنفس البريد خلال ٧ أيام</a>
 <a id="confirm" target="_blank" rel="noopener noreferrer" hidden>فتح رسالة تأكيد الطلب</a></div></section>
 <section><h2>٢. مراجعة السوبر أدمن</h2>
 <p>بعد تأكيد الطلب، افتح لوحة الإدارة واختر نفس رقم الطلب. طابق رقم الإجازة والباقة مع الطلب. رمز التحقق مطلوب عند الدخول فقط.</p>
@@ -34,4 +36,8 @@
 <p>بعد دعوة الموظف من لوحة المختبر سجّل خروج المدير. حدّث الصندوق لجلب دعوة واحدة في كل مرة. افتحها بنفس المتصفح وسجّل حساب الموظف أو ادخل بحسابه، ثم أكمل التحقق واقبل الدعوة.</p>
 <button type="button" id="team-refresh">تحديث دعوات الموظفين</button>
 <p id="team-note" role="status"></p><div id="team-mail" class="actions"></div></section>
-<footer>الرسائل محلية. عند استخدام Docker تبقى البيانات بعد الإيقاف. روابط التأكيد تظل محددة الصلاحية.</footer></main></body></html>
+<footer>الرسائل محلية. عند استخدام Docker تبقى البيانات بعد الإيقاف. روابط التأكيد تظل محددة الصلاحية.</footer><section><h2>استعادة كلمة المرور</h2>
+<p>اطلب الاستعادة من صفحة دخول المختبر ثم اجلب بريد التجربة هنا. افتح الرابط قبل إغلاق الصفحة، ولا تشاركه مع أحد. يظل التحقق الثنائي مفعّلاً.</p>
+<button type="button" id="recover">جلب رسائل الاستعادة</button>
+<p id="recovery-note" role="status"></p><div id="recovery-links"></div>
+</section></main></body></html>

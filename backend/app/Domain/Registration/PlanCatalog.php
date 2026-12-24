@@ -67,9 +67,24 @@ final class PlanCatalog
         $user = $request->user();
         abort_unless($user && $session->get('web_login_realm') === WebLoginRealm::PLATFORM
             && $session->get('mfa_verified') === true && is_string($session->get('web_login_epoch')),403);
+        if ($request->isMethod('POST') && $request->has('publication')) {
+            return PortalPublication::save($request);
+        }
+        $args = [$user->id, $user->security_version, $session->get('web_login_epoch')];
+        if ($request->isMethod('POST') && $request->has('boost')) {
+            $input = $request->validate([
+                'boost'=>'required|string|size:26', 'expected'=>'required|integer|min:0|max:2147483646',
+                'amount'=>'required|integer|min:0|max:1000000', 'cycle'=>'required|date_format:Y-m-d',
+            ]);
+            $saved = DB::selectFromWriteConnection('SELECT * FROM lab_registration.boosts(?,?,?,?,?,?,?)',
+                [...$args,$input['boost'],$input['expected'],$input['amount'],$input['cycle']]);
+            return $saved ? redirect('/platform/plans')->with('plan_saved','حُفظت الزيادة لهذا الشهر.')
+                : redirect('/platform/plans')->with('plan_error','تغيّرت حالة المختبر أو الحصة. راجع التفاصيل.');
+        }
         $plans = self::all(true);
         if ($request->isMethod('GET')) {
-            return response()->view('platform-plans',compact('plans'));
+            $boosts = DB::selectFromWriteConnection('SELECT * FROM lab_registration.boosts(?,?,?,NULL,NULL,NULL,NULL)', $args);
+            return response()->view('platform-plans',compact('plans','boosts'));
         }
         $rules = [
             'code'=>['required','string','regex:/^(?:new|[a-z][a-z0-9_]{1,39})$/D'],

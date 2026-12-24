@@ -1,6 +1,13 @@
+@php($offer = \App\Domain\Registration\PortalPublication::current())
 <div class="plan-grid">
 @foreach ($plans as $key=>$pkg)
 <label class="choice"><input type="radio" name="tier" value="{{ $key }}" required @checked(request()->query('tier') === $key)
+ data-offer="{{ $offer['revision'] }}"
+ @if (!empty($offer['coupon']) && $offer['until'] >= now('Asia/Baghdad')->toDateString())
+ data-coupon="{{ $offer['coupon'] }}"
+ data-dealmonthly="{{ \App\Domain\Registration\PlanCatalog::prices(\App\Domain\Registration\PortalPublication::quote($pkg,$offer),'monthly') }}"
+ data-dealyearly="{{ \App\Domain\Registration\PlanCatalog::prices(\App\Domain\Registration\PortalPublication::quote($pkg,$offer),'yearly') }}"
+ @endif
  data-revision="{{ $pkg['revision'] }}" data-name="{{ $pkg['ar'] }}" data-slots="{{ $pkg['slots'] }}"
  data-monthly="{{ \App\Domain\Registration\PlanCatalog::prices($pkg,'monthly') }}"
  data-yearly="{{ \App\Domain\Registration\PlanCatalog::prices($pkg,'yearly') }}"

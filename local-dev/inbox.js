@@ -20,6 +20,10 @@ function selectMessage(){
  $('setup').hidden=true;$('setup').removeAttribute('href');flag('','setup-note');
  if(!msg)return;
  showValue('applicant',msg.applicant);flag(msg.case,'case-ref');
+ flag(msg.status||'بانتظار التحديث','decision');
+ $('correct').hidden=true;
+ $('correct').removeAttribute('href');
+ if (/^[a-f0-9]{64}$/.test(msg.edit)) showLink('correct',signInOrigin+'/registration/laboratory#correct='+msg.edit,'/registration/laboratory');
  showLink('confirm',msg.confirmation,'/registration/email-confirmation');
 }
 async function refresh(){
@@ -61,4 +65,22 @@ $('team-refresh').addEventListener('click',async()=>{
   }
   flag(items.length?'اختر الدعوة حسب المختبر والبريد والرمز.':'ماكو دعوات جديدة.','team-note');
  }catch(error){flag(error.message,'team-note');}finally{button.disabled=false;}
+});
+
+$('recover').addEventListener('click',async()=>{
+ $('recover').disabled=true;
+ try {
+  const {items}=await request('recovery');
+  for (const item of items) {
+   const link=document.createElement('a');
+   link.href=checked(item.url,'/reset-password');
+   link.rel='noopener noreferrer';
+   link.target='_blank';
+   link.textContent='استعادة كلمة مرور '+item.email;
+   link.addEventListener('click',()=>setTimeout(()=>link.remove(),1000),{once:true});
+   $('recovery-links').prepend(link);
+  }
+  flag(items.length?'وصلت رسائل الاستعادة.':'لا توجد رسائل جديدة.','recovery-note');
+ } catch(e){flag(e.message,'recovery-note');}
+ finally {$('recover').disabled=false;}
 });

@@ -67,6 +67,12 @@ final class LaboratoryIntake
         }
         $sealed = Crypt::encryptString(json_encode(['web-intake:v1', $id, $name, $email], JSON_THROW_ON_ERROR));
         try {
+            if ($correction = $request->post('correction')) {
+                $result = DB::selectFromWriteConnection('SELECT lab_registration.correct_intake(?,?,?,?,?,?,?,?,?,?) AS ok',
+                    [hash('sha256',$correction), $id, $name, self::tag($email), $sealed, $profile, $tier,
+                        $request->post('term'), $plan['slots'], $plan['revision']])[0];
+                return (bool) $result->ok;
+            }
             DB::insert('INSERT INTO lab_registration.web_intakes
                 (request_id, laboratory_name, email_tag, sealed_contact, sealed_profile, requested_tier, requested_term, requested_slots, plan_revision)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',

@@ -35,11 +35,15 @@ final class LaboratoryProfile
         $rules['tier'] = ['required', 'string'];
         $rules['plan_revision'] = ['required','integer','min:1'];
         $rules['term'] = ['required', 'string', Rule::in(array_keys(LaboratoryApproval::TERMS))];
+        $rules['correction'] = ['nullable','string','regex:/^[a-f0-9]{64}$/D'];
+        $rules['offer_version'] = ['nullable','integer','min:1'];
+        $rules['coupon'] = ['nullable','string','max:24'];
         $rules['consent'] = ['required', 'accepted'];
         foreach (self::IMAGES as $key => $label) {
             $rules[$key] = ['nullable', 'file', 'max:512', 'mimes:jpg,jpeg,png', 'dimensions:max_width=3000,max_height=3000'];
         }
-        if (array_diff_key($data, $rules, ['_token' => true]) || Validator::make($data, $rules)->fails()) {
+        if (array_diff_key($data, $rules, ['_token' => true]) || Validator::make($data, $rules)->fails()
+            || ! \App\Domain\Geography\RegistrationDirectory::contains($data)) {
             return null;
         }
         $profile = array_intersect_key($data, self::FIELDS);
@@ -47,7 +51,18 @@ final class LaboratoryProfile
         $profile['term'] = $data['term'];
         $profile['slots'] = $plan['slots'];
         $profile['plan'] = $plan;
-        $profile['price'] = PlanCatalog::prices($plan, $data['term']);
+        $quote = $plan;
+        if (($data['coupon'] ?? '') !== '') {
+            $offer = PortalPublication::current();
+            abort_unless((string) $offer['revision'] === ($data['offer_version'] ?? null), 409);
+            if (strtoupper($data['coupon']) !== ($offer['coupon'] ?? null)
+                || ($offer['until'] ?? '') < now('Asia/Baghdad')->toDateString()) {
+                abort(422);
+            }
+            $profile['offer'] = [$offer['revision'], $offer['coupon'], $offer['percent']];
+            $quote = PortalPublication::quote($plan, $offer);
+        }
+        $profile['price'] = PlanCatalog::prices($quote, $data['term']);
         $profile['request'] = $id;
         foreach (self::IMAGES as $key => $label) {
             if ($file = $request->file($key)) {
