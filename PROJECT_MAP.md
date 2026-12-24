@@ -721,3 +721,8 @@ Base `ee5a634fbea10e40bf6a507d50588428ce87d15e` on `config/monthly-app-booking-s
 ### 2026-12-24 · Phase one v15 implementation handoff
 
 Base bf82ce56685d022b4823f77a2f9c0c598e1caa17. [Review, remaining gates and rollback](docs/architecture/PHASE_ONE_V15.md) and [geography ledger](docs/architecture/registration-geography-v15.csv). Updated selection aliases, address attestation, disabled-intake rendering, isolated SMTP preparation and restricted worker grants. All v15 execution tests NOT RUN by owner request. Real sender, reviewed HTTPS intake and confirmation, full legal geography, CODEOWNERS and protected merge remain pending. No live activation or LIS changes.
+
+
+### 2026-12-24 · v16 owner decisions
+
+Owner accepted the current registration geography for project use and selected Resend. [Configuration and handoff](docs/architecture/RESEND_V16.md). Dedicated registration mailer only, local array sandbox unchanged. Real account, DNS, credentials, production intake and HTTPS confirmation pending. Execution NOT RUN at owner request. No merge or deployment.

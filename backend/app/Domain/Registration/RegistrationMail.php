@@ -29,14 +29,19 @@ final class RegistrationMail
     public static function missing(): array
     {
         $origin = (string) config('foundation.frontend_url');
-        $smtp = config('mail.mailers.smtp');
+        $smtp = config('mail.mailers.li_resend');
+        $domain = strtolower((string) config('mail.resend_domain'));
+        $from = (string) config('mail.from.address');
+        $secret = $smtp['password'] ?? null;
         $conditions = [
-            'MAIL_MAILER'=>config('mail.default')==='smtp' && ($smtp['transport'] ?? null)==='smtp',
-            'MAIL_SCHEME/MAIL_PORT'=>($smtp['scheme'] ?? null)==='smtps' && (string)($smtp['port'] ?? '')==='465',
-            'MAIL_HOST'=>self::domain((string)($smtp['host'] ?? '')),
-            'MAIL_USERNAME'=>filled($smtp['username'] ?? null),
-            'MAIL_PASSWORD'=>filled($smtp['password'] ?? null),
-            'MAIL_FROM_ADDRESS'=>self::mailbox((string)config('mail.from.address')),
+            'MAIL_MAILER'=>config('mail.default')==='li_resend',
+            'RESEND_TRANSPORT'=>($smtp['transport'] ?? null)==='smtp'
+                && ($smtp['scheme'] ?? null)==='smtps' && ($smtp['port'] ?? null)===465
+                && ($smtp['host'] ?? null)==='smtp.resend.com' && ($smtp['username'] ?? null)==='resend',
+            'RESEND_API_KEY'=>is_string($secret) && str_starts_with($secret,'re_')
+                && strlen($secret)>3 && !preg_match('/[[:space:][:cntrl:]]/', $secret),
+            'RESEND_SENDING_DOMAIN'=>self::domain($domain),
+            'MAIL_FROM_ADDRESS'=>self::mailbox($from) && str_ends_with(strtolower($from),'@'.$domain),
             'FRONTEND_URL'=>preg_match('~^https://([a-z0-9.-]+)$~iD',$origin,$parts) && self::domain($parts[1]),
             'LI_REVIEWED_CONFIRMATION_ORIGIN'=>config('mail.confirmed_origin')===$origin,
             'APP_DEBUG'=>config('app.debug')===false,
@@ -74,10 +79,8 @@ final class RegistrationMail
                 'expiring'=>"ينتهي اشتراك المختبر خلال سبعة أيام أو أقل. راجع تفاصيل الاشتراك من حساب المدير.",
                 default=>throw new \LogicException('Unknown notice.'),
             };
-            $sent = Mail::mailer('smtp')->raw($body, static function (Message $message) use ($email) {
+            $sent = Mail::mailer('li_resend')->raw($body, static function (Message $message) use ($email) {
                 $message->to($email)->subject('LI System | إشعار تسجيل المختبر');
-                $message->getSymfonyMessage()->getHeaders()->addTextHeader('X-PM-TrackLinks','None');
-                $message->getSymfonyMessage()->getHeaders()->addTextHeader('X-PM-TrackOpens','false');
             }) !== null;
         } catch (Throwable) {
             // Suppress recipient, proof and transport details. Never retry ambiguous handoffs.

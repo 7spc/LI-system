@@ -175,10 +175,11 @@ Artisan::command('identity:deliver-scoped-recovery {--limit=50}', function (): i
 })->purpose('Process scoped recovery using synthetic array mail only');
 
 Artisan::command('registration:mail-config', function (): int {
+    $this->line('Resend SMTP · '.(config('mail.registration_enabled') === true ? 'dispatch requested' : 'dispatch disabled'));
     $missing = \App\Domain\Registration\RegistrationMail::missing();
     $this->line($missing ? 'Review settings '.implode(', ', $missing) : 'Configuration present. Connectivity and sender unverified.');
     return $missing ? 1 : 0;
-})->purpose('Inspect registration SMTP settings without sending or printing credentials');
+})->purpose('Inspect Resend registration settings without sending or printing credentials');
 
 Artisan::command('registration:notice {case}', function (): int {
     try {
