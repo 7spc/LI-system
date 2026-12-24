@@ -726,3 +726,8 @@ Base bf82ce56685d022b4823f77a2f9c0c598e1caa17. [Review, remaining gates and roll
 ### 2026-12-24 · v16 owner decisions
 
 Owner accepted the current registration geography for project use and selected Resend. [Configuration and handoff](docs/architecture/RESEND_V16.md). Dedicated registration mailer only, local array sandbox unchanged. Real account, DNS, credentials, production intake and HTTPS confirmation pending. Execution NOT RUN at owner request. No merge or deployment.
+
+
+### 2026-12-24 · v17 LIS M2 local simulation
+
+Owner deferred mail integration until the domain is available. [Manager registry and catalog handoff](docs/architecture/LIS_M2_LOCAL.md). Local numbered scenarios only, per-lab price and turnaround versioning. No real identity schema or clinical workflow. All v17 checks NOT RUN by request. S0, ADR 0002 and protected reviews pending. No production change.

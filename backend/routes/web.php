@@ -105,6 +105,8 @@ Route::middleware(['throttle:identity', 'identity', RequireWebRealm::class.':org
             ->header('Cache-Control', 'private, no-store')
             ->header('X-Robots-Tag', 'noindex, nofollow');
     })->name('laboratory.workspace.directory');
+    Route::match(['GET','POST'], '/laboratory/{organization}/lis-demo', \App\Http\Controllers\LisDemoController::class)
+        ->whereUlid('organization')->name('laboratory.lis-demo');
     Route::get('/laboratory/workspace', [FoundationController::class, 'laboratoryWorkspace'])
         ->name('laboratory.workspace');
 });

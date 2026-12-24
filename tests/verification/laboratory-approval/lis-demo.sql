@@ -1,0 +1,40 @@
+BEGIN;
+DO $$ BEGIN
+ IF current_database()<>'li_browser_pilot_test' OR current_user<>'fixture_admin' THEN
+  RAISE EXCEPTION 'Local demonstration only';
+ END IF;
+END $$;
+-- Only fixed synthetic scenario numbers. No identifiers or free text from patients.
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_entries (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ scenario smallint NOT NULL CHECK (scenario BETWEEN 1 AND 60),
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY (organization_id,scenario)
+);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_prices (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ item smallint NOT NULL CHECK (item BETWEEN 1 AND 12),
+ revision integer NOT NULL CHECK (revision > 0),
+ price integer NOT NULL CHECK (price BETWEEN 0 AND 99999999),
+ minutes integer NOT NULL CHECK (minutes BETWEEN 1 AND 43200),
+ enabled boolean NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY (organization_id,item,revision)
+);
+DO $$
+DECLARE rel text;
+BEGIN
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices'] LOOP
+  EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
+  EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
+  EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
+  EXECUTE format('CREATE POLICY demo_scope ON laboratory_workspace.%I FOR ALL TO li_app
+     USING (organization_id::text=current_setting(''li.organization_id'',true))
+     WITH CHECK (organization_id::text=current_setting(''li.organization_id'',true))',rel);
+  EXECUTE format('REVOKE ALL ON laboratory_workspace.%I FROM PUBLIC,li_app',rel);
+  EXECUTE format('GRANT SELECT ON laboratory_workspace.%I TO li_app',rel);
+ END LOOP;
+END $$;
+GRANT INSERT(organization_id,scenario) ON laboratory_workspace.demo_entries TO li_app;
+GRANT INSERT(organization_id,item,revision,price,minutes,enabled) ON laboratory_workspace.demo_prices TO li_app;
+COMMIT;
