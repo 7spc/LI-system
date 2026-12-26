@@ -21,10 +21,31 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_prices (
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY (organization_id,item,revision)
 );
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_orders (
+ organization_id char(26) NOT NULL,
+ ticket uuid NOT NULL,
+ scenario smallint NOT NULL,
+ channel text NOT NULL CHECK(channel IN ('walk','referral')),
+ urgent boolean NOT NULL,
+ lines jsonb NOT NULL CHECK(jsonb_typeof(lines)='array' AND jsonb_array_length(lines) BETWEEN 1 AND 12),
+ total bigint NOT NULL CHECK(total>=0),
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,ticket),
+ FOREIGN KEY(organization_id,scenario) REFERENCES laboratory_workspace.demo_entries(organization_id,scenario)
+);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_steps (
+ organization_id char(26) NOT NULL,
+ ticket uuid NOT NULL,
+ stage smallint NOT NULL CHECK(stage BETWEEN 1 AND 2),
+ action text NOT NULL CHECK(action IN ('start','done','cancel')),
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,ticket,stage),
+ FOREIGN KEY(organization_id,ticket) REFERENCES laboratory_workspace.demo_orders(organization_id,ticket)
+);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -37,4 +58,6 @@ BEGIN
 END $$;
 GRANT INSERT(organization_id,scenario) ON laboratory_workspace.demo_entries TO li_app;
 GRANT INSERT(organization_id,item,revision,price,minutes,enabled) ON laboratory_workspace.demo_prices TO li_app;
+GRANT INSERT(organization_id,ticket,scenario,channel,urgent,lines,total) ON laboratory_workspace.demo_orders TO li_app;
+GRANT INSERT(organization_id,ticket,stage,action) ON laboratory_workspace.demo_steps TO li_app;
 COMMIT;

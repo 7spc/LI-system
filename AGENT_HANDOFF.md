@@ -495,3 +495,8 @@ Owner accepted the current registration geography for project use and selected R
 ### 2026-12-24 · v17 LIS M2 local simulation
 
 Owner deferred mail integration until the domain is available. [Manager registry and catalog handoff](docs/architecture/LIS_M2_LOCAL.md). Local numbered scenarios only, per-lab price and turnaround versioning. No real identity schema or clinical workflow. All v17 checks NOT RUN by request. S0, ADR 0002 and protected reviews pending. No production change.
+
+
+### 2026-12-26 · v18 reception and orders
+
+[Local simulation handoff](docs/architecture/LIS_RECEPTION_V18.md). Synthetic reception, order revisions and history, FIFO within urgency, printable slips. Tests deferred by owner, NOT RUN. No real patient identity schema or clinical authorization. Mail activation deferred.

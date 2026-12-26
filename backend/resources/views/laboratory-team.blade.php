@@ -21,7 +21,7 @@
     <button class="iconbtn" id="hide-menu" aria-label="إغلاق القائمة"><svg aria-hidden="true" class="ico"><use href="#i-close"></use></svg></button>
   </div>
   <nav id="navigation" aria-label="أقسام المختبر">
-    <a href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}" data-manager hidden title="LIS"><svg aria-hidden="true" class="ico"><use href="#i-user"></use></svg><span data-en="LIS · Registry and catalog">المرضى والتحاليل</span></a>
+    <a href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}" data-manager hidden title="LIS"><svg aria-hidden="true" class="ico"><use href="#i-user"></use></svg><span data-en="LIS · Reception and catalog">الاستقبال والتحاليل</span></a>
     <a href="#home" data-tab="home" title="نظرة عامة"><svg aria-hidden="true" class="ico"><use href="#i-home"></use></svg><span data-en="Overview">نظرة عامة</span></a>
     <a href="#members" data-tab="members" data-manager hidden title="الموظفون"><svg aria-hidden="true" class="ico"><use href="#i-user"></use></svg><span data-en="Employees">الموظفون</span></a>
     <a href="#invitations" data-tab="invitations" data-manager hidden title="الدعوات"><svg aria-hidden="true" class="ico"><use href="#i-invite"></use></svg><span data-en="Invitations">الدعوات</span></a>

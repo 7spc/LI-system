@@ -62,6 +62,56 @@ final class LisDemoController
                     }
                     $form = $request->post();
                     unset($form['_token']);
+                    $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
+                    if (isset($form['ticket'])) {
+                        $change = isset($form['action']);
+                        $schema = ['ticket'=>'required|uuid'] + ($change ? [
+                            'action'=>'required|in:start,done,cancel','stage'=>'required|integer|between:1,2',
+                        ] : [
+                            'scenario'=>'required|integer|between:1,60','channel'=>'required|in:walk,referral',
+                            'urgent'=>'required|in:0,1','tests'=>'required|array|min:1|max:12',
+                            'tests.*'=>'required|integer|min:1',
+                        ]);
+                        abort_if(array_diff_key($form,$schema) || Validator::make($form,$schema)->fails(),422);
+                        $key = ['organization_id'=>$organization,'ticket'=>$form['ticket']];
+                        $orders = $db->table('laboratory_workspace.demo_orders');
+                        $steps = $db->table('laboratory_workspace.demo_steps');
+                        $warn = fn($message)=>redirect($url.'#desk',303)->with('lis_warning',$message);
+                        if ($change) {
+                            abort_unless($orders->where($key)->exists(),404);
+                            $lastStep = (clone $steps)->where($key)->orderByDesc('stage')->first();
+                            $next = ($lastStep->stage ?? 0)+1;
+                            $allowed = !$lastStep ? ['start','cancel'] : ($lastStep->action==='start'?['done','cancel']:[]);
+                            if ($next!=(int)$form['stage'] || !in_array($form['action'],$allowed,true)) {
+                                return $warn('تغيّرت حالة الطلب. راجع القائمة.');
+                            }
+                            $steps->insert($key+['stage'=>$next,'action'=>$form['action']]);
+                            $event = $form['action'];
+                            $message = 'تم تحديث حالة الطلب.';
+                        } else {
+                            if ((clone $orders)->where($key)->exists()) return $warn('تم حفظ الطلب سابقاً.');
+                            $n=(int)$form['scenario'];
+                            $lines=[];
+                            $total=0;
+                            foreach ($form['tests'] as $id=>$version) {
+                                abort_unless(is_int($id) && isset(self::ITEMS[$id]),422);
+                                $price=(clone $prices)->where('item',$id)->orderByDesc('revision')->first();
+                                if (!$price || !$price->enabled || $price->revision!=(int)$version) {
+                                    return $warn('تغير سعر أو توفر أحد التحاليل. راجع الدليل وأعد الاختيار.');
+                                }
+                                $lines[]=['title'=>self::ITEMS[$id][1],'code'=>self::ITEMS[$id][0],
+                                    'price'=>$price->price,'minutes'=>$price->minutes,'version'=>$price->revision];
+                                $total+=$price->price;
+                            }
+                            $new=$entries->insertOrIgnore(['organization_id'=>$organization,'scenario'=>$n]);
+                            $orders->insert($key+['scenario'=>$n,'channel'=>$form['channel'],'urgent'=>$form['urgent']==='1',
+                                'lines'=>json_encode($lines,JSON_THROW_ON_ERROR),'total'=>$total]);
+                            $event='created';
+                            $message=($new?'تم فتح ملف جديد':'تم استخدام الملف الموجود').' وحفظ الطلب '.strtoupper(substr($form['ticket'],0,8));
+                        }
+                        Audit::record('laboratory.demo.order.'.$event,$actor->id,$organization);
+                        return redirect($url.'#queue',303)->with('lis_success',$message);
+                    }
                     $register = array_key_exists('scenario',$form);
                     $rules = $register ? ['scenario'=>'required|integer|between:1,60'] : [
                         'item'=>['required','integer',Rule::in(array_keys(self::ITEMS))],
@@ -94,9 +144,21 @@ final class LisDemoController
                 $history = $db->query()->fromSub($prices->selectRaw('*, row_number() over (partition by item order by revision desc) as pos'),'versions')
                     ->where('pos','<=',5)->orderBy('item')->orderByDesc('revision')->get()->groupBy('item');
                 $items = self::ITEMS;
+                $open = $history->map(fn($versions)=>$versions->first())->filter(fn($p)=>$p->enabled);
+                $orders = $db->table('laboratory_workspace.demo_orders as o')
+                    ->leftJoin('laboratory_workspace.demo_steps as a',fn($j)=>$j->on('a.organization_id','=','o.organization_id')->on('a.ticket','=','o.ticket')->where('a.stage',1))
+                    ->leftJoin('laboratory_workspace.demo_steps as b',fn($j)=>$j->on('b.organization_id','=','o.organization_id')->on('b.ticket','=','o.ticket')->where('b.stage',2))
+                    ->where('o.organization_id',$organization)
+                    ->selectRaw("o.*,coalesce(b.action,a.action,'wait') as state,a.created_at as first_at,b.created_at as last_at")
+                    ->orderByRaw("CASE WHEN coalesce(b.action,a.action,'wait') IN ('done','cancel') THEN 1 ELSE 0 END")
+                    ->orderByRaw("CASE WHEN coalesce(b.action,a.action,'wait') IN ('wait','start') THEN o.urgent END DESC")
+                    ->orderByRaw("CASE WHEN coalesce(b.action,a.action,'wait') IN ('wait','start') THEN o.created_at END ASC")
+                    ->orderByDesc('o.created_at')->get();
+                $states=['wait'=>'بانتظار الاستلام','start'=>'قيد التنفيذ','done'=>'مكتمل','cancel'=>'ملغي'];
+                $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','open','orders','states','date'))
                     ->header('Cache-Control','private, no-store');
             });
     }

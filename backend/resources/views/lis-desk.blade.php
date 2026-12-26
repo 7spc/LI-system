@@ -1,0 +1,76 @@
+<section id="desk" class="panel">
+<small>الاستقبال / زيارة جديدة</small>
+<h2>طلب تحاليل</h2>
+@if($open->isEmpty())
+<div class="empty">حتى تبدأ، <a href="#catalog">افتح دليل التحاليل</a> وحدّد سعر ومدة تحليل واحد على الأقل وفعّله.</div>
+@else
+<form method="post" action="{{ $url }}" id="visit">
+@csrf
+<input type="hidden" name="ticket" value="{{ \Illuminate\Support\Str::uuid() }}">
+<div class="row">
+<label>المراجع<select name="scenario" required><option value="">اختر ملفاً أو افتح ملفاً جديداً</option>
+@for($i=1;$i<=60;$i++)
+<option value="{{ $i }}">{{ $alias($i) }} · DEMO-{{ sprintf('%03d',$i) }} · {{ $rows->contains('scenario',$i)?'ملف موجود':'ملف جديد' }}</option>
+@endfor
+</select></label>
+<label>نوع الزيارة<select name="channel"><option value="walk">حضور مباشر</option><option value="referral">إحالة</option></select></label>
+<label>الأولوية<select name="urgent"><option value="0">اعتيادي</option><option value="1">عاجل</option></select></label>
+</div>
+<div class="work">
+<div><label>اختيار التحاليل<input type="search" id="lookup" placeholder="اسم التحليل أو رمزه" autocomplete="off"></label>
+<div class="tiles">
+@foreach($open as $id=>$p)
+<label class="tile"><input type="checkbox" name="tests[{{ $id }}]" value="{{ $p->revision }}" data-price="{{ $p->price }}" data-code="{{ $items[$id][0] }}">
+<bdi>{{ $items[$id][0] }}</bdi><strong>{{ $items[$id][1] }}</strong><small>{{ number_format($p->price) }} د.ع · {{ $p->minutes }} دقيقة</small></label>
+@endforeach
+</div><p id="no-test" hidden>لا يوجد تحليل متاح مطابق.</p></div>
+<aside class="quote"><small>ملخّص الزيارة</small><h3 id="person">لم تحدد المراجع</h3>
+<div id="basket" aria-live="polite"></div>
+<hr>المجموع التقديري
+<strong id="sum">٠ د.ع</strong>
+<button id="save-visit" disabled>تسجيل الزيارة وحفظ الطلب</button>
+<small>الأولوية لا تضيف رسوماً. الحفظ لا يسجّل دفعة مالية.</small></aside>
+</div></form>
+@endif
+</section>
+<section class="panel" id="queue">
+<small>متابعة الزيارات / توقيت بغداد</small>
+<h2>طابور الطلبات</h2>
+<div class="chips">
+@foreach($states as $key=>$title)
+<button type="button" data-key="{{ $key }}" aria-pressed="false">{{ $title }} <b>{{ $orders->where('state',$key)->count() }}</b></button>
+@endforeach
+</div>
+<label class="search" hidden>بحث برقم الطلب أو الملف أو التحليل<input type="search" placeholder="مثلاً DEMO-003"></label>
+<p class="none empty" @if($orders->isNotEmpty()) hidden @endif>لا توجد طلبات مطابقة.</p>
+@foreach($orders as $o)
+@php($lines=json_decode($o->lines,true,8,JSON_THROW_ON_ERROR))
+@php($ref=strtoupper(substr($o->ticket,0,8)))
+@php($file=sprintf('DEMO-%03d',$o->scenario))
+<details class="order" data-order="{{ $o->ticket }}" data-phase="{{ $o->state }}" data-search="{{ $alias($o->scenario).' '.$file.' '.$o->ticket.' '.implode(' ',array_column($lines,'code')).' '.implode(' ',array_column($lines,'title')) }}">
+<summary><bdi class="code">{{ $ref }}</bdi><div class="grow"><strong>{{ $alias($o->scenario) }} · {{ $file }}</strong><small>{{ $date($o->created_at) }}</small></div>
+@if($o->urgent)<span class="urgent">عاجل</span>@endif
+<span>{{ count($lines) }} تحاليل</span><b>{{ number_format($o->total) }} د.ع</b><span class="pill">{{ $states[$o->state] }}</span></summary>
+<article class="slip"><small>LI SYSTEM · وصل طلب تجريبي · غير صالح للدفع</small>
+<h3>{{ $name }}</h3>
+<bdi>{{ $o->ticket }}</bdi>
+<p>{{ $alias($o->scenario) }} · {{ $file }} · {{ $date($o->created_at) }} · {{ $o->channel==='walk'?'حضور مباشر':'إحالة' }} · {{ $o->urgent?'عاجل':'اعتيادي' }} · {{ $states[$o->state] }}</p>
+@foreach($lines as $line)
+<div class="line"><bdi>{{ $line['code'] }}</bdi><span>{{ $line['title'] }}<small>{{ $line['minutes'] }} دقيقة · إصدار {{ $line['version'] }}</small></span><strong>{{ number_format($line['price']) }} د.ع</strong></div>
+@endforeach
+<h3>المجموع {{ number_format($o->total) }} د.ع</h3>
+@if($o->first_at)<small>{{ $o->state==='cancel' && !$o->last_at?'الإلغاء':'الاستلام' }} · {{ $date($o->first_at) }}</small>@endif
+@if($o->last_at)<small>{{ $states[$o->state] }} · {{ $date($o->last_at) }}</small>@endif
+</article>
+<form method="post" action="{{ $url }}" class="row">
+@csrf
+<input type="hidden" name="ticket" value="{{ $o->ticket }}">
+<input type="hidden" name="stage" value="{{ $o->first_at?2:1 }}">
+@if(in_array($o->state,['wait','start'],true))
+<button name="action" value="{{ $o->state==='wait'?'start':'done' }}">{{ $o->state==='wait'?'استلام الطلب':'إكمال تجريبي' }}</button>
+<button class="cancel" name="action" value="cancel">إلغاء الطلب</button>
+@endif
+<button type="button" class="print">طباعة الوصل</button>
+</form></details>
+@endforeach
+</section>

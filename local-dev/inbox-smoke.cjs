@@ -190,7 +190,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  assert.ok([403,404].includes((await manager.request.get(foreignDemo)).status()));
  await m.goto(demoUrl);
  for (const [tries,feedback] of [[1,'.lis_success'],[2,'.lis_warning']]) {
-   await m.locator('[name=scenario]').selectOption('3');
+   await m.locator('#registry [name=scenario]').selectOption('3');
    await m.locator('#registry button').click();
    await m.locator(feedback).waitFor();
    assert.equal(await m.locator('#registry details').count(),1);

@@ -20,12 +20,21 @@
 <p>تجربة محلية بملفات وهمية فقط. لا تدخل بيانات مرضى حقيقية.</p>
 <div class="stats"><div><b>{{ $rows->count() }}</b> ملف تجريبي</div><div><b>{{ $active }}</b> تحليل متاح</div><div><b>{{ $history->count() - $active }}</b> متوقف</div></div>
 </section>
-<nav><a href="#registry">سجل المرضى</a><a href="#catalog">دليل التحاليل</a></nav>
+<nav><a href="#desk">الاستقبال</a><a href="#queue">الطلبات</a><a href="#registry">سجل المرضى</a><a href="#catalog">دليل التحاليل</a></nav>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
 <div class="{{ $flash }}" role="status">{{ session($flash) }}</div>
 @endif
 @endforeach
+@php
+    $alias = static function ($id) {
+        $given = ['نور','علي','سارة','عمر','مريم','سيف','هدى','زيد','رنا','حسن'];
+        $family = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
+        return $given[($id-1)%10].' · نموذج '.$family[intdiv($id-1,10)];
+    };
+    $visits = $orders->sortByDesc('created_at')->groupBy('scenario');
+@endphp
+@include('lis-desk')
 <section id="registry" class="panel">
 <small>01 / الاستقبال</small><h2>سجل المرضى التجريبي</h2>
 <p>اختر هوية جاهزة. إذا كانت مسجّلة، يرجع لك رقم ملفها بدون إنشاء ملف مكرر.</p>
@@ -35,7 +44,7 @@
 <select name="scenario" required>
 <option value="">اختر من ٦٠ هوية تجريبية</option>
 @for($n=1;$n<=60;$n++)
-<option value="{{ $n }}">مراجع تجريبي {{ $n }} {{ $rows->contains('scenario',$n) ? '· مسجّل' : '' }}</option>
+<option value="{{ $n }}">{{ $alias($n) }} · {{ $n }} {{ $rows->contains('scenario',$n) ? '· مسجّل' : '' }}</option>
 @endfor
 </select></label>
 <button>تسجيل المراجع</button>
@@ -44,8 +53,13 @@
 <label class="search" hidden>بحث بالاسم أو رقم الملف<input type="search" autocomplete="off" placeholder="مثلاً DEMO-003" dir="auto"></label>
 <div class="list">
 @foreach($rows as $entry)
-<details data-search="مراجع تجريبي {{ $entry->scenario }} DEMO-{{ sprintf('%03d',$entry->scenario) }}">
-<summary><strong>مراجع تجريبي {{ $entry->scenario }}</strong><bdi class="code">DEMO-{{ sprintf('%03d',$entry->scenario) }}</bdi></summary>
+<details data-search="{{ $alias($entry->scenario) }} DEMO-{{ sprintf('%03d',$entry->scenario) }}">
+<summary><strong>{{ $alias($entry->scenario) }}</strong><bdi class="code">DEMO-{{ sprintf('%03d',$entry->scenario) }}</bdi></summary>
+<p>العمر الافتراضي {{ 18+($entry->scenario*13)%58 }} سنة · {{ $entry->scenario%2?'أنثى':'ذكر' }} · عدد الطلبات {{ $visits->get($entry->scenario,collect())->count() }}</p>
+<button type="button" data-visit="{{ $entry->scenario }}">زيارة جديدة</button>
+@foreach($visits->get($entry->scenario,collect()) as $previous)
+<p><a href="#queue" data-open="{{ $previous->ticket }}">{{ $date($previous->created_at) }} · {{ $states[$previous->state] }} · {{ number_format($previous->total) }} د.ع</a></p>
+@endforeach
 <p>تاريخ فتح الملف بتوقيت بغداد <bdi>{{ \Illuminate\Support\Carbon::parse($entry->created_at)->tz('Asia/Baghdad')->format('Y/m/d H:i') }}</bdi></p>
 </details>
 @endforeach
