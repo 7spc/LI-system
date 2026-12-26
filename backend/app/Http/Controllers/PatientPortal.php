@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Domain\Lis\RuntimeBoundary;
+use App\Domain\Lis\{RuntimeBoundary, PatientBookings, PatientHealth, BookingDirectory};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB,Crypt,Hash,Validator};
 use Illuminate\Support\Str;
@@ -65,59 +65,13 @@ final class PatientPortal
             $decode=fn($blob)=>json_decode(Crypt::decryptString($blob),true,32,JSON_THROW_ON_ERROR);
             $profile=$decode($account->profile);
             $health=$db->table('laboratory_workspace.mobile_profile')->where('account',$id);
-            if ($native && $post && in_array($op,['saveHealth','clearHealth'],true)) {
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['patient:'.$id],false);
-                $version=(int)((clone $health)->value('revision')??0);
-                if (Validator::make($form,['revision'=>'required|integer|min:0','allergies'=>'nullable|string|max:300',
-                    'medications'=>'nullable|string|max:300','conditions'=>'nullable|string|max:300','contact'=>'nullable|string|max:80'])->fails()
-                    || (int)$form['revision']!==$version) return $back('راجع الحقول وأحدث إصدار للملف.');
-                $data=$op==='clearHealth'?(object)[]:array_intersect_key($form,array_flip(['allergies','medications','conditions','contact']));
-                $values=['payload'=>Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR)),'revision'=>$version+1];
-                if ($version) $health->update($values);
-                else $health->insert(['account'=>$id]+$values);
-                return $back($op==='clearHealth'?'مُسحت الملاحظات الشخصية.':'حُفظ الملف الصحي.');
-            }
+            if ($native && $post && in_array($op,['saveHealth','clearHealth'],true))
+                return PatientHealth::save($db,$id,$form,$back);
+            if ($post && $op==='book') return PatientBookings::reserve($db,$id,$form,$profile,$back);
+            if ($post && $op==='cancel') return PatientBookings::cancel($db,$id,$form,$back);
+
             $mine=$db->table('laboratory_workspace.bookings')->where('account',$id);
             $items=\App\Domain\Lis\Catalogue::ITEMS;
-            $readPrices=fn()=>collect($db->select('SELECT * FROM laboratory_workspace.prices25() ORDER BY item',[],false))->groupBy('org');
-            $readOpen=fn()=>collect($db->select('SELECT * FROM laboratory_workspace.open25() ORDER BY starts',[],false))->groupBy('org');
-            if ($post && $op==='book') {
-                if (Validator::make($form,['org'=>'required|ulid','token'=>'required|ulid','time'=>'required|date_format:Y-m-d H:i',
-                    'tests'=>'required|array|min:1|max:12','tests.*'=>'required|integer|min:1','consent'=>'accepted'])->fails())
-                    return $back('اختر الموعد والتحاليل وأكّد الموافقة.');
-                $org=$form['org'];
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['patient:'.$id],false);
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['demo:'.$org],false);
-                $time=Carbon::createFromFormat('!Y-m-d H:i',$form['time'],'Asia/Baghdad');
-                $lab=\App\Domain\Lis\BookingDirectory::forMonth($db,$time->format('Y-m'))->get($org);
-                if (!$lab || $lab->used>=$lab->quota || $time<=now() || $time>=Carbon::parse($lab->ends) ||
-                    !$readOpen()->get($org,collect())->contains(fn($slot)=>Carbon::parse($slot->starts)->equalTo($time)))
-                    return $back('الموعد لم يعد متاحاً أو اكتمل رصيد الشهر.');
-                if ((clone $mine)->where('id',$form['token'])->exists() ||
-                    (clone $mine)->where('starts',$time->copy()->utc())->whereNotIn('state',['cancelled','declined'])->exists())
-                    return $back('سبق تسجيل الطلب أو لديك حجز بنفس الموعد.');
-                $prices=$readPrices()->get($org,collect())->keyBy('item');
-                $tests=[];
-                foreach ($form['tests'] as $i=>$rev) {
-                    abort_unless(is_int($i) && isset($items[$i]),422);
-                    $p=$prices->get($i);
-                    if (!$p || (int)$rev!==(int)$p->revision) return $back('تغيّر دليل التحاليل. راجع الأسعار مجدداً.');
-                    $tests[$i]=['code'=>$items[$i][0],'title'=>$items[$i][1],'price'=>$p->price,'revision'=>$p->revision];
-                }
-                $data=['tests'=>$tests,'profile'=>$profile,'lab'=>$lab->title,'pin'=>(string)random_int(10000000,99999999)];
-                $mine->insert(['organization_id'=>$org,'account'=>$id,'id'=>$form['token'],'starts'=>$time->utc(),
-                    'payload'=>Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR))]);
-                return redirect('/patient#visits',303)->with('message25','وصل الحجز إلى المختبر بانتظار التأكيد.');
-            }
-            if ($post && $op==='cancel') {
-                abort_unless(is_string($form['booking']??null),422);
-                $booking=(clone $mine)->where('id',$form['booking'])->first();
-                abort_unless($booking,404);
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['demo:'.$booking->organization_id],false);
-                $ok=$mine->where('id',$booking->id)->whereIn('state',['pending','confirmed'])->where('starts','>',now()->utc())
-                    ->update(['state'=>'cancelled','updated_at'=>now()->utc()]);
-                return $back($ok?'أُلغي الحجز وتحرر الموعد.':'لا يمكن إلغاء هذا الموعد.');
-            }
             $progress=collect($db->select('SELECT * FROM laboratory_workspace.progress25()',[],false))->keyBy('booking');
             if ($post) {
                 abort_unless($op==='report' && is_string($form['booking']??null),422);
@@ -129,16 +83,16 @@ final class PatientPortal
             $visits=$mine->orderByDesc('starts')->get();
             foreach($visits as $visit) $visit->data=$decode($visit->payload);
             $labs=\App\Domain\Lis\BookingDirectory::forMonth($db,$now->format('Y-m'));
-            $prices=$readPrices();
+            $prices=BookingDirectory::prices($db);
             $months=[$now->format('Y-m')=>$labs];
             $slots=[];
-            foreach($readOpen() as $org=>$openings) {
+            foreach(BookingDirectory::openings($db) as $org=>$openings) {
                 foreach($openings as $slot) {
                     $at=Carbon::parse($slot->starts)->tz('Asia/Baghdad');
                     $m=$at->format('Y-m');
                     $months[$m]??=\App\Domain\Lis\BookingDirectory::forMonth($db,$m);
                     $lab=$months[$m]->get($org);
-                    if ($lab && $at<Carbon::parse($lab->ends) && $lab->used<$lab->quota) $slots[$org][]=$at->format('Y-m-d H:i');
+                    if (BookingDirectory::available($lab,$at)) $slots[$org][]=$at->format('Y-m-d H:i');
                 }
             }
             if ($native) {

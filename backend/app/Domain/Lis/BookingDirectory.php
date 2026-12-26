@@ -12,4 +12,19 @@ final class BookingDirectory
         return collect($db->select('SELECT * FROM laboratory_workspace.directory25(?::date) ORDER BY priority,title',[$month.'-01'],false))->keyBy('org');
     }
 
+    public static function available($lab, $at): bool
+    {
+        return $lab && $lab->used < $lab->quota && $at->isFuture()
+            && $at->lt(\Illuminate\Support\Carbon::parse($lab->ends));
+    }
+
+    public static function prices($db)
+    {
+        return collect($db->select('SELECT * FROM laboratory_workspace.prices25() ORDER BY item',[],false))->groupBy('org');
+    }
+
+    public static function openings($db)
+    {
+        return collect($db->select('SELECT * FROM laboratory_workspace.open25() ORDER BY starts',[],false))->groupBy('org');
+    }
 }

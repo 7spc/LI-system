@@ -1,5 +1,9 @@
 # LI-System — agent handoff and continuation index
 
+## V28.4 · Patient services
+
+[Booking and health separation](docs/architecture/PATIENT_V28_4.md). Local only. NOT RUN.
+
 ## 2026-12-26 · V28.3 reception commands
 
 [Reception dispatch](docs/architecture/RECEPTION_V28_3.md). Local only. Execution NOT RUN.
