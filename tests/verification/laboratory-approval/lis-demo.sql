@@ -58,10 +58,17 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_labels (
  PRIMARY KEY(organization_id,ticket,revision), UNIQUE(organization_id,barcode,revision),
  FOREIGN KEY(organization_id,ticket) REFERENCES laboratory_workspace.demo_orders(organization_id,ticket)
 );
+CREATE TABLE IF NOT EXISTS laboratory_workspace.patient_registry (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ id char(26) NOT NULL, payload text NOT NULL, lookup char(64) NOT NULL,
+ recorded_by char(26) NOT NULL, consent_by text NOT NULL CHECK(consent_by IN ('self','guardian')),
+ notice_version text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY (organization_id,id), UNIQUE(organization_id,lookup)
+);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -78,4 +85,6 @@ GRANT INSERT(organization_id,ticket,scenario,channel,urgent,lines,total) ON labo
 GRANT INSERT(organization_id,ticket,stage,action) ON laboratory_workspace.demo_steps TO li_app;
 GRANT INSERT(organization_id,member,revision,duty,granted_by) ON laboratory_workspace.demo_roles TO li_app;
 GRANT INSERT(organization_id,ticket,barcode,revision,action,actor) ON laboratory_workspace.demo_labels TO li_app;
+GRANT INSERT(organization_id,id,payload,lookup,recorded_by,consent_by,notice_version)
+ ON laboratory_workspace.patient_registry TO li_app;
 COMMIT;

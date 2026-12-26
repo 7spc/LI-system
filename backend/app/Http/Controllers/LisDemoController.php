@@ -68,6 +68,18 @@ final class LisDemoController
                 abort_unless($name !== null,403);
                 $entries = $db->table('laboratory_workspace.demo_entries')->where('organization_id',$organization);
                 $prices = $db->table('laboratory_workspace.demo_prices')->where('organization_id',$organization);
+                $registry=$db->table('laboratory_workspace.patient_registry')->where('organization_id',$organization);
+                $slot='patient_'.$organization.'_'.$actor->id;
+                $patient=null;
+                if (!$write && $desk && ($id=$session->pull($slot))) {
+                    $record=(clone $registry)->where('id',$id)->first();
+                    if ($record) {
+                        $patient=\Illuminate\Support\Facades\Crypt::decryptString($record->payload);
+                        $patient=json_decode($patient,true,8,JSON_THROW_ON_ERROR);
+                        abort_unless($patient['org']===$organization && $patient['id']===$id,409);
+                        Audit::record('laboratory.patient.viewed',$actor->id,$organization,$id);
+                    }
+                }
                 if ($write) {
                     $age = time()-(int)$session->get('step_up_at',0);
                     if ($age<0 || $age>config('foundation.step_up_seconds')) {
@@ -75,6 +87,42 @@ final class LisDemoController
                     }
                     $form = $request->post();
                     unset($form['_token']);
+                    if (isset($form['patient_action'])) {
+                        abort_unless($desk,403);
+                        $back=fn(string $message)=>redirect($url.'#patients',303)->with('lis_warning',$message);
+                        $create=$form['patient_action']==='register';
+                        $rules=['patient_action'=>'required|in:register,find',
+                            'birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.now('Asia/Baghdad')->toDateString(),
+                            'mobile'=>['required','string','regex:/^07[0-9]{9}$/D']];
+                        $rules+=['full_name'=>['required','string','min:3','max:120',"regex:/^[\\p{L}\\p{M} .’'-]+$/u"]];
+                        if ($create) {
+                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26','accepted'=>'required|accepted'];
+                        }
+                        if (is_string($form['mobile']??null)) {
+                            $phone=strtr($form['mobile'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
+                            $form['mobile']=preg_replace('/^(?:[+]964|00964)7/','07',preg_replace('/[ -]/','',$phone));
+                        }
+                        if (array_diff_key($form,$rules) || Validator::make($form,$rules)->fails())
+                            return $back('راجع الاسم وتاريخ الميلاد ورقم الهاتف والموافقة المطلوبة للتسجيل.');
+                        $key=app('encrypter')->getKey();
+                        $lookup=hash_hmac('sha256',implode('|',['patient',$organization,$form['mobile'],$form['birth'],mb_strtolower(preg_replace('/\s+/u',' ',trim($form['full_name'])))]),$key);
+                        $id=(clone $registry)->where('lookup',$lookup)->value('id');
+                        if ($id && $create) return $back('يوجد تطابق في الاسم والهاتف والميلاد. ابحث وتحقق من الهوية قبل المتابعة. لا تدمج ملفين مختلفين.');
+                        if (!$create && !$id) {
+                            Audit::record('laboratory.patient.miss',$actor->id,$organization);
+                            return $back('لا يوجد ملف مطابق في هذا المختبر.');
+                        }
+                        if ($create) {
+                            $id=(string) \Illuminate\Support\Str::ulid();
+                            $data=['org'=>$organization,'id'=>$id,'full_name'=>trim($form['full_name']),
+                                'birth'=>$form['birth'],'mobile'=>$form['mobile']];
+                            $registry->insert(['organization_id'=>$organization,'id'=>$id,'lookup'=>$lookup,
+                                'payload'=>\Illuminate\Support\Facades\Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR)),
+                                'recorded_by'=>$actor->id,'consent_by'=>$form['consent_by'],'notice_version'=>$form['notice']]);
+                            Audit::record('laboratory.patient.registered',$actor->id,$organization,$id);
+                        }
+                        return redirect($url.'#patients',303)->with($slot,$id);
+                    }
                     if (isset($form['member'])) {
                         abort_unless($manager,403);
                         abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
@@ -224,7 +272,7 @@ final class LisDemoController
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient'))
                     ->header('Cache-Control','private, no-store');
             });
     }

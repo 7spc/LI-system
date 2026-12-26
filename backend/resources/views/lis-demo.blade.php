@@ -17,10 +17,10 @@
 <path d="M22 70H72L84 46 98 94 111 62 118 70H173" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155" cy="68" r="5" fill="currentColor"/></g></svg>
 <small>مساحة المختبر · LIS</small><h1>{{ $name }}</h1>
-<p>تجربة محلية بملفات وهمية فقط. لا تدخل بيانات مرضى حقيقية.</p>
+<p>سجل الاستقبال مستقل عن طلبات التحاليل والعينات التجريبية.</p>
 <div class="stats"><div><b>{{ $rows->count() }}</b> ملف تجريبي</div><div><b>{{ $active }}</b> تحليل متاح</div><div><b>{{ $history->count() - $active }}</b> متوقف</div></div>
 </section>
-<nav>@if($desk)<a href="#desk">الاستقبال</a><a href="#queue">الطلبات</a><a href="#registry">سجل المرضى</a>@endif
+<nav>@if($desk)<a href="#patients">تسجيل المرضى</a><a href="#desk">استقبال تجريبي</a><a href="#queue">الطلبات</a><a href="#registry">الملفات التجريبية</a>@endif
 @if($labels)<a href="#samples">العينات</a>@endif
 @if($manager)<a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
@@ -38,6 +38,7 @@
     $visits = $orders->sortByDesc('created_at')->groupBy('scenario');
 @endphp
 @if($desk)
+@include('patient-register')
 @include('lis-desk')
 <section id="registry" class="panel">
 <small>01 / الاستقبال</small><h2>سجل المرضى التجريبي</h2>
@@ -112,5 +113,5 @@
 <p class="empty none" hidden>ماكو تحليل مطابق. جرّب تغيير البحث أو الحالة.</p>
 </section>
 @endif
-<footer>LI System · إعدادات تجريبية فقط. لا توجد نتائج طبية أو فواتير فعلية.</footer>
+<footer>LI System · نسخة محلية. لا توجد نتائج طبية أو فواتير فعلية.</footer>
 </main></body></html>

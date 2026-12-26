@@ -55,3 +55,15 @@ button:disabled{opacity:.55;cursor:not-allowed}.chips{grid-template-columns:repe
 nav a{white-space:nowrap;font-size:14px}
 @media(max-width:850px){nav{display:flex;overflow-x:auto;flex-wrap:nowrap}nav a{padding:8px 14px}}
 @media print{#printed.sticker{width:78mm;padding:1mm;margin:0;border:none;font-size:10pt}}
+
+#patients{scroll-margin-top:6rem;border-top:4px solid #099486}
+.intake-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}
+.intake-grid form,.identity-card{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;padding:clamp(14px,3vw,30px);background:#f3f9fb;color:#163950;border:1px solid #dce9ef;border-radius:21px;overflow-wrap:anywhere}
+.intake-grid form+form{background:#ebfaf6}
+.intake-grid details{background:white;border-radius:12px;padding:14px;line-height:1.9}
+.intake-grid summary{cursor:pointer;color:#05675e;font-weight:bold}
+.intake-grid .confirm{display:flex;align-items:flex-start;gap:10px;line-height:1.8}
+.confirm input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:#04776b}
+.identity-card{margin-bottom:20px;background:#e7faf5}
+@media(max-width:760px){.intake-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{#patients{display:none!important}}
