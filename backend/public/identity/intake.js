@@ -52,7 +52,7 @@ setInterval(async()=>{
  if(!res.ok)throw Error();
  const {stamp}=await res.json();
  if(stamp!==one('#flow').dataset.stamp){
- if(!editing&&!one('.compose21,.visit21[open],#legacy[open],#printed,:focus:is(input,select,textarea)')){location.reload();return;}
+ if(!editing&&!one('.compose21,.visit21[open],#appointments details[open],#legacy[open],#printed,:focus:is(input,select,textarea)')){location.reload();return;}
  refresh.hidden=false;status.textContent='توجد حركات جديدة';
  }else status.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-IQ');
  }catch{status.textContent='تعذر التحديث · ستتم إعادة المحاولة';}

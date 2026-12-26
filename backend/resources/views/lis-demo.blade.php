@@ -23,7 +23,7 @@
 <div class="stats"><div><b>{{ $summary['orders'] }}</b> طلب اليوم</div><div><b>{{ $flow->where('pending',true)->count() }}</b> بانتظار الاستلام</div><div><b>{{ $active }}</b> تحليل متاح</div></div>
 </section>
 <nav><a href="#flow">طابور الزيارات</a>
-@if($desk)<a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
+@if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
 <a href="#legacy">التدريب</a>
 @if($manager)<a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
@@ -42,6 +42,7 @@
 @endphp
 @include('intake-flow')
 @if($desk)
+@include('appointments')
 @include('patient-register')
 @endif
 <details id="legacy" class="panel"><summary>مساحة التدريب المستقلة · ملفات وهمية فقط</summary>

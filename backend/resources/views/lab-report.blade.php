@@ -14,10 +14,12 @@ $time=fn($date)=>Illuminate\Support\Carbon::parse($date)->tz('Asia/Baghdad')->fo
 @endphp
 <body class="{{ $b['theme'] }}">
 @if(!$pdf)
-<nav><a href="{{ $home }}#reports">التقارير ←</a>
+<nav><a href="{{ $home }}{{ !empty($patientView)?'#visits':'#reports' }}">عودة ←</a>
 <button type="button" id="print">طباعة A4</button>
+@if(empty($patientView))
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="intake" value="{{ $report['intake'] }}"><button name="op" value="pdf">تنزيل PDF ↓</button></form>
+@endif
 @if(!empty($fallback))<p>تعذّر إنشاء الملف مباشرة. اختر طباعة ثم الحفظ بصيغة PDF.</p>@endif
 </nav>
 @endif

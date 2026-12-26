@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073d48"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>LI · مواعيدي</title>
+<link rel="manifest" href="/identity/patient.webmanifest"><link rel="icon" href="/identity/patient.svg">
+<link rel="stylesheet" href="/identity/patient.css"><script defer src="/identity/patient.js"></script>
+</head><body>
+<header><a href="/" dir="ltr">LI <i>+</i> SYSTEM</a>
+@if($profile)<form method="post" action="/patient">@csrf<button class="quiet" name="action" value="logout">تسجيل خروج</button></form>
+@else<span>تطبيق المريض</span>@endif
+</header>
+<main>
+@if(session('message25'))<p role="status">{{ session('message25') }}</p>@endif
+<section class="hero">
+<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#86efde"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="71" stroke-dasharray="2 7"/><path d="M8 103H58L74 81L88 123L106 46L123 141L139 103H192" stroke-width="4"/></g></svg>
+<small>LI CARE · العراق</small>
+@if($profile)
+<h1>هلا {{ explode(' ',$profile['full_name'])[0] }}</h1>
+<p>مواعيدك ونتائجك بمكان واحد</p>
+<a href="#visits">{{ $visits->whereIn('state',['pending','confirmed'])->count() }} موعد مفتوح ←</a>
+@else
+<h1>موعدك أقرب</h1><p>اختَر مختبرك وتابع زيارتك من هنا.</p>
+@endif
+</section>
+<p class="notice">نسخة محلية للتطوير · استخدم بيانات وهمية فقط</p>
+@if(!$profile)
+<section class="card">
+<div class="tabs"><button type="button" data-tab="login" aria-pressed="true">دخول</button><button type="button" data-tab="signup" aria-pressed="false">حساب جديد</button></div>
+@foreach(['login','signup'] as $mode)
+<form method="post" id="{{ $mode }}" action="/patient" @if($mode==='signup') hidden @endif>@csrf
+@if($mode==='signup')
+<label>الاسم الكامل<input name="name" autocomplete="name" required minlength="3" maxlength="100"></label>
+<label>تاريخ الميلاد<input type="date" name="birth" max="{{ now('Asia/Baghdad')->toDateString() }}" required></label>
+@endif
+<label>رقم الموبايل العراقي<input name="phone" type="tel" autocomplete="tel" maxlength="11" dir="ltr" placeholder="07XXXXXXXXX" required></label>
+<label>كلمة المرور<input type="password" name="password" minlength="10" maxlength="64" placeholder="10 أحرف على الأقل" autocomplete="{{ $mode==='signup'?'new-password':'current-password' }}" required></label>
+@if($mode==='signup')
+<details><summary>شروط الاستخدام والخصوصية</summary>
+<p>للتجربة فقط. يُحفظ الاسم والميلاد والهاتف مشفّرة محلياً. عند الحجز تُشارك مع المختبر المختار والتحاليل المطلوبة. لا يثبت رقم الهاتف الهوية. لا تشارك رمز الحضور إلا مع الاستقبال عند زيارتك. لا يفتح الحساب سجلات سابقة.</p>
+<p>بعد التحقق من الهوية يمكن ربط الملف بالطلب وإتاحة تقريره بعد الإصدار إذا سمحت الباقة. تبقى البيانات بعد الإلغاء ولا تُحذف تلقائياً. راجع الإدارة لطلب التصحيح أو الحذف.</p></details>
+<label class="check"><input type="checkbox" name="agree" value="1" required>أوافق على الشروط وسياسة الخصوصية</label>
+@endif
+<button name="action" value="{{ $mode }}">{{ $mode==='signup'?'إنشاء حساب':'دخول لحسابي' }}</button>
+</form>
+@endforeach
+</section>
+@else
+<section id="discover"><h2>اختَر مختبرك</h2>
+<div class="filters">
+<input type="search" id="find" aria-label="بحث" placeholder="اسم المختبر أو التحليل أو المنطقة">
+<select id="province" aria-label="المحافظة"><option value="">كل المحافظات</option>
+@foreach($labs->pluck('province')->unique()->sort() as $province)<option>{{ $province }}</option>@endforeach
+</select><select id="district" aria-label="القضاء"><option value="">كل الأقضية</option></select></div>
+<small>الترتيب حسب أولوية الباقة · التوقيت محلي لبغداد</small>
+<p id="nothing" hidden>ماكو مختبر مطابق. جرّب تغيير المنطقة.</p>
+@foreach($labs as $org=>$lab)
+@php($menu=$prices->get($org,collect()))
+<details class="card lab" data-region="{{ $lab->province }}" data-district="{{ $lab->district }}">
+<summary><span class="symbol">✚</span><span><b>{{ $lab->title }}</b><small>{{ $lab->province }} · {{ $lab->district }}</small></span><em>{{ $lab->plan }}</em></summary>
+@if($menu->count() && !empty($slots[$org]))
+<form method="post" action="/patient" class="reserve">@csrf
+<input type="hidden" name="org" value="{{ $org }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+<label>الموعد المتاح<select name="time" required><option value="">اختَر اليوم والوقت</option>
+@foreach($slots[$org] as $at)<option value="{{ $at }}">{{ $at }}</option>@endforeach
+</select></label>
+<h3>التحاليل المطلوبة</h3>
+@foreach($menu as $p)
+<label class="choice"><input type="checkbox" name="tests[{{ $p->item }}]" value="{{ $p->revision }}" data-price="{{ $p->price }}">
+<span><bdi>{{ $items[$p->item][0] }}</bdi><small>{{ $items[$p->item][1] }}</small></span><strong>{{ number_format($p->price) }} د.ع</strong></label>
+@endforeach
+<output aria-live="polite">المجموع 0 د.ع</output>
+<label class="check"><input name="consent" type="checkbox" required value="1">أوافق على مشاركة بياناتي مع المختبر لهذا الحجز وربط الطلب بالتقرير.</label>
+<p>{{ $lab->delivery?'تتيح الباقة وصول التقرير بعد إصداره.':'استلام التقرير من المختبر فقط.' }}</p>
+<button name="action" value="book">إرسال طلب الحجز</button>
+</form>
+@else
+<p>لا توجد مواعيد متاحة حالياً.</p>
+@endif
+</details>
+@endforeach
+</section>
+<section id="visits"><h2>مواعيدي ونتائجي</h2>
+@php($titles=['pending'=>'بانتظار التأكيد','confirmed'=>'موعد مؤكد','arrived'=>'فُتح طلبك','cancelled'=>'أُلغي الحجز','declined'=>'اعتذر المختبر'])
+@forelse($visits as $v)
+@php($step=$progress->get($v->id))
+<article class="card">
+<em>{{ $step?->ready?'التقرير جاهز':($step?->received?'استُلمت العينة':$titles[$v->state]) }}</em>
+<h3>{{ $v->data['lab'] }}</h3><bdi>{{ Illuminate\Support\Carbon::parse($v->starts)->tz('Asia/Baghdad')->format('Y/m/d · H:i') }}</bdi>
+<p>{{ implode(' · ',array_column($v->data['tests'],'code')) }} · {{ number_format(array_sum(array_column($v->data['tests'],'price'))) }} د.ع</p>
+@if($v->state==='confirmed')<details><summary>رمز الحضور السري</summary><strong class="pin">{{ $v->data['pin'] }}</strong></details>@endif
+@if($step?->report || (in_array($v->state,['pending','confirmed'],true) && now()->lt(Illuminate\Support\Carbon::parse($v->starts))))
+<form method="post" action="/patient">@csrf<input type="hidden" name="booking" value="{{ $v->id }}">
+@if($step?->report)<button name="action" value="report">فتح التقرير وطباعته</button>@else<button name="action" class="cancel" value="cancel">إلغاء الحجز</button>@endif
+</form>
+@elseif($step?->ready)<p>راجع المختبر لاستلام تقريرك.</p>@endif
+</article>
+@empty
+<p class="card">بعدك ما حجزت. اختَر مختبراً من القائمة حتى يظهر موعدك هنا.</p>
+@endforelse
+</section>
+<section id="updates"><h2>الإشعارات</h2><small>آخر حالة لكل حجز · تحديث داخل التطبيق</small>
+@forelse($visits->sortByDesc('updated_at') as $v)
+<p class="line">{{ $v->data['lab'] }} · {{ $progress->get($v->id)?->ready?'تقريرك جاهز':($progress->get($v->id)?->received?'تم استلام عينتك':$titles[$v->state]) }}</p>
+@empty<p>ماكو إشعارات بعد.</p>@endforelse
+</section>
+<nav><a href="#discover">المختبرات</a><a href="#visits">مواعيدي</a><a href="#updates">الإشعارات</a></nav>
+@endif
+</main></body></html>

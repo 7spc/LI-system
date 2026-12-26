@@ -91,8 +91,9 @@
 <div class="phone-wrap split"><div>
 <small class="eyebrow" data-en="03   /   PATIENT APP">03 · تطبيق المريض</small>
 <h2 data-en="Your next visit, on your phone">زيارتك القادمة من موبايلك</h2>
-<p data-en="Explore a sample screen. Finding a laboratory, booking appointments and viewing results are planned features. This preview makes no actual bookings.">جرّب التنقّل بين شاشات التطبيق المقترحة للبحث عن مختبر وحجز زيارة ومتابعة النتائج. المعاينة توضيحية ولا تُنشئ حجزاً فعلياً.</p>
+<p data-en="Search, book and view issued reports in the local mobile web app. Synthetic data only.">ابحث عن مختبر واحجز موعدك وتابع تقريرك من تطبيق الويب المحلي. استخدم بيانات وهمية فقط.</p>
 <div class="actions">
+<a class="store" href="/patient" data-en="Open patient app">فتح تطبيق المريض ↗</a>
 @foreach (['Google Play'=>($portal['android'] ?? config('patient_app.stores.Google Play')), 'App Store'=>($portal['ios'] ?? config('patient_app.stores.App Store'))] as $store => $link)
 @if (is_string($link) && str_starts_with($link, 'https://'))
 <a class="store" href="{{ $link }}" rel="noopener noreferrer">{{ $store }}</a>

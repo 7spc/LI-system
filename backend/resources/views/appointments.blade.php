@@ -1,0 +1,53 @@
+<section class="panel" id="appointments">
+<small>تطبيق المريض · بتوقيت بغداد</small><h2>حجوزات التطبيق</h2>
+@if($capacity)
+<div class="grid21">
+@foreach(['الباقة'=>$capacity->plan,'المحجوز هذا الشهر'=>$capacity->used,'السقف الشهري'=>$capacity->quota,'المتبقي'=>max(0,$capacity->quota-$capacity->used)] as $label=>$val)
+<div class="metric21">{{ $label }}<strong>{{ $val }}</strong></div>
+@endforeach
+</div>
+<p>الحجز المعلّق والمؤكد والحضور تُحتسب من شهر الموعد. الإلغاء والرفض يعيدان المقعد. الزيارات الحضورية خارج الرصيد.</p>
+@if($manager)
+<details class="past21"><summary>＋ نشر مواعيد جديدة</summary>
+<form method="post" action="{{ $url }}" class="grid21">@csrf
+<label>اليوم<input name="date" type="date" min="{{ now('Asia/Baghdad')->toDateString() }}" required></label>
+<label>أول موعد<input name="hour" type="time" required></label>
+<label>عدد المواعيد<input name="count" type="number" value="1" min="1" max="32" required></label>
+<label>الفاصل بالدقائق<select name="step"><option>15</option><option selected>30</option><option>60</option></select></label>
+<button name="booking_action" value="publish">نشر في التطبيق</button>
+</form></details>
+<details class="past21"><summary>المواعيد غير المحجوزة · {{ $calendar->count() }}</summary>
+@foreach($calendar as $opening)
+<form method="post" action="{{ $url }}" class="filter21">@csrf
+<input type="hidden" name="at" value="{{ Illuminate\Support\Carbon::parse($opening->starts)->tz('Asia/Baghdad')->format('Y-m-d H:i') }}">
+<bdi>{{ $date($opening->starts) }}</bdi>
+<button name="booking_action" value="{{ $opening->closed?'reopen':'close' }}">{{ $opening->closed?'إعادة فتح':'إغلاق' }}</button></form>
+@endforeach
+</details>
+@endif
+@else
+<p>لا توجد باقة مفعّلة مرتبطة بطلب تسجيل إلكتروني لهذا المختبر.</p>
+@endif
+@forelse($appointments as $b)
+<details class="visit25 past21"><summary><bdi>{{ $date($b->starts) }}</bdi> · {{ $b->info['profile']['full_name'] }} · {{ ['pending'=>'جديد','confirmed'=>'مؤكد','declined'=>'مرفوض','arrived'=>'حضر','cancelled'=>'ملغي'][$b->state] }}</summary>
+<p>{{ implode(' · ',array_column($b->info['tests'],'code')) }} · {{ number_format(array_sum(array_column($b->info['tests'],'price'))) }} د.ع</p>
+@if($b->intake)<a href="#v{{ $b->intake }}">فتح الطلب والحساب</a>@endif
+@if(in_array($b->state,['pending','confirmed'],true))
+<p>الهاتف <bdi>{{ $b->info['profile']['mobile'] }}</bdi> · الميلاد <bdi>{{ $b->info['profile']['birth'] }}</bdi></p>
+<form method="post" action="{{ $url }}" autocomplete="off">@csrf
+<input type="hidden" name="booking" value="{{ $b->id }}">
+@if($b->state==='pending')
+<button name="booking_action" value="confirm">تأكيد الموعد</button>
+@else
+<label>رمز الحضور من تطبيق المريض<input name="pin" inputmode="numeric" pattern="[0-9]{8}" required></label>
+<label class="choice21"><input type="checkbox" name="verified" value="yes" required>تحققت من الهوية وموافقة المراجع على ربط ملفه ومعالجة الطلب وإيصال تقريره وفق السياسة.</label>
+<button name="booking_action" value="arrive">تسجيل الحضور وفتح الطلب</button>
+@endif
+<button class="reject21" formnovalidate name="booking_action" value="decline">رفض وتحرير الموعد</button>
+</form>
+@endif
+</details>
+@empty
+<p>لا توجد حجوزات حتى الآن.</p>
+@endforelse
+</section>

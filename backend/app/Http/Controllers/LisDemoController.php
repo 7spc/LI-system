@@ -18,9 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
-    use HandlesIntakes, HandlesResults, HandlesOperations;
+    use HandlesIntakes, HandlesResults, HandlesOperations, HandlesBookings;
 
-    private const ITEMS = [
+    public const ITEMS = [
         1=>['CBC','صورة الدم الكاملة','أمراض الدم'],
         2=>['HbA1c','السكر التراكمي','الكيمياء'],
         3=>['GLU','سكر الدم','الكيمياء'],
@@ -86,6 +86,8 @@ final class LisDemoController
                 $events=$db->table('laboratory_workspace.intake_events')->where('organization_id',$organization);
                 $today=now('Asia/Baghdad')->startOfDay()->utc();
                 $stamp=$intakes->count().'-'.($desk?$events->count():(clone $events)->where('kind','<>','payment')->count()).'-'.$today->timestamp;
+                $appointments=$db->table('laboratory_workspace.bookings')->where('organization_id',$organization);
+                if ($desk) $stamp.='-'.(clone $appointments)->count().'-'.(clone $appointments)->max('updated_at');
                 if (!$write && $request->header('Accept')==='application/vnd.li.queue+json')
                     return response()->json(['stamp'=>$stamp])->header('Cache-Control','private, no-store');
                 $patient=null;
@@ -105,6 +107,10 @@ final class LisDemoController
                     }
                     $form = $request->post();
                     unset($form['_token']);
+                    if (isset($form['booking_action'])) {
+                        abort_unless($desk,403);
+                        return $this->bookingDesk($db,$organization,$actor->id,$manager,$url,$form,$registry,$prices);
+                    }
                     if (isset($form['open_visit'])) {
                         abort_unless($desk,403);
                         abort_unless(count($form)===1 && !Validator::make($form,['open_visit'=>'required|ulid'])->fails(),422);
@@ -280,6 +286,15 @@ final class LisDemoController
                     Audit::record('laboratory.demo.price_saved',$actor->id,$organization);
                     return redirect($url.'#catalog',303)->with('lis_success','تم حفظ إصدار جديد لتحليل '.self::ITEMS[$item][0]);
                 }
+                $calendar=$manager?$db->table('laboratory_workspace.openings')->where('organization_id',$organization)
+                    ->where('starts','>',now()->utc())->whereNotIn('starts',(clone $appointments)->select('starts')->whereNotIn('state',['cancelled','declined']))
+                    ->orderBy('starts')->get():collect();
+                $capacity=$desk?PatientPortal::directory($db,now('Asia/Baghdad')->format('Y-m'))->get($organization):null;
+                $appointments=$desk?$appointments->orderByDesc('starts')->get():collect();
+                foreach($appointments as $appointment) {
+                    $appointment->info=json_decode(\Illuminate\Support\Facades\Crypt::decryptString($appointment->payload),true,12,JSON_THROW_ON_ERROR);
+                    unset($appointment->info['pin']);
+                }
                 $cash=$desk?(clone $events)->where('kind','payment')->where('created_at','>=',$today)->orderByDesc('created_at')->get():collect();
                 $daily=(clone $intakes)->where('created_at','>=',$today);
                 $summary=['orders'=>$daily->count(),'gross'=>$desk?$daily->sum('gross'):0,'discount'=>$desk?$daily->sum('discount'):0];
@@ -315,7 +330,7 @@ final class LisDemoController
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary','sections'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary','sections','appointments','capacity','calendar'))
                     ->header('Cache-Control','private, no-store');
             });
     }

@@ -239,3 +239,6 @@ foreach ([
         ])->header('X-Robots-Tag', 'noindex, nofollow');
     })->middleware('throttle:identity');
 }
+
+Route::get('/patient',[\App\Http\Controllers\PatientPortal::class,'handle'])->name('patient.home');
+Route::post('/patient',[\App\Http\Controllers\PatientPortal::class,'handle'])->middleware('throttle:15,1');
