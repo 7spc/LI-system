@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>المخزن والمالية · LI System</title>
-<link rel="stylesheet" href="/identity/operations.css"><script defer src="/identity/operations.js"></script></head>
+<link rel="stylesheet" href="/identity/operations.css"><script defer src="/identity/operations.js"></script><link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
 <body>
 @php
 $token=fn()=>(string)Illuminate\Support\Str::ulid();
@@ -18,6 +18,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <form method="get" action="{{ $url }}"><label>شهر التقرير<input type="month" name="stock" value="{{ $month }}" min="2000-01" max="{{ $current }}" required></label><button>عرض</button></form>
 </section>
 <nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
+<div class="dash26"><a href="#lots">دفعات المخزن</a><a href="#suppliers">المستحقات · {{ $money($due) }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section id="finance">
 <div class="heading"><h2>ملخص الشهر · <bdi>{{ $month }}</bdi></h2><button type="button" id="print">طباعة التقرير</button></div>
 <div class="metrics">

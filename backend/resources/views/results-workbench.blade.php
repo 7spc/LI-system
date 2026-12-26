@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>منضدة النتائج | LI System</title>
 <link rel="stylesheet" href="/identity/results.css"><script defer src="/identity/results.js"></script>
-</head><body>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head><body>
 @php
 $states=['ready'=>'جاهز للإدخال','waiting'=>'بانتظار العينة','draft'=>'مسودة','review'=>'قيد المراجعة','returned'=>'للتصحيح','approved'=>'معتمد داخلياً'];
 $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('Y/m/d · H:i');
@@ -12,6 +12,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span>
 <a href="{{ $manager?$url:route('laboratory.workspace',['organization'=>request()->route('organization')]) }}">عودة للمختبر ←</a></header>
 <main>
+<div class="dash26"><a href="#jobs">العمل اليومي</a>@if($reviewer)<a href="#reports">تقارير مكتملة · {{ $reports->count() }}</a>@endif<button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section class="hero">
 <svg viewBox="0 0 320 190" aria-hidden="true"><g fill="none" stroke="#60edd2">
 <circle cx="150" cy="95" r="82"/><circle cx="150" cy="95" r="65" stroke-dasharray="2 6"/>

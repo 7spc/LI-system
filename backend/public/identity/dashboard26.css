@@ -1,0 +1,14 @@
+.dash26{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:13px 16px;margin:12px 0 18px;background:var(--paper,#fff);border:1px solid var(--border,#dbe5ea);border-radius:18px;box-shadow:0 7px 24px #0e354809}
+.dash26 a,.dash26 button{border:1px solid var(--border,#dbe5ea);background:var(--wash,#eef8f6);font:600 14px/1.6 Tahoma,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;color:var(--text,#153749);text-decoration:none;padding:10px 14px;border-radius:12px;transition:transform .2s,box-shadow .2s}
+.dash26 a:hover,.dash26 button:hover{transform:translateY(-2px);box-shadow:0 5px 16px #11354415}
+.dash26 [hidden]{display:none!important}
+.dash26 button{margin-inline-start:auto;cursor:pointer}
+.dash26 :focus-visible{outline:3px solid #38b4a2;outline-offset:3px}
+.dash26 button[aria-pressed=true]{background:#07675f;color:#fff}
+html.tight26 :is(.panel,article.metric,.metric21,.visit21>summary,.job>summary,.metrics>div){padding-block:10px}
+html.tight26 :is(td,th){padding-block:6px}
+#view>.panel,.dash26,.visit25[open],.metric21,.job[open]>.sheet{animation:enter26 .34s ease-out}
+@keyframes enter26{from{opacity:.3;transform:translateY(6px)}}
+@media(max-width:670px){.dash26{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.dash26 button{width:100%}.dash26 a,.dash26 button{padding:10px 4px;font-size:13px;min-height:46px}}
+@media(prefers-reduced-motion:reduce){#view>.panel,.dash26,.visit25[open],.metric21,.job[open]>.sheet{animation:none}.dash26 a,.dash26 button{transition:none}}
+@media print{.dash26{display:none!important}}

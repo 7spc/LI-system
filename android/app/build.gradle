@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.9.1' }
+android {
+    namespace 'iq.li.care'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'iq.li.care.local'
+        minSdk 26
+        targetSdk 35
+        versionCode 26
+        versionName '0.26-local'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

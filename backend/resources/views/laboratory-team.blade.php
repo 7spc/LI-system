@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <link rel="stylesheet" href="/identity/laboratory-team.css">
 <script type="module" src="/identity/laboratory-team.js"></script>
-</head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
 <body data-lab="{{ $organization }}">
 @include('platform-symbols')
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>
@@ -44,6 +44,7 @@
     </div>
   </header>
   <main id="main" tabindex="-1">
+<div class="dash26"><a id="fast-lis" hidden href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}" data-en="Laboratory">مساحة العمل</a><a data-manager hidden href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}#appointments" data-en="Appointments">المواعيد والموقع</a><a data-manager hidden href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}?stock=now" data-en="Finance">المالية</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
     <div class="pagehead"><h1 id="title" tabindex="-1" data-en="Laboratory workspace">مساحة المختبر</h1><span><svg aria-hidden="true" class="ico"><use href="#i-calendar"></use></svg><time id="today"></time></span></div>
     <div class="lab-head">
       <div class="lab-mark"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg></div>

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <script src="/identity/dashboard-sessions.js" defer></script>
 <script type="module" src="/identity/platform-dashboard.js"></script>
-</head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
 <body data-feed="{{ $connected ? 'local' : 'off' }}">
 @include('platform-symbols')
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>
@@ -65,6 +65,7 @@
     <section id="alerts" class="panel" hidden aria-label="الإشعارات"></section>
   </header>
   <main id="main" tabindex="-1">
+<div class="dash26">@if($connected)<a data-en="Applications" href="/platform/laboratory-applications">طلبات المختبرات</a><a data-en="Plans" href="/platform/plans">الباقات والأسعار</a><a data-en="Support" href="/platform/support">الدعم</a>@endif<button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
     <div class="pagehead"><h1 id="title" tabindex="-1">نظرة عامة</h1><span><svg aria-hidden="true" class="ico"><use href="#i-calendar"></use></svg><time id="today"></time></span></div>
     <p id="notice" role="status" hidden></p>
     <div id="view"></div>

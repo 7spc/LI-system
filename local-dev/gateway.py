@@ -6,6 +6,9 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest
 from urllib.parse import urlsplit
+import hashlib
+import json
+from mobile import Mobile
 
 HOST = '127.0.0.1:8090'
 SAFE = {'accept', 'accept-language', 'content-type', 'user-agent', 'x-csrf-token',
@@ -13,7 +16,8 @@ SAFE = {'accept', 'accept-language', 'content-type', 'user-agent', 'x-csrf-token
 HOP = {'connection', 'transfer-encoding', 'content-length', 'date', 'server', 'keep-alive'}
 
 
-def build_gateway(address, port, gate):
+def build_gateway(address, port, gate, mobile_seed=None):
+    mobile = Mobile(mobile_seed)
     class LocalApp(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -28,6 +32,15 @@ def build_gateway(address, port, gate):
             self.send_header('Content-Type', 'text/plain; charset=utf-8')
             self.end_headers()
             self.wfile.write('افتح OPEN-INBOX.cmd أولاً، ثم افتح المشروع بنفس المتصفح.'.encode())
+
+        def mobile_reply(self, data):
+            raw = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header('Content-Type','application/json')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length',str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
 
         def forward(self):
             try:
@@ -46,11 +59,24 @@ def build_gateway(address, port, gate):
                         and not (self.headers.get('Sec-Fetch-Site') == 'same-origin'
                                  and self.headers.get('Origin') in ('null', None)))):
                 return self.stop(403)
+            if self.path == '/android/pair' and self.command == 'POST' and not length:
+                key = mobile.pair(self.headers.get('X-Pair',''))
+                return self.mobile_reply({'key':key}) if key else self.stop(403)
+            device = self.headers.get('X-LI-Device','')
+            native = bool(device) and mobile.valid(device)
+            if self.path == '/android/watch' and self.command == 'GET' and native:
+                return self.mobile_reply({'version':mobile.watch(device,self.headers.get('X-Version','-1'))})
+            if device and (not native or self.path != '/patient'):
+                return self.stop(403)
             cookies = [c.strip() for c in self.headers.get('Cookie', '').split(';') if c.strip()]
             keys = [c for c in cookies if c.startswith('li_local_gate=')]
-            if len(keys) != 1 or not keys[0].isascii() or not compare_digest(keys[0], 'li_local_gate=' + gate):
+            if not native and (len(keys) != 1 or not keys[0].isascii() or not compare_digest(keys[0], 'li_local_gate=' + gate)):
                 return self.stop(403)
             headers = {k: v for k, v in self.headers.items() if k.lower() in SAFE}
+            if native:
+                headers['accept'] = 'application/vnd.li.android+json'
+                headers['x-li-native'] = '1'
+                headers['x-li-binding'] = hashlib.sha256(device.encode()).hexdigest()
             headers['Host'] = HOST
             headers['Cookie'] = '; '.join(c for c in cookies if c not in keys)
             upstream = HTTPConnection('127.0.0.1', port, timeout=20)
@@ -63,9 +89,11 @@ def build_gateway(address, port, gate):
                 data = res.read(4 * 1024 * 1024 + 1)
                 if len(data) > 4 * 1024 * 1024:
                     return self.stop(502)
+                if res.status < 400:
+                    mobile.response(device,res.getheader('X-LI-Channel'),res.getheader('X-LI-Changed'))
                 self.send_response(res.status)
                 for k, v in res.getheaders():
-                    if k.lower() not in HOP:
+                    if k.lower() not in HOP and not k.lower().startswith('x-li-'):
                         self.send_header(k, v)
                 self.send_header('Content-Length', str(len(data)))
                 self.end_headers()

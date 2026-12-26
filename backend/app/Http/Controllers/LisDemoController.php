@@ -286,6 +286,7 @@ final class LisDemoController
                     Audit::record('laboratory.demo.price_saved',$actor->id,$organization);
                     return redirect($url.'#catalog',303)->with('lis_success','تم حفظ إصدار جديد لتحليل '.self::ITEMS[$item][0]);
                 }
+                $pin=$manager?$db->table('laboratory_workspace.pins')->where('organization_id',$organization)->first():null;
                 $calendar=$manager?$db->table('laboratory_workspace.openings')->where('organization_id',$organization)
                     ->where('starts','>',now()->utc())->whereNotIn('starts',(clone $appointments)->select('starts')->whereNotIn('state',['cancelled','declined']))
                     ->orderBy('starts')->get():collect();
@@ -330,7 +331,7 @@ final class LisDemoController
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary','sections','appointments','capacity','calendar'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary','sections','appointments','capacity','calendar','pin'))
                     ->header('Cache-Control','private, no-store');
             });
     }

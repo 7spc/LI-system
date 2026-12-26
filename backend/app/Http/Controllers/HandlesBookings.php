@@ -15,6 +15,20 @@ trait HandlesBookings
         $now=now('Asia/Baghdad');
         $back=fn($msg)=>redirect($url.'#appointments',303)->with('lis_warning',$msg);
         $done=fn($msg)=>redirect($url.'#appointments',303)->with('lis_success',$msg);
+        if (in_array($op,['pin','unpin'],true)) {
+            abort_unless($manager,403);
+            $pins=$db->table('laboratory_workspace.pins')->where('organization_id',$org);
+            if ($op==='unpin') $pins->delete();
+            else {
+                if (Validator::make($f,['latitude'=>'required|numeric|between:-90,90','longitude'=>'required|numeric|between:-180,180'])->fails())
+                    return $back('راجع إحداثيات موقع المختبر.');
+                $values=['latitude'=>$f['latitude'],'longitude'=>$f['longitude']];
+                if ((clone $pins)->exists()) $pins->update($values);
+                else $pins->insert(['organization_id'=>$org]+$values);
+            }
+            Audit::record('laboratory.map.'.$op,$actor,$org);
+            return $done('تم تحديث موقع المختبر.');
+        }
         if (in_array($op,['close','reopen'],true)) {
             abort_unless($manager,403);
             if (Validator::make($f,['at'=>'required|date_format:Y-m-d H:i'])->fails()) return $back('وقت غير صحيح.');
@@ -84,6 +98,7 @@ trait HandlesBookings
             Audit::record('laboratory.intake.create',$actor,$org,$intake);
         }
         $query->update(['state'=>$state,'intake'=>$intake,'updated_at'=>$now->utc(),'actor'=>$actor]);
+        request()->attributes->set('li.changed',\App\Services\MobileSignal::channel($b->account));
         Audit::record('laboratory.booking.'.$state,$actor,$org,$b->id);
         if ($intake) return redirect($url.'#v'.$intake,303)->with('focus21',$intake)->with('lis_success','تم فتح الطلب بسعر الحجز. سجّل الدفعة من الطابور.');
         return $done('تم تحديث الحجز.');

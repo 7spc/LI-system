@@ -82,6 +82,7 @@ trait HandlesIntakes
                 if (in_array($op,['issue','reprint'],true)) $result->with('print21',$code);
             }
         }
+        if ($op==='receive') \App\Services\MobileSignal::changed($db,$org,$id);
         Audit::record('laboratory.intake.'.$op,$actor,$org,$id);
         return $result->with('lis_success','حُفظت الحركة للطلب '.substr($id,-10))->with('focus21',$id);
     }

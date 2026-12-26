@@ -8,7 +8,7 @@
 <script src="/identity/lis-demo.js" defer></script>
 <link rel="stylesheet" href="/identity/intake.css">
 <script src="/identity/intake.js" defer></script>
-</head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
 <body>
 <header><div class="wrap bar"><b dir="ltr">LI <span>+</span> SYSTEM</b>
 <a href="{{ route('laboratory.workspace',['organization'=>$organization]) }}">العودة إلى المختبر ←</a></div></header>
@@ -26,6 +26,7 @@
 @if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
 <a href="#legacy">التدريب</a>
 @if($manager)<a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
+<div class="dash26">@if($desk)<a href="#appointments">حجوزات جديدة · {{ $appointments->where('state','pending')->count() }}</a><a href="#patients">فتح ملف</a>@endif<a href="#flow">طلبات عاجلة · {{ $flow->where('urgent',true)->where('pending',true)->count() }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
 <div class="{{ $flash }}" role="status">{{ session($flash) }}</div>

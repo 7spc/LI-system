@@ -8,6 +8,14 @@
 </div>
 <p>الحجز المعلّق والمؤكد والحضور تُحتسب من شهر الموعد. الإلغاء والرفض يعيدان المقعد. الزيارات الحضورية خارج الرصيد.</p>
 @if($manager)
+<details class="past21"><summary>موقع المختبر في تطبيق Android</summary>
+<p>أدخل الإحداثيات العشرية لموقع المختبر العام فقط. تظهر المسافة للمريض على جهازه.</p>
+<form method="post" action="{{ $url }}" class="grid21">@csrf
+<label>خط العرض<input name="latitude" type="number" step="any" min="-90" max="90" required value="{{ $pin->latitude??'' }}"></label>
+<label>خط الطول<input name="longitude" type="number" step="any" min="-180" max="180" required value="{{ $pin->longitude??'' }}"></label>
+<button name="booking_action" value="pin">نشر الموقع</button>
+@if($pin)<button name="booking_action" value="unpin" formnovalidate>إزالة الموقع</button>@endif
+</form></details>
 <details class="past21"><summary>＋ نشر مواعيد جديدة</summary>
 <form method="post" action="{{ $url }}" class="grid21">@csrf
 <label>اليوم<input name="date" type="date" min="{{ now('Asia/Baghdad')->toDateString() }}" required></label>

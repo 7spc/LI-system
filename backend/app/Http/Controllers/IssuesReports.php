@@ -81,6 +81,7 @@ trait IssuesReports
                 'patient'=>$patient['full_name'],'file'=>$patient['id'],'birth'=>$patient['birth'],
                 'ordered'=>$order->created_at,'issued'=>now('Asia/Baghdad')->toIso8601String()];
             $table('issued_reports')->insert($base+['intake'=>$id,'serial'=>$serial,'payload'=>$pack($report)]);
+            \App\Services\MobileSignal::changed(\Illuminate\Support\Facades\DB::connection(),$org,$id);
             Audit::record('laboratory.reports.issued',$actor,$org,$id);
         } else {
             $report=$unpack($issued->payload);

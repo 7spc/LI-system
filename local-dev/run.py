@@ -17,6 +17,7 @@ from threading import Thread
 
 from inbox import INBOX, build_server
 from gateway import build_gateway
+from mobile import pair_code
 import durable
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -168,6 +169,9 @@ def local_info(kind):
         print('Current 6-digit local test code:', code)
         print('Seconds until it changes:', 30 - int(time.time()) % 30)
         print('If already used, wait for the next 30-second window.')
+    elif kind == 'pair':
+        print('LI Care USB pairing code:', pair_code(s['mobile_seed'], int(time.time() // 120)))
+        print('Single use. A new code is available every two minutes.')
     elif kind == 'inbox':
         print(INBOX + '/#' + s['operator_token'])
     elif kind == 'setup':
@@ -273,6 +277,7 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
         cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'phase-one.sql'), env=penv)
         cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'lis-demo.sql'), env=penv)
         cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'appointments.sql'), env=penv)
+        cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'mobile.sql'), env=penv)
         if check_intake and existing:
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:
@@ -310,13 +315,14 @@ if ($data["message"] !== "Test local support") exit(2);
             raise RuntimeError('Laravel failed to bind localhost.')
         key = secrets.token_urlsafe(32)
         gate = secrets.token_urlsafe(32)
-        gateway = build_gateway((host, 8090), port, gate)
+        mobile_seed = secrets.token_urlsafe(32)
+        gateway = build_gateway((host, 8090), port, gate, mobile_seed)
         gateway_thread = Thread(target=gateway.serve_forever, daemon=True)
         gateway_thread.start()
         inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, app, home/'inbox.json'))
         inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
         inbox_thread.start()
-        mode600(p, json.dumps({'fixture':fixture, 'operator_token':key}))
+        mode600(p, json.dumps({'fixture':fixture, 'operator_token':key,'mobile_seed':mobile_seed}))
         state_created = True
         if not check_intake:
             print('LOCAL READY:', 'open the private inbox first', flush=True)
@@ -357,7 +363,7 @@ if ($data["message"] !== "Test local support") exit(2);
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action', choices=('serve','account','code','setup','inbox'))
+    ap.add_argument('action', choices=('serve','account','code','setup','inbox','pair'))
     ap.add_argument('--container', action='store_true')
     ap.add_argument('--verify', action='store_true')
     ap.add_argument('--check-intake', action='store_true')

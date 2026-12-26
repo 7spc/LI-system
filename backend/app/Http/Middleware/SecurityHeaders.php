@@ -20,6 +20,13 @@ final class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
 
+        if (app()->environment('testing') && $response->getStatusCode()<400) {
+            if ($changed=$request->attributes->get('li.changed')) $response->headers->set('X-LI-Changed',$changed);
+            if ($request->is('patient') && $request->hasSession()) {
+                $who=$request->session()->get('app25');
+                $response->headers->set('X-LI-Channel',$who?\App\Services\MobileSignal::channel($who):'signed-out');
+            }
+        }
         return $response;
     }
 }
