@@ -26,7 +26,7 @@ find('.job[open]')?.scrollIntoView({block:'center'});
 for(const form of list('form')){
  form.oninput=()=>{dirtyForms.add(form);dirty=true;};
  form.onsubmit=e=>{
- if(e.submitter?.value==='review'&&!confirm('بعد الإرسال يُقفل التعديل. إرسال للمراجعة؟')){e.preventDefault();return;}
+ if(e.submitter?.value==='review'&&!confirm('بعد الإرسال يُقفل التعديل لحين الإرجاع. إرسال للمراجعة؟')){e.preventDefault();return;}
  if([...dirtyForms].some(other=>other!==form)&&!confirm('ستُحفظ هذه الاستمارة فقط. تجاهل التعديلات الأخرى؟')){e.preventDefault();return;}
  dirty=false;
  };
@@ -59,3 +59,43 @@ for(const form of list('form')){
 }
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+for(const decision of list('.decision')){
+ decision.addEventListener('submit',e=>{
+  if(e.submitter?.value==='return'&&!decision.elements.reason.value.trim()){
+   e.preventDefault();decision.elements.reason.focus();alert('اكتب سبب الإرجاع للتصحيح.');
+  }else if(e.submitter?.value==='approve'&&!confirm('اعتماد هذه النسخة وإغلاق التعديل عليها؟'))e.preventDefault();
+ });
+}
+const designer=find('#designer');
+if(designer){
+ const preview=find('.brandpreview'), picker=find('#logoFile'), image=preview.querySelector('img');
+ const hidden=designer.elements.logo, save=designer.querySelector('.primary');
+ designer.addEventListener('input',()=>{
+  for(const node of list('[data-bind]'))node.textContent=designer.elements[node.dataset.bind].value;
+  preview.className='brandpreview '+designer.elements.theme.value;
+ });
+ find('#clearLogo').onclick=()=>{
+  picker.value='';hidden.value='';image.hidden=true;image.removeAttribute('src');dirty=true;dirtyForms.add(designer);
+ };
+ picker.onchange=async()=>{
+  const file=picker.files[0];if(!file)return;
+  save.disabled=picker.disabled=find('#clearLogo').disabled=true;
+  try{
+   if(!['image/png','image/jpeg'].includes(file.type)||file.size>5000000)throw Error();
+   const source=await createImageBitmap(file);
+   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+   let data='';
+   for(const edge of [560,420,300,200,140]){
+    const scale=Math.min(1,edge/Math.max(source.width,source.height));
+    canvas.width=Math.max(1,Math.round(source.width*scale));canvas.height=Math.max(1,Math.round(source.height*scale));
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    data=canvas.toDataURL('image/jpeg',.86);
+    if(encodeURIComponent(data).length<21000)break;
+   }
+   source.close();
+   if(encodeURIComponent(data).length>=21000)throw Error();
+   hidden.value=data.split(',')[1];image.src=data;image.hidden=false;
+  }catch{picker.value='';alert('اختر صورة PNG أو JPEG أصغر من 5 ميغابايت. بقي الشعار السابق.');}
+  finally{save.disabled=picker.disabled=find('#clearLogo').disabled=false;}
+ };
+}

@@ -1,6 +1,6 @@
 @if($manager)
-<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات والنتائج</h2>
-<p>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. تعديل الأسعار وإدارة الأدوار للمدير فقط.</p>
+<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات والنتائج والتدقيق</h2>
+<p>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. المدقّق يطّلع على النتائج المقدمة بكل الأقسام وبيانات المريض في التقارير. تعديل الأسعار والترويسة وإدارة الأدوار للمدير فقط.</p>
 @forelse($people as $person)
 @php($assignment=$roles->get($person->id))
 <form method="post" action="{{ $url }}" class="row edit">
@@ -9,7 +9,7 @@
 <input type="hidden" name="revision" value="{{ $assignment->revision ?? 0 }}">
 <label><bdi>{{ $person->email }}</bdi>
 <select name="duty">
-@foreach(['none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
+@foreach(['reviewer'=>'تدقيق كل الأقسام واعتماد النتائج وإصدار التقارير','none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
 <option value="{{ $k }}" @selected(($assignment->duty ?? 'none')===$k)>{{ $v }}</option>
 @endforeach
 @foreach($sections as $sid=>$section)

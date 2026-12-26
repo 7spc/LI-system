@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 trait HandlesResults
 {
+    use IssuesReports;
+
     private function defaults22(): array
     {
         $groups=$map=[];
@@ -38,10 +40,14 @@ trait HandlesResults
         $routes=$table('routing')->orderByDesc('revision')->get()->unique('assay')->keyBy('assay');
         foreach($routes as $r) $map[$r->assay]=$r->section;
         $scope=substr($duty,7);
-        if (!$manager) {
+        $reviewer=$manager || $duty==='reviewer';
+        if (!$reviewer) {
             $sections=$sections->only([$scope]);
             abort_unless($sections->get($scope)?->enabled,403);
         }
+        $style=$table('report_styles')->orderByDesc('revision')->first();
+        $brand=$style?json_decode(Crypt::decryptString($style->payload),true,8,JSON_THROW_ON_ERROR):
+            ['headline'=>$name,'sub'=>'','contact'=>'','footer'=>'','theme'=>'jade','logo'=>''];
         $versions=$table('result_versions');
         $write=$request->isMethod('post');
         $form=$request->except('_token','work');
@@ -51,6 +57,11 @@ trait HandlesResults
             $age=time()-(int)$request->session()->get('step_up_at',0);
             if ($age<0 || $age>config('foundation.step_up_seconds')) return $back('انتهت مهلة التعديل. أعد تسجيل الدخول.');
             $op=$form['op']??'';
+            if (in_array($op,['brand','approve','return','issue','pdf'],true)) {
+                abort_unless($reviewer,403);
+                return $this->reportAction($form,$table,$base,$manager,$sections,$brand,$style,$home,$name);
+            }
+            abort_if(!$manager && $reviewer,403);
             $rules=['op'=>'required|in:section,route,draft,review','revision'=>'required|integer|min:0','section'=>'required|string|max:26'];
             if ($op==='section') $rules+=['title'=>'required|string|max:64','enabled'=>'required|in:0,1'];
             else $rules['assay']='required|string|max:24';
@@ -85,7 +96,7 @@ trait HandlesResults
                 abort_unless($section?->enabled && ($last->section??$map[$code]??null)===$sid,403);
                 $items=$table('intakes')->where('id',$id)->value('lines');
                 abort_unless($items && in_array($code,array_column(json_decode($items,true),'code'),true),404);
-                if ($rev!==(int)($last->revision??0) || ($last->stage??'')==='review')
+                if ($rev!==(int)($last->revision??0) || in_array($last->stage??'',['review','approved'],true))
                     return $back('تغيّر إصدار النتيجة أو أُرسلت للمراجعة. لم تُستبدل النسخة المحفوظة.');
                 $scan=$form['scan'];
                 $actions=$table('intake_events')->where('intake',$id)->where('code',$scan)->pluck('kind');
@@ -113,13 +124,23 @@ trait HandlesResults
                 if (!$sections->has($sid)) continue;
                 $samples=$received->get($order->id,collect())->pluck('code');
                 $state=$last->stage??($samples->isEmpty()?'waiting':'ready');
+                if (!$manager && $reviewer && !in_array($state,['review','approved'],true)) continue;
                 $data=$last?json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR):['rows'=>[['label'=>$code,'value'=>'']],'note'=>''];
                 $jobs->put($key,(object)compact('order','title','code','sid','history','last','samples','state','data'));
             }
         }
         Audit::record('laboratory.results.viewed',$actor,$org);
         $catalog=self::ITEMS;
-        return response()->view('results-workbench',compact('name','home','url','manager','sections','jobs','map','routes','catalog'))
+        $reports=collect();
+        if ($reviewer) {
+            $issued=$table('issued_reports')->pluck('serial','intake');
+            foreach ($jobs->groupBy('order.id') as $id=>$group) {
+                $order=$group->first()->order;
+                if ($group->where('state','approved')->count()===count(json_decode($order->lines,true)))
+                    $reports->put($id,$issued->get($id)??'');
+            }
+        }
+        return response()->view('results-workbench',compact('name','home','url','manager','sections','jobs','map','routes','catalog','brand','style','reports','reviewer','actor'))
             ->header('Cache-Control','private, no-store');
     }
 }

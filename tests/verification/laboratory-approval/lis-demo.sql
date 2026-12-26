@@ -88,7 +88,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS intake_final ON laboratory_workspace.intake_ev
 CREATE INDEX IF NOT EXISTS intake_history ON laboratory_workspace.intake_events(organization_id,intake,created_at);
 ALTER TABLE laboratory_workspace.demo_roles DROP CONSTRAINT IF EXISTS demo_roles_duty_check;
 ALTER TABLE laboratory_workspace.demo_roles ADD CONSTRAINT demo_roles_duty_check
- CHECK(duty IN ('none','desk','labels') OR duty ~ '^result:[A-Za-z0-9]{1,26}$');
+ CHECK(duty IN ('none','desk','labels','reviewer') OR duty ~ '^result:[A-Za-z0-9]{1,26}$');
 CREATE TABLE IF NOT EXISTS laboratory_workspace.sections (
  organization_id char(26) NOT NULL REFERENCES public.organizations(id),
  section varchar(26) NOT NULL, revision integer NOT NULL, title varchar(64) NOT NULL,
@@ -109,10 +109,26 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.result_versions (
  PRIMARY KEY(organization_id,intake,assay,revision),
  FOREIGN KEY(organization_id,intake) REFERENCES laboratory_workspace.intakes(organization_id,id)
 );
+ALTER TABLE laboratory_workspace.intakes ALTER COLUMN notice_version SET DEFAULT 'v23';
+ALTER TABLE laboratory_workspace.result_versions DROP CONSTRAINT IF EXISTS result_versions_stage_check;
+ALTER TABLE laboratory_workspace.result_versions ADD CONSTRAINT result_versions_stage_check
+ CHECK(stage IN ('draft','review','returned','approved'));
+ALTER TABLE laboratory_workspace.result_versions ADD COLUMN IF NOT EXISTS reason text;
+CREATE TABLE IF NOT EXISTS laboratory_workspace.report_styles (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ revision integer NOT NULL, actor char(26) NOT NULL, payload text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(), PRIMARY KEY(organization_id,revision)
+);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.issued_reports (
+ organization_id char(26) NOT NULL, intake char(26) NOT NULL, serial char(26) NOT NULL,
+ actor char(26) NOT NULL, payload text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,intake), UNIQUE(organization_id,serial),
+ FOREIGN KEY(organization_id,intake) REFERENCES laboratory_workspace.intakes(organization_id,id)
+);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry','intakes','intake_events','sections','routing','result_versions'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry','intakes','intake_events','sections','routing','result_versions','report_styles','issued_reports'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -135,5 +151,7 @@ GRANT INSERT(organization_id,id,patient,actor,urgent,memo,lines,gross,discount) 
 GRANT INSERT(organization_id,intake,token,actor,kind,amount,code) ON laboratory_workspace.intake_events TO li_app;
 GRANT INSERT(organization_id,section,revision,title,enabled,actor) ON laboratory_workspace.sections TO li_app;
 GRANT INSERT(organization_id,assay,revision,section,actor) ON laboratory_workspace.routing TO li_app;
-GRANT INSERT(organization_id,intake,assay,revision,section,sample,payload,stage,actor) ON laboratory_workspace.result_versions TO li_app;
+GRANT INSERT(organization_id,intake,assay,revision,section,sample,payload,stage,actor,reason) ON laboratory_workspace.result_versions TO li_app;
+GRANT INSERT(organization_id,revision,actor,payload) ON laboratory_workspace.report_styles TO li_app;
+GRANT INSERT(organization_id,intake,serial,actor,payload) ON laboratory_workspace.issued_reports TO li_app;
 COMMIT;

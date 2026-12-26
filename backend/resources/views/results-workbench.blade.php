@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/identity/results.css"><script defer src="/identity/results.js"></script>
 </head><body>
 @php
-$states=['ready'=>'جاهز للإدخال','waiting'=>'بانتظار العينة','draft'=>'مسودة','review'=>'قيد المراجعة'];
+$states=['ready'=>'جاهز للإدخال','waiting'=>'بانتظار العينة','draft'=>'مسودة','review'=>'قيد المراجعة','returned'=>'للتصحيح','approved'=>'معتمد داخلياً'];
 $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('Y/m/d · H:i');
 @endphp
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span>
@@ -17,9 +17,10 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <circle cx="150" cy="95" r="82"/><circle cx="150" cy="95" r="65" stroke-dasharray="2 6"/>
 <path d="M0 98H86L105 76L122 126L151 33L180 156L198 98H320" stroke-width="3"/></g>
 <circle cx="198" cy="98" r="6" fill="#87ffe3"/></svg>
-<small>مساحة العمل / المختبر</small><h1>إدخال النتائج</h1>
-<p>نسخة محلية ببيانات وهمية · لا تصدر تقارير معتمدة</p>
-@if($manager)<a href="#departments">إدارة الأقسام والتوزيع ↓</a> <a href="{{ $url }}#roles">صلاحيات الفريق ↗</a>@endif
+<small>مساحة العمل / المختبر</small><h1>النتائج والتدقيق</h1>
+<p>نسخة محلية ببيانات وهمية · الاعتماد للتجربة الداخلية فقط</p>
+@if($reviewer)<a href="#reports">التقارير ↓</a>@endif
+@if($manager)<a href="#brand">تصميم التقرير ↓</a><a href="#departments">إدارة الأقسام والتوزيع ↓</a> <a href="{{ $url }}#roles">صلاحيات الفريق ↗</a>@endif
 </section>
 @if(session('warning22'))<p class="alert" role="alert">{{ session('warning22') }}</p>@endif
 @if(session('saved22'))<p class="success" role="status">{{ session('saved22') }}</p>@endif
@@ -39,7 +40,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <p id="count" aria-live="polite"></p>
 @foreach($jobs as $key=>$job)
 @php($department=$sections->get($job->sid))
-@php($locked=$job->state==='review'||!$department->enabled)
+@php($locked=in_array($job->state,['review','approved'],true)||!$department->enabled)
 <details class="job" data-state="{{ $job->state }}" data-sid="{{ $job->sid }}" data-search="{{ $job->order->id }} {{ $job->code }} {{ $job->samples->implode(' ') }} {{ $department->title }} {{ $job->title }}" @if(session('focus22')===$key) open @endif>
 <summary><bdi>{{ $job->code }}</bdi><span>{{ $job->title }}<small>{{ $department->title }}</small></span>
 <span><bdi>{{ substr($job->order->id,-10) }}</bdi><small>{{ $when($job->order->created_at) }}</small></span>
@@ -77,10 +78,33 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <div class="actions"><button name="op" value="draft">حفظ مسودة</button><button class="primary" name="op" value="review">إرسال للمراجعة ←</button></div>
 @endif
 </fieldset></form>
+@if($job->state==='returned' && $job->last->reason)
+<p class="alert">سبب الإرجاع · {{ Illuminate\Support\Facades\Crypt::decryptString($job->last->reason) }}</p>
+@endif
+@if($reviewer && $job->state==='review' && $department->enabled)
+@if($actor===$job->last->actor)
+<p>بانتظار مدقّق آخر. لا يمكن اعتماد إدخالك بنفسك.</p>
+@else
+<form method="post" action="{{ $home }}" class="decision">@csrf
+<input type="hidden" name="assay" value="{{ $job->code }}"><input type="hidden" name="intake" value="{{ $job->order->id }}">
+<input type="hidden" name="revision" value="{{ $job->last->revision }}">
+<label>ملاحظة المدقّق · مطلوبة عند الإرجاع<textarea name="reason" maxlength="500"></textarea></label>
+<div class="actions"><button name="op" value="return">إرجاع للتصحيح</button><button name="op" value="approve" class="primary">اعتماد النتيجة</button></div>
+</form>
+@endif
+@endif
 @if($job->history->count())
 <details class="history"><summary>سجل الإصدارات · {{ $job->history->count() }}</summary>
 @foreach($job->history as $version)
 <p>نسخة {{ $version->revision }} · {{ $states[$version->stage] }} · {{ $when($version->created_at) }} · الموظف <bdi>{{ $version->actor }}</bdi></p>
+@if($version->reason)<p>{{ Illuminate\Support\Facades\Crypt::decryptString($version->reason) }}</p>@endif
+@if($version->revision!=$job->last->revision)
+<details><summary>عرض قيم النسخة {{ $version->revision }}</summary>
+@foreach(json_decode(Illuminate\Support\Facades\Crypt::decryptString($version->payload),true)['rows'] as $old)
+<p>{{ $old['label'] }} · {{ $old['value'] }} {{ $old['unit']??'' }} · {{ $old['range']??'' }}</p>
+@endforeach
+</details>
+@endif
 @endforeach
 </details>
 @endif
@@ -113,5 +137,38 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 </select><button>تحديث</button></form>
 @endforeach
 </section>
+@endif
+@if($reviewer)
+<section class="panel" id="reports"><h2>تقارير الطلبات المكتملة</h2>
+<p>تظهر الطلبات بعد اعتماد كل نتائجها. يثبّت الإصدار الأول هوية المختبر والنتائج.</p>
+@forelse($reports as $id=>$serial)
+<form method="post" action="{{ $home }}" class="config" target="_blank">@csrf
+<input type="hidden" name="intake" value="{{ $id }}">
+<span>طلب <bdi>{{ substr($id,-10) }}</bdi> · {{ $serial?'صدر برقم '.substr($serial,-10):'جاهز للإصدار' }}</span>
+<button name="op" value="issue">{{ $serial?'عرض وطباعة':'إصدار وفتح التقرير' }} ↗</button>
+</form>
+@empty
+<p>لا توجد طلبات مكتملة الاعتماد.</p>
+@endforelse
+</section>
+@endif
+@if($manager)
+<section class="panel" id="brand"><h2>هوية التقرير</h2>
+<form method="post" action="{{ $home }}" id="designer">@csrf
+<input type="hidden" name="op" value="brand"><input type="hidden" name="revision" value="{{ $style->revision??0 }}">
+<input type="hidden" name="logo" value="{{ $brand['logo'] }}">
+<div class="brandpreview {{ $brand['theme'] }}"><img alt="الشعار" @if($brand['logo']) src="data:image/jpeg;base64,{{ $brand['logo'] }}" @else hidden @endif>
+<div><b data-bind="headline">{{ $brand['headline'] }}</b><small data-bind="sub">{{ $brand['sub'] }}</small><small data-bind="contact">{{ $brand['contact'] }}</small></div>
+<p data-bind="footer">{{ $brand['footer'] }}</p></div>
+<label>شعار المختبر · PNG أو JPEG<input id="logoFile" type="file" accept="image/jpeg,image/png"></label>
+<button type="button" id="clearLogo">إزالة الشعار</button>
+@foreach(['headline'=>['اسم المختبر في الترويسة',80],'sub'=>['السطر التعريفي',110],'contact'=>['العنوان والتواصل',120],'footer'=>['تذييل التقرير',160]] as $k=>$spec)
+<label>{{ $spec[0] }}<input name="{{ $k }}" maxlength="{{ $spec[1] }}" value="{{ $brand[$k] }}" @required($k==='headline')></label>
+@endforeach
+<label>اللون<select name="theme">@foreach(['jade'=>'زمردي','navy'=>'أزرق داكن','plum'=>'بنفسجي'] as $k=>$title)
+<option value="{{ $k }}" @selected($brand['theme']===$k)>{{ $title }}</option>
+@endforeach</select></label>
+<button class="primary">حفظ هوية التقرير</button>
+</form></section>
 @endif
 </main></body></html>

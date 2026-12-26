@@ -1,0 +1,29 @@
+@page{size:A4;margin:15mm 14mm 19mm;@bottom-center{content:"LI SYSTEM    /    LOCAL DEMO     •     " counter(page) " / " counter(pages);font:9pt sans-serif;color:#486274}}
+*{box-sizing:border-box}
+body{--accent:#00695e;--soft:#e8f6f3;margin:0;background:#edf3f5;color:#143144;font:10.5pt/1.7 "Noto Sans Arabic",Tahoma,sans-serif;overflow-wrap:anywhere}
+.navy{--accent:#214b85;--soft:#ecf3fc}.plum{--accent:#663c76;--soft:#f5edf8}
+main{max-width:210mm;min-height:297mm;background:white;padding:14mm;margin:8mm auto;box-shadow:0 12px 50px #10283f16}
+header{display:flex;align-items:center;border-top:5px solid var(--accent);padding:6mm 0}
+header div{flex:1;min-width:0}
+img,.mark{width:26mm;max-height:24mm;object-fit:contain;margin-left:6mm}
+.mark{font:bold 24pt Arial;direction:ltr;text-align:center;color:var(--accent);padding:4mm;background:var(--soft);border-radius:4mm}
+h1,p{margin:0}h1{font-size:18pt;color:var(--accent)}header p{color:#516878;font-size:10pt}
+.stripe{text-align:center;background:#fff4dd;border:1px solid #e7cca2;color:#814510;padding:1mm;font-size:9pt}
+h2{font-size:14pt;margin:5mm 0 3mm}span{float:left;font:9pt/2.5 Arial;letter-spacing:1px}
+.info{display:table;table-layout:fixed;width:100%;background:var(--soft);border-bottom:1px solid white}
+.info div{display:table-cell;width:33%;padding:2mm 3mm;vertical-align:top}
+small{display:block;color:#4c6475;font-size:8pt}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:6mm}
+thead{display:table-header-group;break-after:avoid}tr,aside,footer{break-inside:avoid}
+th,td{text-align:right;padding:2mm 3mm;border-bottom:1px solid #d4e2ea;overflow-wrap:break-word}
+th{background:var(--soft);font-size:9pt}
+thead tr:first-child th{background:var(--accent);color:white;font-size:11pt}
+th span{font-size:8pt;letter-spacing:0}
+tbody tr:nth-child(even){background:#f7fafb}td:nth-child(2){font-weight:bold;color:var(--accent)}
+aside,footer{font-size:8.5pt;color:#4c6475}aside{break-before:avoid;padding:2mm 0}
+footer{margin-top:9mm;border-top:2px solid var(--accent);padding-top:3mm;text-align:center}
+nav{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;position:sticky;top:0;padding:12px;background:white;border-bottom:1px solid #d3dee6}
+button,a{color:var(--accent);font:inherit;font-weight:bold;text-decoration:none;background:var(--soft);padding:7px 18px;border:0;border-radius:10px;cursor:pointer}
+form button{color:white;background:var(--accent)}
+@media screen and (max-width:700px){main{padding:4mm}body{font-size:9pt}th,td,.info div{padding:1mm}span{float:none;display:block}h1{font-size:14pt}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0;max-width:none;min-height:0;margin:0;box-shadow:none}nav{display:none!important}}

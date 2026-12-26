@@ -62,7 +62,7 @@ final class LisDemoController
                 $duty=$roles->get($member ?? '')->duty ?? 'none';
                 $desk=$manager || $duty==='desk';
                 $labels=$manager || $duty==='labels';
-                $technician=str_starts_with($duty,'result:');
+                $technician=$duty==='reviewer' || str_starts_with($duty,'result:');
                 abort_unless($desk || $labels || $technician,403);
                 $people=$manager ? $staff->get(['m.id','u.email']) : collect();
                 $labelTable=$db->table('laboratory_workspace.demo_labels')->where('organization_id',$organization);
@@ -119,7 +119,7 @@ final class LisDemoController
                             'mobile'=>['required','string','regex:/^07[0-9]{9}$/D']];
                         $rules+=['full_name'=>['required','string','min:3','max:120',"regex:/^[\\p{L}\\p{M} .’'-]+$/u"]];
                         if ($create) {
-                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26.21','accepted'=>'required|accepted'];
+                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26.23','accepted'=>'required|accepted'];
                         }
                         if (is_string($form['mobile']??null)) {
                             $phone=strtr($form['mobile'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
@@ -149,7 +149,7 @@ final class LisDemoController
                     if (isset($form['member'])) {
                         abort_unless($manager,403);
                         abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
-                            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
+                            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels','reviewer'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
                         $target=$form['member'];
                         abort_unless($people->contains('id',$target),403);
                         $rev=(int)($roles->get($target)->revision ?? 0);

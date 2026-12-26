@@ -20,7 +20,7 @@ trait HandlesIntakes
         $rules=['intake_action'=>'required|in:create,payment,issue,reprint,receive,reject','token'=>'required|ulid'];
         if (!$create) $rules['intake']='required|ulid';
         if ($create) {
-            $rules+=['consent'=>'required|in:21','patient'=>'required|ulid','tests'=>'required|array|min:1|max:12','tests.*'=>'required|integer|min:1',
+            $rules+=['consent'=>'required|in:23','patient'=>'required|ulid','tests'=>'required|array|min:1|max:12','tests.*'=>'required|integer|min:1',
                 'doctor'=>'nullable|string|max:100','notes'=>'nullable|string|max:350','urgent'=>'required|in:0,1',
                 'discount'=>'required|integer|min:0|max:1200000000','amount'=>'required|integer|min:0|max:1200000000'];
         } elseif ($op==='payment') {

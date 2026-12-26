@@ -21,7 +21,7 @@
 <label>القبض الآن · صفر للآجل<input type="number" min="0" required name="amount" value="0"></label>
 <button type="button" id="full21">دفع كامل</button>
 </div>
-<label class="choice21"><input type="checkbox" required name="consent" value="21">تحققت من الهوية وموافقة المراجع أو ممثله على ربط الطلب والحساب والعينات وفق سياسة الخصوصية أدناه.</label>
+<label class="choice21"><input type="checkbox" required name="consent" value="23">تحققت من الهوية وموافقة المراجع أو ممثله على ربط الطلب والحساب والعينات والنتائج والتقارير وفق سياسة الخصوصية أدناه.</label>
 <div class="total21"><output aria-live="polite"></output><button name="intake_action" value="create">حفظ الطلب والحساب</button></div>
 </form>
 @else
