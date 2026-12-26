@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Lis;
+
+use App\Services\Audit;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+final class WorkspaceAccess
+{
+    public static function allowed(bool $manager, ?string $duty): bool
+    {
+        return $manager || in_array($duty,['desk','labels','reviewer'],true)
+            || str_starts_with((string)$duty,'result:');
+    }
+
+    public static function fresh($session): bool
+    {
+        $age=time()-(int)$session->get('step_up_at',0);
+        return $age>=0 && $age<=(int)config('foundation.step_up_seconds');
+    }
+
+    public static function resolve($db,$organization,$actor,$manager): array
+    {
+        $staff=app(\App\Domain\Iam\LaboratoryTeamReader::class)->eligible($db,$organization)->where('m.status','active');
+        $roles=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
+            ->orderByDesc('revision')->get()->unique('member')->keyBy('member');
+        $member=(clone $staff)->where('m.user_id',$actor->id)->value('m.id');
+        $duty=$roles->get($member ?? '')->duty ?? 'none';
+        $desk=$manager || $duty==='desk';
+        $labels=$manager || $duty==='labels';
+        $technician=$duty==='reviewer' || str_starts_with($duty,'result:');
+        abort_unless(self::allowed($manager,$duty),403);
+        $people=$manager ? $staff->get(['m.id','u.email']) : collect();
+        return [$roles,$duty,$desk,$labels,$technician,$people];
+    }
+
+    public static function assign($db,$organization,$actor,$manager,$people,$roles,$sections,$form,$url)
+    {
+        abort_unless($manager,403);
+        abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
+            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels','reviewer'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
+        $target=$form['member'];
+        abort_unless($people->contains('id',$target),403);
+        $rev=(int)($roles->get($target)->revision ?? 0);
+        abort_unless($rev===(int)$form['revision'],409);
+        $db->table('laboratory_workspace.demo_roles')->insert(['organization_id'=>$organization,'member'=>$target,
+            'duty'=>$form['duty'],'revision'=>$rev+1,'granted_by'=>$actor->id]);
+        Audit::record('laboratory.demo.role.'.$form['duty'],$actor->id,$organization,$target);
+        return redirect($url.'#roles',303)->with('lis_success','تم تحديث صلاحية الموظف.');
+    }
+}

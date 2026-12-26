@@ -182,19 +182,23 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await m.reload();await m.getByText(name,{exact:true}).waitFor();
  say('fresh manager login, password-only denial, MFA, automatic routing into the correct named active workspace and refresh');
  // M2 synthetic-only smoke, in the manager's existing isolated context.
- const demoLink=m.locator('a[href*="/lis-demo"]');
- await m.locator('a[href*="/lis-demo"]:not([hidden])').waitFor({state:'attached'});
+ const demoLink=m.locator('#lis-link');
+ await m.locator('#lis-link:not([hidden])').waitFor({state:'attached'});
  const demoUrl=new URL(await demoLink.getAttribute('href'),origin).href;
  const foreignDemo=demoUrl.replace(/[/][A-Z0-9]{26}[/]/i,'/01KD0000000000000000000001/');
  assert.notEqual(foreignDemo,demoUrl);
  assert.ok([403,404].includes((await manager.request.get(foreignDemo)).status()));
  await m.goto(demoUrl);
+ assert.equal(await m.locator('#registry').count(),0);
+ await m.locator('a[href$="?training=1"]').click();
+ assert.equal(await m.locator('#patients,#flow,#catalog').count(),0);
  for (const [tries,feedback] of [[1,'.lis_success'],[2,'.lis_warning']]) {
    await m.locator('#registry [name=scenario]').selectOption('3');
    await m.locator('#registry button').click();
    await m.locator(feedback).waitFor();
    assert.equal(await m.locator('#registry details').count(),1);
  }
+ await m.goto(demoUrl);
  const cbc=m.locator('#catalog details').first();
  await cbc.locator('summary').click();
  await cbc.locator('[name=price]').fill('18000');

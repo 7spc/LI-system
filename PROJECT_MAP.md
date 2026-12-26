@@ -1,5 +1,9 @@
 # LI-system — Living Project Map
 
+## 2026-12-26 · V28.1 local workspace separation
+
+[Workspace split](docs/architecture/WORKSPACE_V28_1.md). Training now requires its own query mode. The reception view and Android booking directory share domain services. Existing release gates remain. Smoke checks updated, NOT RUN.
+
 ## 2026-12-26 · V28 local development update
 
 This update supersedes earlier local packaging status. V20–V28 remain development-only. S0 and ADR 0002 approvals are not established. No production or clinical release. Tests NOT RUN by owner request.

@@ -79,9 +79,8 @@ trait HandlesOperations
             if ($inside) $history[]=[$date->format('d/m H:i'),$verbs[$kind],$detail,$value,$event->actor];
         }
         if ($request->isMethod('post')) {
-            $age=time()-(int)$request->session()->get('step_up_at',0);
             $fail=fn($message)=>redirect($home,303)->with('warning24',$message);
-            if ($age<0 || $age>config('foundation.step_up_seconds')) return $fail('انتهت مهلة التعديل. أعد تسجيل الدخول.');
+            if (!\App\Domain\Lis\WorkspaceAccess::fresh($request->session())) return $fail('انتهت مهلة التعديل. أعد تسجيل الدخول.');
             $f=$request->post();
             unset($f['_token']);
             $kind=$f['kind']??'';

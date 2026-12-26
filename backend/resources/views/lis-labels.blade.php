@@ -20,7 +20,7 @@
 <div class="sticker" data-barcode="{{ $code }}"><b>تجربة فقط · {{ strtoupper(substr($o->ticket,0,8)) }}</b><bdi>{{ $code }}</bdi></div>
 @endif
 @if(!in_array($o->state,['done','cancel']) && ($current->action ?? '')!=='reject')
-<form class="row" method="post" action="{{ $url }}">
+<form class="row" method="post" action="{{ $url }}?training=1">
 @csrf
 <input type="hidden" name="label" value="{{ $o->ticket }}">
 <input type="hidden" name="revision" value="{{ $events->count() }}">

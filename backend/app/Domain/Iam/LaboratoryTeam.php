@@ -83,7 +83,7 @@ final class LaboratoryTeam
                     $id=$this->reader->eligible($db,$org)->where('m.user_id',$actor->id)->where('m.status','active')->value('m.id');
                     $role=$id ? $db->table('laboratory_workspace.demo_roles')->where('organization_id',$org)
                         ->where('member',$id)->orderByDesc('revision')->value('duty') : null;
-                    $data['lis']=$manager || str_starts_with((string)$role,'result:') || in_array($role,['desk','labels','reviewer'],true);
+                    $data['lis']=\App\Domain\Lis\WorkspaceAccess::allowed($manager,$role);
                 }
                 if ($manager || $deputy || $gate->allows($actor->id, $org, self::REPORTS['team'], 'laboratory')) {
                     $data['team'] = $this->reader->teamSummary($db, $org);

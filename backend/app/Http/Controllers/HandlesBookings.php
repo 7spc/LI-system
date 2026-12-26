@@ -47,7 +47,7 @@ trait HandlesBookings
                 'count'=>'required|integer|min:1|max:32','step'=>'required|in:15,30,60'])->fails()) return $back('راجع أوقات العمل.');
             $first=Carbon::createFromFormat('!Y-m-d H:i',$f['date'].' '.$f['hour'],'Asia/Baghdad');
             $last=$first->copy()->addMinutes(($f['count']-1)*$f['step']);
-            $plan=PatientPortal::directory($db,$first->format('Y-m'))->get($org);
+            $plan=\App\Domain\Lis\BookingDirectory::forMonth($db,$first->format('Y-m'))->get($org);
             if (!$plan || $first<=$now || $last->toDateString()!==$first->toDateString() ||
                 $last>=Carbon::parse($plan->ends) || $last>$now->copy()->addDays(90)) return $back('اختر مواعيد مستقبلية في يوم واحد ضمن 90 يوماً ومدة الاشتراك.');
             $count=0;

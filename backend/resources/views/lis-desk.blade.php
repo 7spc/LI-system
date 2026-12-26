@@ -1,13 +1,13 @@
 <section id="desk" class="panel">
 <small>الاستقبال / زيارة جديدة</small>
 <h2>طلب تحاليل</h2>
-<form method="post" action="{{ $url }}" class="newfile">@csrf
+<form method="post" action="{{ $url }}?training=1" class="newfile">@csrf
 <button name="newfile" value="yes">＋ فتح ملف تجريبي جديد</button>
 <small>رقم تلقائي بدون بيانات شخصية. للزيارة المتكررة اختر الملف السابق.</small></form>
 @if($open->isEmpty())
 <div class="empty">حتى تبدأ، اطلب من المدير فتح دليل التحاليل وحدّد سعر ومدة تحليل واحد على الأقل وفعّله.</div>
 @else
-<form method="post" action="{{ $url }}" id="visit">
+<form method="post" action="{{ $url }}?training=1" id="visit">
 @csrf
 <input type="hidden" name="ticket" value="{{ \Illuminate\Support\Str::uuid() }}">
 <div class="row">
@@ -70,7 +70,7 @@
 @if($o->first_at)<small>{{ $o->state==='cancel' && !$o->last_at?'الإلغاء':'الاستلام' }} · {{ $date($o->first_at) }}</small>@endif
 @if($o->last_at)<small>{{ $states[$o->state] }} · {{ $date($o->last_at) }}</small>@endif
 </article>
-<form method="post" action="{{ $url }}" class="row">
+<form method="post" action="{{ $url }}?training=1" class="row">
 @csrf
 <input type="hidden" name="ticket" value="{{ $o->ticket }}">
 <input type="hidden" name="stage" value="{{ $o->first_at?2:1 }}">

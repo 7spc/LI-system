@@ -11,11 +11,6 @@ use Illuminate\Support\Carbon;
 
 final class PatientPortal
 {
-    public static function directory($db,$month)
-    {
-        return collect($db->select('SELECT * FROM laboratory_workspace.directory25(?::date) ORDER BY priority,title',[$month.'-01'],false))->keyBy('org');
-    }
-
     public function handle(Request $request)
     {
         abort_unless(LaboratoryTeamPolicy::enabled($request) && config('database.connections.pgsql.database')==='li_browser_pilot_test',404);
@@ -94,7 +89,7 @@ final class PatientPortal
                 $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['patient:'.$id],false);
                 $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',['demo:'.$org],false);
                 $time=Carbon::createFromFormat('!Y-m-d H:i',$form['time'],'Asia/Baghdad');
-                $lab=self::directory($db,$time->format('Y-m'))->get($org);
+                $lab=\App\Domain\Lis\BookingDirectory::forMonth($db,$time->format('Y-m'))->get($org);
                 if (!$lab || $lab->used>=$lab->quota || $time<=now() || $time>=Carbon::parse($lab->ends) ||
                     !$readOpen()->get($org,collect())->contains(fn($slot)=>Carbon::parse($slot->starts)->equalTo($time)))
                     return $back('الموعد لم يعد متاحاً أو اكتمل رصيد الشهر.');
@@ -133,7 +128,7 @@ final class PatientPortal
             }
             $visits=$mine->orderByDesc('starts')->get();
             foreach($visits as $visit) $visit->data=$decode($visit->payload);
-            $labs=self::directory($db,$now->format('Y-m'));
+            $labs=\App\Domain\Lis\BookingDirectory::forMonth($db,$now->format('Y-m'));
             $prices=$readPrices();
             $months=[$now->format('Y-m')=>$labs];
             $slots=[];
@@ -141,7 +136,7 @@ final class PatientPortal
                 foreach($openings as $slot) {
                     $at=Carbon::parse($slot->starts)->tz('Asia/Baghdad');
                     $m=$at->format('Y-m');
-                    $months[$m]??=self::directory($db,$m);
+                    $months[$m]??=\App\Domain\Lis\BookingDirectory::forMonth($db,$m);
                     $lab=$months[$m]->get($org);
                     if ($lab && $at<Carbon::parse($lab->ends) && $lab->used<$lab->quota) $slots[$org][]=$at->format('Y-m-d H:i');
                 }

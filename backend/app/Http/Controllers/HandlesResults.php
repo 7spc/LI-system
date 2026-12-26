@@ -54,8 +54,7 @@ trait HandlesResults
         $base=['organization_id'=>$org,'actor'=>$actor];
         $back=fn($msg)=>redirect($home,303)->with('warning22',$msg);
         if ($write) {
-            $age=time()-(int)$request->session()->get('step_up_at',0);
-            if ($age<0 || $age>config('foundation.step_up_seconds')) return $back('انتهت مهلة التعديل. أعد تسجيل الدخول.');
+            if (!\App\Domain\Lis\WorkspaceAccess::fresh($request->session())) return $back('انتهت مهلة التعديل. أعد تسجيل الدخول.');
             $op=$form['op']??'';
             if (in_array($op,['brand','approve','return','issue','pdf'],true)) {
                 abort_unless($reviewer,403);
