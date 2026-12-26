@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
-    use HandlesIntakes, HandlesResults;
+    use HandlesIntakes, HandlesResults, HandlesOperations;
 
     private const ITEMS = [
         1=>['CBC','صورة الدم الكاملة','أمراض الدم'],
@@ -44,7 +44,7 @@ final class LisDemoController
         abort_unless($actor instanceof User && $session->get('mfa_verified') === true
             && $session->get('web_login_realm') === WebLoginRealm::ORGANIZATION,403);
         $write = $request->isMethod('post');
-        abort_if(($request->query() && $request->query()!==['work'=>'1']) || $request->allFiles() || $request->isJson(),422);
+        abort_if(($request->query() && $request->query()!==['work'=>'1'] && array_keys($request->query())!==['stock']) || $request->allFiles() || $request->isJson(),422);
         $url = route('laboratory.lis-demo',['organization'=>$organization]);
         return $access->run($actor,$organization,'organization.read',
             function (Connection $db, $term) use ($actor,$request,$session,$organization,$write,$url): Response {
@@ -55,6 +55,10 @@ final class LisDemoController
                     ,403);
                 if ($write) $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
                 $manager=LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db));
+                if ($request->query('stock')!==null) {
+                    abort_unless($manager,403);
+                    return $this->operations($db,$organization,$actor->id,$request,$url);
+                }
                 $staff=app(\App\Domain\Iam\LaboratoryTeamReader::class)->eligible($db,$organization)->where('m.status','active');
                 $roles=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
                     ->orderByDesc('revision')->get()->unique('member')->keyBy('member');

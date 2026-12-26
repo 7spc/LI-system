@@ -1,0 +1,9 @@
+# V24 · Local operations and monthly management accounts
+
+Manager-only access via the LIS dashboard. The encrypted, append-only PostgreSQL operations journal uses tenant RLS, actor identifiers, request tokens and the existing organisation write lock. Stock and supplier balances are reconstructed from movements. No live data. Back up the database and key before upgrading and restore matching application and storage together on rollback.
+
+Register an item, counting unit and reorder threshold, then a supplier. A purchase has 1–20 lines, integer quantities, IQD unit costs, batch references and optional expiry dates. Its reference is unique per supplier. Settle immediately or later. Each line is tracked separately. Issue manually against the selected purchase line. Stock is not automatically consumed by orders. Expired stock is blocked from issue and shown separately until recorded as loss. Alerts start 30 days before expiry. Expiry is inclusive.
+
+Period is the Baghdad calendar month. Sales are V21 orders less discounts. Estimated operating result subtracts posted issues and waste at acquisition cost plus paid expenses. Net cash is patient collections less supplier payments and paid expenses. Outstanding balances and inventory are current regardless of selected month. These are management figures without tax, depreciation, automated provisions, opening balances or reversal workflows. One store per organisation. All writes post today. The browser print view covers monthly totals, current balances, expense categories and movements.
+
+Tests deferred by owner. Pending synthetic checks include role denial, tenant separation, upgrade and restore, duplicate references, concurrent payments and withdrawals, expiration boundaries, month cutover, printed RTL layout and reconciliation. Full journal replay is for local scale.

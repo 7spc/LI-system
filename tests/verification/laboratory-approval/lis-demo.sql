@@ -125,10 +125,18 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.issued_reports (
  PRIMARY KEY(organization_id,intake), UNIQUE(organization_id,serial),
  FOREIGN KEY(organization_id,intake) REFERENCES laboratory_workspace.intakes(organization_id,id)
 );
+CREATE TABLE IF NOT EXISTS laboratory_workspace.operations (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ token char(26) NOT NULL, actor char(26) NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('supplier','item','buy','pay','issue','loss','expense')),
+ payload text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,token)
+);
+CREATE INDEX IF NOT EXISTS operations_time ON laboratory_workspace.operations(organization_id,created_at);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry','intakes','intake_events','sections','routing','result_versions','report_styles','issued_reports'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry','intakes','intake_events','sections','routing','result_versions','report_styles','issued_reports','operations'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -154,4 +162,5 @@ GRANT INSERT(organization_id,assay,revision,section,actor) ON laboratory_workspa
 GRANT INSERT(organization_id,intake,assay,revision,section,sample,payload,stage,actor,reason) ON laboratory_workspace.result_versions TO li_app;
 GRANT INSERT(organization_id,revision,actor,payload) ON laboratory_workspace.report_styles TO li_app;
 GRANT INSERT(organization_id,intake,serial,actor,payload) ON laboratory_workspace.issued_reports TO li_app;
+GRANT INSERT(organization_id,token,actor,kind,payload) ON laboratory_workspace.operations TO li_app;
 COMMIT;
