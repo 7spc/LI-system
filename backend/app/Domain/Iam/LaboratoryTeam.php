@@ -79,6 +79,12 @@ final class LaboratoryTeam
                 $deputy = ! $manager && $this->reader->deputy($db, $org, $actor->id, $gate);
                 abort_if((! $manager && $invitations !== null) || (! $manager && ! $deputy && $members !== null), 403);
                 $data = ['manager' => $manager, 'asOf' => time()];
+                if ($db->getDatabaseName()==='li_browser_pilot_test') {
+                    $id=$this->reader->eligible($db,$org)->where('m.user_id',$actor->id)->where('m.status','active')->value('m.id');
+                    $role=$id ? $db->table('laboratory_workspace.demo_roles')->where('organization_id',$org)
+                        ->where('member',$id)->orderByDesc('revision')->value('duty') : null;
+                    $data['lis']=$manager || in_array($role,['desk','labels'],true);
+                }
                 if ($manager || $deputy || $gate->allows($actor->id, $org, self::REPORTS['team'], 'laboratory')) {
                     $data['team'] = $this->reader->teamSummary($db, $org);
                 }

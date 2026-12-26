@@ -50,7 +50,20 @@ final class LisDemoController
                 LaboratoryTeamPolicy::checkSession($request,$db,$organization);
                 abort_unless($session->get('web_login_epoch')===WebLoginRealm::currentEpoch()
                     && WebLoginRealm::allows($actor,WebLoginRealm::ORGANIZATION)
-                    && LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db)),403);
+                    ,403);
+                if ($write) $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
+                $manager=LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db));
+                $staff=app(\App\Domain\Iam\LaboratoryTeamReader::class)->eligible($db,$organization)->where('m.status','active');
+                $roles=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
+                    ->orderByDesc('revision')->get()->unique('member')->keyBy('member');
+                $member=(clone $staff)->where('m.user_id',$actor->id)->value('m.id');
+                $duty=$roles->get($member ?? '')->duty ?? 'none';
+                $desk=$manager || $duty==='desk';
+                $labels=$manager || $duty==='labels';
+                abort_unless($desk || $labels,403);
+                $people=$manager ? $staff->get(['m.id','u.email']) : collect();
+                $labelTable=$db->table('laboratory_workspace.demo_labels')->where('organization_id',$organization);
+
                 $name = $db->table('organizations')->where('id',$organization)->where('type','laboratory')->value('display_name');
                 abort_unless($name !== null,403);
                 $entries = $db->table('laboratory_workspace.demo_entries')->where('organization_id',$organization);
@@ -62,13 +75,63 @@ final class LisDemoController
                     }
                     $form = $request->post();
                     unset($form['_token']);
-                    $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
+                    if (isset($form['member'])) {
+                        abort_unless($manager,403);
+                        abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
+                            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>'required|in:none,desk,labels'])->fails(),422);
+                        $target=$form['member'];
+                        abort_unless($people->contains('id',$target),403);
+                        $rev=(int)($roles->get($target)->revision ?? 0);
+                        abort_unless($rev===(int)$form['revision'],409);
+                        $db->table('laboratory_workspace.demo_roles')->insert(['organization_id'=>$organization,'member'=>$target,
+                            'duty'=>$form['duty'],'revision'=>$rev+1,'granted_by'=>$actor->id]);
+                        Audit::record('laboratory.demo.role.'.$form['duty'],$actor->id,$organization,$target);
+                        return redirect($url.'#roles',303)->with('lis_success','تم تحديث صلاحية الموظف.');
+                    }
+                    if (isset($form['label'])) {
+                        if (($form['operation'] ?? '')==='reprint') unset($form['scan']);
+                        abort_unless($labels,403);
+                        abort_if(array_diff_key($form,array_flip(['label','revision','operation','scan'])) ||
+                            Validator::make($form,['label'=>'required|uuid','revision'=>'required|integer|min:0',
+                            'operation'=>'required|in:issue,receive,reject,reprint','scan'=>'nullable|digits:14'])->fails(),422);
+                        $key=['organization_id'=>$organization,'ticket'=>$form['label']];
+                        abort_unless($db->table('laboratory_workspace.demo_orders')->where($key)->exists(),404);
+                        $state=$db->table('laboratory_workspace.demo_steps')->where($key)->orderByDesc('stage')->value('action');
+                        abort_if(in_array($state,['cancel','done'],true),409);
+                        $log=(clone $labelTable)->where('ticket',$form['label'])->orderByDesc('revision')->get();
+                        $rev=$log->count();
+                        $op=$form['operation'];
+                        $current=$log->first(fn($r)=>$r->action!=='reprint');
+                        $permitted=match($current->action ?? null){
+                            null=>['issue'],'issue'=>['receive','reject','reprint'],'receive'=>['reprint'],default=>[]
+                        };
+                        if ($rev!==(int)$form['revision'] || !in_array($op,$permitted,true))
+                            return redirect($url.'#samples',303)->with('lis_warning','تغيرت حالة الملصق. راجع السجل.');
+                        $barcode=$current->barcode ?? (string)random_int(10000000000000,99999999999999);
+                        if (in_array($op,['receive','reject'],true) && ($form['scan'] ?? '')!==$barcode)
+                            return redirect($url.'#samples',303)->with('lis_warning','الرمز غير مطابق. لم تتغير الحالة.');
+                        $labelTable->insert($key+['barcode'=>$barcode,'revision'=>$rev+1,'action'=>$op,'actor'=>$actor->id]);
+                        Audit::record('laboratory.demo.label.'.$op,$actor->id,$organization);
+                        return redirect($url.'#samples',303)->with('lis_success','حُفظت حركة العينة.')->with('label_print',
+                            in_array($op,['issue','reprint'],true)?$barcode:null);
+                    }
+                    abort_unless($desk,403);
+                    if (isset($form['newfile'])) {
+                        abort_unless(count($form)===1 && $form['newfile']==='yes',422);
+                        $n=max(60,(int)(clone $entries)->max('scenario'))+1;
+                        abort_if($n>32000,409);
+                        $entries->insert(['organization_id'=>$organization,'scenario'=>$n]);
+                        Audit::record('laboratory.demo.file_created',$actor->id,$organization);
+                        return redirect($url.'#desk',303)->with('selected_demo',$n)->with('lis_success',"تم فتح الملف التجريبي DEMO-$n واختياره.");
+                    }
+                    if (!$manager) abort_if(isset($form['action']) || (!isset($form['ticket']) && !isset($form['scenario'])),403);
+
                     if (isset($form['ticket'])) {
                         $change = isset($form['action']);
                         $schema = ['ticket'=>'required|uuid'] + ($change ? [
                             'action'=>'required|in:start,done,cancel','stage'=>'required|integer|between:1,2',
                         ] : [
-                            'scenario'=>'required|integer|between:1,60','channel'=>'required|in:walk,referral',
+                            'scenario'=>'required|integer|between:1,32000','channel'=>'required|in:walk,referral',
                             'urgent'=>'required|in:0,1','tests'=>'required|array|min:1|max:12',
                             'tests.*'=>'required|integer|min:1',
                         ]);
@@ -91,6 +154,7 @@ final class LisDemoController
                         } else {
                             if ((clone $orders)->where($key)->exists()) return $warn('تم حفظ الطلب سابقاً.');
                             $n=(int)$form['scenario'];
+                            abort_if($n>60 && !(clone $entries)->where('scenario',$n)->exists(),422);
                             $lines=[];
                             $total=0;
                             foreach ($form['tests'] as $id=>$version) {
@@ -113,7 +177,7 @@ final class LisDemoController
                         return redirect($url.'#queue',303)->with('lis_success',$message);
                     }
                     $register = array_key_exists('scenario',$form);
-                    $rules = $register ? ['scenario'=>'required|integer|between:1,60'] : [
+                    $rules = $register ? ['scenario'=>'required|integer|between:1,32000'] : [
                         'item'=>['required','integer',Rule::in(array_keys(self::ITEMS))],
                         'revision'=>'required|integer|between:0,2147483646',
                         'price'=>'required|integer|between:0,99999999',
@@ -123,6 +187,7 @@ final class LisDemoController
                     abort_if(array_diff_key($form,$rules) || Validator::make($form,$rules)->fails(),422);
                     if ($register) {
                         $n = (int)$form['scenario'];
+                        abort_if($n>60,422);
                         $saved = $entries->insertOrIgnore(['organization_id'=>$organization,'scenario'=>$n]);
                         Audit::record($saved?'laboratory.demo.added':'laboratory.demo.duplicate',$actor->id,$organization);
                         $code = sprintf('DEMO-%03d',$n);
@@ -154,11 +219,12 @@ final class LisDemoController
                     ->orderByRaw("CASE WHEN coalesce(b.action,a.action,'wait') IN ('wait','start') THEN o.urgent END DESC")
                     ->orderByRaw("CASE WHEN coalesce(b.action,a.action,'wait') IN ('wait','start') THEN o.created_at END ASC")
                     ->orderByDesc('o.created_at')->get();
+                $logs=$labels?$labelTable->orderByDesc('revision')->get()->groupBy('ticket'):collect();
                 $states=['wait'=>'بانتظار الاستلام','start'=>'قيد التنفيذ','done'=>'مكتمل','cancel'=>'ملغي'];
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','open','orders','states','date'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date'))
                     ->header('Cache-Control','private, no-store');
             });
     }

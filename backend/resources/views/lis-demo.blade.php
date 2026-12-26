@@ -16,11 +16,13 @@
 <circle cx="95" cy="68" r="60" stroke-dasharray="3 6"/><circle cx="95" cy="68" r="48"/>
 <path d="M22 70H72L84 46 98 94 111 62 118 70H173" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155" cy="68" r="5" fill="currentColor"/></g></svg>
-<small>مساحة مدير المختبر · LIS</small><h1>{{ $name }}</h1>
+<small>مساحة المختبر · LIS</small><h1>{{ $name }}</h1>
 <p>تجربة محلية بملفات وهمية فقط. لا تدخل بيانات مرضى حقيقية.</p>
 <div class="stats"><div><b>{{ $rows->count() }}</b> ملف تجريبي</div><div><b>{{ $active }}</b> تحليل متاح</div><div><b>{{ $history->count() - $active }}</b> متوقف</div></div>
 </section>
-<nav><a href="#desk">الاستقبال</a><a href="#queue">الطلبات</a><a href="#registry">سجل المرضى</a><a href="#catalog">دليل التحاليل</a></nav>
+<nav>@if($desk)<a href="#desk">الاستقبال</a><a href="#queue">الطلبات</a><a href="#registry">سجل المرضى</a>@endif
+@if($labels)<a href="#samples">العينات</a>@endif
+@if($manager)<a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
 <div class="{{ $flash }}" role="status">{{ session($flash) }}</div>
@@ -28,12 +30,14 @@
 @endforeach
 @php
     $alias = static function ($id) {
+        if ($id>60) return "ملف تجريبي $id";
         $given = ['نور','علي','سارة','عمر','مريم','سيف','هدى','زيد','رنا','حسن'];
         $family = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
         return $given[($id-1)%10].' · نموذج '.$family[intdiv($id-1,10)];
     };
     $visits = $orders->sortByDesc('created_at')->groupBy('scenario');
 @endphp
+@if($desk)
 @include('lis-desk')
 <section id="registry" class="panel">
 <small>01 / الاستقبال</small><h2>سجل المرضى التجريبي</h2>
@@ -55,7 +59,7 @@
 @foreach($rows as $entry)
 <details data-search="{{ $alias($entry->scenario) }} DEMO-{{ sprintf('%03d',$entry->scenario) }}">
 <summary><strong>{{ $alias($entry->scenario) }}</strong><bdi class="code">DEMO-{{ sprintf('%03d',$entry->scenario) }}</bdi></summary>
-<p>العمر الافتراضي {{ 18+($entry->scenario*13)%58 }} سنة · {{ $entry->scenario%2?'أنثى':'ذكر' }} · عدد الطلبات {{ $visits->get($entry->scenario,collect())->count() }}</p>
+<p>@if($entry->scenario<=60) العمر الافتراضي {{ 18+($entry->scenario*13)%58 }} سنة · {{ $entry->scenario%2?'أنثى':'ذكر' }} · @endif عدد الطلبات {{ $visits->get($entry->scenario,collect())->count() }}</p>
 <button type="button" data-visit="{{ $entry->scenario }}">زيارة جديدة</button>
 @foreach($visits->get($entry->scenario,collect()) as $previous)
 <p><a href="#queue" data-open="{{ $previous->ticket }}">{{ $date($previous->created_at) }} · {{ $states[$previous->state] }} · {{ number_format($previous->total) }} د.ع</a></p>
@@ -69,7 +73,10 @@
 @endif
 <p class="empty none" hidden>ماكو ملف مطابق لهذا البحث.</p>
 </section>
-<section id="catalog" class="panel">
+@endif
+@include('lis-labels')
+@if($manager)
+<section id="catalog"  class="panel">
 <small>02 / إعداد الخدمات</small><h2>دليل التحاليل</h2>
 <p>اختر تحليلاً وحدّد السعر ووقت الإنجاز التقديري للمختبر. تقدر توقفه وتعيد تفعيله مع حفظ تاريخ التعديلات.</p>
 <div class="row filters" hidden>
@@ -104,5 +111,6 @@
 </div>
 <p class="empty none" hidden>ماكو تحليل مطابق. جرّب تغيير البحث أو الحالة.</p>
 </section>
+@endif
 <footer>LI System · إعدادات تجريبية فقط. لا توجد نتائج طبية أو فواتير فعلية.</footer>
 </main></body></html>

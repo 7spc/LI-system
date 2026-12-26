@@ -1,14 +1,22 @@
 <section id="desk" class="panel">
 <small>الاستقبال / زيارة جديدة</small>
 <h2>طلب تحاليل</h2>
+<form method="post" action="{{ $url }}" class="newfile">@csrf
+<button name="newfile" value="yes">＋ فتح ملف تجريبي جديد</button>
+<small>رقم تلقائي بدون بيانات شخصية. للزيارة المتكررة اختر الملف السابق.</small></form>
 @if($open->isEmpty())
-<div class="empty">حتى تبدأ، <a href="#catalog">افتح دليل التحاليل</a> وحدّد سعر ومدة تحليل واحد على الأقل وفعّله.</div>
+<div class="empty">حتى تبدأ، اطلب من المدير فتح دليل التحاليل وحدّد سعر ومدة تحليل واحد على الأقل وفعّله.</div>
 @else
 <form method="post" action="{{ $url }}" id="visit">
 @csrf
 <input type="hidden" name="ticket" value="{{ \Illuminate\Support\Str::uuid() }}">
 <div class="row">
 <label>المراجع<select name="scenario" required><option value="">اختر ملفاً أو افتح ملفاً جديداً</option>
+@foreach($rows as $registered)
+@if($registered->scenario>60)
+<option value="{{ $registered->scenario }}" @selected(session('selected_demo')==$registered->scenario)>DEMO-{{ $registered->scenario }} · ملف موجود</option>
+@endif
+@endforeach
 @for($i=1;$i<=60;$i++)
 <option value="{{ $i }}">{{ $alias($i) }} · DEMO-{{ sprintf('%03d',$i) }} · {{ $rows->contains('scenario',$i)?'ملف موجود':'ملف جديد' }}</option>
 @endfor
@@ -66,7 +74,7 @@
 @csrf
 <input type="hidden" name="ticket" value="{{ $o->ticket }}">
 <input type="hidden" name="stage" value="{{ $o->first_at?2:1 }}">
-@if(in_array($o->state,['wait','start'],true))
+@if($manager && in_array($o->state,['wait','start'],true))
 <button name="action" value="{{ $o->state==='wait'?'start':'done' }}">{{ $o->state==='wait'?'استلام الطلب':'إكمال تجريبي' }}</button>
 <button class="cancel" name="action" value="cancel">إلغاء الطلب</button>
 @endif

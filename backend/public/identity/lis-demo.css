@@ -42,3 +42,16 @@ button:disabled{opacity:.55;cursor:not-allowed}.chips{grid-template-columns:repe
 #printed{display:none}
 @media(max-width:760px){.work{grid-template-columns:1fr}.chips,nav{display:grid;grid-template-columns:1fr 1fr}.panel{scroll-margin-top:110px}nav a{padding:3px}.tile{padding:9px}.quote{position:static}}
 @media print{body>*:not(#printed){display:none!important}#printed{display:block;color:black;border:none}body{background:white;--line:#ccc;color-scheme:light}}
+.newfile,.spec[open],#roles .edit{padding:18px;border-radius:18px;border:1px solid var(--line);margin:14px 0;background:var(--bg)}
+.newfile{background:linear-gradient(112deg,#0b3c49,#006556);display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:white}
+.newfile button{background:#adf6d9;color:#064e49}
+.spec[open]{box-shadow:0 8px 26px #0f35460c}
+.sticker{color:black;background:white;max-width:100%;width:400px;margin:16px auto;text-align:center;padding:12px;border-radius:10px;border:1px dashed #95a6aa;break-inside:avoid}
+.sticker svg{display:block;width:100%;margin:8px 0}
+.sticker bdi{letter-spacing:3px;font:600 15px monospace}
+.trace{border-inline-start:3px solid #16ae95;padding-inline-start:14px;font-size:14px}
+.ticket,#roles bdi{overflow-wrap:anywhere}
+#samples .pill{background:#d9f7ed;color:#06554c}
+nav a{white-space:nowrap;font-size:14px}
+@media(max-width:850px){nav{display:flex;overflow-x:auto;flex-wrap:nowrap}nav a{padding:8px 14px}}
+@media print{#printed.sticker{width:78mm;padding:1mm;margin:0;border:none;font-size:10pt}}

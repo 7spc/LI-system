@@ -1,7 +1,7 @@
 'use strict';
 const normalize = text => text.toLowerCase().trim().replace(/[أإآ]/g,'ا')
     .replace(/[٠-٩]/g, n => String('٠١٢٣٤٥٦٧٨٩'.indexOf(n)));
-for (const panel of document.querySelectorAll('#registry, #catalog, #queue')) {
+for (const panel of document.querySelectorAll('#registry, #catalog, #queue, #samples')) {
     const input = panel.querySelector('input[type=search]');
     if (!input) continue;
     const status = panel.querySelector('#state');
@@ -58,7 +58,7 @@ if(visit){
  };
  visit.onsubmit=()=>{save.disabled=true;};
 }
-for(const b of document.querySelectorAll('.cancel'))b.onclick=()=>confirm('تأكيد إلغاء الطلب؟ سيبقى محفوظاً في السجل.');
+for(const b of document.querySelectorAll('.cancel'))b.onclick=()=>confirm('تأكيد الإجراء؟ ستبقى الحركة محفوظة في السجل.');
 for(const b of document.querySelectorAll('.print'))b.onclick=()=>{
  const slip=b.closest('details').querySelector('.slip').cloneNode(true);
  slip.id='printed';document.querySelector('#printed')?.remove();document.body.append(slip);
@@ -81,3 +81,31 @@ for(const a of document.querySelectorAll('[data-open]'))a.onclick=e=>{
  const row=document.querySelector('[data-order="'+a.dataset.open+'"]');
  row.open=true;location.hash='queue';
 };
+// Code 39 digit symbols, start/stop and ten-module quiet zones.
+const widths=['111221211','211211112','112211112','212211111','111221112',
+              '211221111','112221111','111211212','211211211','112211211'];
+for(const label of document.querySelectorAll('[data-barcode]')){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ let x=10, path='';
+ for(const digit of '*'+label.dataset.barcode+'*'){
+  const pattern=digit==='*'?'121121211':widths[Number(digit)];
+  [...pattern].forEach((w,i)=>{
+   if(i%2===0)path+='M'+x+' 0h'+w+'v42h-'+w+'z';
+   x+=Number(w);
+  });
+  x++;
+ }
+ svg.setAttribute('viewBox','0 0 '+(x+9)+' 42');
+ svg.setAttribute('aria-hidden','true');
+ const bars=document.createElementNS(svg.namespaceURI,'path');
+ bars.setAttribute('d',path);bars.setAttribute('fill','black');
+ svg.append(bars);label.querySelector('bdi').before(svg);
+}
+for(const button of document.querySelectorAll('.labelprint')){
+ button.onclick=()=>{
+  const sticker=button.closest('.spec').querySelector('.sticker').cloneNode(true);
+  document.querySelector('#printed')?.remove();
+  sticker.id='printed';document.body.append(sticker);window.print();
+ };
+ button.closest('.spec').scrollIntoView({block:'center'});
+}

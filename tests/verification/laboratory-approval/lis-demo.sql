@@ -42,10 +42,26 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_steps (
  PRIMARY KEY(organization_id,ticket,stage),
  FOREIGN KEY(organization_id,ticket) REFERENCES laboratory_workspace.demo_orders(organization_id,ticket)
 );
+ALTER TABLE laboratory_workspace.demo_entries DROP CONSTRAINT IF EXISTS demo_entries_scenario_check;
+ALTER TABLE laboratory_workspace.demo_entries ADD CONSTRAINT demo_entries_scenario_check CHECK(scenario BETWEEN 1 AND 32000);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_roles (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id), member char(26) NOT NULL,
+ revision integer NOT NULL, duty text NOT NULL CHECK(duty IN ('none','desk','labels')),
+ granted_by char(26) NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,member,revision)
+);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.demo_labels (
+ organization_id char(26) NOT NULL, ticket uuid NOT NULL,
+ barcode varchar(14) NOT NULL CHECK(barcode ~ '^[0-9]{14}$'),
+ revision integer NOT NULL, action text NOT NULL CHECK(action IN ('issue','receive','reject','reprint')),
+ actor char(26) NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,ticket,revision), UNIQUE(organization_id,barcode,revision),
+ FOREIGN KEY(organization_id,ticket) REFERENCES laboratory_workspace.demo_orders(organization_id,ticket)
+);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -60,4 +76,6 @@ GRANT INSERT(organization_id,scenario) ON laboratory_workspace.demo_entries TO l
 GRANT INSERT(organization_id,item,revision,price,minutes,enabled) ON laboratory_workspace.demo_prices TO li_app;
 GRANT INSERT(organization_id,ticket,scenario,channel,urgent,lines,total) ON laboratory_workspace.demo_orders TO li_app;
 GRANT INSERT(organization_id,ticket,stage,action) ON laboratory_workspace.demo_steps TO li_app;
+GRANT INSERT(organization_id,member,revision,duty,granted_by) ON laboratory_workspace.demo_roles TO li_app;
+GRANT INSERT(organization_id,ticket,barcode,revision,action,actor) ON laboratory_workspace.demo_labels TO li_app;
 COMMIT;

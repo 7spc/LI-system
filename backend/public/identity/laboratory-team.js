@@ -101,6 +101,7 @@ function render() {
     if (!data) return;
     const {manager,team,invitations,deputy}=data;
     toggleTools(manager,deputy);
+    document.getElementById('lis-link').hidden=!data.lis;
     $('.lab-context .status').hidden=false;
     const term=$('.term-info');
     if (term && Number.isInteger(data.termEnd)) {
@@ -150,7 +151,7 @@ function render() {
 function clear() {
     $('.lab-context .status').hidden=true;
     if ($('.term-info')) $('.term-info').hidden=true;
-    data=null;toggleTools(false);search.value='';
+    data=null;toggleTools(false);document.getElementById('lis-link').hidden=true;search.value='';
     $('#who').textContent='';$('#context').textContent='';$('#sync').textContent='';
     view.replaceChildren();
 }

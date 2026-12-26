@@ -736,3 +736,8 @@ Owner deferred mail integration until the domain is available. [Manager registry
 ### 2026-12-26 · v18 reception and orders
 
 [Local simulation handoff](docs/architecture/LIS_RECEPTION_V18.md). Synthetic reception, order revisions and history, FIFO within urgency, printable slips. Tests deferred by owner, NOT RUN. No real patient identity schema or clinical authorization. Mail activation deferred.
+
+
+### 2026-12-26 · v19 LIS
+
+[Local simulation handoff](docs/architecture/LIS_LABELS_V19.md). Number-only demo files, reception roles, sample tracking and Code 39. Execution NOT RUN by request. No real patient schema or clinical approval.
