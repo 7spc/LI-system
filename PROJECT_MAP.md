@@ -1,5 +1,9 @@
 # LI-system — Living Project Map
 
+## 2026-12-26 · V28.3 reception commands
+
+[Reception dispatch](docs/architecture/RECEPTION_V28_3.md). Local only. Execution NOT RUN.
+
 ## 2026-12-26 · V28.2 services and startup guard
 
 [Local service boundaries](docs/architecture/SERVICES_V28_2.md). Six separately injected handlers and a shared runtime boundary. PostgreSQL startup now checks the application role and 20 LIS tables. Execution NOT RUN. Local fixtures and approval gates remain.
