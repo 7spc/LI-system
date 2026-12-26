@@ -12,19 +12,22 @@ use App\Services\Audit;
 use App\Services\TenantAccess;
 use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
-use App\Domain\Lis\{WorkspaceAccess, TrainingWorkspace, ReceptionView, PriceBook};
+use App\Domain\Lis\{RuntimeBoundary, WorkspaceAccess, TrainingWorkspace, ReceptionView, PriceBook};
 use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
-    use HandlesPatientForm, HandlesIntakes, HandlesResults, HandlesOperations, HandlesBookings;
-
-    public const ITEMS = \App\Domain\Lis\Catalogue::ITEMS;
+    public function __construct(
+        private readonly HandlesPatientForm $patients,
+        private readonly HandlesIntakes $intakes,
+        private readonly HandlesResults $results,
+        private readonly HandlesOperations $finance,
+        private readonly HandlesBookings $bookings,
+    ) {}
 
     public function __invoke(Request $request, string $organization, TenantAccess $access): Response
     {
-        abort_unless(LaboratoryTeamPolicy::enabled($request)
-            && config('database.connections.pgsql.database') === 'li_browser_pilot_test',404);
+        RuntimeBoundary::requireLocal($request);
         $actor = $request->user();
         $session = $request->session();
         abort_unless($actor instanceof User && $session->get('mfa_verified') === true
@@ -35,7 +38,7 @@ final class LisDemoController
         $url = route('laboratory.lis-demo',['organization'=>$organization]);
         return $access->run($actor,$organization,'organization.read',
             function (Connection $db, $term) use ($actor,$request,$session,$organization,$write,$url,$training): Response {
-                abort_unless($term && $db->getDatabaseName()==='li_browser_pilot_test',403);
+                abort_unless($term && RuntimeBoundary::accepts($db),403);
                 LaboratoryTeamPolicy::checkSession($request,$db,$organization);
                 abort_unless($session->get('web_login_epoch')===WebLoginRealm::currentEpoch()
                     && WebLoginRealm::allows($actor,WebLoginRealm::ORGANIZATION)
@@ -44,7 +47,7 @@ final class LisDemoController
                 $manager=LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db));
                 if ($request->query('stock')!==null) {
                     abort_unless($manager,403);
-                    return $this->operations($db,$organization,$actor->id,$request,$url);
+                    return $this->finance->operations($db,$organization,$actor->id,$request,$url);
                 }
                 [$roles,$duty,$desk,$labels,$technician,$people]=WorkspaceAccess::resolve($db,$organization,$actor,$manager);
                 if ($training) {
@@ -66,10 +69,10 @@ final class LisDemoController
                 }
                 $name = $db->table('organizations')->where('id',$organization)->where('type','laboratory')->value('display_name');
                 abort_unless($name !== null,403);
-                $sections=($manager || $technician)?$this->sections($db,$organization):collect();
+                $sections=($manager || $technician)?$this->results->sections($db,$organization):collect();
                 if ((!$manager && $technician) || $request->query('work')==='1') {
                     abort_unless($manager || $technician,403);
-                    return $this->workbench($db,$organization,$actor->id,$manager,$duty,$sections,$request,$name,$url);
+                    return $this->results->workbench($db,$organization,$actor->id,$manager,$duty,$sections,$request,$name,$url);
                 }
                 $prices = $db->table('laboratory_workspace.demo_prices')->where('organization_id',$organization);
                 $registry=$db->table('laboratory_workspace.patient_registry')->where('organization_id',$organization);
@@ -102,7 +105,7 @@ final class LisDemoController
                     abort_unless(count($actions)===1,422);
                     if (isset($form['booking_action'])) {
                         abort_unless($desk,403);
-                        return $this->bookingDesk($db,$organization,$actor->id,$manager,$url,$form,$registry,$prices);
+                        return $this->bookings->bookingDesk($db,$organization,$actor->id,$manager,$url,$form,$registry,$prices);
                     }
                     if (isset($form['open_visit'])) {
                         abort_unless($desk,403);
@@ -112,10 +115,10 @@ final class LisDemoController
                         return redirect($url.'#patients',303)->with($slot,$ref);
                     }
                     if (isset($form['intake_action']))
-                        return $this->intakeWrite($db,$organization,$actor->id,$desk,$labels,$form,$url,$prices,$registry,$slot);
+                        return $this->intakes->intakeWrite($db,$organization,$actor->id,$desk,$labels,$form,$url,$prices,$registry,$slot);
                     if (isset($form['patient_action'])) {
                         abort_unless($desk,403);
-                        return $this->patientForm($registry,$organization,$form,$actor,$url,$slot);
+                        return $this->patients->patientForm($registry,$organization,$form,$actor,$url,$slot);
                     }
                     if (isset($form['member'])) return WorkspaceAccess::assign($db,$organization,$actor,$manager,$people,$roles,$sections,$form,$url);
                     return PriceBook::save($prices,$organization,$actor,$manager,$url,$form);

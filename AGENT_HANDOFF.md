@@ -1,5 +1,9 @@
 # LI-System — agent handoff and continuation index
 
+## 2026-12-26 · V28.2 services and startup guard
+
+[Local service boundaries](docs/architecture/SERVICES_V28_2.md). Six separately injected handlers and a shared runtime boundary. PostgreSQL startup now checks the application role and 20 LIS tables. Execution NOT RUN. Local fixtures and approval gates remain.
+
 ## 2026-12-26 · V28.1 local workspace separation
 
 [Workspace split](docs/architecture/WORKSPACE_V28_1.md). Training now requires its own query mode. The reception view and Android booking directory share domain services. Existing release gates remain. Smoke checks updated, NOT RUN.

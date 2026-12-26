@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
-trait HandlesOperations
+final class HandlesOperations
 {
-    private function operations($db,$org,$actor,$request,$url)
+    public function operations($db,$org,$actor,$request,$url)
     {
         $name=$db->table('organizations')->where('id',$org)->where('type','laboratory')->value('display_name');
         abort_unless($name!==null,403);

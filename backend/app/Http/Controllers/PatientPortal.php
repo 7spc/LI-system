@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Domain\Iam\LaboratoryTeamPolicy;
+use App\Domain\Lis\RuntimeBoundary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB,Crypt,Hash,Validator};
 use Illuminate\Support\Str;
@@ -13,7 +13,7 @@ final class PatientPortal
 {
     public function handle(Request $request)
     {
-        abort_unless(LaboratoryTeamPolicy::enabled($request) && config('database.connections.pgsql.database')==='li_browser_pilot_test',404);
+        RuntimeBoundary::requireLocal($request);
         abort_if($request->query() || $request->allFiles() || $request->isJson(),422);
         $native=$request->header('X-LI-Native')==='1';
         $session=$request->session();

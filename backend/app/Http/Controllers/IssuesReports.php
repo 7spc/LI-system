@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
-trait IssuesReports
+final class IssuesReports
 {
-    private function reportAction($form,$table,$base,$manager,$sections,$brand,$style,$home,$name)
+    public function reportAction($form,$table,$base,$manager,$sections,$brand,$style,$home,$name)
     {
         $op=$form['op'];
         $org=$base['organization_id'];

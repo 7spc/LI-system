@@ -278,6 +278,10 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
         # Requires the subscription helpers and phase-one directory.
         cmd('php', 'artisan', 'migrate', '--path=database/lis/migrations', '--force',
             '--no-interaction', env=owner, capture=True)
+        # Validate the actual runtime connection before starting any HTTP listener.
+        cmd('psql', '-XAtq', '-h', '127.0.0.1', '-p', pg_port, '-U', 'li_app',
+            '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', str(ROOT / 'scripts/database/lis_runtime_boundary.sql'),
+            env=dict(SHELL_ENV, PGPASSWORD=runtime_pw))
         if check_intake and existing:
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:

@@ -8,21 +8,21 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-trait HandlesResults
+final class HandlesResults
 {
-    use IssuesReports;
+    public function __construct(private readonly IssuesReports $reports) {}
 
     private function defaults22(): array
     {
         $groups=$map=[];
-        foreach(self::ITEMS as $i=>[$code,$title,$group]) {
+        foreach(\App\Domain\Lis\Catalogue::ITEMS as $i=>[$code,$title,$group]) {
             $groups[$group]??='D'.$i;
             $map[$code]=$groups[$group];
         }
         return [$groups,$map];
     }
 
-    private function sections($db,$org)
+    public function sections($db,$org)
     {
         [$groups]=$this->defaults22();
         $sections=collect();
@@ -32,7 +32,7 @@ trait HandlesResults
         return $sections;
     }
 
-    private function workbench($db,$org,$actor,$manager,$duty,$sections,$request,$name,$url)
+    public function workbench($db,$org,$actor,$manager,$duty,$sections,$request,$name,$url)
     {
         $home=$url.'?work=1';
         $table=fn($key)=>$db->table('laboratory_workspace.'.$key)->where('organization_id',$org);
@@ -58,7 +58,7 @@ trait HandlesResults
             $op=$form['op']??'';
             if (in_array($op,['brand','approve','return','issue','pdf'],true)) {
                 abort_unless($reviewer,403);
-                return $this->reportAction($form,$table,$base,$manager,$sections,$brand,$style,$home,$name);
+                return $this->reports->reportAction($form,$table,$base,$manager,$sections,$brand,$style,$home,$name);
             }
             abort_if(!$manager && $reviewer,403);
             $rules=['op'=>'required|in:section,route,draft,review','revision'=>'required|integer|min:0','section'=>'required|string|max:26'];
@@ -129,7 +129,7 @@ trait HandlesResults
             }
         }
         Audit::record('laboratory.results.viewed',$actor,$org);
-        $catalog=self::ITEMS;
+        $catalog=\App\Domain\Lis\Catalogue::ITEMS;
         $reports=collect();
         if ($reviewer) {
             $issued=$table('issued_reports')->pluck('serial','intake');

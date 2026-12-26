@@ -11,7 +11,7 @@ final class TrainingWorkspace
 {
     public static function write($db,$organization,$actor,$manager,$desk,$labels,$form,$url,$prices)
     {
-        abort_unless(app()->environment('testing') && $db->getDatabaseName()==='li_browser_pilot_test',404);
+        abort_unless(RuntimeBoundary::accepts($db),404);
         $labelTable=$db->table('laboratory_workspace.demo_labels')->where('organization_id',$organization);
         $entries = $db->table('laboratory_workspace.demo_entries')->where('organization_id',$organization);
         if (isset($form['label'])) {

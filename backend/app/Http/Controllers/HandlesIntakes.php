@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
-trait HandlesIntakes
+final class HandlesIntakes
 {
-    private function intakeWrite($db, $org, $actor, $desk, $labels, $form, $url, $prices, $registry, $slot)
+    public function intakeWrite($db, $org, $actor, $desk, $labels, $form, $url, $prices, $registry, $slot)
     {
         $op=$form['intake_action'];
         if ($op==='reprint') unset($form['scan']);
@@ -47,11 +47,11 @@ trait HandlesIntakes
             $lines=[];
             $gross=0;
             foreach ($form['tests'] as $item=>$revision) {
-                abort_unless(is_int($item) && isset(self::ITEMS[$item]),422);
+                abort_unless(is_int($item) && isset(\App\Domain\Lis\Catalogue::ITEMS[$item]),422);
                 $price=(clone $prices)->where('item',$item)->orderByDesc('revision')->first();
                 if (!$price || !$price->enabled || (int)$revision!==(int)$price->revision)
                     return $retry('تغيّر الدليل. راجع الأسعار واختر التحاليل مجدداً.');
-                $lines[]=['code'=>self::ITEMS[$item][0],'title'=>self::ITEMS[$item][1],'price'=>$price->price,'revision'=>$revision];
+                $lines[]=['code'=>\App\Domain\Lis\Catalogue::ITEMS[$item][0],'title'=>\App\Domain\Lis\Catalogue::ITEMS[$item][1],'price'=>$price->price,'revision'=>$revision];
                 $gross+=$price->price;
             }
             if ($form['discount']+$form['amount']>$gross) return $retry('الخصم والمدفوع يتجاوزان الإجمالي.');

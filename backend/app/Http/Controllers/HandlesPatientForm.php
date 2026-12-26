@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Services\Audit;
 use Illuminate\Support\Facades\Validator;
 
-trait HandlesPatientForm
+final class HandlesPatientForm
 {
-    private function patientForm($registry,$organization,$form,$actor,$url,$slot)
+    public function patientForm($registry,$organization,$form,$actor,$url,$slot)
     {
         $back=fn(string $message)=>redirect($url.'#patients',303)->with('lis_warning',$message);
         $create=$form['patient_action']==='register';

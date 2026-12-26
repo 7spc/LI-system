@@ -7,9 +7,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\{Crypt,Validator,RateLimiter};
 use Illuminate\Support\Str;
 
-trait HandlesBookings
+final class HandlesBookings
 {
-    private function bookingDesk($db,$org,$actor,$manager,$url,$f,$registry,$prices)
+    public function bookingDesk($db,$org,$actor,$manager,$url,$f,$registry,$prices)
     {
         $op=$f['booking_action'];
         $now=now('Asia/Baghdad');
