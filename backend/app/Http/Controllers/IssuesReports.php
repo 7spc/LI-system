@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\Audit;
+use App\Domain\Lis\ReceivedSamples;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -49,27 +50,37 @@ final class IssuesReports
         $id=$form['intake'];
         $order=$table('intakes')->where('id',$id)->first();
         abort_unless($order,404);
+        $issued=$table('issued_reports')->where('intake',$id)->first();
         $versions=$table('result_versions')->where('intake',$id)->orderByDesc('revision')->get()->unique('assay')->keyBy('assay');
         if (in_array($op,['approve','return'],true)) {
+            abort_if($issued!==null,409);
             $v=$versions->get($form['assay']);
             if (!$v || $v->stage!=='review' || (int)$v->revision!==(int)$form['revision'])
                 return $error('تغيّر الإصدار أو سبق اتخاذ القرار.');
             abort_unless($sections->get($v->section)?->enabled,403);
             if ($actor===$v->actor) return $error('يلزم مدقّق آخر لاتخاذ القرار.');
             $approved=$op==='approve';
+            if ($approved) {
+                $lines=json_decode($order->lines,true,16,JSON_THROW_ON_ERROR);
+                if (!in_array($v->assay,array_column($lines,'code'),true)
+                    || !ReceivedSamples::codes($table('intake_events'),$id)->containsStrict($v->sample))
+                    return $error('تعذّر الاعتماد. راجع التحليل وباركود العينة المستلمة لهذا الطلب.');
+            }
             $table('result_versions')->insert($base+['intake'=>$id,'assay'=>$v->assay,'revision'=>$v->revision+1,
                 'section'=>$v->section,'sample'=>$v->sample,'payload'=>$v->payload,'stage'=>$approved?'approved':'returned',
                 'reason'=>!isset($form['reason'])?null:Crypt::encryptString($form['reason'])]);
             Audit::record('laboratory.results.'.$op,$actor,$org,$id);
             return redirect($home.'#jobs',303)->with('saved22',$approved?'اعتُمدت النتيجة داخلياً.':'أُعيدت النتيجة للتصحيح.');
         }
-        $issued=$table('issued_reports')->where('intake',$id)->first();
         if (!$issued) {
             abort_unless($op==='issue',409);
+            $samples=ReceivedSamples::codes($table('intake_events'),$id);
             $tests=[];
             foreach(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
                 $v=$versions->get($line['code']);
                 if (!$v || $v->stage!=='approved') return $error('يجب اعتماد جميع تحاليل الطلب أولاً.');
+                if (!$samples->containsStrict($v->sample) || !$sections->has($v->section))
+                    return $error('تعذّر إصدار التقرير. راجع العينة والقسم لكل تحليل.');
                 $tests[]=['title'=>$line['title'],'code'=>$line['code'],'department'=>$sections->get($v->section)->title,
                     'rows'=>$unpack($v->payload)['rows'],'sample'=>$v->sample,'by'=>$v->actor,'time'=>$v->created_at,'revision'=>$v->revision];
             }
@@ -85,6 +96,8 @@ final class IssuesReports
             Audit::record('laboratory.reports.issued',$actor,$org,$id);
         } else {
             $report=$unpack($issued->payload);
+            abort_unless(($report['intake']??null)===$id && ($report['file']??null)===$order->patient
+                && ($report['serial']??null)===$issued->serial,409);
         }
         $pdf=$op==='pdf';
         $args=compact('report','home','pdf');

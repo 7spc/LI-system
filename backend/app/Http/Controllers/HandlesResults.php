@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\Audit;
+use App\Domain\Lis\ReceivedSamples;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -97,9 +98,9 @@ final class HandlesResults
                 abort_unless($items && in_array($code,array_column(json_decode($items,true),'code'),true),404);
                 if ($rev!==(int)($last->revision??0) || in_array($last->stage??'',['review','approved'],true))
                     return $back('تغيّر إصدار النتيجة أو أُرسلت للمراجعة. لم تُستبدل النسخة المحفوظة.');
+                abort_if($table('issued_reports')->where('intake',$id)->exists(),409);
                 $scan=$form['scan'];
-                $actions=$table('intake_events')->where('intake',$id)->where('code',$scan)->pluck('kind');
-                if (!$actions->contains('issue') || !$actions->contains('receive') || $actions->contains('reject') ||
+                if (!ReceivedSamples::codes($table('intake_events'),$id)->containsStrict($scan) ||
                     ($last && $last->sample!==$scan)) return $back('العينة غير مستلمة أو لا تطابق الطلب أو المسودة.');
                 $payload=Crypt::encryptString(json_encode(['rows'=>array_values($form['rows']),'note'=>$form['note']??''],JSON_THROW_ON_ERROR));
                 $versions->insert($base+$key+['section'=>$sid,'sample'=>$scan,'revision'=>$rev+1,'stage'=>$op,'payload'=>$payload]);
@@ -110,7 +111,7 @@ final class HandlesResults
                 ->with('focus22',isset($id)?$id.'-'.$code:'');
         }
         $logs=$versions->orderByDesc('revision')->get()->groupBy(fn($v)=>$v->intake.'-'.$v->assay);
-        $received=$table('intake_events')->where('kind','receive')->get()->groupBy('intake');
+        $received=ReceivedSamples::byIntake($table('intake_events'));
         $jobs=collect();
         foreach($table('intakes')->select('id','lines','urgent','created_at')->orderByDesc('urgent')->orderBy('created_at')->get() as $order) {
             foreach(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
