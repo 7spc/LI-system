@@ -18,22 +18,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
-    use HandlesIntakes, HandlesResults, HandlesOperations, HandlesBookings;
+    use HandlesPatientForm, HandlesIntakes, HandlesResults, HandlesOperations, HandlesBookings;
 
-    public const ITEMS = [
-        1=>['CBC','صورة الدم الكاملة','أمراض الدم'],
-        2=>['HbA1c','السكر التراكمي','الكيمياء'],
-        3=>['GLU','سكر الدم','الكيمياء'],
-        4=>['TSH','الهرمون المنبه للغدة الدرقية','الهرمونات'],
-        5=>['FT4','الثيروكسين الحر','الهرمونات'],
-        6=>['CRP','البروتين المتفاعل C','المناعة'],
-        7=>['ALT','إنزيم ناقلة أمين الألانين','الكيمياء'],
-        8=>['AST','إنزيم ناقلة أمين الأسبارتات','الكيمياء'],
-        9=>['CREA','الكرياتينين','الكيمياء'],
-        10=>['Ferritin','الفيريتين','المناعة'],
-        11=>['Vit D','فيتامين د','الكيمياء'],
-        12=>['ESR','سرعة ترسيب الدم','أمراض الدم'],
-    ];
+    public const ITEMS = \App\Domain\Lis\Catalogue::ITEMS;
 
     public function __invoke(Request $request, string $organization, TenantAccess $access): Response
     {
@@ -122,39 +109,7 @@ final class LisDemoController
                         return $this->intakeWrite($db,$organization,$actor->id,$desk,$labels,$form,$url,$prices,$registry,$slot);
                     if (isset($form['patient_action'])) {
                         abort_unless($desk,403);
-                        $back=fn(string $message)=>redirect($url.'#patients',303)->with('lis_warning',$message);
-                        $create=$form['patient_action']==='register';
-                        $rules=['patient_action'=>'required|in:register,find',
-                            'birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.now('Asia/Baghdad')->toDateString(),
-                            'mobile'=>['required','string','regex:/^07[0-9]{9}$/D']];
-                        $rules+=['full_name'=>['required','string','min:3','max:120',"regex:/^[\\p{L}\\p{M} .’'-]+$/u"]];
-                        if ($create) {
-                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26.23','accepted'=>'required|accepted'];
-                        }
-                        if (is_string($form['mobile']??null)) {
-                            $phone=strtr($form['mobile'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
-                            $form['mobile']=preg_replace('/^(?:[+]964|00964)7/','07',preg_replace('/[ -]/','',$phone));
-                        }
-                        if (array_diff_key($form,$rules) || Validator::make($form,$rules)->fails())
-                            return $back('راجع الاسم وتاريخ الميلاد ورقم الهاتف والموافقة المطلوبة للتسجيل.');
-                        $key=app('encrypter')->getKey();
-                        $lookup=hash_hmac('sha256',implode('|',['patient',$organization,$form['mobile'],$form['birth'],mb_strtolower(preg_replace('/\s+/u',' ',trim($form['full_name'])))]),$key);
-                        $id=(clone $registry)->where('lookup',$lookup)->value('id');
-                        if ($id && $create) return $back('يوجد تطابق في الاسم والهاتف والميلاد. ابحث وتحقق من الهوية قبل المتابعة. لا تدمج ملفين مختلفين.');
-                        if (!$create && !$id) {
-                            Audit::record('laboratory.patient.miss',$actor->id,$organization);
-                            return $back('لا يوجد ملف مطابق في هذا المختبر.');
-                        }
-                        if ($create) {
-                            $id=(string) \Illuminate\Support\Str::ulid();
-                            $data=['org'=>$organization,'id'=>$id,'full_name'=>trim($form['full_name']),
-                                'birth'=>$form['birth'],'mobile'=>$form['mobile']];
-                            $registry->insert(['organization_id'=>$organization,'id'=>$id,'lookup'=>$lookup,
-                                'payload'=>\Illuminate\Support\Facades\Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR)),
-                                'recorded_by'=>$actor->id,'consent_by'=>$form['consent_by'],'notice_version'=>$form['notice']]);
-                            Audit::record('laboratory.patient.registered',$actor->id,$organization,$id);
-                        }
-                        return redirect($url.'#patients',303)->with($slot,$id);
+                        return $this->patientForm($registry,$organization,$form,$actor,$url,$slot);
                     }
                     if (isset($form['member'])) {
                         abort_unless($manager,403);

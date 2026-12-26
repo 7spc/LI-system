@@ -80,15 +80,8 @@ trait HandlesBookings
                     return $back('تحليل غير متاح حالياً. راجع الدليل قبل تسجيل الحضور.');
             }
             $p=$data['profile'];
-            $lookup=hash_hmac('sha256',implode('|',['patient',$org,$p['mobile'],$p['birth'],mb_strtolower(preg_replace('/\s+/u',' ',trim($p['full_name'])))]),app('encrypter')->getKey());
-            $patient=(clone $registry)->where('lookup',$lookup)->value('id');
-            if (!$patient) {
-                $patient=(string)Str::ulid();
-                $registry->insert(['organization_id'=>$org,'id'=>$patient,'lookup'=>$lookup,
-                    'payload'=>Crypt::encryptString(json_encode($p+['org'=>$org,'id'=>$patient],JSON_THROW_ON_ERROR)),
-                    'recorded_by'=>$actor,'consent_by'=>'self','notice_version'=>'v25']);
-                Audit::record('laboratory.patient.registered',$actor,$org,$patient);
-            }
+            $patient=\App\Domain\Lis\Registry::find($registry,$org,$p)
+                ?? \App\Domain\Lis\Registry::create($registry,$org,$p,$actor,'self','v25');
             $intake=(string)Str::ulid();
             $db->table('laboratory_workspace.intakes')->insert(['organization_id'=>$org,'id'=>$intake,'patient'=>$patient,
                 'actor'=>$actor,'urgent'=>false,'memo'=>Crypt::encryptString('["",""]'),

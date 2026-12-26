@@ -275,9 +275,9 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
             'GRANT SELECT ON lab_registration.live_portal TO li_app; '
             'GRANT EXECUTE ON FUNCTION lab_registration.publish_portal(text,bigint,bigint,integer,jsonb) TO li_app;'))
         cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'phase-one.sql'), env=penv)
-        cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'lis-demo.sql'), env=penv)
-        cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'appointments.sql'), env=penv)
-        cmd(*pg_cli, '-d', DB, '-f', str(FIXTURE / 'mobile.sql'), env=penv)
+        # Requires the subscription helpers and phase-one directory.
+        cmd('php', 'artisan', 'migrate', '--path=database/lis/migrations', '--force',
+            '--no-interaction', env=owner, capture=True)
         if check_intake and existing:
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:

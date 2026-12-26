@@ -1,5 +1,23 @@
 # LI-System — agent handoff and continuation index
 
+## 2026-12-26 · V28 local development update
+
+This update supersedes earlier local packaging status. V20–V28 remain development-only. S0 and ADR 0002 approvals are not established. No production or clinical release. Tests NOT RUN by owner request.
+
+| Version | Scope | Reference |
+|---|---|---|
+| V20 | Registry and consent | [Notes](docs/architecture/PATIENT_REGISTRY_V20.md) |
+| V21 | Intakes, samples and payments | [Notes](docs/architecture/INTAKE_V21.md) |
+| V22 | Sections and result versions | [Notes](docs/architecture/RESULTS_V22.md) |
+| V23 | Review and report snapshots | [Notes](docs/architecture/REPORTS_V23.md) |
+| V24 | Stock and operating ledger | [Notes](docs/architecture/OPERATIONS_V24.md) |
+| V25 | Patient web bookings | [Notes](docs/architecture/PATIENT_V25.md) |
+| V26 | Android source and local pairing | [Notes](docs/architecture/MOBILE_V26.md) |
+| V27 | Optional cloud alerts and build helper | [Notes](docs/architecture/FCM_V27.md) |
+| V28 | Laravel LIS migrations and shared registry | [Notes](docs/architecture/FOUNDATION_V28.md) |
+
+The local runner installs the LIS migration path after subscription bootstrap. Preserve the V27 database and app key. Android APK, Firebase delivery, restore and tenant tests remain unverified. Next work includes entitlement enforcement, clinical contracts and migration away from fixture dependencies. Earlier entries below are historical.
+
 Last reviewed: 2026-12-03. Observed continuation baseline: e25836a9485beb96fd5b7cb82e15c51ddeb2d399.
 This is the current continuation index on the Stage 3 draft branch, not a release certificate. Git history and source remain authoritative for implemented behavior. Recheck remote branch heads and approvals at the beginning of every task; this snapshot is not a substitute for inspection.
 

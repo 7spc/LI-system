@@ -83,7 +83,7 @@ final class PatientPortal
                 return $back($op==='clearHealth'?'مُسحت الملاحظات الشخصية.':'حُفظ الملف الصحي.');
             }
             $mine=$db->table('laboratory_workspace.bookings')->where('account',$id);
-            $items=LisDemoController::ITEMS;
+            $items=\App\Domain\Lis\Catalogue::ITEMS;
             $readPrices=fn()=>collect($db->select('SELECT * FROM laboratory_workspace.prices25() ORDER BY item',[],false))->groupBy('org');
             $readOpen=fn()=>collect($db->select('SELECT * FROM laboratory_workspace.open25() ORDER BY starts',[],false))->groupBy('org');
             if ($post && $op==='book') {
