@@ -1,0 +1,88 @@
+<section class="panel" id="flow" data-stamp="{{ $stamp }}">
+<div class="top21"><div><small>مكتب المختبر / الزيارات</small><h2>طابور الطلبات</h2></div><span id="live21" aria-live="polite">تحديث كل ٣٠ ثانية</span></div>
+<button type="button" hidden id="reload21">عرض التحديثات</button>
+<p>نسخة محلية للتطوير · استخدم بيانات وعينات وهمية فقط</p>
+<div class="filter21"><input type="search" id="q21" aria-label="البحث السريع" placeholder="رقم الطلب أو التحليل أو الباركود">
+<select id="mode21" aria-label="تصفية الطلبات"><option value="">كل الطلبات</option><option value="pending">بانتظار الاستلام</option><option value="urgent">العاجلة</option>@if($desk)<option value="debt">عليها رصيد</option>@endif<option value="done">مستلمة</option></select></div>
+@php($verbs=['issue'=>'إصدار','reprint'=>'إعادة طباعة','receive'=>'استلام','reject'=>'رفض','payment'=>'قبض'])
+@foreach($flow as $v)
+@php($short=substr($v->id,-10))
+@php($history21=$ledger->get($v->id,collect()))
+<details class="visit21" id="v{{ $v->id }}" @if(session('focus21')===$v->id) open @endif
+data-tags="{{ $v->pending?'pending':'done' }} {{ $v->urgent?'urgent':'' }} {{ $desk && $v->due?'debt':'' }}"
+data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($v->items,'title')) }} {{ implode(' ',array_column($v->items,'code')) }} {{ implode(' ',$v->samples->keys()->all()) }}">
+<summary><span><bdi>{{ $short }}</bdi><small>{{ $date($v->created_at) }}</small></span>
+<strong>{{ implode(' · ',array_column($v->items,'code')) }}</strong>
+@if($v->urgent)<em>عاجل</em>@endif
+<span>{{ $v->pending?'بانتظار الاستلام':'مستلم' }}</span>
+@if($desk)<b>{{ $v->due?'متبقي '.number_format($v->due).' د.ع':'مسدّد' }}</b>@endif</summary>
+<div class="body21">
+@if($desk)
+<form action="{{ $url }}" method="post">@csrf
+<button name="open_visit" value="{{ $v->id }}">عرض ملف المريض · {{ substr($v->patient,-10) }}</button></form>
+<article class="paper21"><h3>{{ $name }} · كشف حساب محلي</h3>
+<p>ملف {{ substr($v->patient,-10) }} · طلب <bdi>{{ $v->id }}</bdi> · {{ $date($v->created_at) }}</p>
+@foreach($v->items as $line)
+<div>{{ $line['title'] }} <b>{{ number_format($line['price']) }}</b></div>
+@endforeach
+<p>الإجمالي {{ number_format($v->gross) }} · الخصم {{ number_format($v->discount) }} · الصافي {{ number_format($v->gross-$v->discount) }}</p>
+@foreach($history21->where('kind','payment') as $pay)
+<div>{{ $date($pay->created_at) }} · {{ substr($pay->token,-10) }} <b>+ {{ number_format($pay->amount) }}</b></div>
+@endforeach
+<strong>المدفوع {{ number_format($v->paid) }} · الباقي {{ number_format($v->due) }} د.ع</strong></article>
+<div class="filter21"><button type="button" data-paper="a4">طباعة A4</button><button type="button" data-paper="thermal">وصل 80 مم</button></div>
+@if($v->due)
+<form method="post" action="{{ $url }}" class="filter21">@csrf
+<input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="balance" value="{{ $v->due }}">
+<input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+<input name="amount" type="number" min="1" max="{{ $v->due }}" required placeholder="قيمة الدفعة بالدينار" aria-label="قيمة الدفعة">
+<button name="intake_action" value="payment">تسجيل دفعة</button></form>
+@endif
+@endif
+@if($labels)
+<form method="post" action="{{ $url }}">@csrf
+<input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+<button name="intake_action" value="issue">＋ عينة جديدة وباركود</button></form>
+@endif
+@foreach($v->samples as $code=>$movements)
+@php($state21=$movements->last(fn($m)=>$m->kind!=='reprint')->kind)
+<section class="sample21">
+<bdi>{{ $code }}</bdi> · {{ $verbs[$state21] }}
+@if($labels && $state21!=='reject')
+@if(session('print21')===(string)$code)
+<div class="sticker" data-barcode="{{ $code }}"><strong>محلي · {{ $short }}</strong><bdi>{{ $code }}</bdi></div>
+<button type="button" data-paper="label">طباعة الملصق</button>
+@endif
+<form method="post" action="{{ $url }}" class="filter21">@csrf
+<input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="code" value="{{ $code }}">
+<input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+@if($state21==='issue')
+<input name="scan" inputmode="numeric" pattern="[0-9]{14}" required placeholder="امسح رمز العينة" aria-label="رمز العينة">
+<button name="intake_action" value="receive">استلام</button>
+<button name="intake_action" value="reject" class="reject21">رفض</button>
+@endif
+<button name="intake_action" value="reprint" formnovalidate>إعادة طباعة</button></form>
+@endif
+</section>
+@endforeach
+<details><summary>سجل الحركات والمسؤولين</summary>
+<p>{{ $date($v->created_at) }} · فتح الطلب · <bdi>{{ $v->actor }}</bdi></p>
+@foreach($history21 as $move)
+<p>{{ $date($move->created_at) }} · {{ $verbs[$move->kind] }} {{ $move->code }} · <bdi>{{ $move->actor }}</bdi></p>
+@endforeach
+</details>
+</div></details>
+@endforeach
+<p id="none21" @if($flow->count()) hidden @endif>ماكو طلبات مطابقة حالياً.</p>
+</section>
+@if($desk)
+<section id="cash" class="panel"><small>الصندوق · {{ now('Asia/Baghdad')->toDateString() }}</small><h2>تقرير اليوم بالدينار العراقي</h2>
+<div class="grid21">@foreach(['إجمالي الطلبات'=>$summary['gross'],'الخصومات'=>$summary['discount'],'صافي الفواتير'=>$summary['gross']-$summary['discount'],'المقبوض اليوم'=>$cash->sum('amount'),'كل الديون القائمة'=>$flow->sum('due')] as $title=>$number)
+<div class="metric21">{{ $title }}<strong>{{ number_format($number) }}</strong></div>
+@endforeach</div>
+<p>المقبوض يشمل تسديدات الطلبات القديمة اليوم.</p>
+@foreach($cash as $entry)
+<p><a href="#v{{ $entry->intake }}">{{ substr($entry->intake,-10) }}</a> · {{ $date($entry->created_at) }} · {{ number_format($entry->amount) }} د.ع</p>
+@endforeach
+</section>
+@endif

@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
+    use HandlesIntakes;
+
     private const ITEMS = [
         1=>['CBC','صورة الدم الكاملة','أمراض الدم'],
         2=>['HbA1c','السكر التراكمي','الكيمياء'],
@@ -70,6 +72,12 @@ final class LisDemoController
                 $prices = $db->table('laboratory_workspace.demo_prices')->where('organization_id',$organization);
                 $registry=$db->table('laboratory_workspace.patient_registry')->where('organization_id',$organization);
                 $slot='patient_'.$organization.'_'.$actor->id;
+                $intakes=$db->table('laboratory_workspace.intakes')->where('organization_id',$organization);
+                $events=$db->table('laboratory_workspace.intake_events')->where('organization_id',$organization);
+                $today=now('Asia/Baghdad')->startOfDay()->utc();
+                $stamp=$intakes->count().'-'.($desk?$events->count():(clone $events)->where('kind','<>','payment')->count()).'-'.$today->timestamp;
+                if (!$write && $request->header('Accept')==='application/vnd.li.queue+json')
+                    return response()->json(['stamp'=>$stamp])->header('Cache-Control','private, no-store');
                 $patient=null;
                 if (!$write && $desk && ($id=$session->pull($slot))) {
                     $record=(clone $registry)->where('id',$id)->first();
@@ -87,6 +95,15 @@ final class LisDemoController
                     }
                     $form = $request->post();
                     unset($form['_token']);
+                    if (isset($form['open_visit'])) {
+                        abort_unless($desk,403);
+                        abort_unless(count($form)===1 && !Validator::make($form,['open_visit'=>'required|ulid'])->fails(),422);
+                        $ref=(clone $intakes)->where('id',$form['open_visit'])->value('patient');
+                        abort_unless($ref,404);
+                        return redirect($url.'#patients',303)->with($slot,$ref);
+                    }
+                    if (isset($form['intake_action']))
+                        return $this->intakeWrite($db,$organization,$actor->id,$desk,$labels,$form,$url,$prices,$registry,$slot);
                     if (isset($form['patient_action'])) {
                         abort_unless($desk,403);
                         $back=fn(string $message)=>redirect($url.'#patients',303)->with('lis_warning',$message);
@@ -96,7 +113,7 @@ final class LisDemoController
                             'mobile'=>['required','string','regex:/^07[0-9]{9}$/D']];
                         $rules+=['full_name'=>['required','string','min:3','max:120',"regex:/^[\\p{L}\\p{M} .’'-]+$/u"]];
                         if ($create) {
-                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26','accepted'=>'required|accepted'];
+                            $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26.21','accepted'=>'required|accepted'];
                         }
                         if (is_string($form['mobile']??null)) {
                             $phone=strtr($form['mobile'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
@@ -253,6 +270,22 @@ final class LisDemoController
                     Audit::record('laboratory.demo.price_saved',$actor->id,$organization);
                     return redirect($url.'#catalog',303)->with('lis_success','تم حفظ إصدار جديد لتحليل '.self::ITEMS[$item][0]);
                 }
+                $cash=$desk?(clone $events)->where('kind','payment')->where('created_at','>=',$today)->orderByDesc('created_at')->get():collect();
+                $daily=(clone $intakes)->where('created_at','>=',$today);
+                $summary=['orders'=>$daily->count(),'gross'=>$desk?$daily->sum('gross'):0,'discount'=>$desk?$daily->sum('discount'):0];
+                $flow=$intakes->orderByDesc('urgent')->orderByDesc('created_at')->get();
+                if (!$desk) $events->where('kind','<>','payment');
+                $ledger=$events->orderBy('created_at')->get()->groupBy('intake');
+                foreach ($flow as $row) {
+                    $log=$ledger->get($row->id,collect());
+                    $row->paid=$log->sum('amount');
+                    $row->due=$row->gross-$row->discount-$row->paid;
+                    $row->samples=$log->whereNotNull('code')->groupBy('code');
+                    $row->pending=!$log->contains('kind','receive') || $row->samples->contains(fn($set)=>!$set->contains('kind','receive') && !$set->contains('kind','reject'));
+                    $row->items=json_decode($row->lines,true,16,JSON_THROW_ON_ERROR);
+                }
+                $flow=$flow->sortBy(fn($r)=>$r->pending?0:1);
+                $past=$patient?$flow->where('patient',$patient['id'])->sortByDesc('created_at'):collect();
                 $rows = $entries->orderByDesc('created_at')->get();
                 $history = $db->query()->fromSub($prices->selectRaw('*, row_number() over (partition by item order by revision desc) as pos'),'versions')
                     ->where('pos','<=',5)->orderBy('item')->orderByDesc('revision')->get()->groupBy('item');
@@ -272,7 +305,7 @@ final class LisDemoController
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary'))
                     ->header('Cache-Control','private, no-store');
             });
     }

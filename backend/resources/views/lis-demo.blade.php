@@ -6,6 +6,8 @@
 <title>سجل المرضى ودليل التحاليل | LI System</title>
 <link rel="stylesheet" href="/identity/lis-demo.css">
 <script src="/identity/lis-demo.js" defer></script>
+<link rel="stylesheet" href="/identity/intake.css">
+<script src="/identity/intake.js" defer></script>
 </head>
 <body>
 <header><div class="wrap bar"><b dir="ltr">LI <span>+</span> SYSTEM</b>
@@ -17,11 +19,12 @@
 <path d="M22 70H72L84 46 98 94 111 62 118 70H173" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155" cy="68" r="5" fill="currentColor"/></g></svg>
 <small>مساحة المختبر · LIS</small><h1>{{ $name }}</h1>
-<p>سجل الاستقبال مستقل عن طلبات التحاليل والعينات التجريبية.</p>
-<div class="stats"><div><b>{{ $rows->count() }}</b> ملف تجريبي</div><div><b>{{ $active }}</b> تحليل متاح</div><div><b>{{ $history->count() - $active }}</b> متوقف</div></div>
+<p>منصة الاستقبال · {{ now('Asia/Baghdad')->format('Y/m/d') }} · توقيت بغداد</p>
+<div class="stats"><div><b>{{ $summary['orders'] }}</b> طلب اليوم</div><div><b>{{ $flow->where('pending',true)->count() }}</b> بانتظار الاستلام</div><div><b>{{ $active }}</b> تحليل متاح</div></div>
 </section>
-<nav>@if($desk)<a href="#patients">تسجيل المرضى</a><a href="#desk">استقبال تجريبي</a><a href="#queue">الطلبات</a><a href="#registry">الملفات التجريبية</a>@endif
-@if($labels)<a href="#samples">العينات</a>@endif
+<nav><a href="#flow">طابور الزيارات</a>
+@if($desk)<a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
+<a href="#legacy">التدريب</a>
 @if($manager)<a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
@@ -37,8 +40,12 @@
     };
     $visits = $orders->sortByDesc('created_at')->groupBy('scenario');
 @endphp
+@include('intake-flow')
 @if($desk)
 @include('patient-register')
+@endif
+<details id="legacy" class="panel"><summary>مساحة التدريب المستقلة · ملفات وهمية فقط</summary>
+@if($desk)
 @include('lis-desk')
 <section id="registry" class="panel">
 <small>01 / الاستقبال</small><h2>سجل المرضى التجريبي</h2>
@@ -76,6 +83,8 @@
 </section>
 @endif
 @include('lis-labels')
+</details>
+@include('intake-roles')
 @if($manager)
 <section id="catalog"  class="panel">
 <small>02 / إعداد الخدمات</small><h2>دليل التحاليل</h2>

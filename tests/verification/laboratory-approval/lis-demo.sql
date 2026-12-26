@@ -65,10 +65,31 @@ CREATE TABLE IF NOT EXISTS laboratory_workspace.patient_registry (
  notice_version text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY (organization_id,id), UNIQUE(organization_id,lookup)
 );
+CREATE TABLE IF NOT EXISTS laboratory_workspace.intakes (
+ organization_id char(26) NOT NULL, id char(26) NOT NULL, patient char(26) NOT NULL,
+ notice_version text NOT NULL DEFAULT 'v21', actor char(26) NOT NULL, urgent boolean NOT NULL, memo text NOT NULL, lines jsonb NOT NULL,
+ gross integer NOT NULL CHECK (gross>=0), discount integer NOT NULL CHECK(discount BETWEEN 0 AND gross),
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,id),
+ FOREIGN KEY(organization_id,patient) REFERENCES laboratory_workspace.patient_registry(organization_id,id)
+);
+CREATE INDEX IF NOT EXISTS intake_patient ON laboratory_workspace.intakes(organization_id,patient,created_at DESC);
+CREATE TABLE IF NOT EXISTS laboratory_workspace.intake_events (
+ organization_id char(26) NOT NULL, intake char(26) NOT NULL, token char(26) NOT NULL,
+ actor char(26) NOT NULL, kind text NOT NULL, amount integer NOT NULL DEFAULT 0,
+ code varchar(14), created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,token),
+ FOREIGN KEY(organization_id,intake) REFERENCES laboratory_workspace.intakes(organization_id,id),
+ CHECK ((kind='payment' AND amount>0 AND code IS NULL) OR
+ (kind IN ('issue','receive','reject','reprint') AND amount=0 AND code IS NOT NULL AND code ~ '^[0-9]{14}$'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS intake_code ON laboratory_workspace.intake_events(organization_id,code) WHERE kind='issue';
+CREATE UNIQUE INDEX IF NOT EXISTS intake_final ON laboratory_workspace.intake_events(organization_id,code) WHERE kind IN ('receive','reject');
+CREATE INDEX IF NOT EXISTS intake_history ON laboratory_workspace.intake_events(organization_id,intake,created_at);
 DO $$
 DECLARE rel text;
 BEGIN
- FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry'] LOOP
+ FOREACH rel IN ARRAY ARRAY['demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels','patient_registry','intakes','intake_events'] LOOP
   EXECUTE format('ALTER TABLE laboratory_workspace.%I ENABLE ROW LEVEL SECURITY',rel);
   EXECUTE format('ALTER TABLE laboratory_workspace.%I FORCE ROW LEVEL SECURITY',rel);
   EXECUTE format('DROP POLICY IF EXISTS demo_scope ON laboratory_workspace.%I',rel);
@@ -87,4 +108,6 @@ GRANT INSERT(organization_id,member,revision,duty,granted_by) ON laboratory_work
 GRANT INSERT(organization_id,ticket,barcode,revision,action,actor) ON laboratory_workspace.demo_labels TO li_app;
 GRANT INSERT(organization_id,id,payload,lookup,recorded_by,consent_by,notice_version)
  ON laboratory_workspace.patient_registry TO li_app;
+GRANT INSERT(organization_id,id,patient,actor,urgent,memo,lines,gross,discount) ON laboratory_workspace.intakes TO li_app;
+GRANT INSERT(organization_id,intake,token,actor,kind,amount,code) ON laboratory_workspace.intake_events TO li_app;
 COMMIT;

@@ -1,0 +1,21 @@
+@if($manager)
+<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات</h2>
+<p>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. تعديل الأسعار وإدارة الأدوار للمدير فقط.</p>
+@forelse($people as $person)
+@php($assignment=$roles->get($person->id))
+<form method="post" action="{{ $url }}" class="row edit">
+@csrf
+<input type="hidden" name="member" value="{{ $person->id }}">
+<input type="hidden" name="revision" value="{{ $assignment->revision ?? 0 }}">
+<label><bdi>{{ $person->email }}</bdi>
+<select name="duty">
+@foreach(['none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
+<option value="{{ $k }}" @selected(($assignment->duty ?? 'none')===$k)>{{ $v }}</option>
+@endforeach
+</select></label><button>حفظ الصلاحية</button>
+</form>
+@empty
+<p class="empty">أضف موظفاً من إدارة الفريق. يظهر هنا بعد تفعيل عضويته.</p>
+@endforelse
+</section>
+@endif
