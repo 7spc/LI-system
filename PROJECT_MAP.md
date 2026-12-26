@@ -1,5 +1,9 @@
 # LI-system — Living Project Map
 
+## V28.5 · Patient access
+
+[Sessions and reports](docs/architecture/PATIENT_V28_5.md). Local only. NOT RUN.
+
 ## V28.4 · Patient services
 
 [Booking and health separation](docs/architecture/PATIENT_V28_4.md). Local only. NOT RUN.

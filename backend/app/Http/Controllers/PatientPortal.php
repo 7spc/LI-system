@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Domain\Lis\{RuntimeBoundary, PatientBookings, PatientHealth, BookingDirectory};
+use App\Domain\Lis\{PatientAccess, RuntimeBoundary, PatientBookings, PatientHealth, BookingDirectory};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{DB,Crypt,Hash,Validator};
+use Illuminate\Support\Facades\{DB,Crypt,Validator};
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 
@@ -18,7 +18,7 @@ final class PatientPortal
         $native=$request->header('X-LI-Native')==='1';
         $session=$request->session();
         $id=$session->get('app25');
-        if ($id && $session->get('app26_device')!==$request->header('X-LI-Binding')) abort(403);
+        $binding=PatientAccess::binding($request);
         $post=$request->isMethod('post');
         $form=$request->post();
         $op=$form['action']??'';
@@ -29,39 +29,18 @@ final class PatientPortal
             return $back('تم تسجيل الخروج.');
         }
         $db=DB::connection();
-        return $db->transaction(function() use($db,$session,$id,$post,$form,$op,$back,$native){
+        $response=$db->transaction(function() use($db,$session,$id,$post,$form,$op,$back,$native,$binding){
             $now=now('Asia/Baghdad');
             $accounts=$db->table('laboratory_workspace.app_accounts');
             $bind=fn($who)=>$db->selectOne("SELECT set_config('li.patient',?,true)",[$who],false);
             if (!$id) {
                 if (!$post && $native) return response()->json(['csrf'=>csrf_token(),'message'=>$session->get('message25','')]);
                 if (!$post) return response()->view('patient-home',['profile'=>null]);
-                $create=$op==='signup';
-                $rules=['action'=>'required|in:signup,login','phone'=>['required','string','regex:/^07[0-9]{9}$/D'],
-                    'password'=>'required|string|min:10|max:64'];
-                if ($create) $rules+=['name'=>'required|string|min:3|max:100','birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.$now->toDateString(),'agree'=>'accepted'];
-                if (is_string($form['phone']??null)) $form['phone']=strtr($form['phone'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
-                if (Validator::make($form,$rules)->fails() || strlen($form['password'])>72) return $back('تحقق من الاسم والميلاد ورقم الهاتف وكلمة المرور والموافقة.');
-                $key=hash_hmac('sha256','portal25|'.$form['phone'],app('encrypter')->getKey());
-                $db->selectOne("SELECT set_config('li.login_key',?,true)",[$key],false);
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))',[$key],false);
-                $account=$accounts->where('login_key',$key)->first();
-                if ($create && !$account) {
-                    $who=(string)Str::ulid();
-                    $bind($who);
-                    $profile=['full_name'=>trim($form['name']),'birth'=>$form['birth'],'mobile'=>$form['phone']];
-                    $accounts->insert(['login_key'=>$key,'id'=>$who,'secret'=>Hash::make($form['password']),
-                        'profile'=>Crypt::encryptString(json_encode($profile,JSON_THROW_ON_ERROR))]);
-                } elseif (!$create && $account && Hash::check($form['password'],$account->secret)) $who=$account->id;
-                else return $back('تعذّر الدخول أو إنشاء الحساب. راجع بياناتك.');
-                $session->regenerate(true);
-                $session->put('app25',$who);
-                if ($native) $session->put('app26_device',request()->header('X-LI-Binding'));
-                return $back('أهلاً بك في تطبيق المريض.');
+                return PatientAccess::authenticate($db,$session,$form,$binding,$now,$bind,$accounts,$back);
             }
             $bind($id);
             $account=$accounts->where('id',$id)->first();
-            if (!$account) { $session->forget(['app25','app26_device']); return $back('سجّل الدخول من جديد.'); }
+            if (!$account) { $session->forget(['app25','app26_device']); $session->regenerate(true); return $back('سجّل الدخول من جديد.'); }
             $decode=fn($blob)=>json_decode(Crypt::decryptString($blob),true,32,JSON_THROW_ON_ERROR);
             $profile=$decode($account->profile);
             $health=$db->table('laboratory_workspace.mobile_profile')->where('account',$id);
@@ -74,11 +53,14 @@ final class PatientPortal
             $items=\App\Domain\Lis\Catalogue::ITEMS;
             $progress=collect($db->select('SELECT * FROM laboratory_workspace.progress25()',[],false))->keyBy('booking');
             if ($post) {
-                abort_unless($op==='report' && is_string($form['booking']??null),422);
+                abort_unless($op==='report' && !Validator::make($form,['booking'=>'required|ulid'])->fails(),422);
+                $visit=(clone $mine)->where('id',$form['booking'])->where('state','arrived')->first();
                 $blob=$progress->get($form['booking'])?->report;
-                abort_unless($blob,403);
-                if ($native) return response()->json(['report'=>$decode($blob)]);
-                return response()->view('lab-report',['report'=>$decode($blob),'pdf'=>false,'patientView'=>true,'home'=>'/patient']);
+                abort_unless($visit && $blob,403);
+                $report=$decode($blob);
+                abort_unless($visit->intake && ($report['intake']??null)===$visit->intake,403);
+                if ($native) return response()->json(['report'=>$report]);
+                return response()->view('lab-report',['report'=>$report,'pdf'=>false,'patientView'=>true,'home'=>'/patient']);
             }
             $visits=$mine->orderByDesc('starts')->get();
             foreach($visits as $visit) $visit->data=$decode($visit->payload);
@@ -124,5 +106,7 @@ final class PatientPortal
             }
             return response()->view('patient-home',compact('labs','prices','items','slots','profile','visits','progress'));
         });
+        $response->headers->set('Cache-Control','private, no-store');
+        return $response;
     }
 }
