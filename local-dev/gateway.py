@@ -64,6 +64,8 @@ def build_gateway(address, port, gate, mobile_seed=None):
                 return self.mobile_reply({'key':key}) if key else self.stop(403)
             device = self.headers.get('X-LI-Device','')
             native = bool(device) and mobile.valid(device)
+            if self.path == '/android/push' and self.command == 'POST' and native and not length:
+                return self.mobile_reply({'enabled':mobile.register(device,self.headers.get('X-Push',''))})
             if self.path == '/android/watch' and self.command == 'GET' and native:
                 return self.mobile_reply({'version':mobile.watch(device,self.headers.get('X-Version','-1'))})
             if device and (not native or self.path != '/patient'):

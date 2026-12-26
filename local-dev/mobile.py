@@ -1,5 +1,6 @@
 """Ephemeral USB pairing and patient-specific invalidation. No health data in alerts."""
 import hmac
+from cloud27 import enqueue, KEY
 import secrets
 import threading
 import time
@@ -39,9 +40,23 @@ class Mobile:
         with self.lock:
             return self.devices.get(token, {}).get('expires', 0) > time.time()
 
+    def register(self, device, token):
+        with self.lock:
+            if not KEY.is_file() or not self.valid(device) or self.devices[device]['channel'] in ('','signed-out'):
+                return False
+            if not (20 < len(token) < 3500 and token.isascii() and token.isprintable()):
+                return False
+            for entry in self.devices.values():
+                if entry.get('push') == token:
+                    entry.pop('push', None)
+            self.devices[device]['push'] = token
+            return True
+
     def response(self, token, channel, changed):
         with self.lock:
             if token in self.devices and channel is not None:
+                if self.devices[token]['channel'] != channel:
+                    self.devices[token].pop('push', None)
                 self.devices[token]['channel'] = channel
                 if channel == 'signed-out':
                     self.devices[token]['version'] = 0
@@ -49,6 +64,8 @@ class Mobile:
                 for device in self.devices.values():
                     if device['channel'] == changed:
                         device['version'] += 1
+                        if device.get('push') and device['expires'] > time.time():
+                            enqueue(self, device['push'], changed)
                 self.lock.notify_all()
 
     def watch(self, token, last):

@@ -1,13 +1,22 @@
-plugins { id 'com.android.application' version '8.9.1' }
+plugins { id 'com.android.application' version '8.9.1'
+    id 'com.google.gms.google-services' version '4.4.2' apply false
+}
+def cloud = file('google-services.json').exists()
+if (cloud) {
+    apply plugin: 'com.google.gms.google-services'
+    dependencies { implementation 'com.google.firebase:firebase-messaging:24.1.2' }
+}
 android {
+    sourceSets.main.java.srcDir(cloud ? 'src/cloud/java' : 'src/usb/java')
+    if (cloud) sourceSets.main.manifest.srcFile 'src/cloud/AndroidManifest.xml'
     namespace 'iq.li.care'
     compileSdk 35
     defaultConfig {
         applicationId 'iq.li.care.local'
         minSdk 26
         targetSdk 35
-        versionCode 26
-        versionName '0.26-local'
+        versionCode 27
+        versionName '0.27-local'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

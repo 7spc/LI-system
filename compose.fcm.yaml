@@ -1,0 +1,7 @@
+services:
+  app:
+    secrets:
+      - fcm
+secrets:
+  fcm:
+    file: ${LI_FCM_KEY:?Set LI_FCM_KEY to a service account file outside this project}

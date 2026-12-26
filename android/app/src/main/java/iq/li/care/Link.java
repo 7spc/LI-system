@@ -27,6 +27,9 @@ final class Link {
         fields.put("_token",csrf);
         return exchange("/patient",fields,null);
     }
+    boolean register(String token) throws Exception{
+        return exchange("/android/push",Collections.emptyMap(),token).getBoolean("enabled");
+    }
     int watch(int version) throws Exception{
         return exchange("/android/watch",null,String.valueOf(version)).getInt("version");
     }
@@ -37,7 +40,7 @@ final class Link {
         try{
             c.setConnectTimeout(5000);c.setReadTimeout(30000);c.setInstanceFollowRedirects(false);c.setUseCaches(false);
             if(paired()) c.setRequestProperty("X-LI-Device",device);
-            if(extra!=null)c.setRequestProperty(fields==null?"X-Version":"X-Pair",extra);
+            if(extra!=null)c.setRequestProperty(fields==null?"X-Version":path.endsWith("push")?"X-Push":"X-Pair",extra);
             if(portal){
                 c.setRequestProperty("Accept","application/vnd.li.android+json");
                 for(Map.Entry<String,List<String>> entry:jar.get(endpoint.toURI(),Collections.emptyMap()).entrySet())

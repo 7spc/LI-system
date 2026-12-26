@@ -157,7 +157,7 @@ public final class MainActivity extends Activity {
                     data=reply;
                     if(!str(reply,"message").isEmpty())toast(str(reply,"message"));
                     if(!data.has("profile")){stopWatch();here=null;auth(false);}
-                    else{show(to);watch();}
+                    else{show(to);watch();syncPush();}
                 });
             }catch(Exception ex){
                 ui.post(()->{
@@ -348,6 +348,17 @@ public final class MainActivity extends Activity {
     void stopGps(){
         if(locator!=null){try{getSystemService(LocationManager.class).removeUpdates(locator);}catch(RuntimeException ignored){}locator=null;}
     }
+    void syncPush(){
+        if(!data.has("profile") || !getSystemService(NotificationManager.class).areNotificationsEnabled())return;
+        Cloud.token(token->{
+            long run=epoch.get();
+            if(!watching || isDestroyed())return;
+            io.execute(()->{
+                if(epoch.get()!=run)return;
+                try{link.register(token);}catch(Exception ignored){}
+            });
+        });
+    }
     void notifications(){
         if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS)){
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},6);return;
@@ -360,6 +371,7 @@ public final class MainActivity extends Activity {
             if(granted(Manifest.permission.ACCESS_FINE_LOCATION)||granted(Manifest.permission.ACCESS_COARSE_LOCATION))locate();
             else toast("تقدر تبحث يدوياً بدون موقع");
         }
+        if(code==6)syncPush();
         if(code==6)toast(granted(Manifest.permission.POST_NOTIFICATIONS)?"فُعّلت تنبيهات الزيارة":"تبقى التحديثات داخل التطبيق");
     }
     void stopWatch(){epoch.incrementAndGet();watching=false;getSystemService(NotificationManager.class).cancelAll();}

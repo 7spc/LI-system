@@ -8,3 +8,4 @@
 **/*.pyc
 **/*.zip
 **/*.sqlite*
+**/google-services.json
