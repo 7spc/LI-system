@@ -25,7 +25,7 @@
 <nav><a href="#flow">طابور الزيارات</a>
 @if($desk)<a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
 <a href="#legacy">التدريب</a>
-@if($manager)<a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
+@if($manager)<a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
 <div class="{{ $flash }}" role="status">{{ session($flash) }}</div>

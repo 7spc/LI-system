@@ -1,0 +1,9 @@
+# Local results workbench · V22
+
+Open Sections and results from the manager LIS dashboard. The four default sections follow the twelve current catalogue entries. Rename, add, disable or reactivate sections. Assign each assay to one active section. The latest mapping applies until the first saved result fixes the section. Disabling freezes edits without deleting history. Reactivation restores existing assignments.
+
+Assign one result section per active employee in the role panel. This replaces the previous local LIS duty. Only managers can view all sections. Desk and label staff cannot view results. The manager can jump from an order to its worklist. Order identifiers and codes are shown without patient names or payments.
+
+Scan a received label from the same order for each save. V21 labels identify the order, so the operator chooses the applicable label for an assay at first save. The server fixes that association for subsequent revisions. There is no automated compatibility or clinical interpretation. A draft contains 1–32 manually supplied fields with optional units, reference text and a note. Encrypted payloads are append-only. Revision checks and the existing organisation transaction lock guard against stale writes. Submission freezes the entry for later internal review. No release, patient delivery, signing, or review decisions in V22.
+
+Local bootstrap adds tenant-scoped tables and extends the role check. Back up the matching code, data and application key before upgrading. Restore them together on rollback. This is a development environment for synthetic input. Full worklists and histories are loaded in memory. No execution tests run by request. Pending checks include isolation, revocation, stale forms, mapping changes, rejected and unrelated barcodes, keyboard scanning, duplicate submissions, encryption recovery, screen sizes and reduced motion.

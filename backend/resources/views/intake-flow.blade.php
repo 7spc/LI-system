@@ -17,6 +17,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <span>{{ $v->pending?'بانتظار الاستلام':'مستلم' }}</span>
 @if($desk)<b>{{ $v->due?'متبقي '.number_format($v->due).' د.ع':'مسدّد' }}</b>@endif</summary>
 <div class="body21">
+@if($manager)<a href="{{ $url }}?work=1#order-{{ $v->id }}">فتح تحاليل هذا الطلب في شاشة النتائج ↗</a>@endif
 @if($desk)
 <form action="{{ $url }}" method="post">@csrf
 <button name="open_visit" value="{{ $v->id }}">عرض ملف المريض · {{ substr($v->patient,-10) }}</button></form>

@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class LisDemoController
 {
-    use HandlesIntakes;
+    use HandlesIntakes, HandlesResults;
 
     private const ITEMS = [
         1=>['CBC','صورة الدم الكاملة','أمراض الدم'],
@@ -44,7 +44,7 @@ final class LisDemoController
         abort_unless($actor instanceof User && $session->get('mfa_verified') === true
             && $session->get('web_login_realm') === WebLoginRealm::ORGANIZATION,403);
         $write = $request->isMethod('post');
-        abort_if($request->query() || $request->allFiles() || $request->isJson(),422);
+        abort_if(($request->query() && $request->query()!==['work'=>'1']) || $request->allFiles() || $request->isJson(),422);
         $url = route('laboratory.lis-demo',['organization'=>$organization]);
         return $access->run($actor,$organization,'organization.read',
             function (Connection $db, $term) use ($actor,$request,$session,$organization,$write,$url): Response {
@@ -62,12 +62,18 @@ final class LisDemoController
                 $duty=$roles->get($member ?? '')->duty ?? 'none';
                 $desk=$manager || $duty==='desk';
                 $labels=$manager || $duty==='labels';
-                abort_unless($desk || $labels,403);
+                $technician=str_starts_with($duty,'result:');
+                abort_unless($desk || $labels || $technician,403);
                 $people=$manager ? $staff->get(['m.id','u.email']) : collect();
                 $labelTable=$db->table('laboratory_workspace.demo_labels')->where('organization_id',$organization);
 
                 $name = $db->table('organizations')->where('id',$organization)->where('type','laboratory')->value('display_name');
                 abort_unless($name !== null,403);
+                $sections=($manager || $technician)?$this->sections($db,$organization):collect();
+                if ((!$manager && $technician) || $request->query('work')==='1') {
+                    abort_unless($manager || $technician,403);
+                    return $this->workbench($db,$organization,$actor->id,$manager,$duty,$sections,$request,$name,$url);
+                }
                 $entries = $db->table('laboratory_workspace.demo_entries')->where('organization_id',$organization);
                 $prices = $db->table('laboratory_workspace.demo_prices')->where('organization_id',$organization);
                 $registry=$db->table('laboratory_workspace.patient_registry')->where('organization_id',$organization);
@@ -143,7 +149,7 @@ final class LisDemoController
                     if (isset($form['member'])) {
                         abort_unless($manager,403);
                         abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
-                            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>'required|in:none,desk,labels'])->fails(),422);
+                            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
                         $target=$form['member'];
                         abort_unless($people->contains('id',$target),403);
                         $rev=(int)($roles->get($target)->revision ?? 0);
@@ -305,7 +311,7 @@ final class LisDemoController
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 $active = $history->filter(fn ($group)=>$group->first()->enabled)->count();
                 Audit::record('laboratory.demo.viewed',$actor->id,$organization);
-                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary'))
+                return response()->view('lis-demo',compact('organization','url','name','rows','history','items','active','manager','desk','labels','people','roles','logs','open','orders','states','date','patient','cash','flow','ledger','past','stamp','summary','sections'))
                     ->header('Cache-Control','private, no-store');
             });
     }

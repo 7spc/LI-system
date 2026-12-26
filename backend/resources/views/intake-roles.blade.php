@@ -1,5 +1,5 @@
 @if($manager)
-<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات</h2>
+<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات والنتائج</h2>
 <p>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. تعديل الأسعار وإدارة الأدوار للمدير فقط.</p>
 @forelse($people as $person)
 @php($assignment=$roles->get($person->id))
@@ -11,6 +11,9 @@
 <select name="duty">
 @foreach(['none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
 <option value="{{ $k }}" @selected(($assignment->duty ?? 'none')===$k)>{{ $v }}</option>
+@endforeach
+@foreach($sections as $sid=>$section)
+<option value="result:{{ $sid }}" @selected(($assignment->duty ?? '')==='result:'.$sid) @disabled(!$section->enabled)>إدخال النتائج · {{ $section->title }} {{ $section->enabled?'':'(متوقف)' }}</option>
 @endforeach
 </select></label><button>حفظ الصلاحية</button>
 </form>
