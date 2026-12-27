@@ -10,28 +10,45 @@ use Illuminate\Support\Facades\{Crypt,Validator};
 
 final class HumanResources
 {
-    public function handle($db,$org,$actor,$manager,Request $request,$url)
+    public function handle($db,$org,$actor,$manager,Request $request,$url,bool $personal=false)
     {
         $name=$db->table('organizations')->where('id',$org)->where('type','laboratory')->value('display_name');
         abort_unless($name!==null,403);
-        $home=$url.'?hr=1';
+        $home=$url.($personal?'?employee=1':'?hr=1');
         $now=now('Asia/Baghdad');
         $today=$now->toDateString();
         $month=$now->format('Y-m');
         $soon=$now->copy()->addDays(30)->toDateString();
-        $team=app(LaboratoryTeamReader::class)->eligible($db,$org)->where('m.status','active')
-            ->get(['m.id','m.user_id','u.email'])->keyBy('id');
+        $roster=app(LaboratoryTeamReader::class)->eligible($db,$org)->where('m.status','active');
+        if ($personal) $roster->where('m.user_id',$actor);
+        $team=$roster->get(['m.id','m.user_id','u.email'])->keyBy('id');
+        $self=$personal?$team->keys()->first():null;
+        if ($personal) abort_unless($team->count()===1 && $self,403);
+        $messages=$seen=[];
         $events=$db->table('laboratory_workspace.hr_events')->where('organization_id',$org);
         $profiles=$shifts=$present=$requests=$history=$times=[];
-        $verbs=['profile'=>'ملف وعقد','shift'=>'مناوبة','cancel'=>'إلغاء مناوبة','in'=>'حضور','out'=>'انصراف','leave'=>'إجازة','payroll'=>'راتب','approve'=>'موافقة','reject'=>'رفض','void'=>'عكس راتب'];
+        $verbs=['notice'=>'إشعار إداري','seen'=>'قراءة إشعار','profile'=>'ملف وعقد','shift'=>'مناوبة','cancel'=>'إلغاء مناوبة','in'=>'حضور','out'=>'انصراف','leave'=>'إجازة','payroll'=>'راتب','approve'=>'موافقة','reject'=>'رفض','void'=>'عكس راتب'];
         foreach ((clone $events)->orderBy('created_at')->orderBy('token')->cursor() as $event) {
             $data=json_decode(Crypt::decryptString($event->payload),true,8,JSON_THROW_ON_ERROR);
             $id=$event->token;
             $kind=$event->kind;
             $at=\Illuminate\Support\Carbon::parse($event->created_at)->tz('Asia/Baghdad');
-            $member=$data['member']??$requests[$data['ref']]['member'];
+            $member=$data['member']??$requests[$data['ref']??'']['member']??null;
+            if ($personal && $member!==$self) continue;
+            if ($personal && in_array($kind,['notice','shift','cancel','approve','reject','void'],true)) {
+                $subject=$requests[$data['ref']??'']['kind']??null;
+                $messages[$id]=['time'=>$at->format('Y-m-d H:i'),'title'=>$verbs[$kind].($subject?' · '.$verbs[$subject]:''),
+                    'text'=>match($kind){
+                        'notice'=>$data['note'],
+                        'shift'=>$data['start'].' — '.$data['end'],
+                        'cancel'=>'ألغيت مناوبة '.$shifts[$data['ref']]['start'],
+                        default=>$subject==='leave'?'راجع حالة طلب الإجازة.':'راجع تفاصيل كشف راتبك.'
+                    }];
+            }
             $detail=$data['note']??'';
             switch ($kind) {
+                case 'notice': break;
+                case 'seen': $seen[$data['ref']]=true; break;
                 case 'profile':
                     $profiles[$member]=array_merge($data,['rev'=>$id]);
                     $detail=$data['name'].' · '.$data['job'].' · '.$data['contract'].' · '.$data['start'].' / '.($data['end']??'مفتوح').' · '.number_format($data['base']);
@@ -48,11 +65,12 @@ final class HumanResources
                     unset($present[$member]);
                     break;
                 case 'leave': case 'payroll':
-                    $requests[$id]=$data+['state'=>'pending','by'=>$event->actor];
+                    $requests[$id]=$data+['employee'=>$profiles[$member]['name'],'job'=>$profiles[$member]['job'],'state'=>'pending','by'=>$event->actor];
                     $detail=($kind==='leave'?$data['start'].' — '.$data['end']:$data['month'].' · '.number_format($data['net'])).' · '.$detail;
                     break;
                 default:
                     $requests[$data['ref']]['state']=$kind;
+                    $requests[$data['ref']]['decided']=$at->format('Y-m-d H:i');
                     $detail=$data['ref'].' · '.$detail;
             }
             $history[]=[$at->format('Y-m-d H:i'),$member,$verbs[$kind],$detail,substr($event->actor,-10),$id];
@@ -63,6 +81,19 @@ final class HumanResources
             $f=$request->post();
             unset($f['_token']);
             $op=$f['kind']??'';
+            if ($personal) {
+                abort_unless(in_array($op,['in','out','leave','seen','pdf'],true) && !array_key_exists('member',$f),403);
+                if ($op==='pdf') {
+                    $ref=$f['ref']??null;
+                    abort_unless(is_string($ref) && count($f)===2,422);
+                    $pay=$requests[$ref]??null;
+                    abort_unless($pay && $pay['member']===$self && $pay['kind']==='payroll' && $pay['state']==='approve',403);
+                    Audit::record('laboratory.employee.payslip',$actor,$org,$ref);
+                    return EmployeeSlip::download($name,$pay,$ref,$home);
+                }
+                if ($op==='seen') abort_unless(is_string($f['ref']??null) && isset($messages[$f['ref']]) && !isset($seen[$f['ref']]),409);
+                $f['member']=$self;
+            } else abort_if($op==='seen',403);
             abort_unless(is_string($op) && isset($verbs[$op]) && $op!=='void',422);
             $decision=in_array($op,['approve','reject'],true);
             if ($decision) abort_unless($manager,403);
@@ -70,6 +101,7 @@ final class HumanResources
             $money='required|integer|min:0|max:1000000000';
             $note='required|string|max:250';
             $rules=['kind'=>'required|string','token'=>$uid,($decision?'ref':'member')=>$uid]+match($op){
+                'notice'=>['note'=>$note], 'seen'=>['ref'=>$uid],
                 'profile'=>['rev'=>'required|string|max:26','name'=>'required|string|max:100','job'=>'required|string|max:80','contract'=>'required|string|max:80','base'=>$money,
                     'start'=>'required|date_format:Y-m-d','end'=>'nullable|date_format:Y-m-d|after_or_equal:start'],
                 'shift'=>['start'=>'required|date_format:Y-m-d\TH:i','end'=>'required|date_format:Y-m-d\TH:i|after:start','note'=>$note],
@@ -94,7 +126,7 @@ final class HumanResources
             if ($op==='profile') {
                 if (($profile['rev']??'new')!==$f['rev']) return $fail('تغيّر الملف. حدّث الصفحة.');
                 if ($person->user_id===$actor && !$manager) abort(403);
-            } elseif (!$profile) return $fail('أكمل الملف الوظيفي أولاً.');
+            } elseif (!$profile && !in_array($op,['notice','seen'],true)) return $fail('أكمل الملف الوظيفي أولاً.');
             if ($op==='cancel' && ($shifts[$f['ref']]['member']??null)!==$member) return $fail('المناوبة غير متاحة.');
             if ($op==='in' && isset($present[$member])) return $fail('هناك حضور مفتوح.');
             if ($op==='out' && ($present[$member][1]??null)!==$f['ref']) return $fail('تغيّر سجل الحضور.');
@@ -137,8 +169,17 @@ final class HumanResources
             $events->insert(['organization_id'=>$org,'actor'=>$actor,'token'=>$token,'kind'=>$op,
                 'payload'=>Crypt::encryptString(json_encode($f,JSON_THROW_ON_ERROR))]);
             Audit::record('laboratory.hr.'.$op,$actor,$org,$token);
-            $anchor=match($op){'shift','cancel'=>'schedule','in','out'=>'attendance','profile'=>'people',default=>'requests'};
+            $anchor=match($op){'seen'=>'messages','notice'=>'people','shift','cancel'=>'schedule','in','out'=>'attendance','profile'=>'people',default=>'requests'};
             return redirect($home.'#'.$anchor,303)->with('hrSaved','تم التسجيل · '.$verbs[$op]);
+        }
+        if ($personal) {
+            Audit::record('laboratory.employee.view',$actor,$org);
+            $profile=$profiles[$self]??null;
+            $open=$present[$self]??null;
+            uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
+            $moment=$now->format('Y-m-d\TH:i');
+            return response()->view('employee',compact('name','org','home','profile','open','times','shifts','requests','messages','seen','moment','today'))
+                ->header('Cache-Control','private, no-store');
         }
         $pendingCount=$paid=0;
         foreach ($requests as $r) {

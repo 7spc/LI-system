@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V36 · [Employee portal](docs/architecture/EMPLOYEE_V36.md) · Local only · NOT RUN
+
 ## V35 · [Laboratory HR](docs/architecture/HR_V35.md) · Local only · NOT RUN
 
 ## V34 · [Administrative documents](docs/architecture/DOCUMENTS_V34.md) · Local only · NOT RUN

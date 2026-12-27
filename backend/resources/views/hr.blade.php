@@ -35,6 +35,11 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 <span class="grow">{{ $personName($id) }}<small>{{ $p['job']??'بانتظار الملف' }} · <bdi>{{ $person->email }}</bdi></small></span>
 @if(!empty($p['end']) && $p['end']<=$soon)<em>{{ $p['end']<$today?'عقد منتهٍ':'ينتهي قريباً' }} · {{ $p['end'] }}</em>@endif
 <b>{{ isset($present[$id])?'حاضر':'خارج الدوام' }}</b></summary>
+<details><summary>إشعار شخصي للموظف</summary>
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="member" value="{{ $id }}">
+<label>نص الإشعار<input name="note" required maxlength="250"></label><button name="kind" value="notice">إرسال إلى بوابة الموظف</button>
+</form></details>
 @if($manager || $person->user_id!==$actor)
 <details @if(!$p) open @endif><summary>البيانات والعقد</summary>
 <form method="post" action="{{ $home }}">@csrf

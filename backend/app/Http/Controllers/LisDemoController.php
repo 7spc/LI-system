@@ -36,7 +36,7 @@ final class LisDemoController
         $write = $request->isMethod('post');
         $training= $request->query()===['training'=>'1'];
         $docs=$request->query()===['docs'=>'1'];
-        abort_if((!$docs && $request->query()!==['hr'=>'1'] && !$training && $request->query()!==['qc'=>'1'] && $request->query() && $request->query()!==['work'=>'1'] && array_keys($request->query())!==['stock']) || ((!$docs || !$write) && $request->allFiles()) || $request->isJson(),422);
+        abort_if((!$docs && $request->query()!==['employee'=>'1'] && $request->query()!==['hr'=>'1'] && !$training && $request->query()!==['qc'=>'1'] && $request->query() && $request->query()!==['work'=>'1'] && array_keys($request->query())!==['stock']) || ((!$docs || !$write) && $request->allFiles()) || $request->isJson(),422);
         $url = route('laboratory.lis-demo',['organization'=>$organization]);
         return $access->run($actor,$organization,'organization.read',
             function (Connection $db, $term) use ($actor,$request,$session,$organization,$write,$url,$training): Response {
@@ -46,6 +46,8 @@ final class LisDemoController
                     && WebLoginRealm::allows($actor,WebLoginRealm::ORGANIZATION)
                     ,403);
                 if ($write) $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
+                if ($request->query()===['employee'=>'1'])
+                    return $this->hr->handle($db,$organization,$actor->id,false,$request,$url,true);
                 $manager=LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db));
                 if ($request->query('stock')!==null) {
                     abort_unless($manager,403);

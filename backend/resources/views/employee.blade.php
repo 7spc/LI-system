@@ -1,0 +1,80 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>بوابتي الشخصية · {{ $name }}</title>
+<link rel="stylesheet" href="/identity/employee.css"><script defer src="/identity/employee.js"></script></head><body>
+@php
+$token=fn()=>(string)\Illuminate\Support\Str::ulid();
+$unread=count(array_diff_key($messages,$seen));
+$upcoming=array_filter($shifts,fn($s)=>$s['end']>$moment);
+$next=reset($upcoming);
+$leaves=array_filter($requests,fn($r)=>$r['kind']==='leave');
+$payroll=array_filter($requests,fn($r)=>$r['kind']==='payroll' && in_array($r['state'],['approve','void'],true));
+$states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','reject'=>'مرفوض','void'=>'تم عكس الصرف'];
+@endphp
+<header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
+<main>
+@if(session('hrError'))<p role="alert">{{ session('hrError') }}</p>@endif
+@if(session('hrSaved'))<p role="status">{{ session('hrSaved') }}</p>@endif
+<div class="hero"><div><small>بوابتي الشخصية · {{ $today }}</small>
+<h1>{{ $profile['name']??'مرحباً بك' }}</h1><p>{{ $profile['job']??'بانتظار استكمال الملف الوظيفي من الإدارة' }}</p>
+@if($profile)
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="token" value="{{ $token() }}">
+@if($open)<input type="hidden" name="ref" value="{{ $open[1] }}"><button name="kind" value="out">تسجيل الانصراف</button>
+@else<button name="kind" value="in">تسجيل الحضور</button>@endif
+</form>
+@endif
+</div><div class="clock"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" stroke-dasharray="2 6.587" stroke-width="5"/><circle cx="90" cy="90" r="72" stroke-dasharray="89 363" stroke-width="3"/></svg>
+<time dir="ltr" id="clock">{{ substr($moment,11) }}</time><small>توقيت بغداد</small></div></div>
+<nav><a href="#attendance">دوامي</a><a href="#shifts">مناوباتي</a><a href="#requests">إجازاتي</a><a href="#pay">رواتبي</a><a href="#messages">الإشعارات <b>{{ $unread }}</b></a></nav>
+<div class="cards">
+<a href="#attendance">حالة الدوام<strong>{{ $open?'حاضر':'خارج الدوام' }}</strong><small>{{ $open?'منذ '.$open[0]->format('Y-m-d H:i'):'حسب سجل المختبر' }}</small></a>
+<a href="#shifts">أقرب مناوبة<strong>{{ $next?str_replace('T',' ',$next['start']):'لا توجد' }}</strong><small>{{ count($upcoming) }} جارية أو قادمة</small></a>
+<a href="#messages">صندوق الوارد<strong>{{ $unread }} غير مقروء</strong><small>قرارات الإدارة وتحديثات الجدول</small></a>
+</div>
+<div class="grid">
+<section id="shifts"><h2>جدول مناوباتي</h2>
+@forelse($upcoming as $shift)
+<article><bdi>{{ str_replace('T',' ',$shift['start']) }} ← {{ str_replace('T',' ',$shift['end']) }}</bdi><p>{{ $shift['note'] }}</p></article>
+@empty<p>لم تُجدول مناوبات قادمة.</p>@endforelse
+<details><summary>المناوبات السابقة</summary>
+@foreach(array_diff_key($shifts,$upcoming) as $shift)<p><bdi>{{ str_replace('T',' ',$shift['start']) }} — {{ str_replace('T',' ',$shift['end']) }}</bdi></p>@endforeach
+</details></section>
+<section id="attendance"><h2>سجل الدوام</h2>
+@if($open)<p>الحضور الحالي · {{ $open[0]->format('Y-m-d H:i') }}</p>@endif
+@forelse(array_reverse($times) as [$member,$from,$to,$minutes])
+<article><bdi>{{ $from }} — {{ $to }}</bdi><small>{{ intdiv($minutes,60) }} ساعة · {{ $minutes%60 }} دقيقة</small></article>
+@empty<p>لا توجد فترات مكتملة.</p>@endforelse</section>
+<section id="requests"><h2>إجازاتي</h2>
+@if($profile)
+<form method="post" action="{{ $home }}" id="leave">@csrf
+<input type="hidden" name="token" value="{{ $token() }}">
+<label>من<input name="start" type="date" required></label><label>إلى<input name="end" type="date" required></label>
+<label>سبب الإجازة<input name="note" maxlength="250" required></label>
+<button name="kind" value="leave">تقديم طلب إجازة</button></form>
+@endif
+@foreach(array_reverse($leaves) as $r)
+<article><em>{{ $states[$r['state']] }}</em><p>{{ $r['start'] }} — {{ $r['end'] }}</p><small>{{ $r['note'] }}</small></article>
+@endforeach</section>
+<section id="pay"><h2>كشوف الرواتب</h2>
+@forelse(array_reverse($payroll,true) as $ref=>$pay)
+<details><summary>راتب {{ $pay['month'] }} · {{ $pay['state']==='approve'?'معتمد':'معكوس' }}</summary>
+@if($pay['state']==='approve')
+@foreach(['الأساسي'=>$pay['base'],'المكافآت'=>$pay['bonus'],'الاستقطاعات'=>$pay['deduct'],'الصافي'=>$pay['net']] as $label=>$value)
+<p class="row">{{ $label }} <bdi>{{ number_format($value) }} د.ع</bdi></p>
+@endforeach
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="ref" value="{{ $ref }}"><button name="kind" value="pdf">تنزيل كشف الراتب PDF ↓</button>
+</form>
+@else<p>تم عكس الصرف، راجع إدارة المختبر.</p>@endif
+</details>
+@empty<p>ستظهر الكشوف هنا بعد تأكيد الصرف.</p>@endforelse</section></div>
+<section id="messages"><div class="row"><h2>إشعارات الإدارة</h2><a href="{{ $home }}#messages">تحديث ↻</a></div>
+@forelse(array_reverse($messages,true) as $ref=>$message)
+<article class="row"><div><b>{{ $message['title'] }}</b><small>{{ $message['time'] }}</small><p>{{ $message['text'] }}</p></div>
+@if(!isset($seen[$ref]))
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="ref" value="{{ $ref }}"><button name="kind" value="seen">تحديد كمقروء</button></form>
+@else<small>مقروء</small>@endif</article>
+@empty<p>لا توجد إشعارات بعد.</p>@endforelse</section>
+<footer>LI SYSTEM · نسخة محلية للبيانات التجريبية فقط</footer></main></body></html>

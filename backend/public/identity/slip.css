@@ -1,0 +1,10 @@
+@page{size:A4;margin:20mm}
+body{font:15px/1.9 "DejaVu Sans",sans-serif;max-width:760px;margin:auto;color:#192f44}
+header{padding:22px;background:#10384c;color:white;border-bottom:6px solid #23b698}
+strong{color:#a1efd7;letter-spacing:2px}
+h1{font-size:25px;margin:32px 0}h2{font-size:19px;margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:30px 0}
+th,td{text-align:right;padding:14px;border-bottom:1px solid #d3dfe3}
+th{background:#edf2f7}tbody tr:last-child{background:#d4f6ed;color:#075a4d;font-weight:bold}
+footer{font-size:12px;color:#44586b;border-top:2px solid #164955;padding-top:20px}
+@media print{nav{display:none}}
