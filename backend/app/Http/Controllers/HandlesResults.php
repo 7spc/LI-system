@@ -38,6 +38,13 @@ final class HandlesResults
         $home=$url.'?work=1';
         $table=fn($key)=>$db->table('laboratory_workspace.'.$key)->where('organization_id',$org);
         [, $map]=$this->defaults22();
+        $defs=\App\Domain\Lis\Catalogue::definitions($table('demo_prices'));
+        $catalog=\App\Domain\Lis\Catalogue::items($defs);
+        $settings=[];
+        foreach ($catalog as $index=>$test) {
+            $settings[$test[0]]=$defs[$index]??[];
+            if (isset($defs[$index]['section'])) $map[$test[0]]=$defs[$index]['section'];
+        }
         $routes=$table('routing')->orderByDesc('revision')->get()->unique('assay')->keyBy('assay');
         foreach($routes as $r) $map[$r->assay]=$r->section;
         $scope=substr($duty,7);
@@ -125,12 +132,13 @@ final class HandlesResults
                 $samples=ReceivedSamples::matching($received->get($order->id,collect()),$code);
                 $state=$last->stage??($samples->isEmpty()?'waiting':'ready');
                 if (!$manager && $reviewer && !in_array($state,['review','approved'],true)) continue;
-                $data=$last?json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR):['rows'=>[['label'=>$code,'value'=>'']],'note'=>''];
-                $jobs->put($key,(object)compact('order','title','code','sid','history','last','samples','state','data'));
+                $config=$settings[$code]??[];
+                $data=$last?json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR):['rows'=>[['label'=>$code,'value'=>'','unit'=>$config['unit']??'']],'note'=>''];
+                $jobs->put($key,(object)compact('config','order','title','code','sid','history','last','samples','state','data'));
             }
         }
         Audit::record('laboratory.results.viewed',$actor,$org);
-        $catalog=\App\Domain\Lis\Catalogue::ITEMS;
+
         $reports=collect();
         if ($reviewer) {
             $issued=$table('issued_reports')->pluck('serial','intake');

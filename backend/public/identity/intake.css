@@ -54,3 +54,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 [data-scope28] label:has(:disabled:is(input)){opacity:.64;cursor:default}
 [data-note28]{display:block;margin-top:8px}
 @media(prefers-reduced-motion:reduce){.types28 label,[data-scope28] label:has(input){transition:none}}
+.bands29{flex:1 1 100%;grid-column:1/-1;min-width:0;border:1px solid #bbdcd9;border-radius:16px;padding:14px}
+.bands29>div{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:8px;margin:6px 0}
+.bands29 input,.bands29 select{min-width:0;width:100%}
+@media(max-width:640px){.bands29>div{grid-template-columns:1fr 1fr;padding:8px;background:#eef8f6;border-radius:12px}}

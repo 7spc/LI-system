@@ -52,6 +52,6 @@ final class ReceptionCommands
             return $this->patients->patientForm($registry,$organization,$form,$actor,$url,$slot);
         }
         if ($action==='member') return WorkspaceAccess::assign($db,$organization,$actor,$manager,$people,$roles,$sections,$form,$url);
-        return PriceBook::save($prices,$organization,$actor,$manager,$url,$form);
+        return PriceBook::save($prices,$organization,$actor,$manager,$url,$form,$sections);
     }
 }

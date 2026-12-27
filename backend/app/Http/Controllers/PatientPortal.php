@@ -83,7 +83,7 @@ final class PatientPortal
                 foreach ($labs as $org=>$lab) {
                     $menu=[];
                     foreach($prices->get($org,collect()) as $price) {
-                        $menu[]=['item'=>$price->item,'title'=>$items[$price->item][1],'code'=>$items[$price->item][0],
+                        $menu[]=['item'=>$price->item,'title'=>($price->title??$items[$price->item][1]),'code'=>($price->code??$items[$price->item][0]),
                             'price'=>$price->price,'revision'=>$price->revision];
                     }
                     $cards[]=['id'=>$org,'name'=>$lab->title,'place'=>$lab->province.' · '.$lab->district,

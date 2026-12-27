@@ -83,13 +83,14 @@ final class TrainingWorkspace
                 abort_if($n>60 && !(clone $entries)->where('scenario',$n)->exists(),422);
                 $lines=[];
                 $total=0;
-                foreach ($form['tests'] as $id=>$version) {
-                    abort_unless(is_int($id) && isset(Catalogue::ITEMS[$id]),422);
+                $catalog=Catalogue::items(Catalogue::definitions($prices));
+            foreach ($form['tests'] as $id=>$version) {
+                    abort_unless(is_int($id) && isset($catalog[$id]),422);
                     $price=(clone $prices)->where('item',$id)->orderByDesc('revision')->first();
                     if (!$price || !$price->enabled || $price->revision!=(int)$version) {
                         return $warn('تغير سعر أو توفر أحد التحاليل. راجع الدليل وأعد الاختيار.');
                     }
-                    $lines[]=['title'=>Catalogue::ITEMS[$id][1],'code'=>Catalogue::ITEMS[$id][0],
+                    $lines[]=['title'=>$catalog[$id][1],'code'=>$catalog[$id][0],
                         'price'=>$price->price,'minutes'=>$price->minutes,'version'=>$price->revision];
                     $total+=$price->price;
                 }

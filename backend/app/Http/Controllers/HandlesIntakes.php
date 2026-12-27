@@ -49,12 +49,13 @@ final class HandlesIntakes
             $retry=fn($msg)=>redirect($url.'#patients',303)->with($slot,$form['patient'])->with('lis_warning',$msg);
             $lines=[];
             $gross=0;
+            $catalog=\App\Domain\Lis\Catalogue::items(\App\Domain\Lis\Catalogue::definitions($prices));
             foreach ($form['tests'] as $item=>$revision) {
-                abort_unless(is_int($item) && isset(\App\Domain\Lis\Catalogue::ITEMS[$item]),422);
+                abort_unless(is_int($item) && isset($catalog[$item]),422);
                 $price=(clone $prices)->where('item',$item)->orderByDesc('revision')->first();
                 if (!$price || !$price->enabled || (int)$revision!==(int)$price->revision)
                     return $retry('تغيّر الدليل. راجع الأسعار واختر التحاليل مجدداً.');
-                $lines[]=['code'=>\App\Domain\Lis\Catalogue::ITEMS[$item][0],'title'=>\App\Domain\Lis\Catalogue::ITEMS[$item][1],'price'=>$price->price,'revision'=>$revision];
+                $lines[]=['code'=>$catalog[$item][0],'title'=>$catalog[$item][1],'price'=>$price->price,'revision'=>$revision];
                 $gross+=$price->price;
             }
             if ($form['discount']+$form['amount']>$gross) return $retry('الخصم والمدفوع يتجاوزان الإجمالي.');

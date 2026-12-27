@@ -63,6 +63,13 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <label>امسح باركود العينة المخصصة لهذا التحليل<input class="scan" dir="ltr" name="scan" required pattern="[0-9]{14}" inputmode="numeric" maxlength="14" data-valid="{{ $job->last->sample??$job->samples->implode(' ') }}"></label>
 <output aria-live="polite"></output>
 @endif
+@if(!empty($job->config['bands']))
+<fieldset><legend>دليل المختبر الحالي · راجع الفئة قبل إدخال المجال</legend>
+@foreach($job->config['bands'] as $band)
+<p>{{ ['all'=>'الجميع','m'=>'ذكر','f'=>'أنثى'][$band['sex']] }} · {{ $band['min'] }} إلى {{ $band['max'] }} سنة · <bdi>{{ $band['value'] }} {{ $job->config['unit'] }}</bdi></p>
+@endforeach
+</fieldset>
+@endif
 <div class="rows">
 @foreach($job->data['rows'] as $i=>$row)
 <div class="fields">

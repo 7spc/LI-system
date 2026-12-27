@@ -30,10 +30,10 @@ final class PatientBookings
         $prices=BookingDirectory::prices($db)->get($org,collect())->keyBy('item');
         $tests=[];
         foreach ($form['tests'] as $i=>$rev) {
-            abort_unless(is_int($i) && isset($items[$i]),422);
+            abort_unless(is_int($i),422);
             $p=$prices->get($i);
             if (!$p || (int)$rev!==(int)$p->revision) return $back('تغيّر دليل التحاليل. راجع الأسعار مجدداً.');
-            $tests[$i]=['code'=>$items[$i][0],'title'=>$items[$i][1],'price'=>$p->price,'revision'=>$p->revision];
+            $tests[$i]=['code'=>$p->code??$items[$i][0],'title'=>$p->title??$items[$i][1],'price'=>$p->price,'revision'=>$p->revision];
         }
         $data=['tests'=>$tests,'profile'=>$profile,'lab'=>$lab->title,'pin'=>(string)random_int(10000000,99999999)];
         $mine->insert(['organization_id'=>$org,'account'=>$id,'id'=>$form['token'],'starts'=>$time->utc(),

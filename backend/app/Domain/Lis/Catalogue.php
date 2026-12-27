@@ -19,4 +19,21 @@ final class Catalogue
         12=>['ESR','سرعة ترسيب الدم','أمراض الدم'],
     ];
 
+
+    public static function definitions($prices): array
+    {
+        $definitions=[];
+        foreach ((clone $prices)->orderByDesc('revision')->get()->unique('item') as $row)
+            $definitions[$row->item]=json_decode($row->definition??'{}',true,16,JSON_THROW_ON_ERROR);
+        return $definitions;
+    }
+
+    public static function items(array $definitions): array
+    {
+        $items=self::ITEMS;
+        foreach ($definitions as $id=>$def)
+            if (!isset($items[$id])) $items[$id]=[$def['code'],$def['title'],$def['department']];
+        ksort($items);
+        return $items;
+    }
 }

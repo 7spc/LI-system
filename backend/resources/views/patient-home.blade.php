@@ -67,7 +67,7 @@
 <h3>التحاليل المطلوبة</h3>
 @foreach($menu as $p)
 <label class="choice"><input type="checkbox" name="tests[{{ $p->item }}]" value="{{ $p->revision }}" data-price="{{ $p->price }}">
-<span><bdi>{{ $items[$p->item][0] }}</bdi><small>{{ $items[$p->item][1] }}</small></span><strong>{{ number_format($p->price) }} د.ع</strong></label>
+<span><bdi>{{ ($p->code??$items[$p->item][0]) }}</bdi><small>{{ ($p->title??$items[$p->item][1]) }}</small></span><strong>{{ number_format($p->price) }} د.ع</strong></label>
 @endforeach
 <output aria-live="polite">المجموع 0 د.ع</output>
 <label class="check"><input name="consent" type="checkbox" required value="1">أوافق على مشاركة بياناتي مع المختبر لهذا الحجز وربط الطلب بالتقرير.</label>

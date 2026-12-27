@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V28.9 · [Laboratory catalogue](docs/architecture/CATALOGUE_V28_9.md) · Local only · NOT RUN
+
 ## V28.8 · [Specimen settings](docs/architecture/SPECIMENS_V28_8.md) · Local only · NOT RUN
 
 ## V28.7 · [Manual specimen allocation](docs/architecture/SPECIMENS_V28_7.md) · Local only · NOT RUN

@@ -20,7 +20,7 @@ final class BookingDirectory
 
     public static function prices($db)
     {
-        return collect($db->select('SELECT * FROM laboratory_workspace.prices25() ORDER BY item',[],false))->groupBy('org');
+        return collect($db->select('SELECT * FROM laboratory_workspace.menu289() ORDER BY item',[],false))->groupBy('org');
     }
 
     public static function openings($db)

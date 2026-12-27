@@ -47,25 +47,52 @@
 <label>الحالة<select id="state"><option value="">الكل</option><option value="active">متاح</option><option value="off">متوقف</option><option value="new">غير مضبوط</option></select></label>
 </div>
 <div class="list">
-@foreach($items as $id=>$item)
+@foreach(([0=>['＋','إضافة تحليل جديد','خاص بهذا المختبر']]+$items) as $id=>$item)
 @php($versions = $history->get($id,collect()))
 @php($last = $versions->first())
 <details data-search="{{ implode(' ',$item) }}" data-state="{{ !$last?'new':($last->enabled?'active':'off') }}">
-<summary><bdi class="code">{{ $item[0] }}</bdi><div class="grow"><strong>{{ $item[1] }}</strong><small>{{ $item[2] }}</small><small>{{ implode(' · ',$specimens[$item[0]]['types']) ?: 'لم تُضبط العينات' }}</small></div>
+<summary><bdi class="code">{{ $item[0] }}</bdi><div class="grow"><strong>{{ $item[1] }}</strong><small>{{ $item[2] }}</small><small>{{ implode(' · ',($specimens[$item[0]]['types'] ?? [])) ?: 'لم تُضبط العينات' }}</small></div>
 @if($last)<div class="cost">{{ number_format($last->price) }} د.ع<small>{{ $last->minutes }} دقيقة</small></div>@endif
 <span class="pill">{{ !$last?'غير مضبوط':($last->enabled?'متاح':'متوقف') }}</span></summary>
 <form method="post" action="{{ $url }}" class="row edit">
 @csrf
 <input type="hidden" name="item" value="{{ $id }}"><input type="hidden" name="revision" value="{{ $last->revision ?? 0 }}">
+@if(!$id)
+<label>الرمز الثابت<input required name="code" dir="ltr" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_\-]{0,23}" placeholder="TEST_01"></label>
+<label>اسم التحليل<input required name="title" maxlength="100"></label>
+<label>القسم الأولي<select name="section" required>
+@foreach($sections as $key=>$dep)
+@if($dep->enabled)<option value="{{ $key }}">{{ $dep->title }}</option>@endif
+@endforeach
+</select></label>
+@endif
+<label>الوحدة<input name="unit" maxlength="40" dir="auto" value="{{ $defs[$id]['unit']??'' }}"></label>
 <label>السعر بالدينار العراقي<input name="price" required type="number" min="0" max="99999999" value="{{ $last->price ?? '' }}"></label>
 <label>مدة الإنجاز بالدقائق<input name="minutes" required type="number" min="1" max="43200" value="{{ $last->minutes ?? '' }}"></label>
 <label>الحالة<select name="enabled"><option value="1">متاح</option><option value="0" @selected($last && !$last->enabled)>متوقف</option></select></label>
 <fieldset class="types28"><legend>أنواع العينات المسموحة · اختر واحداً أو أكثر</legend>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
-<label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,$specimens[$item[0]]['types'],true))>{{ $type }}</label>
+<label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,($specimens[$item[0]]['types'] ?? []),true))>{{ $type }}</label>
 @endforeach
 </fieldset>
-<button>حفظ {{ $item[0] }}</button>
+<fieldset class="bands29"><legend>المجالات المرجعية حسب العمر والجنس</legend>
+<p>العمر بالسنوات المكتملة والحدّان مشمولان. اترك الصف فارغاً إذا لم يُعتمد مجال.</p>
+@for($n=0;$n<8;$n++)
+@php($band=$defs[$id]['bands'][$n]??[])
+<div>
+<select aria-label="الجنس" name="bands[{{ $n }}][sex]">
+@foreach(['all'=>'الجميع','m'=>'ذكر','f'=>'أنثى'] as $k=>$caption)
+<option value="{{ $k }}" @selected(($band['sex']??'all')===$k)>{{ $caption }}</option>
+@endforeach
+</select>
+@foreach(['min'=>'من عمر','max'=>'إلى عمر'] as $k=>$caption)
+<input aria-label="{{ $caption }}" placeholder="{{ $caption }}" type="number" min="0" max="150" name="bands[{{ $n }}][{{ $k }}]" value="{{ $band[$k]??'' }}">
+@endforeach
+<input aria-label="المجال" placeholder="المجال المرجعي" dir="auto" maxlength="100" name="bands[{{ $n }}][value]" value="{{ $band['value']??'' }}">
+</div>
+@endfor
+</fieldset>
+<button>{{ $id?'حفظ '.$item[0]:'إضافة التحليل' }}</button>
 </form>
 @if($last)
 <section class="history"><strong>آخر خمسة إصدارات · توقيت بغداد</strong>
