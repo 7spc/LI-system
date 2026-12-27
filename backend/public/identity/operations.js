@@ -33,6 +33,7 @@ const dirty=new Set();
 for(const form of document.forms){
  if(form.method==='post')form.addEventListener('input',()=>dirty.add(form));
  form.onsubmit=()=>{
+  if(form.elements.kind?.value==="reverse"&&!confirm("تأكيد عكس الحركة بتاريخ اليوم؟"))return false;
   if([...dirty].some(f=>f!==form)&&!confirm('سيتم تجاهل التعديلات غير المحفوظة في النماذج الأخرى. متابعة؟'))return false;
   dirty.clear();
  };

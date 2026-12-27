@@ -48,3 +48,8 @@ em{padding:3px 12px;border-radius:24px;font-size:14px}
 .material30 button:disabled{opacity:.4}
 @media(max-width:680px){.material30{grid-template-columns:1fr auto}.material30 label:first-child{grid-column:1/-1}}
 @media print{#consume30,#consumption>p{display:none}}
+.period31{display:flex;gap:12px;flex-wrap:wrap}
+.period31 form{flex:1 1 140px;min-width:0}
+#recipes summary{color:#10695f;font-weight:700}
+#recipes form{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+@media print{#recipes,#history details,.period31{display:none}}

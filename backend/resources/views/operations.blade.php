@@ -15,12 +15,16 @@ $due=array_sum(array_column($suppliers,'due'));
 @if(session('saved24'))<p role="status">{{ session('saved24') }}</p>@endif
 <section class="hero">
 <div><small>لوحة المدير / نسخة محلية</small><h1>المخزن والمالية</h1><p>بالدينار العراقي · توقيت بغداد</p></div>
-<form method="get" action="{{ $url }}"><label>شهر التقرير<input type="month" name="stock" value="{{ $month }}" min="2000-01" max="{{ $current }}" required></label><button>عرض</button></form>
+<div class="period31">
+@foreach(['date'=>'يوم','month'=>'شهر','number'=>'سنة'] as $type=>$caption)
+<form method="get" action="{{ $url }}"><label>{{ $caption }} التقرير<input type="{{ $type }}" name="stock" value="{{ $type==='number'?substr($month,0,4):($type==='month'?substr($month.'-01',0,7):substr($month.'-01-01',0,10)) }}" @if($type==='number') min="2000" max="2099" @endif required></label><button>عرض</button></form>
+@endforeach
+</div>
 </section>
-<nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#consumption">استهلاك التحاليل</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
+<nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#recipes">الصرف التلقائي</a><a href="#consumption">استهلاك التحاليل</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
 <div class="dash26"><a href="#lots">دفعات المخزن</a><a href="#suppliers">المستحقات · {{ $money($due) }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section id="finance">
-<div class="heading"><h2>ملخص الشهر · <bdi>{{ $month }}</bdi></h2><button type="button" id="print">طباعة التقرير</button></div>
+<div class="heading"><h2>ملخص الفترة · <bdi>{{ $month }}</bdi></h2><button type="button" id="print">طباعة التقرير</button></div>
 <div class="metrics">
 @foreach(['صافي فواتير التحاليل'=>$sales,'المقبوض من المرضى'=>$receipts,'النتيجة التشغيلية التقديرية'=>$profit,'صافي حركة النقد'=>$net] as $label=>$n)
 <div class="{{ $n<0?'negative':'' }}"><small>{{ $label }}</small><strong dir="ltr">{{ $money($n) }}</strong></div>
@@ -44,7 +48,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <div><small>{{ $label }}</small><strong>{{ $money($n) }}</strong></div>
 @endforeach
 </div></section>
-@if($month!==$current)<p role="alert">الفلتر يغيّر تقرير الشهر وسجل الحركات فقط. كل حركة جديدة تُسجّل بتاريخ اليوم.</p>@endif
+@if($month!==$current)<p role="alert">التصفية حسب الفترة لا تغيّر أرصدة اليوم. كل حركة جديدة تُسجّل بتاريخ اليوم.</p>@endif
 <section id="alerts"><h2>تنبيهات اليوم</h2>
 @forelse($warnings as [$title,$state,$detail])
 <div class="line"><b>{{ $title }}</b><em>{{ $state }}</em><bdi>{{ $detail }}</bdi></div>
@@ -52,9 +56,36 @@ $due=array_sum(array_column($suppliers,'due'));
 <p>لا توجد تنبيهات نقص أو انتهاء خلال 30 يوماً.</p>
 @endforelse
 </section>
+<section id="recipes">
+<h2>الصرف التلقائي لكل تحليل</h2>
+<p>حدّد الكميات بوحدات المخزن. يتم الخصم عند أول إرسال للمراجعة فقط. اترك الكميات فارغة لإيقاف الصرف التلقائي. الصرف اليدوي المرتبط بنفس الطلب والتحليل يمنع الخصم التلقائي.</p>
+@if($items)
+@foreach($catalog as $test)
+@php($recipe=$recipes[$test[0]]??[])
+<details><summary><bdi>{{ $test[0] }}</bdi> · {{ $test[1] }} · {{ empty($recipe['required'])?'يدوي':'تلقائي · '.count($recipe['required']).' أصناف' }}</summary>
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="kind" value="recipe"><input type="hidden" name="token" value="{{ $token() }}">
+<input type="hidden" name="assay" value="{{ $test[0] }}"><input type="hidden" name="version" value="{{ $recipe['version']??'new' }}">
+@foreach($items as $iid=>$material)
+<label>{{ $material['name'] }} · {{ $material['unit'] }}
+<input type="number" name="required[{{ $iid }}]" min="0" max="100000" placeholder="0" value="{{ $recipe['required'][$iid]??'' }}"></label>
+@endforeach
+<button>حفظ إعداد التحليل</button></form></details>
+@endforeach
+@else
+<p>أضف أصناف المخزن أولاً.</p>
+@endif
+</section>
 <section id="consumption">
+<h2>هامش المواد المباشرة · {{ $month }}</h2>
+<p>لطلبات الفترة ذات الصرف المرتبط فقط. يوزّع الخصم بنسبة سعر التحليل ويشمل الصرف المرتبط حتى اليوم، دون المصاريف العامة.</p>
+@forelse($margins as $code=>$m)
+<div class="line"><bdi>{{ $code }}</bdi><span>صافي البيع {{ $money($m['sales']) }}</span><span>الكلفة {{ $money($m['cost']) }}</span><strong>الهامش {{ $money($m['sales']-$m['cost']) }} د.ع · {{ $m['sales']?number_format(100*(1-$m['cost']/$m['sales']),1).'%':'—' }}</strong></div>
+@empty
+<p>لا توجد طلبات بكلفة مرتبطة في الفترة.</p>
+@endforelse
 <div class="heading"><h2>استهلاك التحاليل</h2><b>{{ $month }}</b></div>
-<p>الكلفة حسب شهر الصرف. اختر شهر الزيارة للبحث عن الطلب. تُسجّل الحركة الجديدة اليوم.</p>
+<p>الكلفة حسب تاريخ الصرف. اختر فترة الزيارة للبحث عن الطلب. تُسجّل الحركة الجديدة اليوم.</p>
 <div class="metrics">
 @foreach($usageByAssay as $assay=>$entry)
 <div><small>{{ $assay }} · {{ count($entry['orders']) }} طلب</small><strong>{{ $money($entry['cost']) }} د.ع</strong></div>
@@ -81,7 +112,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <button type="button" data-more>＋ مادة أخرى</button><button type="submit">تأكيد الصرف للطلب</button>
 </form>
 @else
-<p>{{ !$items?'عرّف الأصناف أولاً.':'لا توجد تحاليل متبقية للصرف ضمن طلبات هذا الشهر.' }}</p>
+<p>{{ !$items?'عرّف الأصناف أولاً.':'لا توجد تحاليل متبقية للصرف ضمن طلبات هذه الفترة.' }}</p>
 @endif
 </section>
 <section id="stock"><h2>دليل الأصناف</h2>
@@ -160,10 +191,18 @@ $due=array_sum(array_column($suppliers,'due'));
 @foreach($costs as $category=>$amount)<div class="line">{{ $category }}<b>{{ $money($amount) }}</b></div>@endforeach
 </section>
 <section id="history"><h2>سجل الحركات · {{ $month }}</h2>
-@forelse(array_reverse($history) as [$date,$verb,$detail,$amount,$user])
+@forelse(array_reverse($history) as [$date,$verb,$detail,$amount,$user,$movement])
 <div class="line"><bdi>{{ $date }}</bdi><b>{{ $verb }}</b><span>{{ $detail }}</span><strong>{{ $money($amount) }}</strong><small>الموظف {{ substr($user,-10) }}</small></div>
+@if(isset($undo[$movement]))
+<details><summary>إلغاء أو تصحيح الحركة</summary>
+<p>يُسجّل العكس بتاريخ اليوم مع إبقاء الأصل. للتصحيح سجّل المبلغ الصحيح بعد العكس.</p>
+<form method="post" action="{{ $home }}">@csrf
+<input type="hidden" name="kind" value="reverse"><input type="hidden" name="source" value="{{ $movement }}"><input type="hidden" name="token" value="{{ $token() }}">
+<label>سبب العكس<input name="reason" required minlength="3" maxlength="150"></label>
+<button class="danger">عكس {{ $money($amount) }} د.ع</button></form></details>
+@endif
 @empty
-<p>لا توجد حركات لهذا الشهر.</p>
+<p>لا توجد حركات لهذه الفترة.</p>
 @endforelse
 </section>
 </main></body></html>

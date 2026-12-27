@@ -125,6 +125,9 @@ final class HandlesResults
                     }
                 }
                 $payload=Crypt::encryptString(json_encode(['panel'=>$panel,'rows'=>$rows,'note'=>$form['note']??''],JSON_THROW_ON_ERROR));
+                if ($op==='review' && !(clone $versions)->where($key)->where('stage','review')->exists()
+                    && !\App\Domain\Lis\AutoIssue::apply($table,$org,$actor,$id,$code))
+                    return $back('رصيد المواد غير كافٍ للإرسال. احفظ مسودة وراجع مدير المخزن.');
                 $versions->insert($base+$key+['section'=>$sid,'sample'=>$scan,'revision'=>$rev+1,'stage'=>$op,'payload'=>$payload]);
             }
             Audit::record('laboratory.results.'.$op,$actor,$org,$id??null);

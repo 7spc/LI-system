@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V31 · [Stock and finance](docs/architecture/FINANCE_V31.md) · Local only · NOT RUN
+
 ## V30 · [Assay-linked inventory](docs/architecture/STOCK_V30.md) · Local only · NOT RUN
 
 ## V29 · [Compound assay templates](docs/architecture/PANELS_V29.md) · Local only · NOT RUN

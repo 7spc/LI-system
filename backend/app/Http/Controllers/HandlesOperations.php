@@ -20,26 +20,50 @@ final class HandlesOperations
         $soon=$now->copy()->addDays(30)->toDateString();
         $month=$request->query('stock');
         if ($month==='now') $month=$now->format('Y-m');
-        abort_unless(is_string($month) && preg_match('/^20[0-9]{2}-(0[1-9]|1[0-2])$/D',$month),422);
-        $start=$now->copy()->setDate((int)substr($month,0,4),(int)substr($month,5),1)->startOfDay();
-        $end=$start->copy()->addMonth()->utc();
+        abort_unless(is_string($month) && preg_match('/^20[0-9]{2}(?:-(?:0[1-9]|1[0-2])(?:-[0-3][0-9])?)?$/D',$month),422);
+        $parts=explode('-',$month);
+        abort_unless(checkdate((int)($parts[1]??1),(int)($parts[2]??1),(int)$parts[0]),422);
+        $start=$now->copy()->setDate((int)$parts[0],(int)($parts[1]??1),(int)($parts[2]??1))->startOfDay();
+        $end=match(count($parts)){1=>$start->copy()->addYear(),2=>$start->copy()->addMonth(),3=>$start->copy()->addDay()};
+        $end->utc();
         $start->utc();
         $home=$url.'?stock=now';
         $table=fn($name)=>$db->table('laboratory_workspace.'.$name)->where('organization_id',$org);
         $stock=$table('operations');
+        $catalog=\App\Domain\Lis\Catalogue::items(\App\Domain\Lis\Catalogue::definitions($table('demo_prices')));
+        $recipes=$undo=$linkedCosts=$margins=[];
         $linked=$usageByAssay=[];
         $suppliers=$items=$lots=$bills=$history=$costs=[];
         $categories=['rent'=>'إيجار','salary'=>'رواتب','utilities'=>'خدمات','maintenance'=>'صيانة','other'=>'أخرى'];
-        $verbs=['item'=>'تعريف صنف','supplier'=>'إضافة مجهّز','buy'=>'شراء','issue'=>'صرف','loss'=>'تالف','pay'=>'تسديد','expense'=>'مصروف'];
+        $verbs=['recipe'=>'إعداد استهلاك','reverse'=>'عكس حركة','item'=>'تعريف صنف','supplier'=>'إضافة مجهّز','buy'=>'شراء','issue'=>'صرف','loss'=>'تالف','pay'=>'تسديد','expense'=>'مصروف'];
         $purchases=$paid=$usage=$loss=$expenses=0;
         foreach ((clone $stock)->orderBy('created_at')->orderBy('token')->get() as $event) {
             $id=$event->token;
             $kind=$event->kind;
             $date=\Illuminate\Support\Carbon::parse($event->created_at)->tz('Asia/Baghdad');
-            $inside=$date->format('Y-m')===$month;
+            $inside=str_starts_with($date->format('Y-m-d'),$month);
             $data=json_decode(Crypt::decryptString($event->payload),true,12,JSON_THROW_ON_ERROR);
             $value=0;
-            if ($kind==='supplier') {
+            if (in_array($kind,['pay','expense'],true)) $undo[$id]=[$kind,$data];
+            if ($kind==='recipe') {
+                $recipes[$data['assay']]=$data+['version'=>$id];
+                $detail=$data['assay'].($data['required']?' · تفعيل':' · إيقاف');
+            } elseif ($kind==='reverse') {
+                [$original,$source]=$undo[$data['source']];
+                unset($undo[$data['source']]);
+                $value=-(int)$source['amount'];
+                $detail=$verbs[$original].' · '.$data['source'].' · '.$data['reason'];
+                if ($original==='pay') {
+                    $bill=$source['bill'];
+                    $bills[$bill]['due']-=$value;
+                    $suppliers[$bills[$bill]['supplier']]['due']-=$value;
+                    if ($inside) $paid+=$value;
+                } elseif ($inside) {
+                    $cat=$categories[$source['category']];
+                    $expenses+=$value;
+                    $costs[$cat]=($costs[$cat]??0)+$value;
+                }
+            } elseif ($kind==='supplier') {
                 $suppliers[$id]=$data+['due'=>0];
                 $detail=$data['name'];
             } elseif ($kind==='item') {
@@ -76,6 +100,7 @@ final class HandlesOperations
                 if ($kind==='issue' && isset($data['intake'],$data['assay'])) {
                     $code=$data['assay'];
                     $linked[$data['intake']][$code]=true;
+                    $linkedCosts[$data['intake']][$code]=($linkedCosts[$data['intake']][$code]??0)+$value;
                     if ($inside) {
                         $usageByAssay[$code]['orders'][$data['intake']]=true;
                         $usageByAssay[$code]['cost']=($usageByAssay[$code]['cost']??0)+$value;
@@ -86,7 +111,7 @@ final class HandlesOperations
                     else $usage+=$value;
                 }
             }
-            if ($inside) $history[]=[$date->format('d/m H:i'),$verbs[$kind],$detail,$value,$event->actor];
+            if ($inside) $history[]=[$date->format('d/m H:i'),$verbs[$kind],$detail,$value,$event->actor,$id];
         }
         if ($request->isMethod('post')) {
             $fail=fn($message)=>redirect($home,303)->with('warning24',$message);
@@ -98,6 +123,9 @@ final class HandlesOperations
             $money='required|integer|min:1|max:10000000000000';
             $qty='required|integer|min:1|max:100000';
             $rules=['kind'=>'required|string','token'=>'required|ulid']+match($kind) {
+                'recipe'=>['assay'=>['required','string',Rule::in(array_column($catalog,0))],'version'=>'required|string|max:26',
+                    'required'=>'required|array|max:500','required.*'=>'nullable|integer|min:0|max:100000'],
+                'reverse'=>['source'=>'required|ulid','reason'=>'required|string|min:3|max:150'],
                 'consume'=>['target'=>'required|string|max:51','materials'=>'required|array|max:20',
                     'materials.*'=>'array:item,qty','materials.*.item'=>'required|ulid|distinct:strict','materials.*.qty'=>$qty],
                 'supplier'=>['name'=>'required|string|max:80','phone'=>'nullable|string|max:24'],
@@ -139,7 +167,14 @@ final class HandlesOperations
                 Audit::record('laboratory.operations.issue',$actor,$org,$token);
                 return redirect($home.'#consumption',303)->with('saved24','تم صرف مواد '.$code.' · '.number_format($total).' د.ع');
             }
-            if ($kind==='supplier'||$kind==='item') {
+            if ($kind==='recipe') {
+                if (($recipes[$f['assay']]['version']??'new')!==$f['version']) return $fail('تغيّر إعداد الاستهلاك. حدّث الصفحة.');
+                unset($f['version']);
+                if (array_diff_key($f['required'],$items)) return $fail('الصنف غير معروف.');
+                $f['required']=array_filter(array_map('intval',$f['required']));
+            } elseif ($kind==='reverse') {
+                if (!isset($undo[$f['source']])) return $fail('لا يمكن عكس هذه الحركة مرة أخرى.');
+            } elseif ($kind==='supplier'||$kind==='item') {
                 foreach(($kind==='supplier'?$suppliers:$items) as $existing)
                     if (mb_strtolower($existing['name'])===mb_strtolower($f['name'])) return $fail('الاسم موجود مسبقاً.');
             } elseif ($kind==='buy') {
@@ -184,8 +219,14 @@ final class HandlesOperations
             $warnings[]=[$item['name'],'مخزون منخفض',$item['available'].' '.$item['unit']];
         $period=fn($query)=>$query->where('created_at','>=',$start)->where('created_at','<',$end);
         $targets=[];
-        foreach ($period($table('intakes'))->orderByDesc('created_at')->get(['id','lines']) as $order) {
+        foreach ($period($table('intakes'))->orderByDesc('created_at')->get(['id','lines','gross','discount']) as $order) {
             foreach (json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
+                $code=$line['code'];
+                if (isset($linkedCosts[$order->id][$code])) {
+                    $netLine=$order->gross ? $line['price']*(1-$order->discount/$order->gross) : 0;
+                    $margins[$code]['sales']=($margins[$code]['sales']??0)+$netLine;
+                    $margins[$code]['cost']=($margins[$code]['cost']??0)+$linkedCosts[$order->id][$code];
+                }
                 if (!isset($linked[$order->id][$line['code']]))
                     $targets[$order->id.':'.$line['code']]=$line['code'].' · '.$line['title'].' · '.$order->id;
             }
@@ -196,7 +237,7 @@ final class HandlesOperations
         $profit=$sales-$usage-$loss-$expenses;
         $net=$receipts-$paid-$expenses;
         Audit::record('laboratory.operations.view',$actor,$org);
-        return response()->view('operations',compact('targets','usageByAssay','name','url','home','today','month','categories','history','items','suppliers','bills','lots',
+        return response()->view('operations',compact('recipes','undo','catalog','margins','targets','usageByAssay','name','url','home','today','month','categories','history','items','suppliers','bills','lots',
             'costs','purchases','paid','usage','loss','expenses','profit','net','sales','receipts','debts','inventory','expired','warnings'))->header('Cache-Control','private, no-store');
     }
 }
