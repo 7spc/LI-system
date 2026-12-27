@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
     <link rel="stylesheet" href="/identity/account.css">
     <script src="/identity/scoped-recovery.js" defer></script>
+@include('design39',['surface39'=>'entry'])
 </head>
 <body>
 <main class="container py-4 py-md-5">

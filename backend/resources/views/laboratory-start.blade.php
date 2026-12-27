@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#072e36"><meta name="description" content="تسجيل المختبرات وإدارة الفريق والاشتراك في LI System">
 <title>LI System | بوابة المختبرات</title>
 <link rel="stylesheet" href="/identity/portal.css">
+@include('design39',['surface39'=>'portal'])
 </head><body>
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>
 <header><div class="frame top">

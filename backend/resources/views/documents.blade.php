@@ -12,8 +12,8 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 @if(session('docError'))<p role="alert">{{ session('docError') }}</p>@endif
 @if(session('docSaved'))<p role="status">{{ session('docSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مدير المختبر':'مسؤول الوثائق' }} &nbsp; / &nbsp; {{ $today }} · بغداد</small>
-<h1>مكتبة الوثائق</h1><p>كل الإصدارات والمرفقات في سجل واحد</p>
-<a href="#new" id="open">＋ إيداع وثيقة</a></div>
+<h1 data-ui39>مكتبة الوثائق</h1><p>كل الإصدارات والمرفقات في سجل واحد</p>
+<a data-ui39 href="#new" id="open">＋ إيداع وثيقة</a></div>
 <svg viewBox="0 0 280 190" aria-hidden="true"><defs><linearGradient id="cover" x2=".8" y2="1"><stop stop-color="#94f0d2"/><stop offset="1" stop-color="#26aeaa"/></linearGradient></defs>
 <circle cx="144" cy="95" r="87" fill="none" stroke="#ffffff33" stroke-dasharray="3 8"/>
 <path d="M42 156V54Q42 42 54 42H103L121 57H215Q224 57 224 68V156Z" fill="#17848d"/>
@@ -29,19 +29,19 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 @if($counts['expired']+$counts['soon']>0)
 <p class="notice">تنبيه الانتهاء · {{ $counts['expired'] }} منتهية و{{ $counts['soon'] }} تستحق التجديد خلال 30 يوماً. اختر البطاقة لتصفية القائمة.</p>
 @endif
-<details id="new"><summary>إضافة وثيقة إلى المكتبة</summary>
+<details id="new"><summary data-ui39>إضافة وثيقة إلى المكتبة</summary>
 @include('document-form',['action'=>'create','doc'=>[]])
 </details>
 <section class="library"><div class="tools"><input type="search" id="find" placeholder="ابحث بالعنوان أو المرجع أو وصف المرفق" aria-label="بحث">
-<select id="category" aria-label="التصنيف"><option value="">كل التصنيفات</option>
+<select id="category" aria-label="التصنيف"><option data-ui39 value="">كل التصنيفات</option>
 @foreach($categories as $category)<option>{{ $category }}</option>@endforeach
-</select><button id="reset">عرض الكل</button><output aria-live="polite">{{ count($docs) }} وثيقة</output></div>
+</select><button data-ui39 id="reset">عرض الكل</button><output aria-live="polite">{{ count($docs) }} وثيقة</output></div>
 @foreach($docs as $id=>$doc)
 <details class="record" id="d{{ $id }}" data-kind="{{ $doc['category'] }}" data-status="{{ $doc['state'] }}">
 <summary><span class="file">{{ strtoupper($doc['history'][$doc['current']]['ext']) }}</span>
 <span class="title"><b>{{ $doc['title'] }}</b><small>{{ $doc['category'] }} · إصدار {{ $doc['version'] }} · {{ $doc['scope']==='private'?'خاص بالمدير':'مشترك' }}</small></span>
 <span class="badge">{{ $labels[$doc['state']] }}</span><bdi>{{ $doc['expiry']??'بلا تاريخ' }}</bdi></summary>
-<p>مرجع الوثيقة <bdi>{{ $id }}</bdi></p>
+<p data-ui39>مرجع الوثيقة <bdi>{{ $id }}</bdi></p>
 @if(!$doc['archived'])
 @foreach(['revise','attach'] as $action)
 <details><summary>{{ $action==='revise'?'رفع إصدار جديد':'إضافة مرفق للإصدار الحالي' }}</summary>
@@ -54,7 +54,7 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 @include('document-form',['action'=>$doc['archived']?'restore':'archive'])
 </details>
 @endif
-<h3>سجل الإصدارات والتعديلات</h3>
+<h3 data-ui39>سجل الإصدارات والتعديلات</h3>
 @foreach(array_reverse($doc['history'],true) as $ref=>$entry)
 <div class="event"><span><b>{{ $verbs[$entry['kind']] }} · إصدار {{ $entry['version'] }}</b> {{ $entry['note'] }}
 @if(isset($entry['title']))<small>{{ $entry['title'] }} · {{ $entry['category'] }} · {{ $entry['expiry']??'بلا تاريخ' }}</small>@endif

@@ -6,6 +6,7 @@
 <title>طلبات المختبرات | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
+@include('design39',['surface39'=>'entry'])
 </head>
 <body class="review-page">
 @include('platform-form-header')

@@ -16,7 +16,7 @@
 <section class="hero"><small>بيانات وهمية فقط</small><h1>مساحة التدريب · {{ $name }}</h1>
 <p>السجلات والطلبات هنا منفصلة عن الاستقبال. تُقرأ الأسعار من دليل المختبر.</p></section>
 <nav><a href="{{ $url }}">العودة للاستقبال</a>
-@if($desk)<a href="#desk">التدريب</a><a href="#registry">السجل</a><a href="#queue">الطلبات</a>@endif
+@if($desk)<a data-ui39 href="#desk">التدريب</a><a data-ui39 href="#registry">السجل</a><a data-ui39 href="#queue">الطلبات</a>@endif
 @if($labels)<a href="#samples">العينات</a>@endif
 @if($manager)<a href="{{ $url }}#catalog">دليل المختبر</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)

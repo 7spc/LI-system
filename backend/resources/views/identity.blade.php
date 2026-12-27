@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>LI-System — الحساب الآمن</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/account.js" defer></script><link rel="stylesheet" href="/identity/entry.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>LI-System — الحساب الآمن</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/account.js" defer></script><link rel="stylesheet" href="/identity/entry.css">@include('design39',['surface39'=>'entry'])
+</head>
 <body><div class="entry-top"><a href="/" dir="ltr">LI+ System</a>
 @if (\App\Domain\Registration\LaboratoryIntake::enabled(request()))
 <a href="/registration/laboratory">تسجيل مختبر جديد</a>

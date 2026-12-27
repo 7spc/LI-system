@@ -19,15 +19,15 @@
 <circle cx="95" cy="68" r="60" stroke-dasharray="3 6"/><circle cx="95" cy="68" r="48"/>
 <path d="M22 70H72L84 46 98 94 111 62 118 70H173" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155" cy="68" r="5" fill="currentColor"/></g></svg>
-<small>مساحة المختبر · LIS</small><h1>{{ $name }}</h1>
+<small data-ui39>مساحة المختبر · LIS</small><h1>{{ $name }}</h1>
 <p>منصة الاستقبال · {{ now('Asia/Baghdad')->format('Y/m/d') }} · توقيت بغداد</p>
 <div class="stats"><div><b>{{ $summary['orders'] }}</b> طلب اليوم</div><div><b>{{ $flow->where('pending',true)->count() }}</b> بانتظار الاستلام</div><div><b>{{ $active }}</b> تحليل متاح</div></div>
 </section>
-<nav><a href="{{ $url }}?hub=1">الإشعارات والمهام</a><a href="#flow">طابور الزيارات</a>
-@if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
-<a href="{{ $url }}?training=1">التدريب</a>
-@if($manager)<a href="{{ $url }}?hr=1">الموارد البشرية ↗</a><a href="{{ $url }}?docs=1">الوثائق ↗</a><a href="{{ $url }}?qc=1">الجودة QC ↗</a><a href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
-<div class="dash26">@if($desk)<a href="#appointments">حجوزات جديدة · {{ $appointments->where('state','pending')->count() }}</a><a href="#patients">فتح ملف</a>@endif<a href="#flow">طلبات عاجلة · {{ $flow->where('urgent',true)->where('pending',true)->count() }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
+<nav><a data-ui39 href="{{ $url }}?hub=1">الإشعارات والمهام</a><a data-ui39 href="#flow">طابور الزيارات</a>
+@if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a data-ui39 href="#patients">ملف المريض</a><a data-ui39 href="#cash">الصندوق</a>@endif
+<a data-ui39 href="{{ $url }}?training=1">التدريب</a>
+@if($manager)<a data-ui39 href="{{ $url }}?hr=1">الموارد البشرية ↗</a><a data-ui39 href="{{ $url }}?docs=1">الوثائق ↗</a><a data-ui39 href="{{ $url }}?qc=1">الجودة QC ↗</a><a data-ui39 href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a data-ui39 href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a data-ui39 href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a data-ui39 href="#catalog">التحاليل</a><a data-ui39 href="#roles">الصلاحيات</a>@endif</nav>
+<div class="dash26">@if($desk)<a href="#appointments">حجوزات جديدة · {{ $appointments->where('state','pending')->count() }}</a><a data-ui39 href="#patients">فتح ملف</a>@endif<a href="#flow">طلبات عاجلة · {{ $flow->where('urgent',true)->where('pending',true)->count() }}</a><button data-ui39 type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
 <div class="{{ $flash }}" role="status">{{ session($flash) }}</div>
@@ -41,11 +41,11 @@
 @include('intake-roles')
 @if($manager)
 <section id="catalog"  class="panel">
-<small>02 / إعداد الخدمات</small><h2>دليل التحاليل</h2>
+<small data-ui39>02 / إعداد الخدمات</small><h2 data-ui39>دليل التحاليل</h2>
 <p>اختر تحليلاً وحدّد السعر ووقت الإنجاز التقديري للمختبر. تقدر توقفه وتعيد تفعيله مع حفظ تاريخ التعديلات.</p>
 <div class="row filters" hidden>
-<label class="search">بحث بالاسم أو الاختصار<input type="search" dir="auto" autocomplete="off" placeholder="مثلاً CBC"></label>
-<label>الحالة<select id="state"><option value="">الكل</option><option value="active">متاح</option><option value="off">متوقف</option><option value="new">غير مضبوط</option></select></label>
+<label data-ui39 class="search">بحث بالاسم أو الاختصار<input type="search" dir="auto" autocomplete="off" placeholder="مثلاً CBC"></label>
+<label data-ui39>الحالة<select id="state"><option data-ui39 value="">الكل</option><option data-ui39 value="active">متاح</option><option data-ui39 value="off">متوقف</option><option data-ui39 value="new">غير مضبوط</option></select></label>
 </div>
 <div class="list">
 @foreach(([0=>['＋','إضافة تحليل جديد','خاص بهذا المختبر']]+$items) as $id=>$item)
@@ -59,25 +59,25 @@
 @csrf
 <input type="hidden" name="item" value="{{ $id }}"><input type="hidden" name="revision" value="{{ $last->revision ?? 0 }}">
 @if(!$id)
-<label>الرمز الثابت<input required name="code" dir="ltr" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_\-]{0,23}" placeholder="TEST_01"></label>
-<label>اسم التحليل<input required name="title" maxlength="100"></label>
-<label>القسم الأولي<select name="section" required>
+<label data-ui39>الرمز الثابت<input required name="code" dir="ltr" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_\-]{0,23}" placeholder="TEST_01"></label>
+<label data-ui39>اسم التحليل<input required name="title" maxlength="100"></label>
+<label data-ui39>القسم الأولي<select name="section" required>
 @foreach($sections as $key=>$dep)
 @if($dep->enabled)<option value="{{ $key }}">{{ $dep->title }}</option>@endif
 @endforeach
 </select></label>
 @endif
-<label>الوحدة<input name="unit" maxlength="40" dir="auto" value="{{ $defs[$id]['unit']??'' }}"></label>
-<label>السعر بالدينار العراقي<input name="price" required type="number" min="0" max="99999999" value="{{ $last->price ?? '' }}"></label>
-<label>مدة الإنجاز بالدقائق<input name="minutes" required type="number" min="1" max="43200" value="{{ $last->minutes ?? '' }}"></label>
-<label>الحالة<select name="enabled"><option value="1">متاح</option><option value="0" @selected($last && !$last->enabled)>متوقف</option></select></label>
+<label data-ui39>الوحدة<input name="unit" maxlength="40" dir="auto" value="{{ $defs[$id]['unit']??'' }}"></label>
+<label data-ui39>السعر بالدينار العراقي<input name="price" required type="number" min="0" max="99999999" value="{{ $last->price ?? '' }}"></label>
+<label data-ui39>مدة الإنجاز بالدقائق<input name="minutes" required type="number" min="1" max="43200" value="{{ $last->minutes ?? '' }}"></label>
+<label data-ui39>الحالة<select name="enabled"><option data-ui39 value="1">متاح</option><option value="0" @selected($last && !$last->enabled)>متوقف</option></select></label>
 <fieldset class="types28"><legend>أنواع العينات المسموحة · اختر واحداً أو أكثر</legend>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
 <label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,($specimens[$item[0]]['types'] ?? []),true))>{{ $type }}</label>
 @endforeach
 </fieldset>
 <fieldset class="panel29">
-<legend>مؤشرات التحليل المركّب · اختياري</legend>
+<legend data-ui39>مؤشرات التحليل المركّب · اختياري</legend>
 <input type="hidden" name="panel_editor" value="29">
 <p>رتّب المؤشرات حسب ظهورها في التقرير. لكل مؤشر وحدة ومجال ثابت اختياري. اترك الوحدة والفئات العامة فارغة عند استخدام المؤشرات.</p>
 <div data-components>
@@ -86,7 +86,7 @@
 @endforeach
 </div>
 <template>@include('component-row',['pos'=>0,'part29'=>[]])</template>
-<button type="button" data-append>＋ إضافة مؤشر</button>
+<button data-ui39 type="button" data-append>＋ إضافة مؤشر</button>
 <output aria-live="polite"></output>
 </fieldset>
 <fieldset class="bands29"><legend>المجالات المرجعية حسب العمر والجنس</legend>

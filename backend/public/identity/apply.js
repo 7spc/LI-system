@@ -6,44 +6,57 @@ const summary = document.querySelector('#summary');
 let index = 0;
 
 function updatePlan() {
+    window.liPlans39();
     const plan = document.querySelector('input[name=tier]:checked');
     const term = document.querySelector('#term').value;
     const slots = Number(plan?.dataset.slots);
     const data = plan?.dataset;
     document.querySelector('#plan-revision').value = data?.revision ?? '';
     document.querySelector('#plan-price').textContent = plan ? (term ? data[term] :
-        'شهري · '+data.monthly+' | سنوي · '+data.yearly) : '';
+        window.liText39('شهري · ')+data.monthly+window.liText39(' | سنوي · ')+data.yearly) : '';
     const coupon = document.querySelector('#coupon');
     const offerVersion = document.querySelector('#offer-version');
     if (coupon && offerVersion && typeof coupon.value === 'string') {
         offerVersion.value = data?.offer || '';
         const code = coupon.value.trim().toUpperCase();
-        coupon.setCustomValidity(code && code !== data?.coupon ? 'الرمز غير صالح أو انتهت مدة العرض.' : '');
+        coupon.setCustomValidity(code && code !== data?.coupon ? window.liText39('الرمز غير صالح أو انتهت مدة العرض.') : '');
         if (code && code === data?.coupon && term) {
             document.querySelector('#plan-price').textContent = data['deal'+term];
         }
     }
     document.querySelector('#plan-staff').textContent = plan ?
-        'حسابات الموظفين '+data.staff+'، من ضمنها '+data.deputies+' لمناصب نواب المدير.' : '';
+        window.liText39('حسابات الموظفين ')+data.staff+window.liText39('، من ضمنها ')+data.deputies+window.liText39(' لمناصب نواب المدير.') : '';
     document.querySelector('#plan-flags').textContent = plan ?
-        'قيد التطوير · أولوية البحث '+data.priority+' · الفروع الإضافية '+data.branches+
-        (data.flags ? ' · '+data.flags : '')+(data.extra ? ' · '+data.extra : '') : '';
+        window.liText39('قيد التطوير · أولوية البحث ')+data.priority+window.liText39(' · الفروع الإضافية ')+data.branches+
+        (data.flags ? ' · '+data.flags.split('، ').map(window.liText39).join(document.documentElement.lang==='en'?', ':'، ') : '')+(data.extra ? ' · '+data.extra : '') : '';
     const number = n => n.toLocaleString('en-US');
-    document.querySelector('#plan-title').textContent = plan ? 'تفاصيل الباقة · ' + plan.dataset.name : 'تفاصيل الباقة';
+    document.querySelector('#plan-title').textContent = plan ? window.liText39('تفاصيل الباقة · ') + (document.documentElement.lang==="en" ? data.english : data.name) : window.liText39('تفاصيل الباقة');
     document.querySelector('#plan-capacity').textContent = plan
-        ? number(slots) + ' حجز شهرياً عبر تطبيق المريض' : 'اختر إحدى الباقات أعلاه لمعاينة السعة.';
+        ? number(slots) + window.liText39(' حجز شهرياً عبر تطبيق المريض') : window.liText39('اختر إحدى الباقات أعلاه لمعاينة السعة.');
     document.querySelector('#plan-daily').textContent = plan
-        ? 'حوالي ' + number(Math.round(slots / 26)) + ' حجز باليوم على أساس 26 يوم عمل. هذا متوسط تقريبي وليس حدّاً يومياً.' : '';
+        ? window.liText39('حوالي ') + number(Math.round(slots / 26)) + window.liText39(' حجز باليوم على أساس 26 يوم عمل. هذا متوسط تقريبي وليس حدّاً يومياً.') : '';
     document.querySelector('#plan-period').textContent = term === 'yearly'
-        ? 'اشتراك سنوي لمدة 12 شهراً. تتجدد الحصة شهرياً.' +
-          (plan ? ' مجموع الحصص خلال السنة ' + number(slots * 12) + ' حجز.' : '')
-        : term === 'monthly' ? 'اشتراك شهري لمدة شهر واحد. تتجدد الحصة مع تجديد الاشتراك.'
-        : 'اختر مدة الاشتراك لعرض تفاصيلها.';
+        ? window.liText39('اشتراك سنوي لمدة 12 شهراً. تتجدد الحصة شهرياً.') +
+          (plan ? window.liText39(' مجموع الحصص خلال السنة ') + number(slots * 12) + window.liText39(' حجز.') : '')
+        : term === 'monthly' ? window.liText39('اشتراك شهري لمدة شهر واحد. تتجدد الحصة مع تجديد الاشتراك.')
+        : window.liText39('اختر مدة الاشتراك لعرض تفاصيلها.');
+    const price=document.querySelector('#plan-price');
+    if(document.documentElement.lang==='en') price.textContent=price.textContent.replaceAll('د.ع','IQD').replaceAll(' أو ',' or ').replaceAll(' بعد خصم ',' after discount ').replaceAll('السعر غير محدد','Price not set');
 }
 form.addEventListener('change', event => {
     if (['tier','term'].includes(event.target.name)) updatePlan();
 });
 
+window.addEventListener('language39',()=>{
+    if(!form.isConnected) return;
+    next.textContent = window.liText39(index===steps.length-2?'مراجعة الطلب':'التالي');
+    for(const [id,prompt] of [['governorate','اختر المحافظة'],['district','اختر القضاء'],['subdistrict','اختر الناحية أو المركز']]){
+        const first=document.getElementById(id)?.options[0];
+        if(first && first.value==='') first.textContent=window.liText39(prompt);
+    }
+    updatePlan();
+    if(index===steps.length-1) review();
+});
 function review() {
     summary.replaceChildren();
     for (const field of form.querySelectorAll('input,select')) {
@@ -51,7 +64,7 @@ function review() {
             (field.type === 'radio' && !field.checked)) continue;
         const label = document.createElement('dt');
         const value = document.createElement('dd');
-        label.textContent = field.type === 'radio' ? 'الباقة' : field.labels[0].textContent;
+        label.textContent = field.type === 'radio' ? window.liText39('الباقة') : field.labels[0].textContent;
         value.textContent = field.type === 'radio' ? [field.labels[0].textContent,document.querySelector('#plan-price').textContent,document.querySelector('#plan-staff').textContent,document.querySelector('#plan-flags').textContent].join(' · ') :
             field.files ? field.files[0].name : field.selectedOptions ? field.selectedOptions[0].textContent : field.value;
         summary.append(label, value);
@@ -69,7 +82,7 @@ function show(i) {
         if (document.querySelector('#plan-options')) refreshPlans();
     }
     if (next.hidden) review();
-    next.textContent = i === steps.length - 2 ? 'مراجعة الطلب' : 'التالي';
+    next.textContent = i === steps.length - 2 ? window.liText39('مراجعة الطلب') : window.liText39('التالي');
     document.querySelector('#counter').textContent = (i+1)+' / '+steps.length;
     const legend = steps[i].querySelector('legend');
     legend.tabIndex = -1;
@@ -82,7 +95,7 @@ function advance() {
     if (index < steps.length - 1) show(index+1);
 }
 for (const file of form.querySelectorAll('[type=file]')) {
-    file.onchange = () => file.setCustomValidity(file.files[0]?.size > 524288 ? 'حجم الصورة يتجاوز 512 كيلوبايت' : '');
+    file.onchange = () => file.setCustomValidity(file.files[0]?.size > 524288 ? window.liText39('حجم الصورة يتجاوز 512 كيلوبايت') : '');
 }
 form.addEventListener('keydown', event => {
     if (event.key === 'Enter' && event.target.tagName === 'INPUT' && !next.hidden) {
@@ -106,7 +119,7 @@ form.addEventListener('submit', async event => {
         status.scrollIntoView({block:'center'});
     };
     sending = submit.disabled = back.disabled = true;
-    submit.textContent = 'جارٍ إرسال الطلب…';
+    submit.textContent = window.liText39('جارٍ إرسال الطلب…');
     status.hidden = true;
     try {
         const response = await fetch(form.action, {
@@ -119,6 +132,7 @@ form.addEventListener('submit', async event => {
             if (!receipt) throw new Error();
             form.reset();
             document.querySelector('main').replaceWith(page.querySelector('main'));
+            window.dispatchEvent(new Event('receipt39'));
             window.scrollTo(0,0);
             return;
         }
@@ -128,16 +142,16 @@ form.addEventListener('submit', async event => {
             return;
         }
         const messages = {
-            419:'انتهت صلاحية الجلسة. افتح الاستمارة مجدداً قبل الإرسال.',
-            422:'راجع الاسم والبريد التجريبي وحجم الصور وصلاحية الكوبون ورابط التصحيح. استخدم زر السابق لتصحيح المعلومات.',
-            429:'تعذّر استقبال طلب جديد الآن. انتظر قليلاً وراجع صندوق التجربة قبل إعادة المحاولة.'
+            419:window.liText39('انتهت صلاحية الجلسة. افتح الاستمارة مجدداً قبل الإرسال.'),
+            422:window.liText39('راجع الاسم والبريد التجريبي وحجم الصور وصلاحية الكوبون ورابط التصحيح. استخدم زر السابق لتصحيح المعلومات.'),
+            429:window.liText39('تعذّر استقبال طلب جديد الآن. انتظر قليلاً وراجع صندوق التجربة قبل إعادة المحاولة.')
         };
-        message(messages[response.status] || 'تعذّر إرسال الطلب. بقيت بياناتك في هذه الصفحة.');
+        message(messages[response.status] || window.liText39('تعذّر إرسال الطلب. بقيت بياناتك في هذه الصفحة.'));
     } catch {
-        message('لم نتأكد من الاستلام. راجع صندوق التجربة قبل المحاولة مرة أخرى.');
+        message(window.liText39('لم نتأكد من الاستلام. راجع صندوق التجربة قبل المحاولة مرة أخرى.'));
     } finally {
         sending = submit.disabled = back.disabled = false;
-        submit.textContent = 'إرسال طلب التسجيل';
+        submit.textContent = window.liText39('إرسال طلب التسجيل');
     }
 });
 next.onclick = advance;
@@ -178,12 +192,12 @@ async function refreshPlans(force = false) {
             if (index >= 3) show(3);
         }
         updatePlan();
-        notice.textContent = selected && !retained ? 'تغيّرت باقتك. راجع التفاصيل واختر الباقة من جديد.' :
-            'تحدّثت الباقات المتاحة للتسجيل.';
+        notice.textContent = selected && !retained ? window.liText39('تغيّرت باقتك. راجع التفاصيل واختر الباقة من جديد.') :
+            window.liText39('تحدّثت الباقات المتاحة للتسجيل.');
         notice.hidden = false;
     } catch {
         notice.dataset.error = '1';
-        notice.textContent = 'تعذّر تحديث الباقات. سنعيد المحاولة تلقائياً، وسيتم التحقق من السعر عند الإرسال.';
+        notice.textContent = window.liText39('تعذّر تحديث الباقات. سنعيد المحاولة تلقائياً، وسيتم التحقق من السعر عند الإرسال.');
         notice.hidden = false;
         if (force) {
             form.querySelector('[name=consent]').checked = false;
@@ -212,14 +226,14 @@ function bindDirectory(container) {
         field.disabled = names.length === 0;
     }
     function updateAreas() {
-        populate(area, tree[province.value]?.[district.value] || [], 'اختر الناحية أو المركز');
+        populate(area, tree[province.value]?.[district.value] || [], window.liText39('اختر الناحية أو المركز'));
     }
     function updateDistricts() {
-        populate(district, Object.keys(tree[province.value] || {}), 'اختر القضاء');
+        populate(district, Object.keys(tree[province.value] || {}), window.liText39('اختر القضاء'));
         updateAreas();
     }
     function resetDirectory() {
-        populate(province, Object.keys(tree).sort((a,b)=>a.localeCompare(b,'ar')), 'اختر المحافظة');
+        populate(province, Object.keys(tree).sort((a,b)=>a.localeCompare(b,'ar')), window.liText39('اختر المحافظة'));
         updateDistricts();
     }
     const point = document.querySelector('#location');
@@ -227,7 +241,7 @@ function bindDirectory(container) {
     function preview() {
         const [lat, lon] = point.value.split(',').map(Number);
         const valid = !point.validity.patternMismatch && lat >= 29 && lat <= 37.5 && lon >= 38.7 && lon <= 48.7;
-        point.setCustomValidity(!point.value || valid ? '' : 'تحقق من الإحداثيات ضمن نطاق العراق، مثال 33.42, 43.30');
+        point.setCustomValidity(!point.value || valid ? '' : window.liText39('تحقق من الإحداثيات ضمن نطاق العراق، مثال 33.42, 43.30'));
         map.hidden = !valid;
         if (valid) map.href = 'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=16/'+lat+'/'+lon;
         else map.removeAttribute('href');
@@ -251,7 +265,7 @@ if (directory?.dataset?.tree) {
         token.value = correction;
         form.append(token);
         const note = document.createElement('p');
-        note.textContent = 'استكمال طلب سابق. أعد إدخال البيانات المصححة بنفس البريد واختر الباقة مجدداً.';
+        note.textContent = window.liText39('استكمال طلب سابق. أعد إدخال البيانات المصححة بنفس البريد واختر الباقة مجدداً.');
         form.prepend(note);
     }
 }

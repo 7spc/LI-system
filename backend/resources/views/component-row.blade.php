@@ -4,5 +4,5 @@
 @endforeach
 <button type="button" data-up aria-label="تحريك للأعلى">↑</button>
 <button type="button" data-down aria-label="تحريك للأسفل">↓</button>
-<button type="button" data-delete>حذف</button>
+<button data-ui39 type="button" data-delete>حذف</button>
 </div>

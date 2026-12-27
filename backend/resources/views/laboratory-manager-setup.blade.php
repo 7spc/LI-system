@@ -6,6 +6,7 @@
 <title>إعداد مدير المختبر | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <script src="/identity/laboratory-manager-setup.js" defer></script>
+@include('design39',['surface39'=>'entry'])
 </head>
 <body>
 <main class="container py-4">

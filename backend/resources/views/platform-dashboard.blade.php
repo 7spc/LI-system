@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <script src="/identity/dashboard-sessions.js" defer></script>
 <script type="module" src="/identity/platform-dashboard.js"></script>
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script>@include('design39',['surface39'=>'dash'])
+</head>
 <body data-feed="{{ $connected ? 'local' : 'off' }}">
 @include('platform-symbols')
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>

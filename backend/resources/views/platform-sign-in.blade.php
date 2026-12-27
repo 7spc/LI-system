@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>LI-System — دخول إدارة المنصة</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/platform-account.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>LI-System — دخول إدارة المنصة</title><link rel="stylesheet" href="/identity/bootstrap.rtl.min.css"><link rel="stylesheet" href="/identity/account.css"><script src="/identity/platform-account.js" defer></script>@include('design39',['surface39'=>'entry'])
+</head>
 <body><main class="container py-4 py-md-5"><div class="row justify-content-center"><div class="col-12 col-lg-7 col-xl-6">
 <header class="mb-4"><div class="brand mb-2" dir="ltr">LI-System</div><h1 class="h3">دخول إدارة المنصة</h1><p class="text-secondary">تسجيل الدخول الإداري والتحقق بخطوتين.</p></header>
 <div id="notice" class="alert alert-info" role="status" aria-live="polite">اختر العملية المطلوبة.</div>

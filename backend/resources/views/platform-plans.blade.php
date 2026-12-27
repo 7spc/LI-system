@@ -2,7 +2,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>إدارة الباقات | LI System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
-<link rel="stylesheet" href="/identity/plan-admin.css"></head>
+<link rel="stylesheet" href="/identity/plan-admin.css">@include('design39',['surface39'=>'entry'])
+</head>
 <body><main class="container py-4">
 <a href="/platform/dashboard#plans">عودة إلى لوحة الإدارة</a>
 <h1>الباقات والأسعار</h1>

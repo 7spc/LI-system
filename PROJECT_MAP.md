@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V39 · [Web design and English navigation](docs/architecture/DESIGN_V39.md) · Local only · NOT RUN
+
 ## V38 · [Laboratory workspace](docs/architecture/WORKSPACE_V38.md) · Local only · NOT RUN
 
 ## V37 · [Laboratory notification and task centre](docs/architecture/HUB_V37.md) · Local only · NOT RUN

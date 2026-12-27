@@ -6,6 +6,7 @@
 <title>تأكيد طلب المختبر | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <script src="/identity/laboratory-confirmation.js" defer></script>
+@include('design39',['surface39'=>'entry'])
 </head>
 <body>
 <main class="container py-4">

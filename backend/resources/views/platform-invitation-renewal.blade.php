@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <script src="/identity/platform-invitation-renewal.js" defer></script>
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
+@include('design39',['surface39'=>'entry'])
 </head>
 <body class="review-page">
 @include('platform-form-header')

@@ -4,6 +4,7 @@ $base38=route('laboratory.lis-demo',['organization'=>$org38]);
 $team38=route('laboratory.workspace',['organization'=>$org38]);
 @endphp
 @if(!$dashboard38)
+@include('design39',['surface39'=>'lab'])
 @include('platform-symbols')
 <div id="veil38" hidden></div>
 <div id="rail38" aria-label="أقسام المختبر">

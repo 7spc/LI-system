@@ -9,49 +9,49 @@
 @if(session('hubError'))<p role="alert">{{ session('hubError') }}</p>@endif
 @if(session('hubSaved'))<p role="status">{{ session('hubSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مساحة المدير':'مساحة الموظف' }} · {{ $today }} بتوقيت بغداد</small>
-<h1>الإشعارات والمهام</h1>
+<h1 data-ui39>الإشعارات والمهام</h1>
 <p>الرصيد يجمع التنبيهات والمهام المفتوحة المسموحة لحسابك.</p>
-<a href="{{ $home }}" id="refresh" data-stamp="{{ $stamp }}">تحديث المركز ↻</a>
-@if($manager)<a href="#assign" id="create">＋ مهمة جديدة</a>@endif</div>
+<a data-ui39 href="{{ $home }}" id="refresh" data-stamp="{{ $stamp }}">تحديث المركز ↻</a>
+@if($manager)<a data-ui39 href="#assign" id="create">＋ مهمة جديدة</a>@endif</div>
 <div class="meter"><svg viewBox="0 0 180 180" aria-hidden="true">
 <circle cx="90" cy="90" r="84" stroke="#99e9e0" stroke-dasharray="1 7"/>
 <circle cx="90" cy="90" r="71" stroke="#ffffff26" stroke-width="8"/>
 @if($total)<circle cx="90" cy="90" r="71" stroke="#85eecb" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ 100*$open/$total }} 100" transform="rotate(-90 90 90)"/>@endif
-</svg><strong>{{ $total }}</strong><small>إجمالي المتابعة</small></div></section>
+</svg><strong>{{ $total }}</strong><small data-ui39>إجمالي المتابعة</small></div></section>
 <div class="cards">
 @foreach(['alerts'=>['تنبيهات الأقسام',$total-$open],'open'=>['مهام مفتوحة',$open],'late'=>['تجاوزت الموعد',$late],'review'=>['بانتظار الاعتماد',$review]] as $filter=>$card)
 <button data-filter="{{ $filter }}" aria-pressed="false">{{ $card[0] }}<strong>{{ $card[1] }}</strong></button>
 @endforeach
 </div>
-<div class="columns"><aside id="alerts"><h2>صندوق التنبيهات</h2>
+<div class="columns"><aside id="alerts"><h2 data-ui39>صندوق التنبيهات</h2>
 @forelse($alerts as [$label,$count,$link])
 <a class="notice" href="{{ $link }}"><b>{{ $count }}</b><span>{{ $label }}</span>↗</a>
-@empty<p>لا توجد تنبيهات حالياً.</p>@endforelse
+@empty<p data-ui39>لا توجد تنبيهات حالياً.</p>@endforelse
 <small>تتغيّر الأعداد عند معالجة السجلات الأصلية وتحديث المركز.</small></aside>
 <section id="tasks"><h2>{{ $manager?'مهام الفريق':'مهامي' }}</h2>
 @if($manager)
-<details id="assign"><summary>إسناد مهمة جديدة</summary>
+<details id="assign"><summary data-ui39>إسناد مهمة جديدة</summary>
 @if($team->count())
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}">
-<label>الموظف<select required name="member"><option value="">اختر عضواً نشطاً</option>
+<label data-ui39>الموظف<select required name="member"><option data-ui39 value="">اختر عضواً نشطاً</option>
 @foreach($team as $person)<option value="{{ $person->id }}">{{ $person->email }}</option>@endforeach
 </select></label>
-<label>العنوان<input name="title" required maxlength="100"></label>
-<label>موعد الإنجاز<input type="date" name="due" min="{{ $today }}" required></label>
-<label>الأولوية<select name="priority"><option value="normal">عادية</option><option value="urgent">عاجلة</option></select></label>
+<label data-ui39>العنوان<input name="title" required maxlength="100"></label>
+<label data-ui39>موعد الإنجاز<input type="date" name="due" min="{{ $today }}" required></label>
+<label data-ui39>الأولوية<select name="priority"><option data-ui39 value="normal">عادية</option><option data-ui39 value="urgent">عاجلة</option></select></label>
 <label class="full">التفاصيل · دون بيانات مرضى أو رواتب<textarea name="note" required maxlength="400"></textarea></label>
-<button name="op" value="assign">إسناد المهمة</button></form>
-@else<p>فعّل عضوية موظف أولاً.</p>@endif
+<button data-ui39 name="op" value="assign">إسناد المهمة</button></form>
+@else<p data-ui39>فعّل عضوية موظف أولاً.</p>@endif
 </details>
 @endif
 <div class="tools"><input id="search" type="search" placeholder="بحث في المهام" aria-label="بحث في المهام"><select id="mode" aria-label="تصفية المهام">
-<option value="all">كل المهام</option><option value="open">المفتوحة</option><option value="late">المتأخرة</option><option value="urgent">العاجلة المفتوحة</option><option value="review">بانتظار الاعتماد</option><option value="done">المكتملة والملغاة</option></select></div>
+<option data-ui39 value="all">كل المهام</option><option data-ui39 value="open">المفتوحة</option><option data-ui39 value="late">المتأخرة</option><option data-ui39 value="urgent">العاجلة المفتوحة</option><option data-ui39 value="review">بانتظار الاعتماد</option><option data-ui39 value="done">المكتملة والملغاة</option></select></div>
 @foreach($tasks as $id=>$task)
 <details id="t{{ $id }}" class="task" data-tags="{{ $task['active']?'open':'done' }} {{ $task['late']?'late':'' }} {{ $task['state']==='submit'?'review':'' }} {{ $task['active'] && $task['priority']==='urgent'?'urgent':'' }}">
 <summary><span class="tag">{{ $states[$task['state']] }}</span>
 <b>{{ $task['title'] }}</b><small>{{ $task['priority']==='urgent'?'عاجلة · ':'' }}{{ $task['late']?'متأخرة · ':'' }}{{ $task['due'] }}</small></summary>
-@if($manager)<p>المكلّف · <bdi>{{ $team->get($task['member'])?->email??'عضوية غير نشطة' }}</bdi></p>@endif
+@if($manager)<p data-ui39>المكلّف · <bdi>{{ $team->get($task['member'])?->email??'عضوية غير نشطة' }}</bdi></p>@endif
 @foreach($task['log'] as [$at,$verb,$note,$user])
 <article><b>{{ $verb }}</b> <small>{{ $at }} · {{ $user }}</small><p>{{ $note }}</p></article>
 @endforeach
@@ -59,11 +59,11 @@
 @if($ops)
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="task" value="{{ $id }}"><input type="hidden" name="rev" value="{{ $task['rev'] }}">
-<label class="full">تفاصيل الإنجاز أو سبب القرار<textarea name="note" maxlength="400" @required(!in_array('begin',$ops,true))></textarea></label>
+<label data-ui39 class="full">تفاصيل الإنجاز أو سبب القرار<textarea name="note" maxlength="400" @required(!in_array('begin',$ops,true))></textarea></label>
 @foreach($ops as $op)<button name="op" value="{{ $op }}" class="{{ $op==='cancel'?'danger':'' }}">{{ $verbs[$op] }}</button>@endforeach
 </form>
 @endif
 </details>
 @endforeach
-<p id="empty" @if($tasks) hidden @endif>لا توجد مهام مطابقة.</p></section></div>
+<p data-ui39 id="empty" @if($tasks) hidden @endif>لا توجد مهام مطابقة.</p></section></div>
 <footer>LI SYSTEM · مساحة محلية للبيانات التجريبية</footer></main></body></html>

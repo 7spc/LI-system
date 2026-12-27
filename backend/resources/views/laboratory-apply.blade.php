@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/laboratory-apply.css">
 <link rel="stylesheet" href="/identity/steps.css">
-<link rel="stylesheet" href="/identity/entry.css"></head>
+<link rel="stylesheet" href="/identity/entry.css">@include('design39',['surface39'=>'entry'])
+</head>
 <body>
 <header><div class="wrap"><a class="brand" href="/" dir="ltr">LI<span>+</span> SYSTEM</a><a href="/identity?lab=1">دخول المختبر</a></div></header>
 <main class="wrap card-form">

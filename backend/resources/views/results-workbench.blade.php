@@ -13,16 +13,16 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span>
 <a href="{{ $manager?$url:route('laboratory.workspace',['organization'=>request()->route('organization')]) }}">عودة للمختبر ←</a></header>
 <main>
-<div class="dash26"><a href="#jobs">العمل اليومي</a>@if($reviewer)<a href="#reports">تقارير مكتملة · {{ $reports->count() }}</a>@endif<button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
+<div class="dash26"><a data-ui39 href="#jobs">العمل اليومي</a>@if($reviewer)<a href="#reports">تقارير مكتملة · {{ $reports->count() }}</a>@endif<button data-ui39 type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section class="hero">
 <svg viewBox="0 0 320 190" aria-hidden="true"><g fill="none" stroke="#60edd2">
 <circle cx="150" cy="95" r="82"/><circle cx="150" cy="95" r="65" stroke-dasharray="2 6"/>
 <path d="M0 98H86L105 76L122 126L151 33L180 156L198 98H320" stroke-width="3"/></g>
 <circle cx="198" cy="98" r="6" fill="#87ffe3"/></svg>
-<small>مساحة العمل / المختبر</small><h1>النتائج والتدقيق</h1>
+<small data-ui39>مساحة العمل / المختبر</small><h1 data-ui39>النتائج والتدقيق</h1>
 <p>نسخة محلية ببيانات وهمية · الاعتماد للتجربة الداخلية فقط</p>
-@if($reviewer)<a href="#reports">التقارير ↓</a>@endif
-@if($manager)<a href="#brand">تصميم التقرير ↓</a><a href="#departments">إدارة الأقسام والتوزيع ↓</a> <a href="{{ $url }}#roles">صلاحيات الفريق ↗</a>@endif
+@if($reviewer)<a data-ui39 href="#reports">التقارير ↓</a>@endif
+@if($manager)<a data-ui39 href="#brand">تصميم التقرير ↓</a><a data-ui39 href="#departments">إدارة الأقسام والتوزيع ↓</a> <a data-ui39 href="{{ $url }}#roles">صلاحيات الفريق ↗</a>@endif
 </section>
 @if(session('warning22'))<p class="alert" role="alert">{{ session('warning22') }}</p>@endif
 @if(session('saved22'))<p class="success" role="status">{{ session('saved22') }}</p>@endif
@@ -32,12 +32,12 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @endforeach
 </div>
 <section class="panel" id="jobs">
-<div class="heading"><h2>قائمة العمل</h2><a href="{{ $home }}">تحديث ↻</a></div>
+<div class="heading"><h2 data-ui39>قائمة العمل</h2><a data-ui39 href="{{ $home }}">تحديث ↻</a></div>
 <div class="tools">
 <input type="search" id="query" placeholder="امسح الباركود أو اكتب رقم الطلب أو التحليل" aria-label="بحث">
-<select id="section" aria-label="القسم"><option value="">كل الأقسام المتاحة</option>
+<select id="section" aria-label="القسم"><option data-ui39 value="">كل الأقسام المتاحة</option>
 @foreach($sections as $id=>$department)<option value="{{ $id }}">{{ $department->title }}</option>@endforeach
-</select><button type="button" id="reset">مسح الفلاتر</button>
+</select><button data-ui39 type="button" id="reset">مسح الفلاتر</button>
 </div>
 <p id="count" aria-live="polite"></p>
 @foreach($jobs as $key=>$job)
@@ -57,8 +57,8 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <input type="hidden" name="assay" value="{{ $job->code }}">
 <input type="hidden" name="section" value="{{ $job->sid }}">
 <input type="hidden" name="revision" value="{{ $job->last->revision??0 }}">
-<p>عينات الطلب المستلمة · <bdi>{{ $job->samples->implode(' / ') }}</bdi></p>
-@if($job->last)<p>العينة المرتبطة · <bdi>{{ $job->last->sample }}</bdi></p>@endif
+<p data-ui39>عينات الطلب المستلمة · <bdi>{{ $job->samples->implode(' / ') }}</bdi></p>
+@if($job->last)<p data-ui39>العينة المرتبطة · <bdi>{{ $job->last->sample }}</bdi></p>@endif
 <fieldset @disabled($locked)>
 @if(!$locked)
 <label>امسح باركود العينة المخصصة لهذا التحليل<input class="scan" dir="ltr" name="scan" required pattern="[0-9]{14}" inputmode="numeric" maxlength="14" data-valid="{{ $job->last->sample??$job->samples->implode(' ') }}"></label>
@@ -85,10 +85,10 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 </div>
 @endforeach
 </div>
-@if(!$locked && !$compound)<button type="button" class="add">＋ إضافة مؤشر</button>@endif
-<label>ملاحظات داخلية<textarea name="note" maxlength="500">{{ $job->data['note'] }}</textarea></label>
+@if(!$locked && !$compound)<button data-ui39 type="button" class="add">＋ إضافة مؤشر</button>@endif
+<label data-ui39>ملاحظات داخلية<textarea name="note" maxlength="500">{{ $job->data['note'] }}</textarea></label>
 @if(!$locked)
-<div class="actions"><button name="op" value="draft">حفظ مسودة</button><button class="primary" name="op" value="review">إرسال للمراجعة ←</button></div>
+<div class="actions"><button data-ui39 name="op" value="draft">حفظ مسودة</button><button data-ui39 class="primary" name="op" value="review">إرسال للمراجعة ←</button></div>
 @endif
 </fieldset></form>
 @if($job->state==='returned' && $job->last->reason)
@@ -102,7 +102,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <input type="hidden" name="assay" value="{{ $job->code }}"><input type="hidden" name="intake" value="{{ $job->order->id }}">
 <input type="hidden" name="revision" value="{{ $job->last->revision }}">
 <label>ملاحظة المدقّق · مطلوبة عند الإرجاع<textarea name="reason" maxlength="500"></textarea></label>
-<div class="actions"><button name="op" value="return">إرجاع للتصحيح</button><button name="op" value="approve" class="primary">اعتماد النتيجة</button></div>
+<div class="actions"><button data-ui39 name="op" value="return">إرجاع للتصحيح</button><button data-ui39 name="op" value="approve" class="primary">اعتماد النتيجة</button></div>
 </form>
 @endif
 @endif
@@ -127,17 +127,17 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <p id="empty" hidden>لا توجد تحاليل مطابقة. جرّب مسح الفلاتر أو راجع توزيع الأقسام.</p>
 </section>
 @if($manager)
-<section class="panel" id="departments"><h2>إدارة الأقسام</h2>
+<section class="panel" id="departments"><h2 data-ui39>إدارة الأقسام</h2>
 <p>إيقاف القسم يمنع الإدخال ويحفظ الإصدارات. يعود وصول الموظفين المعيّنين عند إعادة التفعيل.</p>
 @php($editable=(clone $sections)->put('new',(object)['title'=>'','enabled'=>true,'revision'=>0]))
 @foreach($editable as $id=>$dep)
 <form method="post" action="{{ $home }}" class="config">@csrf
 <input type="hidden" name="op" value="section"><input type="hidden" name="section" value="{{ $id }}"><input type="hidden" name="revision" value="{{ $dep->revision }}">
 <input name="title" required maxlength="64" value="{{ $dep->title }}" aria-label="اسم القسم" placeholder="اسم قسم جديد">
-<select name="enabled" aria-label="الحالة"><option value="1">نشط</option><option value="0" @selected(!$dep->enabled)>متوقف</option></select>
+<select name="enabled" aria-label="الحالة"><option data-ui39 value="1">نشط</option><option value="0" @selected(!$dep->enabled)>متوقف</option></select>
 <button>{{ $id==='new'?'إضافة القسم':'حفظ' }}</button></form>
 @endforeach
-<h2>توزيع التحاليل</h2><p>يتغير قسم الطلبات الجديدة والتحاليل التي لم يبدأ إدخالها. تبقى المسودات والنتائج المحفوظة في قسمها الأصلي.</p>
+<h2 data-ui39>توزيع التحاليل</h2><p>يتغير قسم الطلبات الجديدة والتحاليل التي لم يبدأ إدخالها. تبقى المسودات والنتائج المحفوظة في قسمها الأصلي.</p>
 @foreach($catalog as $item)
 @php([$code,$title]=$item)
 <form method="post" action="{{ $home }}" class="config">@csrf
@@ -147,12 +147,12 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @foreach($sections as $sid=>$dep)
 <option value="{{ $sid }}" @selected($map[$code]===$sid) @disabled(!$dep->enabled)>{{ $dep->title }} {{ $dep->enabled?'':'· متوقف' }}</option>
 @endforeach
-</select><button>تحديث</button></form>
+</select><button data-ui39>تحديث</button></form>
 @endforeach
 </section>
 @endif
 @if($reviewer)
-<section class="panel" id="reports"><h2>تقارير الطلبات المكتملة</h2>
+<section class="panel" id="reports"><h2 data-ui39>تقارير الطلبات المكتملة</h2>
 <p>تظهر الطلبات بعد اعتماد كل نتائجها. يثبّت الإصدار الأول هوية المختبر والنتائج.</p>
 @forelse($reports as $id=>$serial)
 <form method="post" action="{{ $home }}" class="config" target="_blank">@csrf
@@ -161,27 +161,27 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <button name="op" value="issue">{{ $serial?'عرض وطباعة':'إصدار وفتح التقرير' }} ↗</button>
 </form>
 @empty
-<p>لا توجد طلبات مكتملة الاعتماد.</p>
+<p data-ui39>لا توجد طلبات مكتملة الاعتماد.</p>
 @endforelse
 </section>
 @endif
 @if($manager)
-<section class="panel" id="brand"><h2>هوية التقرير</h2>
+<section class="panel" id="brand"><h2 data-ui39>هوية التقرير</h2>
 <form method="post" action="{{ $home }}" id="designer">@csrf
 <input type="hidden" name="op" value="brand"><input type="hidden" name="revision" value="{{ $style->revision??0 }}">
 <input type="hidden" name="logo" value="{{ $brand['logo'] }}">
 <div class="brandpreview {{ $brand['theme'] }}"><img alt="الشعار" @if($brand['logo']) src="data:image/jpeg;base64,{{ $brand['logo'] }}" @else hidden @endif>
 <div><b data-bind="headline">{{ $brand['headline'] }}</b><small data-bind="sub">{{ $brand['sub'] }}</small><small data-bind="contact">{{ $brand['contact'] }}</small></div>
 <p data-bind="footer">{{ $brand['footer'] }}</p></div>
-<label>شعار المختبر · PNG أو JPEG<input id="logoFile" type="file" accept="image/jpeg,image/png"></label>
-<button type="button" id="clearLogo">إزالة الشعار</button>
+<label data-ui39>شعار المختبر · PNG أو JPEG<input id="logoFile" type="file" accept="image/jpeg,image/png"></label>
+<button data-ui39 type="button" id="clearLogo">إزالة الشعار</button>
 @foreach(['headline'=>['اسم المختبر في الترويسة',80],'sub'=>['السطر التعريفي',110],'contact'=>['العنوان والتواصل',120],'footer'=>['تذييل التقرير',160]] as $k=>$spec)
 <label>{{ $spec[0] }}<input name="{{ $k }}" maxlength="{{ $spec[1] }}" value="{{ $brand[$k] }}" @required($k==='headline')></label>
 @endforeach
-<label>اللون<select name="theme">@foreach(['jade'=>'زمردي','navy'=>'أزرق داكن','plum'=>'بنفسجي'] as $k=>$title)
+<label data-ui39>اللون<select name="theme">@foreach(['jade'=>'زمردي','navy'=>'أزرق داكن','plum'=>'بنفسجي'] as $k=>$title)
 <option value="{{ $k }}" @selected($brand['theme']===$k)>{{ $title }}</option>
 @endforeach</select></label>
-<button class="primary">حفظ هوية التقرير</button>
+<button data-ui39 class="primary">حفظ هوية التقرير</button>
 </form></section>
 @endif
 </main></body></html>

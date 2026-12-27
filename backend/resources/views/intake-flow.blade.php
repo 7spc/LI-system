@@ -1,9 +1,9 @@
 <section class="panel" id="flow" data-stamp="{{ $stamp }}">
-<div class="top21"><div><small>مكتب المختبر / الزيارات</small><h2>طابور الطلبات</h2></div><span id="live21" aria-live="polite">تحديث كل ٣٠ ثانية</span></div>
-<button type="button" hidden id="reload21">عرض التحديثات</button>
+<div class="top21"><div><small data-ui39>مكتب المختبر / الزيارات</small><h2 data-ui39>طابور الطلبات</h2></div><span id="live21" aria-live="polite">تحديث كل ٣٠ ثانية</span></div>
+<button data-ui39 type="button" hidden id="reload21">عرض التحديثات</button>
 <p>نسخة محلية للتطوير · استخدم بيانات وعينات وهمية فقط</p>
 <div class="filter21"><input type="search" id="q21" aria-label="البحث السريع" placeholder="رقم الطلب أو التحليل أو الباركود">
-<select id="mode21" aria-label="تصفية الطلبات"><option value="">كل الطلبات</option><option value="pending">بانتظار الاستلام</option><option value="urgent">العاجلة</option>@if($desk)<option value="debt">عليها رصيد</option>@endif<option value="done">مستلمة</option></select></div>
+<select id="mode21" aria-label="تصفية الطلبات"><option data-ui39 value="">كل الطلبات</option><option data-ui39 value="pending">بانتظار الاستلام</option><option data-ui39 value="urgent">العاجلة</option>@if($desk)<option data-ui39 value="debt">عليها رصيد</option>@endif<option data-ui39 value="done">مستلمة</option></select></div>
 @php($verbs=['issue'=>'إصدار','reprint'=>'إعادة طباعة','receive'=>'استلام','reject'=>'رفض','payment'=>'قبض'])
 @foreach($flow as $v)
 @php($short=substr($v->id,-10))
@@ -31,20 +31,20 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <div>{{ $date($pay->created_at) }} · {{ substr($pay->token,-10) }} <b>+ {{ number_format($pay->amount) }}</b></div>
 @endforeach
 <strong>المدفوع {{ number_format($v->paid) }} · الباقي {{ number_format($v->due) }} د.ع</strong></article>
-<div class="filter21"><button type="button" data-paper="a4">طباعة A4</button><button type="button" data-paper="thermal">وصل 80 مم</button></div>
+<div class="filter21"><button data-ui39 type="button" data-paper="a4">طباعة A4</button><button data-ui39 type="button" data-paper="thermal">وصل 80 مم</button></div>
 @if($v->due)
 <form method="post" action="{{ $url }}" class="filter21">@csrf
 <input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="balance" value="{{ $v->due }}">
 <input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
 <input name="amount" type="number" min="1" max="{{ $v->due }}" required placeholder="قيمة الدفعة بالدينار" aria-label="قيمة الدفعة">
-<button name="intake_action" value="payment">تسجيل دفعة</button></form>
+<button data-ui39 name="intake_action" value="payment">تسجيل دفعة</button></form>
 @endif
 @endif
 @if($labels)
 <form method="post" action="{{ $url }}">@csrf
 <input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
-<fieldset data-scope28><legend>تخصيص العينة</legend>
-<label>نوع العينة حسب إجراء المختبر<select name="specimen" required><option value="">اختر النوع</option>
+<fieldset data-scope28><legend data-ui39>تخصيص العينة</legend>
+<label data-ui39>نوع العينة حسب إجراء المختبر<select name="specimen" required><option data-ui39 value="">اختر النوع</option>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
 <option>{{ $type }}</option>
 @endforeach
@@ -54,7 +54,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <label><input type="checkbox" name="assays[]" data-types="{{ implode('|',$specimens[$line['code']]['types'] ?? []) }}" value="{{ $line['code'] }}"> {{ $line['code'] }} · {{ $line['title'] }} <small>{{ implode('، ',$specimens[$line['code']]['types'] ?? []) ?: 'بانتظار ضبط المدير' }}</small></label>
 @endforeach
 <small aria-live="polite" data-note28></small></fieldset>
-<button name="intake_action" value="issue">＋ عينة جديدة وباركود</button></form>
+<button data-ui39 name="intake_action" value="issue">＋ عينة جديدة وباركود</button></form>
 @endif
 @foreach($v->samples as $code=>$movements)
 @php($state21=$movements->last(fn($m)=>$m->kind!=='reprint')->kind)
@@ -65,21 +65,21 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 @if($labels && $state21!=='reject')
 @if(session('print21')===(string)$code)
 <div class="sticker" data-barcode="{{ $code }}"><strong>{{ $scope['type'] ?? 'سابق' }} · {{ $short }}</strong><bdi>{{ $code }}</bdi></div>
-<button type="button" data-paper="label">طباعة الملصق</button>
+<button data-ui39 type="button" data-paper="label">طباعة الملصق</button>
 @endif
 <form method="post" action="{{ $url }}" class="filter21">@csrf
 <input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="code" value="{{ $code }}">
 <input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
 @if($state21==='issue')
 <input name="scan" inputmode="numeric" pattern="[0-9]{14}" required placeholder="امسح رمز العينة" aria-label="رمز العينة">
-<button name="intake_action" value="receive">استلام</button>
-<button name="intake_action" value="reject" class="reject21">رفض</button>
+<button data-ui39 name="intake_action" value="receive">استلام</button>
+<button data-ui39 name="intake_action" value="reject" class="reject21">رفض</button>
 @endif
-<button name="intake_action" value="reprint" formnovalidate>إعادة طباعة</button></form>
+<button data-ui39 name="intake_action" value="reprint" formnovalidate>إعادة طباعة</button></form>
 @endif
 </section>
 @endforeach
-<details><summary>سجل الحركات والمسؤولين</summary>
+<details><summary data-ui39>سجل الحركات والمسؤولين</summary>
 <p>{{ $date($v->created_at) }} · فتح الطلب · <bdi>{{ $v->actor }}</bdi></p>
 @foreach($history21 as $move)
 <p>{{ $date($move->created_at) }} · {{ $verbs[$move->kind] }} {{ $move->code }} · <bdi>{{ $move->actor }}</bdi></p>
@@ -90,7 +90,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <p id="none21" @if($flow->count()) hidden @endif>ماكو طلبات مطابقة حالياً.</p>
 </section>
 @if($desk)
-<section id="cash" class="panel"><small>الصندوق · {{ now('Asia/Baghdad')->toDateString() }}</small><h2>تقرير اليوم بالدينار العراقي</h2>
+<section id="cash" class="panel"><small>الصندوق · {{ now('Asia/Baghdad')->toDateString() }}</small><h2 data-ui39>تقرير اليوم بالدينار العراقي</h2>
 <div class="grid21">@foreach(['إجمالي الطلبات'=>$summary['gross'],'الخصومات'=>$summary['discount'],'صافي الفواتير'=>$summary['gross']-$summary['discount'],'المقبوض اليوم'=>$cash->sum('amount'),'كل الديون القائمة'=>$flow->sum('due')] as $title=>$number)
 <div class="metric21">{{ $title }}<strong>{{ number_format($number) }}</strong></div>
 @endforeach</div>

@@ -117,7 +117,7 @@ async function search(){
         const data=await json(endpoint,{'X-CSRF-TOKEN':token.csrf_token},new URLSearchParams({q}));
         if(id!==query) return;
         note.textContent=data.matches.length?t('السجلات','Records'):t('لا توجد سجلات مطابقة','No matching records');
-        note.after(...data.matches.map(([type,label,url])=>link(url,type+' · '+label,'arrow')));
+        note.after(...data.matches.map(([type,label,url])=>link(url,(window.liText39?.(type)??type)+' · '+label,'arrow')));
     }catch{note.textContent=t('تعذر البحث. حاول مجدداً.','Search failed. Try again.');}
 }
 function open(){
@@ -146,17 +146,20 @@ by('hits').onclick=e=>{
 addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}
 });
+function language(){
+    if(links.length) draw();
+    input.placeholder=t('ابحث عن قسم أو سجل…','Find a section or record…');
+    by('help').textContent=t('اكتب حرفين ثم اضغط Enter للبحث في السجلات المتاحة لك.','Type two characters and press Enter to search accessible records.');
+    by('go').textContent=t('البحث في السجلات ↵','Search records ↵');
+}
+language();
 if(home){
     addEventListener('workspace38',load);
     addEventListener('clear38',reset);
     if(body.dataset.page38) load();
-    new MutationObserver(()=>{
-        if(links.length) draw();
-        input.placeholder=t('ابحث عن قسم أو سجل…','Find a section or record…');
-        by('help').textContent=t('اكتب حرفين ثم اضغط Enter للبحث في السجلات المتاحة لك.','Type two characters and press Enter to search accessible records.');
-        by('go').textContent=t('البحث في السجلات ↵','Search records ↵');
-    }).observe(root,{attributes:true,attributeFilter:['lang']});
+    new MutationObserver(language).observe(root,{attributes:true,attributeFilter:['lang']});
 }else{
+    addEventListener('language39',language);
     function pref(key,value){
         try{
             if(value===undefined) return localStorage.getItem('li.appearance.'+key);

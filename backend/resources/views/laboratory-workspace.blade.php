@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>مساحة المختبر | LI-System</title>
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
+@include('design39',['surface39'=>'entry'])
 </head>
 <body><main class="container py-4">
 @if (\App\Domain\Iam\LaboratoryWorkspaceDirectory::enabled())

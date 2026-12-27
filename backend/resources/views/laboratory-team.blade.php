@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <link rel="stylesheet" href="/identity/laboratory-team.css">
 <script type="module" src="/identity/laboratory-team.js"></script>
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script>@include('design39',['surface39'=>'dash'])
+</head>
 <body data-lab="{{ $organization }}">
 @include('platform-symbols')
 @include('shell38',['dashboard38'=>true])

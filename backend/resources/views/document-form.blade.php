@@ -11,7 +11,7 @@
 @endif
 @if(in_array($action,['create','revise'],true))
 <label>عنوان الوثيقة<input name="title" required maxlength="120" value="{{ $doc['title']??'' }}"></label>
-<label>التصنيف<select name="category" required><option value="">اختر التصنيف</option>
+<label data-ui39>التصنيف<select name="category" required><option value="">اختر التصنيف</option>
 @foreach($categories as $category)<option @selected(($doc['category']??'')===$category)>{{ $category }}</option>@endforeach
 </select></label>
 <label>تاريخ الانتهاء · اختياري<input type="date" name="expiry" value="{{ $doc['expiry']??'' }}"></label>

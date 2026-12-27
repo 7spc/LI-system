@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/identity/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <link rel="stylesheet" href="/identity/laboratory-team.css">
+@include('design39',['surface39'=>'entry'])
 </head>
 <body class="review-page">
 @include('platform-symbols')
