@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="/identity/platform-dashboard.css">
 <link rel="stylesheet" href="/identity/laboratory-team.css">
 <script type="module" src="/identity/laboratory-team.js"></script>
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
 <body data-lab="{{ $organization }}">
 @include('platform-symbols')
+@include('shell38',['dashboard38'=>true])
 <a class="skip" href="#main" data-en="Skip to content">تخطّ إلى المحتوى</a>
 <div class="layout">
 <div id="shade" hidden></div>
@@ -26,7 +27,7 @@
     <a href="#members" data-tab="members" data-manager hidden title="الموظفون"><svg aria-hidden="true" class="ico"><use href="#i-user"></use></svg><span data-en="Employees">الموظفون</span></a>
     <a href="#invitations" data-tab="invitations" data-manager hidden title="الدعوات"><svg aria-hidden="true" class="ico"><use href="#i-invite"></use></svg><span data-en="Invitations">الدعوات</span></a>
     <a href="#access" data-tab="access" title="الصلاحيات"><svg aria-hidden="true" class="ico"><use href="#i-security"></use></svg><span data-en="Permissions">الصلاحيات</span></a>
-    <hr>
+    <div id="links38"></div><hr>
     <a href="#account" data-tab="account" title="حسابي"><svg aria-hidden="true" class="ico"><use href="#i-settings"></use></svg><span data-en="My account">حسابي</span></a>
     <a href="/laboratory/workspaces" id="switch"><svg aria-hidden="true" class="ico"><use href="#i-labs"></use></svg><span data-en="My laboratories">مختبراتي</span></a>
   </nav>
@@ -37,6 +38,8 @@
     <button class="iconbtn" id="show-menu" aria-label="فتح القائمة" aria-expanded="false" aria-controls="side"><svg aria-hidden="true" class="ico"><use href="#i-menu"></use></svg></button>
     <div id="find" role="search" hidden><svg aria-hidden="true" class="ico"><use href="#i-search"></use></svg><input type="search" id="q" maxlength="100" aria-label="بحث شامل" placeholder="بحث في الفريق" autocomplete="off" spellcheck="false"><kbd dir="ltr">Ctrl + K</kbd></div>
     <div class="tools">
+      <button class="launch38 iconbtn" type="button" aria-label="بحث شامل Ctrl K"><svg class="ico"><use href="#i-search"/></svg></button>
+      <a class="bell38 iconbtn" hidden href="{{ route('laboratory.lis-demo',['organization'=>$organization]) }}?hub=1" aria-label="الإشعارات"><svg class="ico"><use href="#i-bell"/></svg><sup></sup></a>
       <span id="source" class="chip"><i></i><span data-en="Local data">بيانات محلية</span></span>
       <button id="refresh" class="iconbtn" aria-label="تحديث البيانات"><svg aria-hidden="true" class="ico"><use href="#i-refresh"></use></svg></button>
       <button id="language" class="iconbtn" lang="en" aria-label="English">EN</button>
@@ -59,6 +62,7 @@
       @endif
       <button id="invite-person" class="primary" type="button" data-manager hidden><svg aria-hidden="true" class="ico"><use href="#i-invite"></use></svg><span data-en="Invite employee">دعوة موظف</span></button>
     </div>
+    <div id="overview38" hidden></div>
     <p id="notice" role="status" hidden></p>
     <div id="view" aria-busy="true"></div>
     <noscript><p>فعّل JavaScript لعرض صلاحياتك وإدارة الفريق.</p><a href="/laboratory/workspaces">العودة إلى مختبراتي</a></noscript>

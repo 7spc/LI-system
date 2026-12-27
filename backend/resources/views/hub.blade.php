@@ -1,7 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>الإشعارات والمهام · {{ $name }}</title>
-<link rel="stylesheet" href="/identity/hub.css"><script defer src="/identity/hub.js"></script></head><body>
+<link rel="stylesheet" href="/identity/hub.css"><script defer src="/identity/hub.js"></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
+@include('shell38',['dashboard38'=>false])
 @php($token=fn()=>(string)\Illuminate\Support\Str::ulid())
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>

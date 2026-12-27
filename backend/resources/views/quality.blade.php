@@ -2,7 +2,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>إدارة الجودة | {{ $name }}</title>
 <link rel="stylesheet" href="/identity/quality.css"><script defer src="/identity/quality.js"></script>
-</head><body>
+<link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
+@include('shell38',['dashboard38'=>false])
 @php
 $token=fn()=>(string)\Illuminate\Support\Str::ulid();
 $active=array_filter($devices,fn($item)=>$item['active']);

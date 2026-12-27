@@ -1,7 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>بوابتي الشخصية · {{ $name }}</title>
-<link rel="stylesheet" href="/identity/employee.css"><script defer src="/identity/employee.js"></script></head><body>
+<link rel="stylesheet" href="/identity/employee.css"><script defer src="/identity/employee.js"></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
+@include('shell38',['dashboard38'=>false])
 @php
 $token=fn()=>(string)\Illuminate\Support\Str::ulid();
 $unread=count(array_diff_key($messages,$seen));

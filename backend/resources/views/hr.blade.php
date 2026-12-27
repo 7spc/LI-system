@@ -1,7 +1,8 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>الموارد البشرية · {{ $name }}</title>
-<link rel="stylesheet" href="/identity/hr.css"><script defer src="/identity/hr.js"></script></head><body>
+<link rel="stylesheet" href="/identity/hr.css"><script defer src="/identity/hr.js"></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
+@include('shell38',['dashboard38'=>false])
 @php
 $token=fn()=>(string)\Illuminate\Support\Str::ulid();
 $personName=fn($id)=>$profiles[$id]['name']??$team->get($id)?->email??substr($id,-10);
@@ -31,7 +32,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 <p>افتح بطاقة الموظف لتسجيل عقده أو مناوبته أو إعداد طلب باسمه. التسجيل يدوي بتوقيت بغداد.</p>
 @forelse($team as $id=>$person)
 @php($p=$profiles[$id]??[])
-<details class="member"><summary><span class="avatar">{{ mb_substr($personName($id),0,1) }}</span>
+<details class="member" id="staff38-{{ $id }}"><summary><span class="avatar">{{ mb_substr($personName($id),0,1) }}</span>
 <span class="grow">{{ $personName($id) }}<small>{{ $p['job']??'بانتظار الملف' }} · <bdi>{{ $person->email }}</bdi></small></span>
 @if(!empty($p['end']) && $p['end']<=$soon)<em>{{ $p['end']<$today?'عقد منتهٍ':'ينتهي قريباً' }} · {{ $p['end'] }}</em>@endif
 <b>{{ isset($present[$id])?'حاضر':'خارج الدوام' }}</b></summary>

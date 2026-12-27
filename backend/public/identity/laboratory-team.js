@@ -6,7 +6,7 @@ import { metrics, memberPanel, pendingPanel, invitationChart, accessPanel } from
 const endpoint='/api/v1/organizations/'+encodeURIComponent(document.body.dataset.lab)+'/laboratory-team';
 const root=document.documentElement, nav=[...document.querySelectorAll('[data-tab]')];
 const view=$('#view'), search=$('#q'), dialog=$('#action'), mobile=matchMedia('(max-width: 760px)');
-let data=null, tab='home', filter='all', cursor=null, loading=false, signedOut=false;
+let data=null, tab=['account','members','invitations','access'].includes(location.hash.slice(1))?location.hash.slice(1):'home', filter='all', cursor=null, loading=false, signedOut=false;
 const edit=editor(endpoint,async (message,key)=>{
     if (key==='invite') { tab='invitations';search.value='';cursor=null; }
     await reload(message);
@@ -101,11 +101,14 @@ function render() {
     if (!data) return;
     const {manager,team,invitations,deputy}=data;
     toggleTools(manager,deputy);
+    if (nav.find(a=>a.dataset.tab===tab)?.hidden) tab="home";
+    document.body.dataset.page38=tab;
+    document.querySelector('.bell38').hidden=!(manager||data.employee);
     const snapshotHub=data;
     const hub=document.getElementById('hub-link');
     hub.hidden=!(data.manager||data.employee);
-    if(!hub.hidden)fetch(hub.href,{headers:{Accept:'application/vnd.li.hub+json'},cache:'no-store'})
-      .then(r=>r.ok?r.json():null).then(x=>{if(x&&snapshotHub===data)hub.querySelector('b').textContent=x.total;}).catch(()=>{});
+    if(!hub.hidden && !hub.dataset.loaded)fetch(hub.href,{headers:{Accept:'application/vnd.li.hub+json'},cache:'no-store'})
+      .then(r=>r.ok?r.json():null).then(x=>{if(x&&snapshotHub===data){hub.querySelector('b').textContent=x.total;document.querySelector('.bell38 sup').textContent=x.total;hub.dataset.loaded='1';}}).catch(()=>{});
     document.getElementById('employee-link').hidden=!data?.employee;document.getElementById('fast-lis').hidden=document.getElementById('lis-link').hidden=!data.lis;
     $('.lab-context .status').hidden=false;
     const term=$('.term-info');
@@ -156,6 +159,9 @@ function render() {
 function clear() {
     $('.lab-context .status').hidden=true;
     if ($('.term-info')) $('.term-info').hidden=true;
+    window.dispatchEvent(new Event('clear38'));
+    delete document.body.dataset.page38;
+    document.querySelector(".bell38").hidden=true;
     data=null;toggleTools(false);document.getElementById('hub-link').hidden=true;document.getElementById('employee-link').hidden=!data?.employee;document.getElementById('fast-lis').hidden=document.getElementById('lis-link').hidden=true;search.value='';
     $('#who').textContent='';$('#context').textContent='';$('#sync').textContent='';
     view.replaceChildren();
@@ -171,6 +177,8 @@ async function reload(message='') {
         const snapshot=await send(endpoint+query);
         if (signedOut) return;
         data=snapshot;
+        delete document.getElementById('hub-link').dataset.loaded;
+        window.dispatchEvent(new Event('workspace38'));
         render();notify(message);
     } catch (failure) {
         clear();notify(errorText(failure));cursor=null;
@@ -200,7 +208,7 @@ search.oninput=()=>{
 document.addEventListener('keydown',event=>{
     if (dialog.open) return;
     if (event.key==='Escape') menu(false);
-    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k' && data?.members) {
+    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==='k' && data?.members && !document.getElementById('palette38')) {
         event.preventDefault();menu(false);search.focus();search.select();
     }
 });

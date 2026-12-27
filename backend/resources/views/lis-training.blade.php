@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="/identity/lis-demo.css">
 <script src="/identity/lis-demo.js" defer></script>
 <link rel="stylesheet" href="/identity/intake.css">
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
-<body>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
+<body class="shell38">
+@include('shell38',['dashboard38'=>false])
 <header><div class="wrap bar"><b dir="ltr">LI <span>+</span> SYSTEM</b>
 <a href="{{ route('laboratory.workspace',['organization'=>$organization]) }}">العودة إلى المختبر ←</a></div></header>
 <main class="wrap">

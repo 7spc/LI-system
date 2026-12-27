@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V38 · [Laboratory workspace](docs/architecture/WORKSPACE_V38.md) · Local only · NOT RUN
+
 ## V37 · [Laboratory notification and task centre](docs/architecture/HUB_V37.md) · Local only · NOT RUN
 
 ## V36 · [Employee portal](docs/architecture/EMPLOYEE_V36.md) · Local only · NOT RUN

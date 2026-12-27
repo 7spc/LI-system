@@ -1,8 +1,9 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>إحصائيات المدير | {{ $name }}</title>
-<link rel="stylesheet" href="/identity/insights.css"><script defer src="/identity/insights.js"></script></head>
-<body><main>
+<link rel="stylesheet" href="/identity/insights.css"><script defer src="/identity/insights.js"></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
+<body class="shell38">
+@include('shell38',['dashboard38'=>false])<main>
 <header><strong dir="ltr">LI <span>+</span> SYSTEM</strong><b>{{ $name }}</b><a href="{{ $url }}">الاستقبال</a><a href="{{ $url }}?stock={{ $month }}">المالية والمخزن ↗</a></header>
 <section class="hero"><div><small>لوحة المدير · توقيت بغداد</small><h1>أداء المختبر</h1>
 <p>الفترة <bdi>{{ $month }}</bdi> · المبالغ بالدينار العراقي</p></div>

@@ -4,7 +4,8 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>منضدة النتائج | LI System</title>
 <link rel="stylesheet" href="/identity/results.css"><script defer src="/identity/results.js"></script>
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head><body>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
+@include('shell38',['dashboard38'=>false])
 @php
 $states=['ready'=>'جاهز للإدخال','waiting'=>'بانتظار العينة','draft'=>'مسودة','review'=>'قيد المراجعة','returned'=>'للتصحيح','approved'=>'معتمد داخلياً'];
 $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('Y/m/d · H:i');

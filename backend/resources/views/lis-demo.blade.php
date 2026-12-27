@@ -8,8 +8,9 @@
 <script src="/identity/lis-demo.js" defer></script>
 <link rel="stylesheet" href="/identity/intake.css">
 <script src="/identity/intake.js" defer></script>
-<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script></head>
-<body>
+<link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
+<body class="shell38">
+@include('shell38',['dashboard38'=>false])
 <header><div class="wrap bar"><b dir="ltr">LI <span>+</span> SYSTEM</b>
 <a href="{{ route('laboratory.workspace',['organization'=>$organization]) }}">العودة إلى المختبر ←</a></div></header>
 <main class="wrap">
@@ -50,7 +51,7 @@
 @foreach(([0=>['＋','إضافة تحليل جديد','خاص بهذا المختبر']]+$items) as $id=>$item)
 @php($versions = $history->get($id,collect()))
 @php($last = $versions->first())
-<details data-search="{{ implode(' ',$item) }}" data-state="{{ !$last?'new':($last->enabled?'active':'off') }}">
+<details id="test38-{{ $id }}" data-search="{{ implode(' ',$item) }}" data-state="{{ !$last?'new':($last->enabled?'active':'off') }}">
 <summary><bdi class="code">{{ $item[0] }}</bdi><div class="grow"><strong>{{ $item[1] }}</strong><small>{{ $item[2] }}</small><small>{{ implode(' · ',($specimens[$item[0]]['types'] ?? [])) ?: 'لم تُضبط العينات' }}</small></div>
 @if($last)<div class="cost">{{ number_format($last->price) }} د.ع<small>{{ $last->minutes }} دقيقة</small></div>@endif
 <span class="pill">{{ !$last?'غير مضبوط':($last->enabled?'متاح':'متوقف') }}</span></summary>
