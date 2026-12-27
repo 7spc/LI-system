@@ -19,6 +19,11 @@ final class HandlesOperations
         $today=$now->toDateString();
         $soon=$now->copy()->addDays(30)->toDateString();
         $month=$request->query('stock');
+        $insights=is_string($month) && str_starts_with($month,'insights-');
+        if ($insights) {
+            abort_unless($request->isMethod('get'),405);
+            $month=substr($month,9);
+        }
         if ($month==='now') $month=$now->format('Y-m');
         abort_unless(is_string($month) && preg_match('/^20[0-9]{2}(?:-(?:0[1-9]|1[0-2])(?:-[0-3][0-9])?)?$/D',$month),422);
         $parts=explode('-',$month);
@@ -219,7 +224,7 @@ final class HandlesOperations
             $warnings[]=[$item['name'],'مخزون منخفض',$item['available'].' '.$item['unit']];
         $period=fn($query)=>$query->where('created_at','>=',$start)->where('created_at','<',$end);
         $targets=[];
-        foreach ($period($table('intakes'))->orderByDesc('created_at')->get(['id','lines','gross','discount']) as $order) {
+        if (!$insights) foreach ($period($table('intakes'))->orderByDesc('created_at')->get(['id','lines','gross','discount']) as $order) {
             foreach (json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
                 $code=$line['code'];
                 if (isset($linkedCosts[$order->id][$code])) {
@@ -236,6 +241,12 @@ final class HandlesOperations
         $debts=$table('intakes')->sum($db->raw('gross - discount'))-$table('intake_events')->where('kind','payment')->sum('amount');
         $profit=$sales-$usage-$loss-$expenses;
         $net=$receipts-$paid-$expenses;
+        if ($insights) {
+            $summary=\App\Domain\Lis\ManagementInsights::read($db,$org,$table,$period,$start,$month,$now);
+            Audit::record('laboratory.insights.view',$actor,$org);
+            return response()->view('insights',$summary+compact('name','url','month','sales','receipts','profit','net',
+                'usage','loss','expenses','warnings','debts'))->header('Cache-Control','private, no-store');
+        }
         Audit::record('laboratory.operations.view',$actor,$org);
         return response()->view('operations',compact('recipes','undo','catalog','margins','targets','usageByAssay','name','url','home','today','month','categories','history','items','suppliers','bills','lots',
             'costs','purchases','paid','usage','loss','expenses','profit','net','sales','receipts','debts','inventory','expired','warnings'))->header('Cache-Control','private, no-store');

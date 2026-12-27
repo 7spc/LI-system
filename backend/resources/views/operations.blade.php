@@ -21,7 +21,7 @@ $due=array_sum(array_column($suppliers,'due'));
 @endforeach
 </div>
 </section>
-<nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#recipes">الصرف التلقائي</a><a href="#consumption">استهلاك التحاليل</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
+<nav><a href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#recipes">الصرف التلقائي</a><a href="#consumption">استهلاك التحاليل</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
 <div class="dash26"><a href="#lots">دفعات المخزن</a><a href="#suppliers">المستحقات · {{ $money($due) }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section id="finance">
 <div class="heading"><h2>ملخص الفترة · <bdi>{{ $month }}</bdi></h2><button type="button" id="print">طباعة التقرير</button></div>
