@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V34 · [Administrative documents](docs/architecture/DOCUMENTS_V34.md) · Local only · NOT RUN
+
 ## V33 · [Laboratory quality desk](docs/architecture/QUALITY_V33.md) · Local only · NOT RUN
 
 ## V32 · [Manager analytics](docs/architecture/INSIGHTS_V32.md) · Local only · NOT RUN

@@ -1,0 +1,61 @@
+:root{--ink:#142c42;--teal:#006b65;--line:#d9e6e8;scroll-behavior:smooth;scroll-padding-top:24px}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}
+header,main{width:min(1120px,93%);margin:auto}
+header,.hero,.tools,.event,.record>summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{padding:22px 0}
+header b{letter-spacing:2px}
+header span,.title,.event span{flex:1;min-width:0}
+i,a{color:var(--teal);font-style:normal;text-decoration:none;font-weight:bold}
+.hero{justify-content:space-between;background:radial-gradient(ellipse at 20% 110%,#08656e,transparent 58%),linear-gradient(120deg,#162e52,#0a2235);color:white;border-radius:28px;padding:28px 5%;box-shadow:0 12px 30px #153a5012}
+.hero svg{width:29%;max-height:215px}
+.papers{animation:float 5s ease-in-out infinite}
+h1{font-size:clamp(30px,4vw,48px);margin:2px 0}
+.hero p{color:#cce1e7;margin:0 0 18px}
+.hero a{display:inline-block;background:#a5f5d8;padding:9px 19px;border-radius:12px;color:#114543}
+.stats,.editor{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0}
+.stats button,.library,#new,[role],.notice{border-radius:19px;background:white;border:1px solid var(--line);box-shadow:0 5px 22px #12284905;padding:20px;color:var(--ink)}
+.stats button{text-align:right;animation:enter .42s backwards;font-size:14px}
+.stats strong{display:block;font-size:31px;color:#08756b}
+.stats button:nth-child(2){animation-delay:.06s}
+.stats button:nth-child(3){animation-delay:.12s}
+.stats button:nth-child(4){animation-delay:.18s}
+.stats button:nth-child(2) strong{color:#97610a}
+.stats button:nth-child(3) strong,[role=alert]{color:#aa394d}
+.stats button:nth-child(4) strong{color:#486389}
+.stats button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--teal);background:#e9fbf6}
+.notice{color:#814820;background:#fff5df}
+[role=status]{background:#d6fae9}
+input,select,button{font:inherit;color:inherit;min-width:0;border-radius:11px;padding:9px 13px;border:1px solid #c9dadf;background:#fafcfd}
+button{background:var(--teal);color:white;border:0}
+button,summary,select,.drop{cursor:pointer}
+button,.hero a,.file{transition:transform .22s,box-shadow .22s}
+button:hover,.hero a:hover,.record:hover .file{transform:translateY(-3px);box-shadow:0 9px 19px #155a6320}
+:focus-visible{outline:3px solid #37bda5;outline-offset:3px}
+.library{margin:16px 0}
+.tools{margin-bottom:18px}
+.tools input{flex:1 1 260px}
+.editor{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;padding:14px;background:#f4f8f9;border-radius:15px;animation:enter .3s}
+.editor input,.editor select{display:block;width:100%;margin-top:5px;background:white}
+.drop{grid-column:1/-1;border:2px dashed #8ac9bd;background:#e7f8f4;padding:14px;border-radius:14px}
+.drop input{border:none}
+input::file-selector-button{border:none;background:#125757;border-radius:8px;color:white;padding:8px 15px;margin-inline-end:12px}
+summary{font-weight:bold;color:#145b60}
+.record,.event{border-top:1px solid var(--line);padding:16px 6px;overflow-wrap:anywhere}
+.record>summary:after{content:'＋';font-size:21px}
+.record[open]>summary:after{content:'−'}
+.record[open]>summary{margin-bottom:20px}
+.record details{padding:10px 15px;background:#f6f9fa;margin:6px 0;border-radius:10px}
+.file,.badge{background:#dff5ed;color:#086352;padding:5px 12px;border-radius:18px;font-size:13px}
+.file{display:grid;place-items:center;background:#e6ebfe;color:#384f8a;border-radius:9px 9px 9px 1px;min-height:54px}
+[data-status=expired] .badge{color:#932942;background:#ffe7eb}
+[data-status=soon] .badge{color:#754714;background:#fff1cc}
+[data-status=archive] .badge{color:#486077;background:#e8edf3}
+small{display:block;font-weight:400}
+.library small,footer,output{color:#486878}
+.event{animation:enter .32s ease-out}
+footer{text-align:center;padding-bottom:30px;font-size:14px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr;gap:9px}.editor{grid-template-columns:100%}.hero svg{width:100px}.record>summary,.event{gap:9px}.title{flex-basis:65%}.event span{flex-basis:100%}.tools{gap:9px}.library{padding:12px}.hero{padding:19px}header{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

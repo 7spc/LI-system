@@ -9,7 +9,7 @@
 <input type="hidden" name="revision" value="{{ $assignment->revision ?? 0 }}">
 <label><bdi>{{ $person->email }}</bdi>
 <select name="duty">
-@foreach(['quality'=>'مسؤول الجودة · الأجهزة والمعايرة وسجل QC فقط','reviewer'=>'تدقيق كل الأقسام واعتماد النتائج وإصدار التقارير','none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
+@foreach(['archive'=>'مسؤول الوثائق · الأرشيف المشترك فقط','quality'=>'مسؤول الجودة · الأجهزة والمعايرة وسجل QC فقط','reviewer'=>'تدقيق كل الأقسام واعتماد النتائج وإصدار التقارير','none'=>'بدون صلاحية LIS','desk'=>'موظف استقبال','labels'=>'مسؤول عينات تجريبية'] as $k=>$v)
 <option value="{{ $k }}" @selected(($assignment->duty ?? 'none')===$k)>{{ $v }}</option>
 @endforeach
 @foreach($sections as $sid=>$section)

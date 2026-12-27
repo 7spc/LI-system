@@ -6,6 +6,7 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from secrets import compare_digest
 from urllib.parse import urlsplit
+import re
 import hashlib
 import json
 from mobile import Mobile
@@ -50,7 +51,9 @@ def build_gateway(address, port, gate, mobile_seed=None):
                 return self.stop(400)
             if (not self.path.startswith('/') or url.scheme or url.netloc or '\\' in self.path
                     or len(self.path) > 4096 or len(self.headers.get_all('Content-Length', [])) > 1
-                    or self.headers.get('Transfer-Encoding') or length < 0 or length > (1700000 if self.command == 'POST' and self.path == '/registration/laboratory' else 32768)):
+                    or self.headers.get('Transfer-Encoding') or length < 0 or length > (1700000 if self.command == 'POST' and (
+                        self.path == '/registration/laboratory' or
+                        re.fullmatch(r'/laboratory/[0-9A-Za-z]{26}/lis-demo\?docs=1', self.path)) else 32768)):
                 return self.stop(400)
             if (self.headers.get_all('Host') != [HOST]
                     or any(h.lower().startswith(('forwarded', 'x-forwarded-', 'x-real-ip')) for h in self.headers)
