@@ -44,3 +44,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 @media print{body{background:white}#printed.paper21{background:white;border:0;overflow-wrap:anywhere;margin:0 auto}#printed.thermal{width:72mm;font:10pt/1.6 Tahoma;padding:1mm}#printed.a4{max-width:185mm;font:13pt/1.9 Tahoma}}
 @media print{body:has(#printed.thermal) #printed{width:72mm}body:has(#printed.label) #printed{width:74mm}}
 #flow:has(#reload21:not([hidden])) .top21{position:sticky;top:0;background:white;z-index:1}
+
+.edit:has(.types28){flex-wrap:wrap}
+.types28,[data-scope28]{min-width:0;flex:1 1 100%;grid-column:1/-1;border:1px solid #bfdedb;border-radius:16px;padding:14px}
+.types28 legend,[data-scope28] legend{font-weight:700;color:#10695f}
+.types28 label,[data-scope28] label:has(input){display:inline-flex;align-items:center;gap:7px;cursor:pointer;margin:4px;padding:8px 12px;border-radius:12px;background:#eff6f6;color:#244948;transition:background .16s}
+.types28 input[type=checkbox],[data-scope28] input[type=checkbox]{width:18px;height:18px;accent-color:#007c70}
+.types28 label:has(:checked),[data-scope28] label:has(:checked){background:#c5f4e6;color:#075747}
+[data-scope28] label:has(:disabled:is(input)){opacity:.64;cursor:default}
+[data-note28]{display:block;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.types28 label,[data-scope28] label:has(input){transition:none}}

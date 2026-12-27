@@ -74,7 +74,16 @@ final class HandlesIntakes
                 if ($op==='issue') {
                     $codes=array_column(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR),'code');
                     if (array_diff($form['assays'],$codes)) return $warn('اختر تحاليل من نفس الطلب.');
-                    $event['specimen']=json_encode(['type'=>$form['specimen'],'assays'=>array_values($form['assays'])],JSON_THROW_ON_ERROR);
+                    $latest=(clone $prices)->orderByDesc('revision')->get()->unique('item')->keyBy('item');
+                    $rulesByCode=\App\Domain\Lis\PriceBook::specimens($latest);
+                    $revisions=[];
+                    foreach ($form['assays'] as $assay) {
+                        $rule=$rulesByCode[$assay]??null;
+                        if (!$rule || !in_array($form['specimen'],$rule['types'],true))
+                            return $warn('نوع العينة غير مسموح لهذا التحليل أو لم يضبطه المدير. حدّث الصفحة وراجع الدليل.');
+                        $revisions[$assay]=$rule['revision'];
+                    }
+                    $event['specimen']=json_encode(['revisions'=>$revisions,'type'=>$form['specimen'],'assays'=>array_values($form['assays'])],JSON_THROW_ON_ERROR);
                     do { $code=(string)random_int(10000000000000,99999999999999); }
                     while ((clone $events)->where('code',$code)->exists());
                 } else {

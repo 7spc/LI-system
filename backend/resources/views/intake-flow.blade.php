@@ -43,7 +43,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 @if($labels)
 <form method="post" action="{{ $url }}">@csrf
 <input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
-<fieldset><legend>تخصيص العينة</legend>
+<fieldset data-scope28><legend>تخصيص العينة</legend>
 <label>نوع العينة حسب إجراء المختبر<select name="specimen" required><option value="">اختر النوع</option>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
 <option>{{ $type }}</option>
@@ -51,9 +51,9 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 </select></label>
 <p>حدّد التحاليل التي تخصّ هذا الباركود فقط</p>
 @foreach($v->items as $line)
-<label><input type="checkbox" name="assays[]" value="{{ $line['code'] }}"> {{ $line['code'] }} · {{ $line['title'] }}</label>
+<label><input type="checkbox" name="assays[]" data-types="{{ implode('|',$specimens[$line['code']]['types'] ?? []) }}" value="{{ $line['code'] }}"> {{ $line['code'] }} · {{ $line['title'] }} <small>{{ implode('، ',$specimens[$line['code']]['types'] ?? []) ?: 'بانتظار ضبط المدير' }}</small></label>
 @endforeach
-</fieldset>
+<small aria-live="polite" data-note28></small></fieldset>
 <button name="intake_action" value="issue">＋ عينة جديدة وباركود</button></form>
 @endif
 @foreach($v->samples as $code=>$movements)

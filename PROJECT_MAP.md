@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V28.8 · [Specimen settings](docs/architecture/SPECIMENS_V28_8.md) · Local only · NOT RUN
+
 ## V28.7 · [Manual specimen allocation](docs/architecture/SPECIMENS_V28_7.md) · Local only · NOT RUN
 
 ## V28.6 · Sample and report checks

@@ -59,3 +59,25 @@ setInterval(async()=>{
  finally{busy=false;}
 },30000);
 })();
+
+for (const scope of document.querySelectorAll('[data-scope28]')) {
+ const pick=scope.querySelector('select');
+ const checks=Array.from(scope.querySelectorAll('[data-types]'));
+ const allowed=(box,type)=>type && box.dataset.types.split('|').includes(type);
+ for(const opt of pick.options) {
+  if(opt.value) opt.disabled=!checks.some(box=>allowed(box,opt.value));
+ }
+ function refresh(){
+  for(const box of checks){
+   box.disabled=!allowed(box,pick.value);
+   if(box.disabled) box.checked=false;
+  }
+  const count=checks.filter(box=>box.checked).length;
+  scope.form.querySelector('[value="issue"]').disabled=!count;
+  scope.querySelector('[data-note28]').textContent=!checks.some(box=>box.dataset.types)
+   ? 'يلزم ضبط العينات من دليل التحاليل أولاً'
+   : !pick.value?'اختر النوع لإظهار التحاليل المتوافقة':count?'عدد التحاليل المحددة '+count:'اختر تحليلاً واحداً على الأقل';
+ }
+ scope.addEventListener('change',refresh);
+ refresh();
+}

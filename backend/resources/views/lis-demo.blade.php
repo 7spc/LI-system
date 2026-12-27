@@ -51,7 +51,7 @@
 @php($versions = $history->get($id,collect()))
 @php($last = $versions->first())
 <details data-search="{{ implode(' ',$item) }}" data-state="{{ !$last?'new':($last->enabled?'active':'off') }}">
-<summary><bdi class="code">{{ $item[0] }}</bdi><div class="grow"><strong>{{ $item[1] }}</strong><small>{{ $item[2] }}</small></div>
+<summary><bdi class="code">{{ $item[0] }}</bdi><div class="grow"><strong>{{ $item[1] }}</strong><small>{{ $item[2] }}</small><small>{{ implode(' · ',$specimens[$item[0]]['types']) ?: 'لم تُضبط العينات' }}</small></div>
 @if($last)<div class="cost">{{ number_format($last->price) }} د.ع<small>{{ $last->minutes }} دقيقة</small></div>@endif
 <span class="pill">{{ !$last?'غير مضبوط':($last->enabled?'متاح':'متوقف') }}</span></summary>
 <form method="post" action="{{ $url }}" class="row edit">
@@ -60,12 +60,17 @@
 <label>السعر بالدينار العراقي<input name="price" required type="number" min="0" max="99999999" value="{{ $last->price ?? '' }}"></label>
 <label>مدة الإنجاز بالدقائق<input name="minutes" required type="number" min="1" max="43200" value="{{ $last->minutes ?? '' }}"></label>
 <label>الحالة<select name="enabled"><option value="1">متاح</option><option value="0" @selected($last && !$last->enabled)>متوقف</option></select></label>
+<fieldset class="types28"><legend>أنواع العينات المسموحة · اختر واحداً أو أكثر</legend>
+@foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
+<label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,$specimens[$item[0]]['types'],true))>{{ $type }}</label>
+@endforeach
+</fieldset>
 <button>حفظ {{ $item[0] }}</button>
 </form>
 @if($last)
 <section class="history"><strong>آخر خمسة إصدارات · توقيت بغداد</strong>
 @foreach($versions as $v)
-<p>إصدار {{ $v->revision }} · {{ number_format($v->price) }} د.ع · {{ $v->minutes }} دقيقة · {{ $v->enabled?'متاح':'متوقف' }} · <bdi>{{ \Illuminate\Support\Carbon::parse($v->created_at)->tz('Asia/Baghdad')->format('Y/m/d H:i') }}</bdi></p>
+<p>إصدار {{ $v->revision }} · {{ implode("، ",json_decode($v->specimen_types ?? "[]",true)) ?: "غير مضبوط" }} · {{ number_format($v->price) }} د.ع · {{ $v->minutes }} دقيقة · {{ $v->enabled?'متاح':'متوقف' }} · <bdi>{{ \Illuminate\Support\Carbon::parse($v->created_at)->tz('Asia/Baghdad')->format('Y/m/d H:i') }}</bdi></p>
 @endforeach
 </section>
 @endif
