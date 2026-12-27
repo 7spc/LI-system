@@ -25,7 +25,7 @@
 <nav><a href="#flow">طابور الزيارات</a>
 @if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
 <a href="{{ $url }}?training=1">التدريب</a>
-@if($manager)<a href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
+@if($manager)<a href="{{ $url }}?qc=1">الجودة QC ↗</a><a href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>
 <div class="dash26">@if($desk)<a href="#appointments">حجوزات جديدة · {{ $appointments->where('state','pending')->count() }}</a><a href="#patients">فتح ملف</a>@endif<a href="#flow">طلبات عاجلة · {{ $flow->where('urgent',true)->where('pending',true)->count() }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))

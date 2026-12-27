@@ -16,7 +16,7 @@ BEGIN
         'demo_entries','demo_prices','demo_orders','demo_steps','demo_roles','demo_labels',
         'patient_registry','intakes','intake_events','sections','routing','result_versions',
         'report_styles','issued_reports','operations','app_accounts','openings','bookings',
-        'mobile_profile','pins'
+        'mobile_profile','pins','quality_events'
     ] LOOP
         SELECT c.oid INTO target FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname='laboratory_workspace' AND c.relname=rel AND c.relkind='r'

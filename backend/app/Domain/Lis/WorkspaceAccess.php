@@ -12,7 +12,7 @@ final class WorkspaceAccess
 {
     public static function allowed(bool $manager, ?string $duty): bool
     {
-        return $manager || in_array($duty,['desk','labels','reviewer'],true)
+        return $manager || in_array($duty,['desk','labels','reviewer','quality'],true)
             || str_starts_with((string)$duty,'result:');
     }
 
@@ -41,7 +41,7 @@ final class WorkspaceAccess
     {
         abort_unless($manager,403);
         abort_if(array_diff_key($form,array_flip(['member','revision','duty'])) ||
-            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels','reviewer'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
+            Validator::make($form,['member'=>'required|ulid','revision'=>'required|integer|min:0','duty'=>['required',Rule::in(array_merge(['none','desk','labels','reviewer','quality'],$sections->where('enabled',true)->keys()->map(fn($id)=>'result:'.$id)->all()))]])->fails(),422);
         $target=$form['member'];
         abort_unless($people->contains('id',$target),403);
         $rev=(int)($roles->get($target)->revision ?? 0);
