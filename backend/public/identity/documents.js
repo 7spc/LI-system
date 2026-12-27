@@ -13,7 +13,7 @@ function filter(){
   if(!row.hidden)n++;
  });
  cards.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.state===state)));
- document.querySelector('output').textContent=n+' وثيقة';
+ document.querySelector('output').textContent=n+(document.documentElement.lang==='en'?' documents':' وثيقة');
  get('empty').hidden=n!==0;
 }
 cards.forEach(c=>c.onclick=()=>{state=state===c.dataset.state?'':c.dataset.state;filter();});
@@ -22,10 +22,11 @@ get('category').onchange=filter;
 get('reset').onclick=()=>{state='';get('find').value=get('category').value='';filter();};
 get('open').onclick=()=>get('new').open=true;
 for(const input of document.querySelectorAll('[type=file]')){
- input.onchange=()=>input.setCustomValidity(input.files[0]?.size>1572864?'حجم الملف يتجاوز الحد المسموح':'');
+ input.onchange=()=>input.setCustomValidity(input.files[0]?.size>1572864?(document.documentElement.lang==='en'?'File exceeds the size limit':'حجم الملف يتجاوز الحد المسموح'):'');
 }
 const target=get(location.hash.slice(1));
 if(target?.matches('details'))target.open=true;
+window.addEventListener('language39',filter);
 filter();
 for(const drop of document.querySelectorAll('.drop')){
  drop.ondragover=e=>e.preventDefault();

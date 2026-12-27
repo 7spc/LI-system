@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
     final ExecutorService io=Executors.newSingleThreadExecutor(), events=Executors.newSingleThreadExecutor();
     final AtomicLong epoch=new AtomicLong();
     final Handler ui=new Handler(Looper.getMainLooper());
-    static final int INK=0xff12384b,GREEN=0xff007267,MINT=0xffdaf8ee,PALE=0xffeff6f8,GRAY=0xff456476,WHITE=Color.WHITE;
+    static final int INK=0xff152e42,GREEN=0xff006b61,MINT=0xffdaf8ee,PALE=0xfff2f6fa,GRAY=0xff456476,WHITE=Color.WHITE;
     static final String CHANNEL="care-events";
     JSONObject data=new JSONObject();
     LinearLayout root,body,nav;
@@ -33,10 +33,68 @@ public final class MainActivity extends Activity {
     LocationListener locator;
     boolean busy=false,watching=false;
     int page=0;
+    boolean english;
+    Button language;
+    Runnable redraw;
+    String tr(String ar,String en){return english?en:ar;}
+    void direction(){
+        root.setLayoutDirection(english?View.LAYOUT_DIRECTION_LTR:View.LAYOUT_DIRECTION_RTL);
+        language.setText(tr("English","العربية"));
+        NotificationChannel ch=new NotificationChannel(CHANNEL,tr("تحديث الزيارة","Visit updates"),NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
+        getSystemService(NotificationManager.class).createNotificationChannel(ch);
+    }
+    void controls(View v,List<View> out){
+        if(v instanceof EditText || v instanceof CheckBox || v instanceof Spinner)out.add(v);
+        else if(v instanceof ViewGroup group)
+            for(int i=0;i<group.getChildCount();i++)controls(group.getChildAt(i),out);
+    }
+    void switchLanguage(){
+        if(busy || redraw==null)return;
+        // Hold unsent input only for this synchronous view replacement.
+        List<View> old=new ArrayList<>(), fresh=new ArrayList<>();
+        controls(body,old);
+        int y=scroll.getScrollY();
+        english=!english;
+        getSharedPreferences("appearance",MODE_PRIVATE).edit().putBoolean("english",english).apply();
+        direction();
+        notice.setText(tr("نسخة محلية  •  بيانات وهمية فقط","Local preview  •  Fictional data only"));
+        redraw.run();
+        controls(body,fresh);
+        if(old.size()==fresh.size())for(int i=0;i<old.size();i++){
+            View source=old.get(i),target=fresh.get(i);
+            if(source instanceof EditText src && target instanceof EditText dst)dst.setText(src.getText().toString());
+            if(source instanceof CheckBox src && target instanceof CheckBox dst)dst.setChecked(src.isChecked());
+            if(source instanceof Spinner src && target instanceof Spinner dst)dst.setSelection(src.getSelectedItemPosition());
+        }
+        scroll.post(()->scroll.scrollTo(0,y));
+    }
     int dp(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     String str(JSONObject j,String k){return j==null||j.isNull(k)?"":j.optString(k);}
     JSONObject at(JSONArray list,int i){return list.optJSONObject(i);}
-    String money(long v){return String.format(Locale.US,"%,d د.ع",v);}
+    String money(long v){return String.format(Locale.US,tr("%,d د.ع","%,d IQD"),v);}
+    String serverMessage(String source){
+        if(!english)return source;
+        return switch(source){
+            case "تم تسجيل الخروج." -> "Signed out.";
+            case "سجّل الدخول من جديد." -> "Sign in again.";
+            case "تحقق من الاسم والميلاد ورقم الهاتف وكلمة المرور والموافقة." -> "Check your name, birth date, phone, password and consent.";
+            case "محاولات كثيرة. انتظر دقيقة ثم حاول مجدداً." -> "Too many attempts. Try again in a minute.";
+            case "تعذّر الدخول أو إنشاء الحساب. راجع بياناتك." -> "Could not sign in or create account. Check your details.";
+            case "أهلاً بك في تطبيق المريض." -> "Welcome to LI Care.";
+            case "اختر الموعد والتحاليل وأكّد الموافقة." -> "Select a time and tests and confirm consent.";
+            case "الموعد لم يعد متاحاً أو اكتمل رصيد الشهر." -> "Slot unavailable or monthly capacity reached.";
+            case "سبق تسجيل الطلب أو لديك حجز بنفس الموعد." -> "Request already registered or time already booked.";
+            case "تغيّر دليل التحاليل. راجع الأسعار مجدداً." -> "Test catalogue updated. Review prices again.";
+            case "وصل الحجز إلى المختبر بانتظار التأكيد." -> "Booking sent. Awaiting laboratory confirmation.";
+            case "أُلغي الحجز وتحرر الموعد." -> "Booking cancelled and slot released.";
+            case "لا يمكن إلغاء هذا الموعد." -> "This booking cannot be cancelled.";
+            case "راجع الحقول وأحدث إصدار للملف." -> "Review the fields and latest record version.";
+            case "مُسحت الملاحظات الشخصية." -> "Personal notes cleared.";
+            case "حُفظ الملف الصحي." -> "Health record saved.";
+            default -> source;
+        };
+    }
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     GradientDrawable paint(int color,int r){
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(r));return d;
@@ -47,16 +105,21 @@ public final class MainActivity extends Activity {
     }
     LinearLayout box(LinearLayout p,int color){
         LinearLayout v=new LinearLayout(this);v.setOrientation(LinearLayout.VERTICAL);
-        v.setPadding(dp(16),dp(12),dp(16),dp(12));v.setBackground(paint(color,19));return put(p,v);
+        v.setPadding(dp(16),dp(12),dp(16),dp(12));v.setBackground(paint(color,21));
+        if(color==WHITE)v.setElevation(dp(2));
+        return put(p,v);
     }
     TextView text(LinearLayout p,String s,int size,int color){
         TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);
-        t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);t.setGravity(Gravity.START);
+        t.setTextDirection(english?View.TEXT_DIRECTION_FIRST_STRONG_LTR:View.TEXT_DIRECTION_FIRST_STRONG_RTL);t.setGravity(Gravity.START);
         if(size>=18)t.setTypeface(Typeface.DEFAULT_BOLD);return put(p,t);
     }
     Button button(LinearLayout p,String s,Runnable action){
         Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(WHITE);b.setTextSize(15);
-        b.setBackground(paint(GREEN,14));b.setOnClickListener(v->{if(!busy)action.run();});return put(p,b);
+        b.setMinHeight(dp(48));
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x44ffffff),paint(GREEN,14),null));
+        b.setOnClickListener(v->{if(!busy)action.run();});return put(p,b);
     }
     EditText field(LinearLayout p,String label,int type,int limit){
         EditText e=new EditText(this);e.setSingleLine(true);e.setHint(label);e.setInputType(type);
@@ -70,9 +133,9 @@ public final class MainActivity extends Activity {
     String val(EditText e){return e.getText().toString().trim();}
     void hero(String title,String note){
         LinearLayout h=box(body,GREEN);
-        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff0c324b,0xff006e62});
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff112941,0xff093b4a,0xff00685d});
         bg.setCornerRadius(dp(24));h.setBackground(bg);
-        text(h,"LI  +   /   CARE                       العراق",13,0xff9df2d9);
+        text(h,tr("LI  +   /   CARE                       العراق","LI  +   /   CARE     ·     IRAQ"),13,0xff9df2d9);
         text(h,title,24,WHITE);text(h,note,14,0xffc3e9e8);
         View pulse=new View(this){
             protected void onDraw(Canvas canvas){
@@ -88,83 +151,95 @@ public final class MainActivity extends Activity {
     void reset(int index){
         page=index;body.removeAllViews();scroll.scrollTo(0,0);nav.removeAllViews();
         if(data.has("profile")){
-            String[] tabs={"المختبرات","مواعيدي","صحتي"};
+            String[] tabs={tr("المختبرات","Labs"),tr("مواعيدي","Visits"),tr("صحتي","Health")};
             for(int i=0;i<3;i++){
                 final int n=i;Button b=new Button(this);b.setText(tabs[i]);b.setTextSize(14);
+                b.setAllCaps(false);b.setSelected(index==i);
+                if(index==i && ValueAnimator.areAnimatorsEnabled()){
+                    b.setScaleX(.94f);b.setScaleY(.94f);
+                    b.animate().scaleX(1).scaleY(1).setDuration(220).setInterpolator(new DecelerateInterpolator()).start();
+                }
                 b.setTextColor(index==i?WHITE:GREEN);b.setBackground(paint(index==i?GREEN:MINT,14));
                 b.setOnClickListener(v->{if(!busy)show(n);});nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));
             }
         }
         if(ValueAnimator.areAnimatorsEnabled()){
             body.setTranslationY(dp(13));body.setAlpha(.25f);
-            body.animate().translationY(0).alpha(1).setDuration(260).setInterpolator(new DecelerateInterpolator()).start();
+            body.animate().cancel();body.animate().translationY(0).alpha(1).setDuration(260).setInterpolator(new DecelerateInterpolator()).start();
         }
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        english=getSharedPreferences("appearance",MODE_PRIVATE).getBoolean("english",false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);root.setBackgroundColor(PALE);
         root.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         root.setOnApplyWindowInsetsListener((v,in)->{v.setPadding(dp(14)+in.getSystemWindowInsetLeft(),in.getSystemWindowInsetTop(),dp(14)+in.getSystemWindowInsetRight(),in.getSystemWindowInsetBottom());return in;});
-        notice=text(root,"نسخة محلية  •  بيانات وهمية فقط",12,GRAY);notice.setGravity(Gravity.CENTER);
+        LinearLayout bar=new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);put(root,bar);
+        language=new Button(this);language.setAllCaps(false);language.setTextColor(GREEN);
+        language.setBackground(paint(MINT,16));language.setOnClickListener(v->switchLanguage());
+        notice=text(bar,tr("نسخة محلية  •  بيانات وهمية فقط","Local preview  •  Fictional data only"),12,GRAY);notice.setGravity(Gravity.START);
+        notice.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
+        bar.addView(language,new LinearLayout.LayoutParams(dp(90),dp(46)));direction();
         scroll=new ScrollView(this);body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         nav=new LinearLayout(this);put(root,nav);setContentView(root);
-        NotificationChannel ch=new NotificationChannel(CHANNEL,"تحديث الزيارة",NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
-        getSystemService(NotificationManager.class).createNotificationChannel(ch);
+
         pairing();
     }
     void pairing(){
-        link.clear();notice.setOnClickListener(null);stopGps();here=null;reset(-1);hero("أهلاً بيك","اربط هاتفك بالنسخة المحلية عبر USB");
+        redraw=this::pairing;
+        link.clear();notice.setOnClickListener(null);stopGps();here=null;reset(-1);hero(tr("أهلاً بيك","Welcome"),tr("اربط هاتفك بالنسخة المحلية عبر USB","Connect your phone to the local workspace via USB"));
         LinearLayout c=box(body,WHITE);
-        text(c,"شغّل PAIR-ANDROID.cmd على الحاسبة وأدخل الرمز المؤقت. الربط مخصص للمريض فقط.",15,GRAY);
-        EditText code=field(c,"رمز الاقتران",InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD,10);
-        button(c,"ربط الجهاز",()->{String value=val(code);if(value.length()!=10){toast("أدخل الأرقام العشرة");return;}request(()->link.pair(value),0);});
+        text(c,tr("شغّل PAIR-ANDROID.cmd على الحاسبة وأدخل الرمز المؤقت. الربط مخصص للمريض فقط.","Run PAIR-ANDROID.cmd on your computer and enter the temporary code. Pairing is for patient access only."),15,GRAY);
+        EditText code=field(c,tr("رمز الاقتران","Pairing code"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_VARIATION_PASSWORD,10);
+        button(c,tr("ربط الجهاز","Pair device"),()->{String value=val(code);if(value.length()!=10){toast(tr("أدخل الأرقام العشرة","Enter all ten digits"));return;}request(()->link.pair(value),0);});
     }
     void auth(boolean signup){
-        reset(-1);hero(signup?"إنشاء حساب":"دخول المريض","حجوزاتك ونتائجك في مكان واحد");
+        redraw=()->auth(signup);
+        reset(-1);hero(signup?tr("إنشاء حساب","Create account"):tr("دخول المريض","Patient sign-in"),tr("حجوزاتك ونتائجك في مكان واحد","Your bookings and results in one place"));
         LinearLayout c=box(body,WHITE);
-        EditText name=signup?field(c,"الاسم الكامل",1,100):null;
-        EditText birth=signup?field(c,"تاريخ الميلاد",1,10):null;
+        EditText name=signup?field(c,tr("الاسم الكامل","Full name"),1,100):null;
+        EditText birth=signup?field(c,tr("تاريخ الميلاد","Date of birth"),1,10):null;
         if(signup){
             birth.setFocusable(false);birth.setOnClickListener(v->{
                 DatePickerDialog dialog=new DatePickerDialog(this,(d,y,m,day)->birth.setText(String.format(Locale.US,"%04d-%02d-%02d",y,m+1,day)),2000,0,1);
                 dialog.getDatePicker().setMaxDate(System.currentTimeMillis());dialog.show();
             });
         }
-        EditText phone=field(c,"الموبايل العراقي · 07",InputType.TYPE_CLASS_PHONE,11);
-        EditText password=field(c,"كلمة المرور · 10 أحرف على الأقل",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,64);
-        CheckBox agree=signup?check(c,"أوافق على حفظ الاسم والميلاد والهاتف محلياً ومشاركتها عند الحجز مع المختبر المختار. لا يوجد تحقق SMS ولا ربط تلقائي بملفات قديمة."):null;
-        button(c,signup?"إنشاء حساب":"دخول",()->{
+        EditText phone=field(c,tr("الموبايل العراقي · 07","Iraqi mobile · 07"),InputType.TYPE_CLASS_PHONE,11);
+        EditText password=field(c,tr("كلمة المرور · 10 أحرف على الأقل","Password · At least 10 characters"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,64);
+        CheckBox agree=signup?check(c,tr("أوافق على حفظ الاسم والميلاد والهاتف محلياً ومشاركتها عند الحجز مع المختبر المختار. لا يوجد تحقق SMS ولا ربط تلقائي بملفات قديمة.","I agree to local storage of my name, date of birth and phone, and sharing them with the selected lab when booking. No SMS verification or automatic linking to earlier records.")):null;
+        button(c,signup?tr("إنشاء حساب","Create account"):tr("دخول","Sign in"),()->{
             Map<String,String> f=form(signup?"signup":"login");
-            if(signup){if(!agree.isChecked()){toast("راجع الموافقة أولاً");return;}f.put("name",val(name));f.put("birth",val(birth));f.put("agree","1");}
+            if(signup){if(!agree.isChecked()){toast(tr("راجع الموافقة أولاً","Review consent first"));return;}f.put("name",val(name));f.put("birth",val(birth));f.put("agree","1");}
             f.put("phone",val(phone));f.put("password",password.getText().toString());send(f,0);
         });
-        button(c,signup?"لدي حساب":"حساب جديد",()->auth(!signup)).setBackground(paint(INK,14));
+        button(c,signup?tr("لدي حساب","I have an account"):tr("حساب جديد","New account"),()->auth(!signup)).setBackground(paint(INK,14));
     }
     Map<String,String> form(String action){Map<String,String> f=new HashMap<>();f.put("action",action);return f;}
     void send(Map<String,String> f,int to){request(()->link.submit(f),to);}
     void request(Callable<JSONObject> call,int to){
-        if(busy)return;busy=true;notice.setText("جارٍ الاتصال…");
+        if(busy)return;busy=true;notice.setText(tr("جارٍ الاتصال…","Connecting…"));
         io.execute(()->{
             try{
                 JSONObject reply=call.call();
                 ui.post(()->{
                     if(isDestroyed())return;
-                    busy=false;notice.setText("نسخة محلية  •  بيانات وهمية فقط");
+                    busy=false;notice.setText(tr("نسخة محلية  •  بيانات وهمية فقط","Local preview  •  Fictional data only"));
                     if(reply.has("report")){report(reply.optJSONObject("report"));return;}
                     data=reply;
-                    if(!str(reply,"message").isEmpty())toast(str(reply,"message"));
+                    if(!str(reply,"message").isEmpty())toast(serverMessage(str(reply,"message")));
                     if(!data.has("profile")){stopWatch();here=null;auth(false);}
                     else{show(to);watch();syncPush();}
                 });
             }catch(Exception ex){
                 ui.post(()->{
                     busy=false;if(isDestroyed())return;
-                    notice.setText("تعذّر الاتصال · تحقق من الربط");
+                    notice.setText(tr("تعذّر الاتصال · تحقق من الربط","Connection failed · Check pairing"));
                     if(ex instanceof SecurityException){stopWatch();link.clear();data=new JSONObject();here=null;pairing();}
-                    toast("تحقق من الاتصال أو صلاحية الرمز والطلب");
+                    toast(tr("تحقق من الاتصال أو صلاحية الرمز والطلب","Check the connection, code and request"));
                 });
             }
         });
@@ -178,10 +253,11 @@ public final class MainActivity extends Activity {
         float[] r=new float[1];Location.distanceBetween(here.getLatitude(),here.getLongitude(),pin.optDouble("lat"),pin.optDouble("lng"),r);return r[0]/1000;
     }
     void labs(){
-        reset(0);hero("هلا "+str(data.optJSONObject("profile"),"full_name").split(" ")[0],"اختَر المختبر وموعدك بتوقيت بغداد");
-        EditText query=field(body,"ابحث بالمنطقة، المختبر أو التحليل",1,90);
-        button(body,here==null?"◎  الأقرب إليّ":"العودة لترتيب الباقات ومسح موقعي",()->{if(here!=null){here=null;labs();}else locate();});
-        text(body,here==null?"ترتيب الباقات · الموقع اختياري ويُحسب على جهازك":"الأقرب أولاً · مسافة مباشرة تقريبية",13,GRAY);
+        redraw=this::labs;
+        reset(0);hero(tr("هلا ","Hello, ")+str(data.optJSONObject("profile"),"full_name").split(" ")[0],tr("اختَر المختبر وموعدك بتوقيت بغداد","Choose a lab and time · Baghdad time"));
+        EditText query=field(body,tr("ابحث بالمنطقة، المختبر أو التحليل","Search by area, lab or test"),1,90);
+        button(body,here==null?tr("◎  الأقرب إليّ","◎  Near me"):tr("العودة لترتيب الباقات ومسح موقعي","Clear location and restore plan ranking"),()->{if(here!=null){here=null;labs();}else locate();});
+        text(body,here==null?tr("ترتيب الباقات · الموقع اختياري ويُحسب على جهازك","Plan ranking · Optional distance calculated on this device"):tr("الأقرب أولاً · مسافة مباشرة تقريبية","Nearest first · Approximate straight-line distance"),13,GRAY);
         LinearLayout holder=new LinearLayout(this);holder.setOrientation(LinearLayout.VERTICAL);put(body,holder);
         JSONArray labs=data.optJSONArray("labs");List<JSONObject> sorted=new ArrayList<>();
         for(int i=0;i<labs.length();i++)sorted.add(at(labs,i));
@@ -195,24 +271,25 @@ public final class MainActivity extends Activity {
                 if(!searchable.toLowerCase(Locale.ROOT).contains(val(query).toLowerCase(Locale.ROOT)))continue;
                 LinearLayout c=box(holder,WHITE);
                 text(c,str(lab,"plan")+"   /   "+str(lab,"place"),13,GREEN);text(c,str(lab,"name"),20,INK);
-                if(here!=null)text(c,Double.isFinite(distance(lab))?String.format(Locale.US,"%.1f كم",distance(lab)):"لم يُنشر الموقع",14,GRAY);
+                if(here!=null)text(c,Double.isFinite(distance(lab))?String.format(Locale.US,tr("%.1f كم","%.1f km"),distance(lab)):tr("لم يُنشر الموقع","Location unavailable"),14,GRAY);
                 int slots=lab.optJSONArray("slots").length();
-                if(slots>0&&tests.length()>0)button(c,"اختيار التحاليل   ·   "+slots+" موعد",()->book(lab));
-                else text(c,"لا تتوفر مواعيد حالياً",14,GRAY);
+                if(slots>0&&tests.length()>0)button(c,tr("اختيار التحاليل   ·   ","Select tests   ·   ")+slots+tr(" موعد"," slots"),()->book(lab));
+                else text(c,tr("لا تتوفر مواعيد حالياً","No appointments available"),14,GRAY);
             }
-            if(holder.getChildCount()==0)text(holder,"لا توجد مختبرات مطابقة",16,GRAY);
+            if(holder.getChildCount()==0)text(holder,tr("لا توجد مختبرات مطابقة","No matching labs"),16,GRAY);
         };
         query.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence c,int s,int n,int a){}
             public void onTextChanged(CharSequence c,int s,int b,int n){}
             public void afterTextChanged(Editable e){render.run();}
         });
-        render.run();button(body,"تحديث المختبرات",()->request(link::load,0));
+        render.run();button(body,tr("تحديث المختبرات","Refresh laboratories"),()->request(link::load,0));
     }
     void book(JSONObject lab){
+        redraw=()->book(lab);
         reset(3);hero(str(lab,"name"),str(lab,"place"));
         LinearLayout c=box(body,WHITE);
-        text(c,"الموعد · بتوقيت بغداد",16,INK);
+        text(c,tr("الموعد · بتوقيت بغداد","Appointment · Baghdad time"),16,INK);
         Spinner slot=new Spinner(this);List<String> times=new ArrayList<>();JSONArray a=lab.optJSONArray("slots");
         for(int i=0;i<a.length();i++)times.add(a.optString(i));
         slot.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,times));put(c,slot);
@@ -220,103 +297,118 @@ public final class MainActivity extends Activity {
         for(int i=0;i<tests.length();i++){
             JSONObject t=at(tests,i);selected.add(check(c,str(t,"code")+" · "+str(t,"title")+"\n"+money(t.optLong("price"))));
         }
-        TextView total=text(c,"المجموع 0 د.ع",18,GREEN);
+        TextView total=text(c,tr("المجموع 0 د.ع","Total 0 IQD"),18,GREEN);
         for(CheckBox box:selected)box.setOnCheckedChangeListener((v,on)->{
             long sum=0;for(int i=0;i<selected.size();i++)if(selected.get(i).isChecked())sum+=at(tests,i).optLong("price");
-            total.setText("المجموع "+money(sum));
+            total.setText(tr("المجموع ","Total ")+money(sum));
         });
-        text(c,lab.optBoolean("delivery")?"التقرير متاح بعد إصداره":"استلام التقرير من المختبر",14,GRAY);
-        CheckBox agree=check(c,"أوافق على مشاركة بياناتي مع المختبر وربط الطلب والتقرير بالحساب");
-        button(c,"إرسال طلب الحجز",()->{
+        text(c,lab.optBoolean("delivery")?tr("التقرير متاح بعد إصداره","Report available after issue"):tr("استلام التقرير من المختبر","Collect the report from the laboratory"),14,GRAY);
+        CheckBox agree=check(c,tr("أوافق على مشاركة بياناتي مع المختبر وربط الطلب والتقرير بالحساب","I agree to share my details with the lab and link the order and report to my account"));
+        button(c,tr("إرسال طلب الحجز","Request appointment"),()->{
             Map<String,String> f=form("book");
             for(int i=0;i<selected.size();i++)if(selected.get(i).isChecked()){
                 JSONObject t=at(tests,i);f.put("tests["+t.optInt("item")+"]",str(t,"revision"));
             }
-            if(f.size()<2||!agree.isChecked()){toast("اختر التحاليل وراجع الموافقة");return;}
+            if(f.size()<2||!agree.isChecked()){toast(tr("اختر التحاليل وراجع الموافقة","Select tests and review consent"));return;}
             f.put("org",str(lab,"id"));f.put("token",str(lab,"token"));f.put("time",slot.getSelectedItem().toString());f.put("consent","1");send(f,1);
         });
     }
     void visits(){
-        reset(1);hero("مواعيدي","المواعيد والطلبات والتقارير الصادرة");
-        button(body,"تحديث الآن",()->request(link::load,1));
+        redraw=this::visits;
+        reset(1);hero(tr("مواعيدي","Visits"),tr("المواعيد والطلبات والتقارير الصادرة","Appointments, orders and issued reports"));
+        button(body,tr("تحديث الآن","Refresh now"),()->request(link::load,1));
         JSONArray visits=data.optJSONArray("visits");
-        if(visits.length()==0)text(body,"ما عندك حجوزات بعد",17,GRAY);
+        if(visits.length()==0)text(body,tr("ما عندك حجوزات بعد","No bookings yet"),17,GRAY);
         for(int i=0;i<visits.length();i++){
             JSONObject v=at(visits,i);LinearLayout c=box(body,WHITE);
             String state=switch(str(v,"state")){
-                case "confirmed" -> "مؤكد";
-                case "declined" -> "اعتذر المختبر";
-                case "cancelled" -> "ملغي";
-                case "arrived" -> "تم فتح الطلب";
-                default -> "بانتظار التأكيد";
+                case "confirmed" -> tr("مؤكد","Confirmed");
+                case "declined" -> tr("اعتذر المختبر","Declined by laboratory");
+                case "cancelled" -> tr("ملغي","Cancelled");
+                case "arrived" -> tr("تم فتح الطلب","Order opened");
+                default -> tr("بانتظار التأكيد","Awaiting confirmation");
             };
-            if(v.optBoolean("received"))state="استُلمت العينة";
-            if(v.optBoolean("ready"))state="التقرير جاهز";
+            if(v.optBoolean("received"))state=tr("استُلمت العينة","Sample received");
+            if(v.optBoolean("ready"))state=tr("التقرير جاهز","Report ready");
             text(c,state,15,GREEN);text(c,str(v,"lab"),20,INK);text(c,str(v,"time"),16,GRAY);
             JSONArray tests=v.optJSONArray("tests");long sum=0;
             for(int j=0;j<tests.length();j++){JSONObject t=at(tests,j);sum+=t.optLong("price");text(c,str(t,"code")+" · "+str(t,"title"),14,GRAY);}
             text(c,money(sum),17,INK);
-            if(!v.isNull("pin"))button(c,"عرض رمز الحضور",()->{
-                AlertDialog dialog=new AlertDialog.Builder(this).setTitle("للاستقبال فقط").setMessage(str(v,"pin")).setPositiveButton("إغلاق",null).create();
+            if(!v.isNull("pin"))button(c,tr("عرض رمز الحضور","Show check-in code"),()->{
+                AlertDialog dialog=new AlertDialog.Builder(this).setTitle(tr("للاستقبال فقط","Reception only")).setMessage(str(v,"pin")).setPositiveButton(tr("إغلاق","Close"),null).create();
                 dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);dialog.show();
             });
-            if(v.optBoolean("cancel"))button(c,"إلغاء الحجز",()->confirm("إلغاء هذا الحجز؟",()->{
+            if(v.optBoolean("cancel"))button(c,tr("إلغاء الحجز","Cancel booking"),()->confirm(tr("إلغاء هذا الحجز؟","Cancel this booking?"),()->{
                 Map<String,String> f=form("cancel");f.put("booking",str(v,"id"));send(f,1);
             })).setBackground(paint(0xff983d39,14));
             if(v.optBoolean("report"))openReport(c,v);
-            else if(v.optBoolean("ready"))text(c,"راجع المختبر لاستلام التقرير",14,GRAY);
+            else if(v.optBoolean("ready"))text(c,tr("راجع المختبر لاستلام التقرير","Contact the laboratory to collect your report"),14,GRAY);
         }
     }
     void confirm(String title,Runnable yes){
-        new AlertDialog.Builder(this).setMessage(title).setNegativeButton("تراجع",null).setPositiveButton("تأكيد",(d,i)->yes.run()).show();
+        new AlertDialog.Builder(this).setMessage(title).setNegativeButton(tr("تراجع","Back"),null).setPositiveButton(tr("تأكيد","Confirm"),(d,i)->yes.run()).show();
     }
     void openReport(LinearLayout c,JSONObject v){
-        button(c,"عرض التقرير",()->{Map<String,String> f=form("report");f.put("booking",str(v,"id"));send(f,1);});
+        button(c,tr("عرض التقرير","View report"),()->{Map<String,String> f=form("report");f.put("booking",str(v,"id"));send(f,1);});
     }
     void report(JSONObject report){
-        reset(4);hero(str(report,"lab"),"نسخة تجريبية غير صالحة للاستخدام الطبي");
-        text(body,str(report,"patient"),20,INK);text(body,str(report,"serial"),13,GRAY);
+        redraw=()->report(report);
+        reset(4);hero(str(report,"lab"),tr("نسخة تجريبية غير صالحة للاستخدام الطبي","Preview only · Not for clinical use"));
+        LinearLayout identity=box(body,MINT);
+        text(identity,tr("تقرير نتائج التحاليل","Laboratory report"),14,GREEN);
+        text(identity,str(report,"patient"),20,INK);
+        text(identity,str(report,"serial"),13,GRAY);
         JSONArray tests=report.optJSONArray("tests");
         for(int i=0;i<tests.length();i++){
             JSONObject test=at(tests,i);LinearLayout c=box(body,WHITE);
+            if(i<6 && ValueAnimator.areAnimatorsEnabled()){
+                c.setAlpha(0f);c.setTranslationY(dp(10));
+                c.animate().alpha(1f).translationY(0).setStartDelay(45L*i).setDuration(290)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+            }
             text(c,str(test,"department"),13,GREEN);text(c,str(test,"title")+" · "+str(test,"code"),18,INK);
             JSONArray rows=test.optJSONArray("rows");
             for(int n=0;n<rows.length();n++){
+                if(n>0){
+                    View rule=new View(this);rule.setBackgroundColor(PALE);
+                    c.addView(rule,new LinearLayout.LayoutParams(-1,dp(2)));
+                }
                 JSONObject row=at(rows,n);text(c,str(row,"label"),15,GRAY);
                 text(c,str(row,"value")+" "+str(row,"unit"),19,GREEN);
-                if(!str(row,"range").isEmpty())text(c,"المجال المرجعي · "+str(row,"range"),13,GRAY);
+                if(!str(row,"range").isEmpty())text(c,tr("المجال المرجعي · ","Reference interval · ")+str(row,"range"),13,GRAY);
             }
         }
     }
     void health(){
+        redraw=this::health;
         reset(2);JSONObject p=data.optJSONObject("profile"),h=data.optJSONObject("health");
         hero(str(p,"full_name"),str(p,"mobile")+"  ·  "+str(p,"birth"));
-        button(body,"إعداد إشعارات الزيارة",this::notifications);
+        button(body,tr("إعداد إشعارات الزيارة","Visit notification settings"),this::notifications);
         LinearLayout c=box(body,WHITE);
-        text(c,"ملاحظاتي الصحية",20,INK);text(c,"اختيارية ومشفّرة على الخادم. لا تُرسل للمختبر ولا تُستخدم لاتخاذ قرار طبي. استخدم بيانات وهمية.",14,GRAY);
-        String[] keys={"allergies","medications","conditions","contact"},labels={"الحساسية","الأدوية","الحالات الصحية","جهة اتصال للطوارئ"};
+        text(c,tr("ملاحظاتي الصحية","My health notes"),20,INK);text(c,tr("اختيارية ومشفّرة على الخادم. لا تُرسل للمختبر ولا تُستخدم لاتخاذ قرار طبي. استخدم بيانات وهمية.","Optional and encrypted on the server. Not shared with the lab or used for clinical decisions. Enter fictional data only."),14,GRAY);
+        String[] keys={"allergies","medications","conditions","contact"},labels={tr("الحساسية","Allergies"),tr("الأدوية","Medicines"),tr("الحالات الصحية","Health conditions"),tr("جهة اتصال للطوارئ","Emergency contact")};
         EditText[] fields=new EditText[4];
         for(int i=0;i<4;i++){
-            text(c,labels[i],14,GREEN);fields[i]=field(c,"اختياري",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,i==3?80:300);
+            text(c,labels[i],14,GREEN);fields[i]=field(c,tr("اختياري","Optional"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,i==3?80:300);
             fields[i].setText(str(h,keys[i]));
         }
-        button(c,"حفظ الملاحظات",()->{
+        button(c,tr("حفظ الملاحظات","Save notes"),()->{
             Map<String,String> f=form("saveHealth");f.put("revision",str(data,"revision"));
             for(int i=0;i<4;i++)f.put(keys[i],val(fields[i]));send(f,2);
         });
-        button(c,"مسح الملاحظات",()->confirm("مسح الملاحظات الشخصية فقط؟",()->{
+        button(c,tr("مسح الملاحظات","Clear notes"),()->confirm(tr("مسح الملاحظات الشخصية فقط؟","Clear personal notes only?"),()->{
             Map<String,String> f=form("clearHealth");f.put("revision",str(data,"revision"));send(f,2);
         })).setBackground(paint(INK,14));
-        text(body,"تقاريري",20,INK);JSONArray vs=data.optJSONArray("visits");int count=0;
+        text(body,tr("تقاريري","My reports"),20,INK);JSONArray vs=data.optJSONArray("visits");int count=0;
         for(int i=0;i<vs.length();i++){JSONObject v=at(vs,i);if(!v.optBoolean("report"))continue;
             count++;LinearLayout card=box(body,WHITE);text(card,str(v,"lab")+" · "+str(v,"time"),16,INK);openReport(card,v);}
-        if(count==0)text(body,"لا توجد تقارير متاحة بعد",14,GRAY);
-        button(body,"تسجيل الخروج",()->{
+        if(count==0)text(body,tr("لا توجد تقارير متاحة بعد","No available reports yet"),14,GRAY);
+        button(body,tr("تسجيل الخروج","Sign out"),()->{
             stopWatch();here=null;stopGps();data=new JSONObject();reset(-1);busy=true;
-            notice.setOnClickListener(null);notice.setText("تسجيل الخروج…");
+            notice.setOnClickListener(null);notice.setText(tr("تسجيل الخروج…","Signing out…"));
             io.execute(()->{
                 try{link.submit(form("logout"));}catch(Exception ignored){}finally{link.clear();}
-                ui.post(()->{if(!isDestroyed()){busy=false;notice.setText("انتهت الجلسة المحلية");pairing();}});
+                ui.post(()->{if(!isDestroyed()){busy=false;notice.setText(tr("انتهت الجلسة المحلية","Local session ended"));pairing();}});
             });
         }).setBackground(paint(INK,14));
     }
@@ -329,12 +421,12 @@ public final class MainActivity extends Activity {
         LocationManager manager=getSystemService(LocationManager.class);stopGps();
         try{
             String provider=fine&&manager.isProviderEnabled(LocationManager.GPS_PROVIDER)?LocationManager.GPS_PROVIDER:LocationManager.NETWORK_PROVIDER;
-            if(!manager.isProviderEnabled(provider)){toast("فعّل الموقع أو ابحث باسم المنطقة");return;}
-            notice.setText("جارٍ تحديد الموقع…");
+            if(!manager.isProviderEnabled(provider)){toast(tr("فعّل الموقع أو ابحث باسم المنطقة","Enable location or search by area"));return;}
+            notice.setText(tr("جارٍ تحديد الموقع…","Finding your location…"));
             locator=new LocationListener(){
                 public void onLocationChanged(Location l){
                     if(locator!=this)return;
-                    stopGps();here=l;notice.setText("موقع تقريبي · لا يُرفع للخادم");if(page==0)labs();
+                    stopGps();here=l;notice.setText(tr("موقع تقريبي · لا يُرفع للخادم","Approximate location · Not uploaded"));if(page==0)labs();
                 }
                 public void onStatusChanged(String p,int s,Bundle e){}
                 public void onProviderEnabled(String p){}
@@ -342,8 +434,8 @@ public final class MainActivity extends Activity {
             };
             LocationListener pending=locator;
             manager.requestSingleUpdate(provider,locator,Looper.getMainLooper());
-            ui.postDelayed(()->{if(locator==pending){stopGps();notice.setText("تعذر التقاط الموقع · ابحث بالمنطقة");}},25000);
-        }catch(RuntimeException e){stopGps();toast("الموقع غير متاح");}
+            ui.postDelayed(()->{if(locator==pending){stopGps();notice.setText(tr("تعذر التقاط الموقع · ابحث بالمنطقة","Location unavailable · Search by area"));}},25000);
+        }catch(RuntimeException e){stopGps();toast(tr("الموقع غير متاح","Location unavailable"));}
     }
     void stopGps(){
         if(locator!=null){try{getSystemService(LocationManager.class).removeUpdates(locator);}catch(RuntimeException ignored){}locator=null;}
@@ -369,10 +461,10 @@ public final class MainActivity extends Activity {
         super.onRequestPermissionsResult(code,perms,results);
         if(code==5){
             if(granted(Manifest.permission.ACCESS_FINE_LOCATION)||granted(Manifest.permission.ACCESS_COARSE_LOCATION))locate();
-            else toast("تقدر تبحث يدوياً بدون موقع");
+            else toast(tr("تقدر تبحث يدوياً بدون موقع","You can search manually without location"));
         }
         if(code==6)syncPush();
-        if(code==6)toast(granted(Manifest.permission.POST_NOTIFICATIONS)?"فُعّلت تنبيهات الزيارة":"تبقى التحديثات داخل التطبيق");
+        if(code==6)toast(granted(Manifest.permission.POST_NOTIFICATIONS)?tr("فُعّلت تنبيهات الزيارة","Visit alerts enabled"):tr("تبقى التحديثات داخل التطبيق","Updates remain available in the app"));
     }
     void stopWatch(){epoch.incrementAndGet();watching=false;getSystemService(NotificationManager.class).cancelAll();}
     void watch(){
@@ -391,13 +483,13 @@ public final class MainActivity extends Activity {
         });
     }
     @SuppressWarnings("MissingPermission") void signal(){
-        notice.setText("تحديث جديد • اضغط لعرض المواعيد");
+        notice.setText(tr("تحديث جديد • اضغط لعرض المواعيد","New update • Tap to view appointments"));
         notice.setOnClickListener(v->{if(!busy&&data.has("profile"))request(link::load,1);});
         if(page==1&&!busy)request(link::load,1);
         if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))return;
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("iq.li.care.UPDATES"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.pulse).setContentTitle("LI Care")
-            .setContentText("تحديث جديد داخل التطبيق").setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentText(tr("تحديث جديد داخل التطبيق","New update in the app")).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(open).setAutoCancel(true).build();
         getSystemService(NotificationManager.class).notify(26,n);
     }

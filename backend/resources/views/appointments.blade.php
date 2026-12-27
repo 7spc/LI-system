@@ -6,10 +6,10 @@
 <div class="metric21">{{ $label }}<strong>{{ $val }}</strong></div>
 @endforeach
 </div>
-<p>الحجز المعلّق والمؤكد والحضور تُحتسب من شهر الموعد. الإلغاء والرفض يعيدان المقعد. الزيارات الحضورية خارج الرصيد.</p>
+<p data-ui39>الحجز المعلّق والمؤكد والحضور تُحتسب من شهر الموعد. الإلغاء والرفض يعيدان المقعد. الزيارات الحضورية خارج الرصيد.</p>
 @if($manager)
 <details class="past21"><summary data-ui39>موقع المختبر في تطبيق Android</summary>
-<p>أدخل الإحداثيات العشرية لموقع المختبر العام فقط. تظهر المسافة للمريض على جهازه.</p>
+<p data-ui39>أدخل الإحداثيات العشرية لموقع المختبر العام فقط. تظهر المسافة للمريض على جهازه.</p>
 <form method="post" action="{{ $url }}" class="grid21">@csrf
 <label data-ui39>خط العرض<input name="latitude" type="number" step="any" min="-90" max="90" required value="{{ $pin->latitude??'' }}"></label>
 <label data-ui39>خط الطول<input name="longitude" type="number" step="any" min="-180" max="180" required value="{{ $pin->longitude??'' }}"></label>
@@ -34,7 +34,7 @@
 </details>
 @endif
 @else
-<p>لا توجد باقة مفعّلة مرتبطة بطلب تسجيل إلكتروني لهذا المختبر.</p>
+<p data-ui39>لا توجد باقة مفعّلة مرتبطة بطلب تسجيل إلكتروني لهذا المختبر.</p>
 @endif
 @forelse($appointments as $b)
 <details class="visit25 past21"><summary><bdi>{{ $date($b->starts) }}</bdi> · {{ $b->info['profile']['full_name'] }} · {{ ['pending'=>'جديد','confirmed'=>'مؤكد','declined'=>'مرفوض','arrived'=>'حضر','cancelled'=>'ملغي'][$b->state] }}</summary>

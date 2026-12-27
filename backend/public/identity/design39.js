@@ -42,9 +42,12 @@
         for(const n of el.childNodes){
             if(n.nodeType!==Node.TEXT_NODE) continue;
             const source=original.get(n)??n.data;
-            if(!Object.hasOwn(words,source.trim())) continue;
+            const prefix=el.hasAttribute('data-event40') && ['تم الحفظ · ','تم التسجيل · ','تم تسجيل الحركة · ','حُفظت الحركة للطلب ','تم حفظ إصدار جديد لتحليل ','تم صرف مواد '].find(part=>source.startsWith(part));
+            if(!prefix && !Object.hasOwn(words,source.trim())) continue;
             original.set(n,source);
-            const target=text(source);
+            const target=prefix && en()
+                ? words[prefix]+(prefix.endsWith('· ')?text(source.slice(prefix.length)):source.slice(prefix.length))
+                : text(source);
             if(target!==n.data) n.data=target;
         }
     }
@@ -53,7 +56,8 @@
         button.type='button';
         button.id='language39';
         const lab=surface==='lab';
-        if(lab) document.getElementById('theme38').before(button);
+        if(surface==='care') document.querySelector('header').append(button);
+        else if(lab) document.getElementById('theme38').before(button);
         else {
             const header=document.querySelector('.entry-top, header .wrap, main header');
             if(header) header.append(button);
@@ -71,12 +75,13 @@
             button.textContent=en()?'عربي':'EN';
             button.lang=en()?'ar':'en';
             button.title=button.ariaLabel=en()?'العربية':'English';
-            for(const el of document.querySelectorAll(lab?'[data-ui39],#rail38 a span':entry)){
+            for(const el of document.querySelectorAll(lab?'[data-ui39],#rail38 a span':surface==='care'?'[data-ui39]':entry)){
                 if(el.matches('option')&&el.value&&el.closest('#governorate,#district,#subdistrict')) continue;
-                if(el.closest('#summary,.secret,.choice,pre,code,textarea,bdi')) continue;
+                if(surface==='entry' && el.closest('#summary,.secret,.choice,pre,code,textarea,bdi')) continue;
                 translate(el);
             }
             for(const [el,attr,ar] of attrs) el.setAttribute(attr,text(ar));
+            for(const field of document.querySelectorAll('[data-print40]')) field.value=root.lang;
             if(!lab) window.liPlans39();
             window.dispatchEvent(new Event('language39'));
         }

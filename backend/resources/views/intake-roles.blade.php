@@ -1,6 +1,6 @@
 @if($manager)
-<section class="panel" id="roles"><small>إدارة الفريق</small><h2>صلاحيات الاستقبال والعينات والنتائج والتدقيق</h2>
-<p>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. المدقّق يطّلع على النتائج المقدمة بكل الأقسام وبيانات المريض في التقارير. تعديل الأسعار والترويسة وإدارة الأدوار للمدير فقط.</p>
+<section class="panel" id="roles"><small data-ui39>إدارة الفريق</small><h2 data-ui39>صلاحيات الاستقبال والعينات والنتائج والتدقيق</h2>
+<p data-ui39>الاستقبال يفتح الملفات ويُنشئ الطلبات ويسجّل الخصم والدفعات ويطّلع على تقرير الصندوق ويطبع الوصولات. مسؤول العينات يصدر الملصقات ويتابع الاستلام والرفض. المدقّق يطّلع على النتائج المقدمة بكل الأقسام وبيانات المريض في التقارير. تعديل الأسعار والترويسة وإدارة الأدوار للمدير فقط.</p>
 @forelse($people as $person)
 @php($assignment=$roles->get($person->id))
 <form method="post" action="{{ $url }}" class="row edit">
@@ -15,10 +15,10 @@
 @foreach($sections as $sid=>$section)
 <option value="result:{{ $sid }}" @selected(($assignment->duty ?? '')==='result:'.$sid) @disabled(!$section->enabled)>إدخال النتائج · {{ $section->title }} {{ $section->enabled?'':'(متوقف)' }}</option>
 @endforeach
-</select></label><button>حفظ الصلاحية</button>
+</select></label><button data-ui39>حفظ الصلاحية</button>
 </form>
 @empty
-<p class="empty">أضف موظفاً من إدارة الفريق. يظهر هنا بعد تفعيل عضويته.</p>
+<p data-ui39 class="empty">أضف موظفاً من إدارة الفريق. يظهر هنا بعد تفعيل عضويته.</p>
 @endforelse
 </section>
 @endif

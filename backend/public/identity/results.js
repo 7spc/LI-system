@@ -13,21 +13,22 @@ function filter(){
   return !job.hidden;
  });
  find('#empty').hidden=visible.length>0;
- find('#count').textContent='عرض '+visible.length+' من '+jobs.length+' تحليل';
+ find('#count').textContent=(document.documentElement.lang==='en'?'Showing ':'عرض ')+visible.length+(document.documentElement.lang==='en'?' of ':' من ')+jobs.length+(document.documentElement.lang==='en'?' tests':' تحليل');
  for(const button of list('[data-filter]'))button.setAttribute('aria-pressed',String(status22===button.dataset.filter));
  if(visible.length===1&&/^\d{14}$/.test(text))visible[0].open=true;
 }
 for(const button of list('[data-filter]'))button.onclick=()=>{status22=status22===button.dataset.filter?'':button.dataset.filter;filter();};
 q.oninput=section.onchange=filter;
 find('#reset').onclick=()=>{status22=q.value=section.value='';filter();q.focus();};
+window.addEventListener('language39',filter);
 filter();
 if(linked)find('#jobs').scrollIntoView();
 find('.job[open]')?.scrollIntoView({block:'center'});
 for(const form of list('form')){
  form.oninput=()=>{dirtyForms.add(form);dirty=true;};
  form.onsubmit=e=>{
- if(e.submitter?.value==='review'&&!confirm('بعد الإرسال يُقفل التعديل لحين الإرجاع. إرسال للمراجعة؟')){e.preventDefault();return;}
- if([...dirtyForms].some(other=>other!==form)&&!confirm('ستُحفظ هذه الاستمارة فقط. تجاهل التعديلات الأخرى؟')){e.preventDefault();return;}
+ if(e.submitter?.value==='review'&&!confirm((document.documentElement.lang==='en'?'Editing is locked after submission until returned. Submit for review?':'بعد الإرسال يُقفل التعديل لحين الإرجاع. إرسال للمراجعة؟'))){e.preventDefault();return;}
+ if([...dirtyForms].some(other=>other!==form)&&!confirm((document.documentElement.lang==='en'?'Only this form will be saved. Discard other changes?':'ستُحفظ هذه الاستمارة فقط. تجاهل التعديلات الأخرى؟'))){e.preventDefault();return;}
  dirty=false;
  };
  const scan=form.querySelector('.scan');
@@ -37,8 +38,8 @@ for(const form of list('form')){
  scan.oninput=()=>{
  scan.value=normalize(scan.value);
  const matches=scan.dataset.valid.split(' ').includes(scan.value);
- scan.setCustomValidity(matches?'':'تحقق من الباركود');
- output.textContent=matches?'✓ رمز مطابق':scan.value.length===14?'الرمز غير مطابق':'';
+ scan.setCustomValidity(matches?'':(document.documentElement.lang==='en'?'Check barcode':'تحقق من الباركود'));
+ output.textContent=matches?(document.documentElement.lang==='en'?'✓ Code matches':'✓ رمز مطابق'):scan.value.length===14?(document.documentElement.lang==='en'?'Code mismatch':'الرمز غير مطابق'):'';
  output.classList.toggle('ok',matches);
  };
  const rows=form.querySelector('.rows'), add=form.querySelector('.add');
@@ -63,8 +64,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 for(const decision of list('.decision')){
  decision.addEventListener('submit',e=>{
   if(e.submitter?.value==='return'&&!decision.elements.reason.value.trim()){
-   e.preventDefault();decision.elements.reason.focus();alert('اكتب سبب الإرجاع للتصحيح.');
-  }else if(e.submitter?.value==='approve'&&!confirm('اعتماد هذه النسخة وإغلاق التعديل عليها؟'))e.preventDefault();
+   e.preventDefault();decision.elements.reason.focus();alert((document.documentElement.lang==='en'?'Enter a reason for returning for correction.':'اكتب سبب الإرجاع للتصحيح.'));
+  }else if(e.submitter?.value==='approve'&&!confirm((document.documentElement.lang==='en'?'Approve this version and lock editing?':'اعتماد هذه النسخة وإغلاق التعديل عليها؟')))e.preventDefault();
  });
 }
 const designer=find('#designer');
@@ -96,7 +97,7 @@ if(designer){
    source.close();
    if(encodeURIComponent(data).length>=21000)throw Error();
    hidden.value=data.split(',')[1];image.src=data;image.hidden=false;
-  }catch{picker.value='';alert('اختر صورة PNG أو JPEG أصغر من 5 ميغابايت. بقي الشعار السابق.');}
+  }catch{picker.value='';alert((document.documentElement.lang==='en'?'Choose a PNG or JPEG under 5 MB. The previous logo was retained.':'اختر صورة PNG أو JPEG أصغر من 5 ميغابايت. بقي الشعار السابق.'));}
   finally{save.disabled=picker.disabled=find('#clearLogo').disabled=false;}
  };
 }

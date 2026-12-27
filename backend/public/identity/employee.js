@@ -7,7 +7,7 @@ setInterval(tick,1000);
 const form=document.getElementById('leave');
 if(form)form.elements.start.onchange=()=>form.elements.end.min=form.elements.start.value;
 document.addEventListener('submit',e=>{
- if(e.submitter?.value==='out'&&!confirm('تسجيل الانصراف الآن؟'))e.preventDefault();
+ if(e.submitter?.value==='out'&&!confirm((document.documentElement.lang==='en'?'Clock out now?':'تسجيل الانصراف الآن؟')))e.preventDefault();
 });
 if('IntersectionObserver' in window){
  const observer=new IntersectionObserver(entries=>{

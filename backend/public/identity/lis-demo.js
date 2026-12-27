@@ -38,14 +38,14 @@ if(visit){
  let previous=patient.value;
  patient.onchange=()=>{if(previous && previous!==patient.value)for(const box of boxes)box.checked=false;previous=patient.value;};
  const save=document.querySelector('#save-visit');
- const money=n=>n.toLocaleString('en-US')+' د.ع';
+ const money=n=>n.toLocaleString('en-US')+(document.documentElement.lang==='en'?' IQD':' د.ع');
  function update(){
   const chosen=boxes.filter(x=>x.checked);
   document.querySelector('#person').textContent=patient.selectedOptions[0].textContent;
   document.querySelector('#basket').replaceChildren(...chosen.map(x=>{
    const b=document.createElement('button');
    b.type='button';b.textContent=x.dataset.code+' · '+money(+x.dataset.price)+' ×';
-   b.setAttribute('aria-label','إزالة '+x.dataset.code);
+   b.setAttribute('aria-label',(document.documentElement.lang==='en'?'Remove ':'إزالة ')+x.dataset.code);
    b.onclick=()=>{x.checked=false;update();};return b;
   }));
   document.querySelector('#sum').textContent=money(chosen.reduce((n,x)=>n+Number(x.dataset.price),0));
@@ -58,7 +58,7 @@ if(visit){
  };
  visit.onsubmit=()=>{save.disabled=true;};
 }
-for(const b of document.querySelectorAll('.cancel'))b.onclick=()=>confirm('تأكيد الإجراء؟ ستبقى الحركة محفوظة في السجل.');
+for(const b of document.querySelectorAll('.cancel'))b.onclick=()=>confirm((document.documentElement.lang==='en'?'Confirm this action? The event will remain on record.':'تأكيد الإجراء؟ ستبقى الحركة محفوظة في السجل.'));
 for(const b of document.querySelectorAll('.print'))b.onclick=()=>{
  const slip=b.closest('details').querySelector('.slip').cloneNode(true);
  slip.id='printed';document.querySelector('#printed')?.remove();document.body.append(slip);
@@ -68,7 +68,7 @@ window.addEventListener('afterprint',()=>document.querySelector('#printed')?.rem
 for(const b of document.querySelectorAll('[data-visit]'))b.onclick=()=>{
  if(!visit){location.hash='catalog';return;}
  const field=visit.elements.namedItem('scenario');
- if(visit.querySelector(':checked[type=checkbox]') && !confirm('تغيير الملف ومسح الاختيارات السابقة؟'))return;
+ if(visit.querySelector(':checked[type=checkbox]') && !confirm((document.documentElement.lang==='en'?'Change the file and clear earlier selections?':'تغيير الملف ومسح الاختيارات السابقة؟')))return;
  visit.reset();field.value=b.dataset.visit;
  document.querySelector('#lookup').dispatchEvent(new Event('input'));
  field.dispatchEvent(new Event('change',{bubbles:true}));location.hash='desk';

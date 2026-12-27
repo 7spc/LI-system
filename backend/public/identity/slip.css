@@ -8,3 +8,7 @@ th,td{text-align:right;padding:14px;border-bottom:1px solid #d3dfe3}
 th{background:#edf2f7}tbody tr:last-child{background:#d4f6ed;color:#075a4d;font-weight:bold}
 footer{font-size:12px;color:#44586b;border-top:2px solid #164955;padding-top:20px}
 @media print{nav{display:none}}
+html[dir=ltr] th,html[dir=ltr] td{text-align:left}
+header{background:#112941;border-color:#168673}
+th{background:#eff5f8}tbody tr:last-child{background:#dcf6ee;color:#006b61}
+tr,footer{break-inside:avoid}

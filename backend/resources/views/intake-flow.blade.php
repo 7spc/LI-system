@@ -1,7 +1,7 @@
 <section class="panel" id="flow" data-stamp="{{ $stamp }}">
-<div class="top21"><div><small data-ui39>مكتب المختبر / الزيارات</small><h2 data-ui39>طابور الطلبات</h2></div><span id="live21" aria-live="polite">تحديث كل ٣٠ ثانية</span></div>
+<div class="top21"><div><small data-ui39>مكتب المختبر / الزيارات</small><h2 data-ui39>طابور الطلبات</h2></div><span data-ui39 id="live21" aria-live="polite">تحديث كل ٣٠ ثانية</span></div>
 <button data-ui39 type="button" hidden id="reload21">عرض التحديثات</button>
-<p>نسخة محلية للتطوير · استخدم بيانات وعينات وهمية فقط</p>
+<p data-ui39>نسخة محلية للتطوير · استخدم بيانات وعينات وهمية فقط</p>
 <div class="filter21"><input type="search" id="q21" aria-label="البحث السريع" placeholder="رقم الطلب أو التحليل أو الباركود">
 <select id="mode21" aria-label="تصفية الطلبات"><option data-ui39 value="">كل الطلبات</option><option data-ui39 value="pending">بانتظار الاستلام</option><option data-ui39 value="urgent">العاجلة</option>@if($desk)<option data-ui39 value="debt">عليها رصيد</option>@endif<option data-ui39 value="done">مستلمة</option></select></div>
 @php($verbs=['issue'=>'إصدار','reprint'=>'إعادة طباعة','receive'=>'استلام','reject'=>'رفض','payment'=>'قبض'])
@@ -13,24 +13,24 @@ data-tags="{{ $v->pending?'pending':'done' }} {{ $v->urgent?'urgent':'' }} {{ $d
 data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($v->items,'title')) }} {{ implode(' ',array_column($v->items,'code')) }} {{ implode(' ',$v->samples->keys()->all()) }}">
 <summary><span><bdi>{{ $short }}</bdi><small>{{ $date($v->created_at) }}</small></span>
 <strong>{{ implode(' · ',array_column($v->items,'code')) }}</strong>
-@if($v->urgent)<em>عاجل</em>@endif
-<span>{{ $v->pending?'بانتظار الاستلام':'مستلم' }}</span>
+@if($v->urgent)<em data-ui39>عاجل</em>@endif
+<span data-ui39>{{ $v->pending?'بانتظار الاستلام':'مستلم' }}</span>
 @if($desk)<b>{{ $v->due?'متبقي '.number_format($v->due).' د.ع':'مسدّد' }}</b>@endif</summary>
 <div class="body21">
-@if($manager)<a href="{{ $url }}?work=1#order-{{ $v->id }}">فتح تحاليل هذا الطلب في شاشة النتائج ↗</a>@endif
+@if($manager)<a href="{{ $url }}?work=1#order-{{ $v->id }}"><bdi data-ui39>فتح تحاليل هذا الطلب في شاشة النتائج ↗</bdi></a>@endif
 @if($desk)
 <form action="{{ $url }}" method="post">@csrf
-<button name="open_visit" value="{{ $v->id }}">عرض ملف المريض · {{ substr($v->patient,-10) }}</button></form>
-<article class="paper21"><h3>{{ $name }} · كشف حساب محلي</h3>
-<p>ملف {{ substr($v->patient,-10) }} · طلب <bdi>{{ $v->id }}</bdi> · {{ $date($v->created_at) }}</p>
+<button name="open_visit" value="{{ $v->id }}"><bdi data-ui39>عرض ملف المريض</bdi> · {{ substr($v->patient,-10) }}</button></form>
+<article class="paper21"><h3>{{ $name }} · <bdi data-ui39>كشف حساب محلي</bdi></h3>
+<p><bdi data-ui39>ملف</bdi> {{ substr($v->patient,-10) }} · <bdi data-ui39>طلب</bdi> <bdi>{{ $v->id }}</bdi> · {{ $date($v->created_at) }}</p>
 @foreach($v->items as $line)
 <div>{{ $line['title'] }} <b>{{ number_format($line['price']) }}</b></div>
 @endforeach
-<p>الإجمالي {{ number_format($v->gross) }} · الخصم {{ number_format($v->discount) }} · الصافي {{ number_format($v->gross-$v->discount) }}</p>
+<p><bdi data-ui39>الإجمالي</bdi> {{ number_format($v->gross) }} · <bdi data-ui39>الخصم</bdi> {{ number_format($v->discount) }} · <bdi data-ui39>الصافي</bdi> {{ number_format($v->gross-$v->discount) }}</p>
 @foreach($history21->where('kind','payment') as $pay)
 <div>{{ $date($pay->created_at) }} · {{ substr($pay->token,-10) }} <b>+ {{ number_format($pay->amount) }}</b></div>
 @endforeach
-<strong>المدفوع {{ number_format($v->paid) }} · الباقي {{ number_format($v->due) }} د.ع</strong></article>
+<strong><bdi data-ui39>المدفوع</bdi> {{ number_format($v->paid) }} · <bdi data-ui39>الباقي</bdi> {{ number_format($v->due) }} <bdi data-ui39>د.ع</bdi></strong></article>
 <div class="filter21"><button data-ui39 type="button" data-paper="a4">طباعة A4</button><button data-ui39 type="button" data-paper="thermal">وصل 80 مم</button></div>
 @if($v->due)
 <form method="post" action="{{ $url }}" class="filter21">@csrf
@@ -49,7 +49,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <option>{{ $type }}</option>
 @endforeach
 </select></label>
-<p>حدّد التحاليل التي تخصّ هذا الباركود فقط</p>
+<p data-ui39>حدّد التحاليل التي تخصّ هذا الباركود فقط</p>
 @foreach($v->items as $line)
 <label><input type="checkbox" name="assays[]" data-types="{{ implode('|',$specimens[$line['code']]['types'] ?? []) }}" value="{{ $line['code'] }}"> {{ $line['code'] }} · {{ $line['title'] }} <small>{{ implode('، ',$specimens[$line['code']]['types'] ?? []) ?: 'بانتظار ضبط المدير' }}</small></label>
 @endforeach
@@ -94,9 +94,9 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <div class="grid21">@foreach(['إجمالي الطلبات'=>$summary['gross'],'الخصومات'=>$summary['discount'],'صافي الفواتير'=>$summary['gross']-$summary['discount'],'المقبوض اليوم'=>$cash->sum('amount'),'كل الديون القائمة'=>$flow->sum('due')] as $title=>$number)
 <div class="metric21">{{ $title }}<strong>{{ number_format($number) }}</strong></div>
 @endforeach</div>
-<p>المقبوض يشمل تسديدات الطلبات القديمة اليوم.</p>
+<p data-ui39>المقبوض يشمل تسديدات الطلبات القديمة اليوم.</p>
 @foreach($cash as $entry)
-<p><a href="#v{{ $entry->intake }}">{{ substr($entry->intake,-10) }}</a> · {{ $date($entry->created_at) }} · {{ number_format($entry->amount) }} د.ع</p>
+<p><a href="#v{{ $entry->intake }}">{{ substr($entry->intake,-10) }}</a> · {{ $date($entry->created_at) }} · {{ number_format($entry->amount) }} <bdi data-ui39>د.ع</bdi></p>
 @endforeach
 </section>
 @endif

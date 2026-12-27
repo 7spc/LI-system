@@ -9,10 +9,10 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 @endphp
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ $manager?$url:route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('docError'))<p role="alert">{{ session('docError') }}</p>@endif
-@if(session('docSaved'))<p role="status">{{ session('docSaved') }}</p>@endif
+@if(session('docError'))<p data-event40 data-ui39 role="alert">{{ session('docError') }}</p>@endif
+@if(session('docSaved'))<p data-event40 data-ui39 role="status">{{ session('docSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مدير المختبر':'مسؤول الوثائق' }} &nbsp; / &nbsp; {{ $today }} · بغداد</small>
-<h1 data-ui39>مكتبة الوثائق</h1><p>كل الإصدارات والمرفقات في سجل واحد</p>
+<h1 data-ui39>مكتبة الوثائق</h1><p data-ui39>كل الإصدارات والمرفقات في سجل واحد</p>
 <a data-ui39 href="#new" id="open">＋ إيداع وثيقة</a></div>
 <svg viewBox="0 0 280 190" aria-hidden="true"><defs><linearGradient id="cover" x2=".8" y2="1"><stop stop-color="#94f0d2"/><stop offset="1" stop-color="#26aeaa"/></linearGradient></defs>
 <circle cx="144" cy="95" r="87" fill="none" stroke="#ffffff33" stroke-dasharray="3 8"/>
@@ -67,6 +67,6 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 @endforeach
 </details>
 @endforeach
-<p id="empty" @if($docs) hidden @endif>لا توجد وثائق مطابقة. غيّر التصفية أو أضف وثيقة.</p></section>
+<p data-ui39 id="empty" @if($docs) hidden @endif>لا توجد وثائق مطابقة. غيّر التصفية أو أضف وثيقة.</p></section>
 <footer>تطوير محلي · ملفات إدارية تجريبية موثوقة فقط · لا يوجد فحص للبرمجيات الضارة</footer>
 </main></body></html>

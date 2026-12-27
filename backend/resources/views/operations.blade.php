@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>المخزن والمالية · LI System</title>
+<meta name="robots" content="noindex,nofollow"><title data-ui39>المخزن والمالية · LI System</title>
 <link rel="stylesheet" href="/identity/operations.css"><script defer src="/identity/operations.js"></script><link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head>
 <body class="shell38">
 @include('shell38',['dashboard38'=>false])
@@ -12,8 +12,8 @@ $due=array_sum(array_column($suppliers,'due'));
 @endphp
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a data-ui39 href="{{ $url }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('warning24'))<p role="alert">{{ session('warning24') }}</p>@endif
-@if(session('saved24'))<p role="status">{{ session('saved24') }}</p>@endif
+@if(session('warning24'))<p data-event40 data-ui39 role="alert">{{ session('warning24') }}</p>@endif
+@if(session('saved24'))<p data-event40 data-ui39 role="status">{{ session('saved24') }}</p>@endif
 <section class="hero">
 <div><small data-ui39>لوحة المدير / نسخة محلية</small><h1 data-ui39>المخزن والمالية</h1><p data-ui39>بالدينار العراقي · توقيت بغداد</p></div>
 <div class="period31">
@@ -42,24 +42,24 @@ $due=array_sum(array_column($suppliers,'due'));
 <p class="line">{{ $label }}<bdi>{{ $money($n) }}</bdi></p>
 @endforeach
 </article></div>
-<p>تُحتسب كلفة المواد عند الصرف أو تسجيل التلف. تتضمن المقبوضات والمدفوعات تسديد الديون السابقة. لا يشمل التقدير الضرائب أو الإهلاك.</p>
+<p data-ui39>تُحتسب كلفة المواد عند الصرف أو تسجيل التلف. تتضمن المقبوضات والمدفوعات تسديد الديون السابقة. لا يشمل التقدير الضرائب أو الإهلاك.</p>
 <h3>الأرصدة الحالية · {{ $today }}</h3>
 <div class="metrics">
 @foreach(['قيمة المخزون المتاح'=>$inventory,'منتهي الصلاحية بانتظار التسجيل كتالف'=>$expired,'ديون المرضى'=>$debts,'مستحقات المجهّزين'=>$due] as $label=>$n)
 <div><small>{{ $label }}</small><strong>{{ $money($n) }}</strong></div>
 @endforeach
 </div></section>
-@if($month!==$current)<p role="alert">التصفية حسب الفترة لا تغيّر أرصدة اليوم. كل حركة جديدة تُسجّل بتاريخ اليوم.</p>@endif
+@if($month!==$current)<p data-ui39 role="alert">التصفية حسب الفترة لا تغيّر أرصدة اليوم. كل حركة جديدة تُسجّل بتاريخ اليوم.</p>@endif
 <section id="alerts"><h2 data-ui39>تنبيهات اليوم</h2>
 @forelse($warnings as [$title,$state,$detail])
 <div class="line"><b>{{ $title }}</b><em>{{ $state }}</em><bdi>{{ $detail }}</bdi></div>
 @empty
-<p>لا توجد تنبيهات نقص أو انتهاء خلال 30 يوماً.</p>
+<p data-ui39>لا توجد تنبيهات نقص أو انتهاء خلال 30 يوماً.</p>
 @endforelse
 </section>
 <section id="recipes">
 <h2 data-ui39>الصرف التلقائي لكل تحليل</h2>
-<p>حدّد الكميات بوحدات المخزن. يتم الخصم عند أول إرسال للمراجعة فقط. اترك الكميات فارغة لإيقاف الصرف التلقائي. الصرف اليدوي المرتبط بنفس الطلب والتحليل يمنع الخصم التلقائي.</p>
+<p data-ui39>حدّد الكميات بوحدات المخزن. يتم الخصم عند أول إرسال للمراجعة فقط. اترك الكميات فارغة لإيقاف الصرف التلقائي. الصرف اليدوي المرتبط بنفس الطلب والتحليل يمنع الخصم التلقائي.</p>
 @if($items)
 @foreach($catalog as $test)
 @php($recipe=$recipes[$test[0]]??[])
@@ -79,14 +79,14 @@ $due=array_sum(array_column($suppliers,'due'));
 </section>
 <section id="consumption">
 <h2>هامش المواد المباشرة · {{ $month }}</h2>
-<p>لطلبات الفترة ذات الصرف المرتبط فقط. يوزّع الخصم بنسبة سعر التحليل ويشمل الصرف المرتبط حتى اليوم، دون المصاريف العامة.</p>
+<p data-ui39>لطلبات الفترة ذات الصرف المرتبط فقط. يوزّع الخصم بنسبة سعر التحليل ويشمل الصرف المرتبط حتى اليوم، دون المصاريف العامة.</p>
 @forelse($margins as $code=>$m)
 <div class="line"><bdi>{{ $code }}</bdi><span>صافي البيع {{ $money($m['sales']) }}</span><span>الكلفة {{ $money($m['cost']) }}</span><strong>الهامش {{ $money($m['sales']-$m['cost']) }} د.ع · {{ $m['sales']?number_format(100*(1-$m['cost']/$m['sales']),1).'%':'—' }}</strong></div>
 @empty
-<p>لا توجد طلبات بكلفة مرتبطة في الفترة.</p>
+<p data-ui39>لا توجد طلبات بكلفة مرتبطة في الفترة.</p>
 @endforelse
 <div class="heading"><h2 data-ui39>استهلاك التحاليل</h2><b>{{ $month }}</b></div>
-<p>الكلفة حسب تاريخ الصرف. اختر فترة الزيارة للبحث عن الطلب. تُسجّل الحركة الجديدة اليوم.</p>
+<p data-ui39>الكلفة حسب تاريخ الصرف. اختر فترة الزيارة للبحث عن الطلب. تُسجّل الحركة الجديدة اليوم.</p>
 <div class="metrics">
 @foreach($usageByAssay as $assay=>$entry)
 <div><small>{{ $assay }} · {{ count($entry['orders']) }} طلب</small><strong>{{ $money($entry['cost']) }} د.ع</strong></div>
@@ -94,7 +94,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <div><small data-ui39>صرف عام غير مرتبط بتحليل</small><strong>{{ $money($usage-array_sum(array_column($usageByAssay,'cost'))) }} د.ع</strong></div>
 </div>
 @if($targets && $items)
-<p>أدخل كل المواد مرة واحدة لكل تحليل في الطلب. لا تكرّر المواد المصروفة يدوياً. يبدأ الخصم من أقرب دفعة صالحة للانتهاء ثم الدفعات بلا تاريخ.</p>
+<p data-ui39>أدخل كل المواد مرة واحدة لكل تحليل في الطلب. لا تكرّر المواد المصروفة يدوياً. يبدأ الخصم من أقرب دفعة صالحة للانتهاء ثم الدفعات بلا تاريخ.</p>
 <form method="post" action="{{ $home }}" id="consume30">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="kind" value="consume">
 <label data-ui39>التحليل ورقم الطلب<select name="target" required><option data-ui39 value="">اختر الطلب</option>
@@ -149,7 +149,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <label data-ui39>المدفوع الآن<input type="number" name="paid" value="0" required min="0"></label><output aria-live="polite"></output><button data-ui39>تسجيل الشراء</button>
 </form>
 @else
-<p>سجّل صنفاً ومجهّزاً أولاً حتى تفتح فاتورة شراء.</p>
+<p data-ui39>سجّل صنفاً ومجهّزاً أولاً حتى تفتح فاتورة شراء.</p>
 @endif
 <h3 data-ui39>الفواتير والتسديدات</h3>
 @foreach(array_reverse($bills,true) as $id=>$bill)
@@ -169,11 +169,11 @@ $due=array_sum(array_column($suppliers,'due'));
 @endforeach
 </section>
 <section id="lots"><div class="heading"><h2 data-ui39>دفعات المخزن</h2><input id="search" type="search" aria-label="بحث في الدفعات" placeholder="الصنف أو الدفعة أو الفاتورة"></div>
-<p>الصرف يدوي من الدفعة المحددة. سجّل التالف بصورة مستقلة.</p>
+<p data-ui39>الصرف يدوي من الدفعة المحددة. سجّل التالف بصورة مستقلة.</p>
 @foreach($lots as $id=>$lot)
 @if($lot['remaining'])
 @php($out=!empty($lot['expiry']) && $lot['expiry']<$today)
-<details><summary>{{ $items[$lot['item']]['name'] }} · {{ $lot['batch'] }} · فاتورة {{ $bills[$lot['bill']]['invoice'] }} · الرصيد {{ $lot['remaining'] }} · {{ $lot['expiry']??'بلا تاريخ انتهاء' }} @if($out)<em>منتهية</em>@endif</summary>
+<details><summary>{{ $items[$lot['item']]['name'] }} · {{ $lot['batch'] }} · فاتورة {{ $bills[$lot['bill']]['invoice'] }} · الرصيد {{ $lot['remaining'] }} · {{ $lot['expiry']??'بلا تاريخ انتهاء' }} @if($out)<em data-ui39>منتهية</em>@endif</summary>
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="lot" value="{{ $id }}"><input type="hidden" name="expected" value="{{ $lot['remaining'] }}">
 <label data-ui39>الكمية<input type="number" name="qty" min="1" max="{{ $lot['remaining'] }}" required></label><label data-ui39>السبب أو القسم<input name="note" maxlength="150" required></label>
@@ -196,7 +196,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <div class="line"><bdi>{{ $date }}</bdi><b>{{ $verb }}</b><span>{{ $detail }}</span><strong>{{ $money($amount) }}</strong><small>الموظف {{ substr($user,-10) }}</small></div>
 @if(isset($undo[$movement]))
 <details><summary data-ui39>إلغاء أو تصحيح الحركة</summary>
-<p>يُسجّل العكس بتاريخ اليوم مع إبقاء الأصل. للتصحيح سجّل المبلغ الصحيح بعد العكس.</p>
+<p data-ui39>يُسجّل العكس بتاريخ اليوم مع إبقاء الأصل. للتصحيح سجّل المبلغ الصحيح بعد العكس.</p>
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="kind" value="reverse"><input type="hidden" name="source" value="{{ $movement }}"><input type="hidden" name="token" value="{{ $token() }}">
 <label data-ui39>سبب العكس<input name="reason" required minlength="3" maxlength="150"></label>

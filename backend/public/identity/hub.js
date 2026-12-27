@@ -32,9 +32,9 @@ setInterval(async()=>{
  checking=true;
  try{
   const res=await fetch(refresh.href,{headers:{Accept:'application/vnd.li.hub+json'},cache:'no-store'});
-  if(!res.ok){refresh.textContent='تحقق من الجلسة ↻';return;}
+  if(!res.ok){refresh.textContent=(document.documentElement.lang==='en'?'Check session ↻':'تحقق من الجلسة ↻');return;}
   const data=await res.json();
-  refresh.textContent=data.stamp!==refresh.dataset.stamp?'تحديثات جديدة · الإجمالي '+data.total+' ↻':'تحديث المركز ↻';
- }catch{refresh.textContent='تعذّر التحديث · حاول مجدداً';}
+  refresh.textContent=data.stamp!==refresh.dataset.stamp?(document.documentElement.lang==='en'?'Updates · Total ':'تحديثات جديدة · الإجمالي ')+data.total+' ↻':(document.documentElement.lang==='en'?'Refresh centre ↻':'تحديث المركز ↻');
+ }catch{refresh.textContent=(document.documentElement.lang==='en'?'Refresh failed · Retry':'تعذّر التحديث · حاول مجدداً');}
  finally{checking=false;}
 },60000);

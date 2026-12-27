@@ -14,7 +14,7 @@ if(one('#discover')){
   one('#nothing').hidden=cards.some(c=>!c.hidden);
  }
  function regions(){
-  district.replaceChildren(new Option('كل الأقضية',''));
+  district.replaceChildren(new Option(window.liText39('كل الأقضية'),''));
   const names=new Set(cards.filter(c=>!province.value||c.dataset.region===province.value).map(c=>c.dataset.district));
   for(const d of names)district.add(new Option(d,d));
   filter();
@@ -23,18 +23,23 @@ if(one('#discover')){
  for(const form of all('.reserve')){
   const update=()=>{
    const picked=[...form.querySelectorAll('[data-price]:checked')];
-   form.querySelector('output').textContent=picked.length+' تحاليل · '+picked.reduce((n,c)=>n+Number(c.dataset.price),0).toLocaleString('en-US')+' د.ع';
+   form.querySelector('output').textContent=picked.length+(document.documentElement.lang==='en'?' tests · ':' تحاليل · ')+picked.reduce((n,c)=>n+Number(c.dataset.price),0).toLocaleString('en-US')+' '+window.liText39('د.ع');
    form.querySelector('button').disabled=!picked.length;
   };
+  window.addEventListener('language39',update);
   form.oninput=update;update();
  }
  const active=()=>{for(const a of all('nav a'))a.classList.toggle('active',a.hash===(location.hash||'#discover'));};
  active();window.addEventListener('hashchange',active);
  const watch=()=>{
-  for(const b of all('.cancel'))b.onclick=()=>confirm('إلغاء الموعد وتحريره لمراجع آخر؟');
+  for(const b of all('.cancel'))b.onclick=()=>confirm(window.liText39('إلغاء الموعد وتحريره لمراجع آخر؟'));
  };
  watch();
- let busy=false;
+ window.addEventListener('language39',()=>{
+  district.options[0].textContent=window.liText39('كل الأقضية');
+  if(one('#news'))one('#news').textContent=window.liText39('تحديث جديد على مواعيدك · عرض');
+ });
+ let snapshot=one('#updates').textContent, busy=false;
  setInterval(async()=>{
   if(document.hidden||busy)return;
   busy=true;
@@ -44,12 +49,13 @@ if(one('#discover')){
    const doc=new DOMParser().parseFromString(await res.text(),'text/html');
    const fresh=doc.querySelector('#updates');
    if(!fresh){location.reload();return;}
-   if(fresh.textContent!==one('#updates').textContent){
+   if(fresh.textContent!==snapshot){
+    snapshot=fresh.textContent;
     one('#updates').replaceWith(fresh);one('#visits').replaceWith(doc.querySelector('#visits'));
     one('.hero').replaceWith(doc.querySelector('.hero'));watch();
     one('#news')?.remove();
     const alert=document.createElement('button');alert.id='news';alert.textContent='تحديث جديد على مواعيدك · عرض';
-    alert.onclick=()=>{location.hash='visits';alert.remove();};document.body.append(alert);
+    alert.onclick=()=>{location.hash='visits';alert.remove();};document.body.append(alert);window.dispatchEvent(new Event('receipt39'));
    }
   }catch{}finally{busy=false;}
  },30000);

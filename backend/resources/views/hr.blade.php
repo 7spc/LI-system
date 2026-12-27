@@ -12,10 +12,10 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 @endphp
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ $manager?$url:route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('hrError'))<p role="alert">{{ session('hrError') }}</p>@endif
-@if(session('hrSaved'))<p role="status">{{ session('hrSaved') }}</p>@endif
+@if(session('hrError'))<p data-event40 data-ui39 role="alert">{{ session('hrError') }}</p>@endif
+@if(session('hrSaved'))<p data-event40 data-ui39 role="status">{{ session('hrSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مدير المختبر':'مسؤول الموارد البشرية' }} / {{ $today }} · بغداد</small>
-<h1 data-ui39>فريق المختبر</h1><p>الملفات الوظيفية والحضور والرواتب</p>
+<h1 data-ui39>فريق المختبر</h1><p data-ui39>الملفات الوظيفية والحضور والرواتب</p>
 <a href="#requests">طلبات بانتظار القرار · {{ $pendingCount }}</a></div>
 <svg viewBox="0 0 190 190" aria-label="نسبة الحضور المفتوح">
 <circle cx="95" cy="95" r="86" stroke="#97ffdf" stroke-dasharray="2 8" fill="none" class="orbit"/>
@@ -29,7 +29,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 @endforeach
 </div>
 <section id="people"><div class="line"><h2 data-ui39>الملفات الوظيفية</h2><input type="search" id="search" placeholder="الاسم أو الوظيفة أو البريد" aria-label="بحث عن موظف"></div>
-<p>افتح بطاقة الموظف لتسجيل عقده أو مناوبته أو إعداد طلب باسمه. التسجيل يدوي بتوقيت بغداد.</p>
+<p data-ui39>افتح بطاقة الموظف لتسجيل عقده أو مناوبته أو إعداد طلب باسمه. التسجيل يدوي بتوقيت بغداد.</p>
 @forelse($team as $id=>$person)
 @php($p=$profiles[$id]??[])
 <details class="member" id="staff38-{{ $id }}"><summary><span class="avatar">{{ mb_substr($personName($id),0,1) }}</span>
@@ -81,7 +81,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 @endforeach
 @endif
 </details>
-@empty<p>أضف موظفاً من إدارة الفريق وفعّل عضويته أولاً.</p>@endforelse
+@empty<p data-ui39>أضف موظفاً من إدارة الفريق وفعّل عضويته أولاً.</p>@endforelse
 </section>
 <section id="schedule"><h2 data-ui39>جدول المناوبات</h2>
 @forelse($shifts as $ref=>$s)
@@ -104,7 +104,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 <div class="line"><b>{{ $personName($id) }}</b><bdi>{{ $from }} — {{ $to }}</bdi><span>{{ intdiv($minutes,60) }} س · {{ $minutes%60 }} د</span></div>
 @endforeach
 @if(!$times && !$present)<p data-ui39>لا توجد سجلات دوام.</p>@endif</section>
-<section id="requests"><h2 data-ui39>الإجازات والرواتب</h2><p>تأكيد صرف الراتب يسجّل مصروفاً بتاريخ اليوم. لا ينفّذ تحويلاً مالياً.</p>
+<section id="requests"><h2 data-ui39>الإجازات والرواتب</h2><p data-ui39>تأكيد صرف الراتب يسجّل مصروفاً بتاريخ اليوم. لا ينفّذ تحويلاً مالياً.</p>
 @forelse(array_reverse($requests,true) as $ref=>$r)
 <details><summary>{{ $personName($r['member']) }} · {{ $r['kind']==='leave'?'إجازة':('راتب '.$r['month']) }} · <em>{{ $states[$r['state']] }}</em></summary>
 @if($r['kind']==='leave')<p>من {{ $r['start'] }} إلى {{ $r['end'] }}</p>

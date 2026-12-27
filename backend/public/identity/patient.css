@@ -48,3 +48,34 @@ nav a.active{background:#a3f4d8;color:#103c45}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:400px){.symbol{display:none}summary{gap:6px}.hero svg{opacity:.4}.choice{padding:9px;gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}:root{scroll-behavior:auto}}
+
+/* LI Care · patient workspace */
+:root[data-surface=care]{--ink:#152e42;--green:#006b61;--mint:#dcf6ee;--edge:#dce6ed}
+[data-surface=care] body{font-family:LI39,system-ui,sans-serif;background:radial-gradient(ellipse at top right,#d2f6eb,transparent 33rem),#f2f6fa;min-height:100dvh}
+header{flex-wrap:wrap;gap:8px;padding:10px 0}
+header a{margin-inline-end:auto}
+header #language39{width:auto;padding-inline:12px}
+header .quiet{padding:8px}
+.hero{background:radial-gradient(ellipse at 17% 55%,#15857977,transparent 60%),var(--gradient39);box-shadow:var(--lift39);border-radius:25px}
+[dir=ltr] .hero svg{left:auto;right:-3%}
+.hero h1,.hero p{text-wrap:balance}
+.hero a{display:inline-block;color:#cefdec;border-bottom:1px solid #92e8cf88}
+.hero svg{pointer-events:none}
+.hero svg path{filter:drop-shadow(0 0 7px #65e2ba99)}
+.card{box-shadow:0 5px 19px #16354b09;transition:box-shadow .24s,border-color .24s}
+.card:focus-within,.lab[open]{border-color:#6fbcb4;box-shadow:var(--lift39)}
+.card input:focus,.card select:focus{border-color:#00776a;box-shadow:0 0 0 4px #14877714}
+.choice:has(:checked){background:var(--mint);border-color:#309c89}
+.choice strong{font-variant-numeric:tabular-nums}
+.reserve output{display:block;border-radius:14px;background:#112e43;color:#c8ffea;padding:14px 18px;font-size:18px;font-weight:700}
+nav{backdrop-filter:blur(18px);box-shadow:0 14px 36px #071d3540}
+nav a{transition:color .25s,background .25s,transform .25s}
+nav a.active{transform:translateY(-2px)}
+#visits em{display:inline-flex;border-radius:20px;padding:5px 13px;color:var(--green);background:var(--mint);font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+.hero>*:not(svg),.lab[open] .reserve,.tabs~form:not([hidden]),#news{animation:arrive40 .44s var(--ease39) backwards}
+.hero h1{animation-delay:.07s}.hero p{animation-delay:.14s}
+@keyframes arrive40{from{opacity:0;translate:0 9px}}
+}
+@media(max-width:470px){header a{font-size:15px;letter-spacing:1px}.filters{flex-wrap:wrap}.filters input{flex:1 0 100%}.filters select{flex:1}.hero h1,.hero p{max-width:86%}nav a{font-size:13px}}
+[dir=ltr] .choice strong{margin-left:auto;margin-right:0}

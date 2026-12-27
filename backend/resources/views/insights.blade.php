@@ -45,7 +45,7 @@
 <p class="row">{{ $key }} <bdi>{{ number_format($value) }}</bdi></p>
 @endforeach
 <small>ديون المرضى الحالية · {{ number_format($debts) }} د.ع</small></article></div>
-<article><h2 data-ui39>نشاط الفريق</h2><p>عدد الحركات لكل حساب. يشمل الإرسال المتكرر بعد التصحيح، ولا يقيس جودة العمل.</p>
+<article><h2 data-ui39>نشاط الفريق</h2><p data-ui39>عدد الحركات لكل حساب. يشمل الإرسال المتكرر بعد التصحيح، ولا يقيس جودة العمل.</p>
 <div class="scroll"><table><thead><tr><th data-ui39>آخر 10 رموز للحساب</th>@foreach($columns as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
 <tbody>@forelse($staff as $id=>$metrics)
 <tr><td><bdi>{{ substr($id,-10) }}</bdi></td>@foreach($columns as $key=>$label)<td>{{ $metrics[$key]??0 }}</td>@endforeach</tr>

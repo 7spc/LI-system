@@ -27,3 +27,37 @@ button,a{color:var(--accent);font:inherit;font-weight:bold;text-decoration:none;
 form button{color:white;background:var(--accent)}
 @media screen and (max-width:700px){main{padding:4mm}body{font-size:9pt}th,td,.info div{padding:1mm}span{float:none;display:block}h1{font-size:14pt}}
 @media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{padding:0;max-width:none;min-height:0;margin:0;box-shadow:none}nav{display:none!important}}
+
+/* A4 and screen share the same issued values and laboratory colours. */
+html[dir=ltr] :is(td,th){text-align:left}
+html[dir=ltr] :is(img,.mark){margin-left:0;margin-right:6mm}
+html[dir=ltr] span{float:right}
+.info bdi:not([data-ar]),td bdi,footer bdi:last-child{font-variant-numeric:tabular-nums}
+.info b{overflow-wrap:anywhere}
+header,.info,.stripe{break-inside:avoid}
+h2{break-after:avoid}
+thead tr:first-child th{letter-spacing:normal}
+thead tr:nth-child(2) th{color:var(--accent)}
+tbody td:nth-child(2){font-size:11pt}
+footer p{white-space:pre-line}
+@media screen{
+@font-face{font-family:Care40;src:url(IBMPlexSansArabic-Regular.woff2);font-display:swap}
+@font-face{font-family:Care40;src:url(IBMPlexSansArabic-Bold.woff2);font-weight:700;font-display:swap}
+body{font-family:Care40,system-ui,sans-serif;background:radial-gradient(ellipse at top,#dcefe9,transparent 52%),#f2f6fa;min-height:100dvh}
+main{border-radius:22px;box-shadow:0 16px 60px #11294115}
+nav{background:#112941eF;backdrop-filter:blur(18px);z-index:3;box-shadow:0 4px 18px #11294126}
+nav p{color:white}
+button,a{transition:translate .2s,box-shadow .2s}
+button:hover,a:hover{translate:0 -2px;box-shadow:0 4px 12px #00182840}
+button:focus-visible,a:focus-visible{outline:3px solid #53ddbb;outline-offset:3px}
+header{border-radius:4px}
+.stripe{border-radius:12px;padding:7px}
+tbody tr:hover td{background:var(--soft)}
+@media(max-width:700px){nav{gap:6px;padding:9px}nav :is(a,button){padding:7px 10px}main{margin:10px auto}html[dir=ltr] span{float:none}.info{display:grid;grid-template-columns:1fr 1fr}.info div{width:100%;padding:7px}.info div:first-child{grid-column:1/-1}tbody td:nth-child(2){font-size:10pt}}
+@media(prefers-reduced-motion:no-preference){
+main,table{animation:paper40 .36s cubic-bezier(.17,.77,.25,1) backwards}
+@keyframes paper40{from{opacity:0;transform:translateY(8px)}}
+}
+@media(prefers-reduced-motion:reduce){nav :is(a,button){transition:none;translate:none}}
+}
+@media print{html[dir=ltr] td,html[dir=ltr] th{text-align:left}html[dir=ltr] img,html[dir=ltr] .mark{margin-left:0;margin-right:6mm}}

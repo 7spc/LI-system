@@ -8,9 +8,9 @@ use Symfony\Component\Process\Exception\ExceptionInterface;
 
 final class EmployeeSlip
 {
-    public static function download($name,$pay,$ref,$home)
+    public static function download($name,$pay,$ref,$home,bool $english=false)
     {
-        $context=compact('name','pay','ref','home');
+        $context=compact('name','pay','ref','home','english');
         $headers=['Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff'];
         try {
             $renderer=new Process(['/usr/bin/weasyprint','-','-']);

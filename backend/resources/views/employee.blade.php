@@ -14,8 +14,8 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 @endphp
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('hrError'))<p role="alert">{{ session('hrError') }}</p>@endif
-@if(session('hrSaved'))<p role="status">{{ session('hrSaved') }}</p>@endif
+@if(session('hrError'))<p data-event40 data-ui39 role="alert">{{ session('hrError') }}</p>@endif
+@if(session('hrSaved'))<p data-event40 data-ui39 role="status">{{ session('hrSaved') }}</p>@endif
 <div class="hero"><div><small>بوابتي الشخصية · {{ $today }}</small>
 <h1>{{ $profile['name']??'مرحباً بك' }}</h1><p>{{ $profile['job']??'بانتظار استكمال الملف الوظيفي من الإدارة' }}</p>
 @if($profile)
@@ -65,11 +65,11 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 <p class="row">{{ $label }} <bdi>{{ number_format($value) }} د.ع</bdi></p>
 @endforeach
 <form method="post" action="{{ $home }}">@csrf
-<input type="hidden" name="ref" value="{{ $ref }}"><button data-ui39 name="kind" value="pdf">تنزيل كشف الراتب PDF ↓</button>
+<input type="hidden" name="ref" value="{{ $ref }}"><input data-print40 type="hidden" name="language" value="ar"><button data-ui39 name="kind" value="pdf">تنزيل كشف الراتب PDF ↓</button>
 </form>
-@else<p>تم عكس الصرف، راجع إدارة المختبر.</p>@endif
+@else<p data-ui39>تم عكس الصرف، راجع إدارة المختبر.</p>@endif
 </details>
-@empty<p>ستظهر الكشوف هنا بعد تأكيد الصرف.</p>@endforelse</section></div>
+@empty<p data-ui39>ستظهر الكشوف هنا بعد تأكيد الصرف.</p>@endforelse</section></div>
 <section id="messages"><div class="row"><h2 data-ui39>إشعارات الإدارة</h2><a data-ui39 href="{{ $home }}#messages">تحديث ↻</a></div>
 @forelse(array_reverse($messages,true) as $ref=>$message)
 <article class="row"><div><b>{{ $message['title'] }}</b><small>{{ $message['time'] }}</small><p>{{ $message['text'] }}</p></div>

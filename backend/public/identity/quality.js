@@ -8,6 +8,6 @@ document.querySelector('#print').onclick=()=>window.print();
 for(const form of document.forms){
  form.onsubmit=e=>{
   if(e.submitter?.value==='close'||form.querySelector('[name="kind"][value="status"]'))
-   return confirm('تأكيد تسجيل القرار في سجل الجودة؟');
+   return confirm((document.documentElement.lang==='en'?'Confirm recording this decision in the quality log?':'تأكيد تسجيل القرار في سجل الجودة؟'));
  };
 }

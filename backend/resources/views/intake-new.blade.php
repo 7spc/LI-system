@@ -25,7 +25,7 @@
 <div class="total21"><output aria-live="polite"></output><button data-ui39 name="intake_action" value="create">حفظ الطلب والحساب</button></div>
 </form>
 @else
-<p>يجب أن يفعّل المدير تحليلاً واحداً على الأقل من الدليل.</p>
+<p data-ui39>يجب أن يفعّل المدير تحليلاً واحداً على الأقل من الدليل.</p>
 @endif
 <details class="past21"><summary>سجل الزيارات · {{ $past->count() }}</summary>
 @foreach($past as $v)

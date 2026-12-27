@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>سجل المرضى ودليل التحاليل | LI System</title>
+<title data-ui39>سجل المرضى ودليل التحاليل | LI System</title>
 <link rel="stylesheet" href="/identity/lis-demo.css">
 <script src="/identity/lis-demo.js" defer></script>
 <link rel="stylesheet" href="/identity/intake.css">
@@ -13,15 +13,15 @@
 <header><div class="wrap bar"><b dir="ltr">LI <span>+</span> SYSTEM</b>
 <a href="{{ route('laboratory.workspace',['organization'=>$organization]) }}">العودة إلى المختبر ←</a></div></header>
 <main class="wrap">
-<section class="hero"><small>بيانات وهمية فقط</small><h1>مساحة التدريب · {{ $name }}</h1>
-<p>السجلات والطلبات هنا منفصلة عن الاستقبال. تُقرأ الأسعار من دليل المختبر.</p></section>
-<nav><a href="{{ $url }}">العودة للاستقبال</a>
+<section class="hero"><small data-ui39>بيانات وهمية فقط</small><h1>مساحة التدريب · {{ $name }}</h1>
+<p data-ui39>السجلات والطلبات هنا منفصلة عن الاستقبال. تُقرأ الأسعار من دليل المختبر.</p></section>
+<nav><a data-ui39 href="{{ $url }}">العودة للاستقبال</a>
 @if($desk)<a data-ui39 href="#desk">التدريب</a><a data-ui39 href="#registry">السجل</a><a data-ui39 href="#queue">الطلبات</a>@endif
-@if($labels)<a href="#samples">العينات</a>@endif
-@if($manager)<a href="{{ $url }}#catalog">دليل المختبر</a>@endif</nav>
+@if($labels)<a data-ui39 href="#samples">العينات</a>@endif
+@if($manager)<a data-ui39 href="{{ $url }}#catalog">دليل المختبر</a>@endif</nav>
 @foreach (['lis_success','lis_warning'] as $flash)
 @if(session($flash))
-<div class="{{ $flash }}" role="status">{{ session($flash) }}</div>
+<div class="{{ $flash }}" data-event40 data-ui39 role="status">{{ session($flash) }}</div>
 @endif
 @endforeach
 @php
@@ -36,21 +36,21 @@
 @if($desk)
 @include('lis-desk')
 <section id="registry" class="panel">
-<small>01 / الاستقبال</small><h2>سجل المرضى التجريبي</h2>
-<p>اختر هوية جاهزة. إذا كانت مسجّلة، يرجع لك رقم ملفها بدون إنشاء ملف مكرر.</p>
+<small data-ui39>01 / الاستقبال</small><h2 data-ui39>سجل المرضى التجريبي</h2>
+<p data-ui39>اختر هوية جاهزة. إذا كانت مسجّلة، يرجع لك رقم ملفها بدون إنشاء ملف مكرر.</p>
 <form action="{{ $url }}?training=1" method="post" class="row">
 @csrf
-<label>الهوية التجريبية
+<label data-ui39>الهوية التجريبية
 <select name="scenario" required>
-<option value="">اختر من ٦٠ هوية تجريبية</option>
+<option data-ui39 value="">اختر من ٦٠ هوية تجريبية</option>
 @for($n=1;$n<=60;$n++)
 <option value="{{ $n }}">{{ $alias($n) }} · {{ $n }} {{ $rows->contains('scenario',$n) ? '· مسجّل' : '' }}</option>
 @endfor
 </select></label>
-<button>تسجيل المراجع</button>
+<button data-ui39>تسجيل المراجع</button>
 </form>
 @if($rows->isNotEmpty())
-<label class="search" hidden>بحث بالاسم أو رقم الملف<input type="search" autocomplete="off" placeholder="مثلاً DEMO-003" dir="auto"></label>
+<label data-ui39 class="search" hidden>بحث بالاسم أو رقم الملف<input type="search" autocomplete="off" placeholder="مثلاً DEMO-003" dir="auto"></label>
 <div class="list">
 @foreach($rows as $entry)
 <details data-search="{{ $alias($entry->scenario) }} DEMO-{{ sprintf('%03d',$entry->scenario) }}">
@@ -60,14 +60,14 @@
 @foreach($visits->get($entry->scenario,collect()) as $previous)
 <p><a href="#queue" data-open="{{ $previous->ticket }}">{{ $date($previous->created_at) }} · {{ $states[$previous->state] }} · {{ number_format($previous->total) }} د.ع</a></p>
 @endforeach
-<p>تاريخ فتح الملف بتوقيت بغداد <bdi>{{ \Illuminate\Support\Carbon::parse($entry->created_at)->tz('Asia/Baghdad')->format('Y/m/d H:i') }}</bdi></p>
+<p data-ui39>تاريخ فتح الملف بتوقيت بغداد <bdi>{{ \Illuminate\Support\Carbon::parse($entry->created_at)->tz('Asia/Baghdad')->format('Y/m/d H:i') }}</bdi></p>
 </details>
 @endforeach
 </div>
 @else
-<p class="empty">ماكو ملفات بعد. اختر أول هوية بالأعلى حتى تظهر هنا.</p>
+<p data-ui39 class="empty">ماكو ملفات بعد. اختر أول هوية بالأعلى حتى تظهر هنا.</p>
 @endif
-<p class="empty none" hidden>ماكو ملف مطابق لهذا البحث.</p>
+<p data-ui39 class="empty none" hidden>ماكو ملف مطابق لهذا البحث.</p>
 </section>
 @endif
 @include('lis-labels')

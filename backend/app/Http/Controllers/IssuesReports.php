@@ -24,6 +24,7 @@ final class IssuesReports
                 'logo'=>'nullable|string|max:21500','theme'=>'required|in:jade,navy,plum','revision'=>'required|integer|min:0'],
             'approve','return'=>['intake'=>'required|ulid','assay'=>'required|string|max:24','revision'=>'required|integer|min:1',
                 'reason'=>($op==='return'?'required':'nullable').'|string|max:500'],
+            'pdf'=>['intake'=>'required|ulid','language'=>'sometimes|string|in:ar,en'],
             default=>['intake'=>'required|ulid']
         };
         $rules['op']='required|string';
@@ -100,7 +101,7 @@ final class IssuesReports
                 && ($report['serial']??null)===$issued->serial,409);
         }
         $pdf=$op==='pdf';
-        $args=compact('report','home','pdf');
+        $args=compact('report','home','pdf')+['english'=>($form['language']??'ar')==='en'];
         Audit::record('laboratory.reports.'.($pdf?'export':'view'),$actor,$org,$id);
         if (!$pdf) return response()->view('lab-report',$args);
         $html=view('lab-report',$args)->render();

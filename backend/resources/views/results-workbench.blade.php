@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>منضدة النتائج | LI System</title>
+<title data-ui39>منضدة النتائج | LI System</title>
 <link rel="stylesheet" href="/identity/results.css"><script defer src="/identity/results.js"></script>
 <link rel="stylesheet" href="/identity/dashboard26.css"><script src="/identity/dashboard26.js" defer></script><link rel="stylesheet" href="/identity/shell38.css"><script type="module" src="/identity/shell38.js"></script></head><body class="shell38">
 @include('shell38',['dashboard38'=>false])
@@ -20,12 +20,12 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <path d="M0 98H86L105 76L122 126L151 33L180 156L198 98H320" stroke-width="3"/></g>
 <circle cx="198" cy="98" r="6" fill="#87ffe3"/></svg>
 <small data-ui39>مساحة العمل / المختبر</small><h1 data-ui39>النتائج والتدقيق</h1>
-<p>نسخة محلية ببيانات وهمية · الاعتماد للتجربة الداخلية فقط</p>
+<p data-ui39>نسخة محلية ببيانات وهمية · الاعتماد للتجربة الداخلية فقط</p>
 @if($reviewer)<a data-ui39 href="#reports">التقارير ↓</a>@endif
 @if($manager)<a data-ui39 href="#brand">تصميم التقرير ↓</a><a data-ui39 href="#departments">إدارة الأقسام والتوزيع ↓</a> <a data-ui39 href="{{ $url }}#roles">صلاحيات الفريق ↗</a>@endif
 </section>
-@if(session('warning22'))<p class="alert" role="alert">{{ session('warning22') }}</p>@endif
-@if(session('saved22'))<p class="success" role="status">{{ session('saved22') }}</p>@endif
+@if(session('warning22'))<p class="alert" data-event40 data-ui39 role="alert">{{ session('warning22') }}</p>@endif
+@if(session('saved22'))<p class="success" data-event40 data-ui39 role="status">{{ session('saved22') }}</p>@endif
 <div class="metrics">
 @foreach($states as $key=>$title)
 <button data-filter="{{ $key }}" aria-pressed="false"><span>{{ $title }}</span><strong>{{ $jobs->where('state',$key)->count() }}</strong></button>
@@ -46,11 +46,11 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <details class="job" data-state="{{ $job->state }}" data-sid="{{ $job->sid }}" data-search="{{ $job->order->id }} {{ $job->code }} {{ $job->samples->implode(' ') }} {{ $department->title }} {{ $job->title }}" @if(session('focus22')===$key) open @endif>
 <summary><bdi>{{ $job->code }}</bdi><span>{{ $job->title }}<small>{{ $department->title }}</small></span>
 <span><bdi>{{ substr($job->order->id,-10) }}</bdi><small>{{ $when($job->order->created_at) }}</small></span>
-@if($job->order->urgent)<em>عاجل</em>@endif
+@if($job->order->urgent)<em data-ui39>عاجل</em>@endif
 <strong>{{ $department->enabled?$states[$job->state]:'القسم متوقف' }}</strong></summary>
 <div class="sheet">
 @if($job->samples->isEmpty())
-<p>يظهر نموذج الإدخال بعد تسجيل الاستلام في طلب العينة.</p>
+<p data-ui39>يظهر نموذج الإدخال بعد تسجيل الاستلام في طلب العينة.</p>
 @else
 <form method="post" action="{{ $home }}" autocomplete="off" class="entry">@csrf
 <input type="hidden" name="intake" value="{{ $job->order->id }}">
@@ -61,7 +61,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @if($job->last)<p data-ui39>العينة المرتبطة · <bdi>{{ $job->last->sample }}</bdi></p>@endif
 <fieldset @disabled($locked)>
 @if(!$locked)
-<label>امسح باركود العينة المخصصة لهذا التحليل<input class="scan" dir="ltr" name="scan" required pattern="[0-9]{14}" inputmode="numeric" maxlength="14" data-valid="{{ $job->last->sample??$job->samples->implode(' ') }}"></label>
+<label data-ui39>امسح باركود العينة المخصصة لهذا التحليل<input class="scan" dir="ltr" name="scan" required pattern="[0-9]{14}" inputmode="numeric" maxlength="14" data-valid="{{ $job->last->sample??$job->samples->implode(' ') }}"></label>
 <output aria-live="polite"></output>
 @endif
 @php($compound=!empty($job->data['panel']))
@@ -69,7 +69,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <input type="hidden" name="compound" value="1">
 <p>تحليل مركّب · {{ count($job->data['panel']) }} مؤشرات · أدخل قيمة كل مؤشر حسب الترتيب</p>
 @elseif(empty($job->config['panel']) && !empty($job->config['bands']))
-<fieldset><legend>دليل المختبر الحالي · راجع الفئة قبل إدخال المجال</legend>
+<fieldset><legend data-ui39>دليل المختبر الحالي · راجع الفئة قبل إدخال المجال</legend>
 @foreach($job->config['bands'] as $band)
 <p>{{ ['all'=>'الجميع','m'=>'ذكر','f'=>'أنثى'][$band['sex']] }} · {{ $band['min'] }} إلى {{ $band['max'] }} سنة · <bdi>{{ $band['value'] }} {{ $job->config['unit'] }}</bdi></p>
 @endforeach
@@ -96,12 +96,12 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @endif
 @if($reviewer && $job->state==='review' && $department->enabled)
 @if($actor===$job->last->actor)
-<p>بانتظار مدقّق آخر. لا يمكن اعتماد إدخالك بنفسك.</p>
+<p data-ui39>بانتظار مدقّق آخر. لا يمكن اعتماد إدخالك بنفسك.</p>
 @else
 <form method="post" action="{{ $home }}" class="decision">@csrf
 <input type="hidden" name="assay" value="{{ $job->code }}"><input type="hidden" name="intake" value="{{ $job->order->id }}">
 <input type="hidden" name="revision" value="{{ $job->last->revision }}">
-<label>ملاحظة المدقّق · مطلوبة عند الإرجاع<textarea name="reason" maxlength="500"></textarea></label>
+<label data-ui39>ملاحظة المدقّق · مطلوبة عند الإرجاع<textarea name="reason" maxlength="500"></textarea></label>
 <div class="actions"><button data-ui39 name="op" value="return">إرجاع للتصحيح</button><button data-ui39 name="op" value="approve" class="primary">اعتماد النتيجة</button></div>
 </form>
 @endif
@@ -124,11 +124,11 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @endif
 </div></details>
 @endforeach
-<p id="empty" hidden>لا توجد تحاليل مطابقة. جرّب مسح الفلاتر أو راجع توزيع الأقسام.</p>
+<p data-ui39 id="empty" hidden>لا توجد تحاليل مطابقة. جرّب مسح الفلاتر أو راجع توزيع الأقسام.</p>
 </section>
 @if($manager)
 <section class="panel" id="departments"><h2 data-ui39>إدارة الأقسام</h2>
-<p>إيقاف القسم يمنع الإدخال ويحفظ الإصدارات. يعود وصول الموظفين المعيّنين عند إعادة التفعيل.</p>
+<p data-ui39>إيقاف القسم يمنع الإدخال ويحفظ الإصدارات. يعود وصول الموظفين المعيّنين عند إعادة التفعيل.</p>
 @php($editable=(clone $sections)->put('new',(object)['title'=>'','enabled'=>true,'revision'=>0]))
 @foreach($editable as $id=>$dep)
 <form method="post" action="{{ $home }}" class="config">@csrf
@@ -137,7 +137,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <select name="enabled" aria-label="الحالة"><option data-ui39 value="1">نشط</option><option value="0" @selected(!$dep->enabled)>متوقف</option></select>
 <button>{{ $id==='new'?'إضافة القسم':'حفظ' }}</button></form>
 @endforeach
-<h2 data-ui39>توزيع التحاليل</h2><p>يتغير قسم الطلبات الجديدة والتحاليل التي لم يبدأ إدخالها. تبقى المسودات والنتائج المحفوظة في قسمها الأصلي.</p>
+<h2 data-ui39>توزيع التحاليل</h2><p data-ui39>يتغير قسم الطلبات الجديدة والتحاليل التي لم يبدأ إدخالها. تبقى المسودات والنتائج المحفوظة في قسمها الأصلي.</p>
 @foreach($catalog as $item)
 @php([$code,$title]=$item)
 <form method="post" action="{{ $home }}" class="config">@csrf
@@ -153,11 +153,11 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @endif
 @if($reviewer)
 <section class="panel" id="reports"><h2 data-ui39>تقارير الطلبات المكتملة</h2>
-<p>تظهر الطلبات بعد اعتماد كل نتائجها. يثبّت الإصدار الأول هوية المختبر والنتائج.</p>
+<p data-ui39>تظهر الطلبات بعد اعتماد كل نتائجها. يثبّت الإصدار الأول هوية المختبر والنتائج.</p>
 @forelse($reports as $id=>$serial)
 <form method="post" action="{{ $home }}" class="config" target="_blank">@csrf
 <input type="hidden" name="intake" value="{{ $id }}">
-<span>طلب <bdi>{{ substr($id,-10) }}</bdi> · {{ $serial?'صدر برقم '.substr($serial,-10):'جاهز للإصدار' }}</span>
+<span data-ui39>طلب <bdi>{{ substr($id,-10) }}</bdi> · {{ $serial?'صدر برقم '.substr($serial,-10):'جاهز للإصدار' }}</span>
 <button name="op" value="issue">{{ $serial?'عرض وطباعة':'إصدار وفتح التقرير' }} ↗</button>
 </form>
 @empty

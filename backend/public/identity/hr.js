@@ -9,10 +9,11 @@ for(const form of document.querySelectorAll('.payroll')){
  const out=form.querySelector('output');
  const update=()=>{
   const amount=Number(out.dataset.base)+Number(form.elements.bonus.value)-Number(form.elements.deduct.value);
-  out.textContent='الصافي '+amount.toLocaleString('en-US')+' د.ع';
-  form.elements.deduct.setCustomValidity(amount>0?'':'الصافي يجب أن يكون موجباً');
+  out.textContent=(document.documentElement.lang==='en'?'Net ':'الصافي ')+amount.toLocaleString('en-US')+(document.documentElement.lang==='en'?' IQD':' د.ع');
+  form.elements.deduct.setCustomValidity(amount>0?'':(document.documentElement.lang==='en'?'Net pay must be positive':'الصافي يجب أن يكون موجباً'));
  };
  form.oninput=update;
+ window.addEventListener('language39',update);
  update();
 }
 document.addEventListener('submit',e=>{

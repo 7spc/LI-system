@@ -10,7 +10,7 @@ public final class PushService extends FirebaseMessagingService {
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class)
             .setAction("iq.li.care.UPDATES"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         nm.notify(26,new Notification.Builder(this,"care-events").setContentTitle("LI Care")
-            .setContentText("تحديث جديد داخل التطبيق").setSmallIcon(R.drawable.pulse)
+            .setContentText(getSharedPreferences("appearance",MODE_PRIVATE).getBoolean("english",false)?"New update in the app":"تحديث جديد داخل التطبيق").setSmallIcon(R.drawable.pulse)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setOnlyAlertOnce(true)
             .setContentIntent(open).setAutoCancel(true).build());
     }

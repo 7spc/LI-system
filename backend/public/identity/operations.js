@@ -17,7 +17,7 @@ if(invoice){
   });
   add.disabled=rows.children.length>=20;
   paid.max=Math.min(total,10000000000000);
-  invoice.querySelector('output').textContent='المجموع '+total.toLocaleString('en-US')+' · المتبقي '+(total-paid.value).toLocaleString('en-US')+' د.ع';
+  invoice.querySelector('output').textContent=(document.documentElement.lang==='en'?'Total ':'المجموع ')+total.toLocaleString('en-US')+(document.documentElement.lang==='en'?' · Outstanding ':' · المتبقي ')+(total-paid.value).toLocaleString('en-US')+(document.documentElement.lang==='en'?' IQD':' د.ع');
  }
  invoice.oninput=update;
  add.onclick=()=>{
@@ -26,15 +26,16 @@ if(invoice){
   rows.append(row);update();row.querySelector('select').focus();
  };
  rows.onclick=e=>{if(e.target.matches('.remove')&&rows.children.length>1){e.target.closest('.row').remove();update();}};
+ window.addEventListener('language39',update);
  update();
 }
-for(const button of document.querySelectorAll('[value=loss]'))button.onclick=()=>confirm('تسجيل الكمية كتالف وخصمها من المخزون؟');
+for(const button of document.querySelectorAll('[value=loss]'))button.onclick=()=>confirm((document.documentElement.lang==='en'?'Record this quantity as lost and deduct it from inventory?':'تسجيل الكمية كتالف وخصمها من المخزون؟'));
 const dirty=new Set();
 for(const form of document.forms){
  if(form.method==='post')form.addEventListener('input',()=>dirty.add(form));
  form.onsubmit=()=>{
-  if(form.elements.kind?.value==="reverse"&&!confirm("تأكيد عكس الحركة بتاريخ اليوم؟"))return false;
-  if([...dirty].some(f=>f!==form)&&!confirm('سيتم تجاهل التعديلات غير المحفوظة في النماذج الأخرى. متابعة؟'))return false;
+  if(form.elements.kind?.value==="reverse"&&!confirm(document.documentElement.lang==="en"?"Reverse this transaction today?":"تأكيد عكس الحركة بتاريخ اليوم؟"))return false;
+  if([...dirty].some(f=>f!==form)&&!confirm((document.documentElement.lang==='en'?'Unsaved changes to other forms will be discarded. Continue?':'سيتم تجاهل التعديلات غير المحفوظة في النماذج الأخرى. متابعة؟')))return false;
   dirty.clear();
  };
 }
@@ -58,7 +59,7 @@ if(consumption){
    for(const field of row.querySelectorAll('[name]'))
     field.name=field.name.replace(/^materials\[\d+\]/,'materials['+i+']');
    const item=row.querySelector('select');
-   item.setCustomValidity(item.value && selected.indexOf(item.value)!==i?'الصنف مكرر. اجمع الكمية في سطر واحد.':'');
+   item.setCustomValidity(item.value && selected.indexOf(item.value)!==i?(document.documentElement.lang==='en'?'Duplicate item. Combine quantities on one line.':'الصنف مكرر. اجمع الكمية في سطر واحد.'):'');
   });
   more.disabled=rows.length>=20;
  }
@@ -75,7 +76,7 @@ if(consumption){
  lines.onchange=syncMaterials;
  consumption.addEventListener('submit',event=>{
   const summary=[...lines.children].map(row=>row.querySelector('select').selectedOptions[0].text.split(' · ')[0]+' × '+row.querySelector('input').value);
-  if(!event.defaultPrevented&&!confirm('تأكيد صرف واحد لهذا التحليل؟\n'+consumption.elements.target.selectedOptions[0].text+'\n'+summary.join('\n'))){
+  if(!event.defaultPrevented&&!confirm((document.documentElement.lang==='en'?'Confirm a single issue for this test?\n':'تأكيد صرف واحد لهذا التحليل؟\n')+consumption.elements.target.selectedOptions[0].text+'\n'+summary.join('\n'))){
    event.preventDefault();dirty.add(consumption);
   }
  });

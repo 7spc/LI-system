@@ -84,12 +84,15 @@ final class HumanResources
             if ($personal) {
                 abort_unless(in_array($op,['in','out','leave','seen','pdf'],true) && !array_key_exists('member',$f),403);
                 if ($op==='pdf') {
+                    $language=$f['language']??'ar';
+                    abort_unless(in_array($language,['ar','en'],true),422);
+                    unset($f['language']);
                     $ref=$f['ref']??null;
                     abort_unless(is_string($ref) && count($f)===2,422);
                     $pay=$requests[$ref]??null;
                     abort_unless($pay && $pay['member']===$self && $pay['kind']==='payroll' && $pay['state']==='approve',403);
                     Audit::record('laboratory.employee.payslip',$actor,$org,$ref);
-                    return EmployeeSlip::download($name,$pay,$ref,$home);
+                    return EmployeeSlip::download($name,$pay,$ref,$home,$language==='en');
                 }
                 if ($op==='seen') abort_unless(is_string($f['ref']??null) && isset($messages[$f['ref']]) && !isset($seen[$f['ref']]),409);
                 $f['member']=$self;

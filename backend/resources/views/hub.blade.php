@@ -6,11 +6,11 @@
 @php($token=fn()=>(string)\Illuminate\Support\Str::ulid())
 <header><b dir="ltr">LI <i>+</i> SYSTEM</b><span>{{ $name }}</span><a href="{{ route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('hubError'))<p role="alert">{{ session('hubError') }}</p>@endif
-@if(session('hubSaved'))<p role="status">{{ session('hubSaved') }}</p>@endif
+@if(session('hubError'))<p data-event40 data-ui39 role="alert">{{ session('hubError') }}</p>@endif
+@if(session('hubSaved'))<p data-event40 data-ui39 role="status">{{ session('hubSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مساحة المدير':'مساحة الموظف' }} · {{ $today }} بتوقيت بغداد</small>
 <h1 data-ui39>الإشعارات والمهام</h1>
-<p>الرصيد يجمع التنبيهات والمهام المفتوحة المسموحة لحسابك.</p>
+<p data-ui39>الرصيد يجمع التنبيهات والمهام المفتوحة المسموحة لحسابك.</p>
 <a data-ui39 href="{{ $home }}" id="refresh" data-stamp="{{ $stamp }}">تحديث المركز ↻</a>
 @if($manager)<a data-ui39 href="#assign" id="create">＋ مهمة جديدة</a>@endif</div>
 <div class="meter"><svg viewBox="0 0 180 180" aria-hidden="true">
@@ -27,7 +27,7 @@
 @forelse($alerts as [$label,$count,$link])
 <a class="notice" href="{{ $link }}"><b>{{ $count }}</b><span>{{ $label }}</span>↗</a>
 @empty<p data-ui39>لا توجد تنبيهات حالياً.</p>@endforelse
-<small>تتغيّر الأعداد عند معالجة السجلات الأصلية وتحديث المركز.</small></aside>
+<small data-ui39>تتغيّر الأعداد عند معالجة السجلات الأصلية وتحديث المركز.</small></aside>
 <section id="tasks"><h2>{{ $manager?'مهام الفريق':'مهامي' }}</h2>
 @if($manager)
 <details id="assign"><summary data-ui39>إسناد مهمة جديدة</summary>
@@ -40,7 +40,7 @@
 <label data-ui39>العنوان<input name="title" required maxlength="100"></label>
 <label data-ui39>موعد الإنجاز<input type="date" name="due" min="{{ $today }}" required></label>
 <label data-ui39>الأولوية<select name="priority"><option data-ui39 value="normal">عادية</option><option data-ui39 value="urgent">عاجلة</option></select></label>
-<label class="full">التفاصيل · دون بيانات مرضى أو رواتب<textarea name="note" required maxlength="400"></textarea></label>
+<label data-ui39 class="full">التفاصيل · دون بيانات مرضى أو رواتب<textarea name="note" required maxlength="400"></textarea></label>
 <button data-ui39 name="op" value="assign">إسناد المهمة</button></form>
 @else<p data-ui39>فعّل عضوية موظف أولاً.</p>@endif
 </details>

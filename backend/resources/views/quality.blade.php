@@ -12,11 +12,11 @@ $waiting=count(array_filter($pending,fn($item)=>$item['state']==='review'));
 <header><strong dir="ltr">LI <i>+</i> SYSTEM</strong><b>{{ $name }}</b>
 <a href="{{ $manager?$url:route('laboratory.workspace',['organization'=>$org]) }}">عودة للمختبر ←</a></header>
 <main>
-@if(session('qcError'))<p role="alert">{{ session('qcError') }}</p>@endif
-@if(session('qcSaved'))<p role="status">{{ session('qcSaved') }}</p>@endif
+@if(session('qcError'))<p data-event40 data-ui39 role="alert">{{ session('qcError') }}</p>@endif
+@if(session('qcSaved'))<p data-event40 data-ui39 role="status">{{ session('qcSaved') }}</p>@endif
 <section class="hero"><div><small>{{ $manager?'مدير المختبر':'مسؤول الجودة' }} / {{ $today }} · بغداد</small>
 <h1 data-ui39>إدارة الجودة <bdi>QC</bdi></h1>
-<p>سجل داخلي للتطوير المحلي · بيانات تجريبية فقط</p>
+<p data-ui39>سجل داخلي للتطوير المحلي · بيانات تجريبية فقط</p>
 <a data-ui39 class="cta" href="#new">＋ تسجيل فحص</a> <a data-ui39 href="#cases">مراجعة الحالات ↓</a></div>
 <svg viewBox="0 0 240 200" aria-hidden="true"><g fill="none" stroke="currentColor">
 <circle cx="120" cy="100" r="94" opacity=".18"/><circle class="orbit" cx="120" cy="100" r="82" stroke-width="3" stroke-dasharray="2 9"/>
@@ -47,14 +47,14 @@ $waiting=count(array_filter($pending,fn($item)=>$item['state']==='review'));
 <label data-ui39 class="wide">ملاحظات دون معلومات مرضى<textarea name="note" maxlength="500"></textarea></label>
 <button data-ui39>حفظ الفحص</button></form>
 @else
-<p>لا يوجد جهاز عامل. يضيف المدير الجهاز من قسم الأجهزة أو يعيد تشغيل جهاز مسجّل.</p>
+<p data-ui39>لا يوجد جهاز عامل. يضيف المدير الجهاز من قسم الأجهزة أو يعيد تشغيل جهاز مسجّل.</p>
 @endif
 </section>
 <section><small data-ui39>02 / مركز التنبيهات</small><h2 data-ui39>الأسبوع القادم والمتأخرات</h2>
 @forelse($alerts as $alert)<a class="alert" href="#devices">{{ $alert }}</a>
-@empty<p>لا توجد معايرات متأخرة أو مستحقة خلال سبعة أيام.</p>@endforelse
+@empty<p data-ui39>لا توجد معايرات متأخرة أو مستحقة خلال سبعة أيام.</p>@endforelse
 <hr><a href="#cases">{{ count($pending)-$waiting }} بانتظار إجراء · {{ $waiting }} بانتظار مراجعة المدير</a>
-<p>التنبيهات داخل اللوحة فقط. لا تتغيّر حالة الجهاز أو نتائج المرضى تلقائياً.</p></section></div>
+<p data-ui39>التنبيهات داخل اللوحة فقط. لا تتغيّر حالة الجهاز أو نتائج المرضى تلقائياً.</p></section></div>
 <section id="devices"><small data-ui39>03 / سجل الأجهزة</small><h2 data-ui39>الأجهزة والمعايرة</h2>
 @if($manager)
 <details><summary data-ui39>＋ إضافة جهاز</summary>

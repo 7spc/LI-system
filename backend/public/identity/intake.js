@@ -11,9 +11,10 @@ if(form){
   const net=Math.max(0,gross-Number(discount.value));
   amount.max=net;
   if(full)amount.value=net;
-  form.querySelector('output').textContent=selected.length+' تحاليل · الإجمالي '+fmt(gross)+' · الصافي '+fmt(net)+' · باقي '+fmt(net-Number(amount.value))+' د.ع';
+  form.querySelector('output').textContent=selected.length+(document.documentElement.lang==='en'?' tests · Total ':' تحاليل · الإجمالي ')+fmt(gross)+(document.documentElement.lang==='en'?' · Net ':' · الصافي ')+fmt(net)+(document.documentElement.lang==='en'?' · Due ':' · باقي ')+fmt(net-Number(amount.value))+(document.documentElement.lang==='en'?' IQD':' د.ع');
   form.querySelector('[value=create]').disabled=!selected.length;
  }
+ window.addEventListener('language39',()=>sum());
  form.oninput=()=>sum();
  one('#full21').onclick=()=>sum(true);
  one('#test21').oninput=e=>all('[data-iqd]').forEach(box=>box.closest('label').hidden=!clean(box.closest('label').textContent).includes(clean(e.target.value)));
@@ -37,12 +38,12 @@ for(const b of all('[data-paper]'))b.onclick=()=>{
  copy.id='printed';copy.classList.add(b.dataset.paper);
  one('#printed')?.remove();document.body.append(copy);window.print();
 };
-for(const b of all('.reject21'))b.onclick=()=>confirm('تأكيد رفض هذه العينة؟');
+for(const b of all('.reject21'))b.onclick=()=>confirm((document.documentElement.lang==='en'?'Confirm rejection of this sample?':'تأكيد رفض هذه العينة؟'));
 let editing=false, busy=false;
 document.addEventListener('input',()=>editing=true);
 document.addEventListener('submit',()=>editing=true);
 const refresh=one('#reload21'), status=one('#live21');
-refresh.onclick=()=>{if(!editing||confirm('تحديث الصفحة يمسح الإدخال غير المحفوظ. متابعة؟'))location.reload();};
+refresh.onclick=()=>{if(!editing||confirm((document.documentElement.lang==='en'?'Refreshing clears unsaved input. Continue?':'تحديث الصفحة يمسح الإدخال غير المحفوظ. متابعة؟')))location.reload();};
 setInterval(async()=>{
  if(document.hidden||busy||!refresh.hidden)return;
  busy=true;
@@ -53,9 +54,9 @@ setInterval(async()=>{
  const {stamp}=await res.json();
  if(stamp!==one('#flow').dataset.stamp){
  if(!editing&&!one('.compose21,.visit21[open],#appointments details[open],#legacy[open],#printed,:focus:is(input,select,textarea)')){location.reload();return;}
- refresh.hidden=false;status.textContent='توجد حركات جديدة';
- }else status.textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-IQ');
- }catch{status.textContent='تعذر التحديث · ستتم إعادة المحاولة';}
+ refresh.hidden=false;status.textContent=(document.documentElement.lang==='en'?'New activity':'توجد حركات جديدة');
+ }else status.textContent=(document.documentElement.lang==='en'?'Last updated ':'آخر تحديث ')+new Date().toLocaleTimeString(document.documentElement.lang==='en'?'en-GB':'ar-IQ');
+ }catch{status.textContent=(document.documentElement.lang==='en'?'Refresh failed · Retrying':'تعذر التحديث · ستتم إعادة المحاولة');}
  finally{busy=false;}
 },30000);
 })();
@@ -75,8 +76,8 @@ for (const scope of document.querySelectorAll('[data-scope28]')) {
   const count=checks.filter(box=>box.checked).length;
   scope.form.querySelector('[value="issue"]').disabled=!count;
   scope.querySelector('[data-note28]').textContent=!checks.some(box=>box.dataset.types)
-   ? 'يلزم ضبط العينات من دليل التحاليل أولاً'
-   : !pick.value?'اختر النوع لإظهار التحاليل المتوافقة':count?'عدد التحاليل المحددة '+count:'اختر تحليلاً واحداً على الأقل';
+   ? (document.documentElement.lang==='en'?'Configure samples in the catalogue first':'يلزم ضبط العينات من دليل التحاليل أولاً')
+   : !pick.value?(document.documentElement.lang==='en'?'Choose a type to see compatible tests':'اختر النوع لإظهار التحاليل المتوافقة'):count?(document.documentElement.lang==='en'?'Tests selected ':'عدد التحاليل المحددة ')+count:(document.documentElement.lang==='en'?'Select at least one test':'اختر تحليلاً واحداً على الأقل');
  }
  scope.addEventListener('change',refresh);
  refresh();
@@ -94,7 +95,7 @@ for (const editor of document.querySelectorAll('.panel29')) {
     field.name=field.name.replace(/^panel\[\d+\]/,'panel['+i+']');
   });
   add.disabled=count>=32;
-  editor.querySelector('output').textContent=count?'المؤشرات '+count+' / 32':'تحليل بدون قالب';
+  editor.querySelector('output').textContent=count?(document.documentElement.lang==='en'?'Components ':'المؤشرات ')+count+' / 32':(document.documentElement.lang==='en'?' test without a template':'تحليل بدون قالب');
  }
  add.onclick=()=>{
   if(list.children.length>=32)return;
