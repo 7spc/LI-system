@@ -26,7 +26,7 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 @endif
 </div><div class="clock"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" stroke-dasharray="2 6.587" stroke-width="5"/><circle cx="90" cy="90" r="72" stroke-dasharray="89 363" stroke-width="3"/></svg>
 <time dir="ltr" id="clock">{{ substr($moment,11) }}</time><small>توقيت بغداد</small></div></div>
-<nav><a href="#attendance">دوامي</a><a href="#shifts">مناوباتي</a><a href="#requests">إجازاتي</a><a href="#pay">رواتبي</a><a href="#messages">الإشعارات <b>{{ $unread }}</b></a></nav>
+<nav><a href="{{ route('laboratory.lis-demo',['organization'=>$org]) }}?hub=1">مركز المهام</a><a href="#attendance">دوامي</a><a href="#shifts">مناوباتي</a><a href="#requests">إجازاتي</a><a href="#pay">رواتبي</a><a href="#messages">الإشعارات <b>{{ $unread }}</b></a></nav>
 <div class="cards">
 <a href="#attendance">حالة الدوام<strong>{{ $open?'حاضر':'خارج الدوام' }}</strong><small>{{ $open?'منذ '.$open[0]->format('Y-m-d H:i'):'حسب سجل المختبر' }}</small></a>
 <a href="#shifts">أقرب مناوبة<strong>{{ $next?str_replace('T',' ',$next['start']):'لا توجد' }}</strong><small>{{ count($upcoming) }} جارية أو قادمة</small></a>

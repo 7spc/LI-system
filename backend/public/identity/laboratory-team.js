@@ -101,6 +101,11 @@ function render() {
     if (!data) return;
     const {manager,team,invitations,deputy}=data;
     toggleTools(manager,deputy);
+    const snapshotHub=data;
+    const hub=document.getElementById('hub-link');
+    hub.hidden=!(data.manager||data.employee);
+    if(!hub.hidden)fetch(hub.href,{headers:{Accept:'application/vnd.li.hub+json'},cache:'no-store'})
+      .then(r=>r.ok?r.json():null).then(x=>{if(x&&snapshotHub===data)hub.querySelector('b').textContent=x.total;}).catch(()=>{});
     document.getElementById('employee-link').hidden=!data?.employee;document.getElementById('fast-lis').hidden=document.getElementById('lis-link').hidden=!data.lis;
     $('.lab-context .status').hidden=false;
     const term=$('.term-info');
@@ -151,7 +156,7 @@ function render() {
 function clear() {
     $('.lab-context .status').hidden=true;
     if ($('.term-info')) $('.term-info').hidden=true;
-    data=null;toggleTools(false);document.getElementById('employee-link').hidden=!data?.employee;document.getElementById('fast-lis').hidden=document.getElementById('lis-link').hidden=true;search.value='';
+    data=null;toggleTools(false);document.getElementById('hub-link').hidden=true;document.getElementById('employee-link').hidden=!data?.employee;document.getElementById('fast-lis').hidden=document.getElementById('lis-link').hidden=true;search.value='';
     $('#who').textContent='';$('#context').textContent='';$('#sync').textContent='';
     view.replaceChildren();
 }

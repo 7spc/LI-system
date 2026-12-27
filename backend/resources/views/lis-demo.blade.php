@@ -22,7 +22,7 @@
 <p>منصة الاستقبال · {{ now('Asia/Baghdad')->format('Y/m/d') }} · توقيت بغداد</p>
 <div class="stats"><div><b>{{ $summary['orders'] }}</b> طلب اليوم</div><div><b>{{ $flow->where('pending',true)->count() }}</b> بانتظار الاستلام</div><div><b>{{ $active }}</b> تحليل متاح</div></div>
 </section>
-<nav><a href="#flow">طابور الزيارات</a>
+<nav><a href="{{ $url }}?hub=1">الإشعارات والمهام</a><a href="#flow">طابور الزيارات</a>
 @if($desk)<a href="#appointments">الحجوزات ({{ $appointments->where('state','pending')->count() }})</a><a href="#patients">ملف المريض</a><a href="#cash">الصندوق</a>@endif
 <a href="{{ $url }}?training=1">التدريب</a>
 @if($manager)<a href="{{ $url }}?hr=1">الموارد البشرية ↗</a><a href="{{ $url }}?docs=1">الوثائق ↗</a><a href="{{ $url }}?qc=1">الجودة QC ↗</a><a href="{{ $url }}?stock=insights-now">الإحصائيات ↗</a><a href="{{ $url }}?stock=now">المخزن والمالية ↗</a><a href="{{ $url }}?work=1">الأقسام والنتائج ↗</a><a href="#catalog">التحاليل</a><a href="#roles">الصلاحيات</a>@endif</nav>

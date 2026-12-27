@@ -1,0 +1,63 @@
+:root{--ink:#152f48;--teal:#006b61;--line:#d8e6ea;scroll-behavior:smooth;scroll-padding-top:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f6;color:var(--ink);font:16px/1.7 Tahoma,Arial,sans-serif}
+main,header{width:min(1180px,94%);margin:auto}
+header,.hero,.tools,.notice,.task>summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:22px 0}
+header b{letter-spacing:2px}
+header span,.notice span,.task summary b,#search{flex:1;min-width:0}
+a,i,summary{color:var(--teal);font-weight:bold;font-style:normal;text-decoration:none}
+section,aside,.cards button,[role]{background:white;padding:clamp(17px,2.1vw,28px);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px #142c4806;min-width:0;overflow-wrap:anywhere}
+.hero{background:radial-gradient(circle at 18% 125%,#0e847f,transparent 48%),linear-gradient(110deg,#142a4a,#142338);color:white;justify-content:space-between;padding:25px 5%}
+h1,h2,p{margin:4px 0 13px}
+h1{font-size:clamp(27px,4vw,44px)}
+h2{font-size:22px}
+.hero>div:first-child{flex:1;min-width:200px}
+.hero a{display:inline-block;padding:9px 15px;border:1px solid #ffffff55;border-radius:13px;color:white;margin:3px}
+#create{background:#92efd1;color:#124038}
+.hero p,.hero small{color:#cfebe8}
+.meter{position:relative;display:grid;place-content:center;text-align:center;width:clamp(128px,22vw,202px);aspect-ratio:1}
+.meter svg{position:absolute;inset:0;width:100%;fill:none}
+.meter circle:first-child{transform-origin:center;animation:spin 48s linear infinite}
+.meter circle:last-child{animation:draw 1.2s ease-out}
+.meter strong{font-size:34px;line-height:1.3}
+.cards,.columns,form{display:grid;gap:15px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+.columns{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:start}
+.cards button{color:var(--ink);text-align:right;border-top:4px solid #169782;animation:rise .44s backwards}
+.cards button:nth-child(2){border-color:#477dc3;animation-delay:.06s}
+.cards button:nth-child(3){border-color:#ca5265;animation-delay:.12s}
+.cards button:last-child{border-color:#a384d2;animation-delay:.18s}
+.cards strong{display:block;font-size:30px}
+.cards button[aria-pressed=true]{background:#def8ef}
+small,p,footer{color:#51697a}
+.notice{border-top:1px solid var(--line);padding:15px 0}
+.notice b,.tag,[role=status]{border-radius:12px;background:#dff6f1;color:#07645c;padding:6px 12px}
+.notice b{min-width:40px;text-align:center}
+.tools{padding:16px 0}
+input,select,textarea,button{font:inherit;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;color:inherit;background:#f6fafb}
+form :is(input,select,textarea){display:block;width:100%}
+form{grid-template-columns:repeat(2,minmax(0,1fr));background:#f5f9fa;padding:16px;border-radius:15px}
+form :is(input,select,textarea){background:white}
+.full{grid-column:1/-1}
+button,summary{cursor:pointer}
+button{background:var(--teal);color:white;font-weight:bold}
+.danger{background:#8e3553}
+button,a{transition:transform .22s,box-shadow .22s}
+button:hover,.hero a:hover{transform:translateY(-3px);box-shadow:0 9px 18px #18334e20}
+.notice:hover{transform:translateX(-4px)}
+summary{padding:14px 0}
+#assign{background:#ecf8f6;border-radius:14px;padding:0 14px}
+.task{border-top:1px solid var(--line)}
+.task[open] article{animation:rise .28s ease-out}
+article{padding:4px 17px;border-inline-start:3px solid #88d7c8;margin:12px}
+article p{white-space:pre-wrap}
+[data-tags~=late] .tag,[role=alert]{color:#913344;background:#ffe6e9}
+[data-tags~=urgent] summary b{color:#993849}
+.tag{font-size:13px}
+footer{text-align:center;padding-bottom:22px}
+:focus-visible{outline:3px solid #32c3ac;outline-offset:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+@keyframes draw{from{stroke-dasharray:0 100}}
+@media(max-width:780px){.columns,form{grid-template-columns:100%}.cards{grid-template-columns:1fr 1fr;gap:9px}.hero{padding:18px}.meter{width:110px}.meter small{font-size:11px}.task summary b{flex-basis:60%}#search{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
