@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V30 · [Assay-linked inventory](docs/architecture/STOCK_V30.md) · Local only · NOT RUN
+
 ## V29 · [Compound assay templates](docs/architecture/PANELS_V29.md) · Local only · NOT RUN
 
 ## V28.9 · [Laboratory catalogue](docs/architecture/CATALOGUE_V28_9.md) · Local only · NOT RUN

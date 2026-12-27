@@ -44,3 +44,39 @@ const observer=new IntersectionObserver(entries=>{
  }
 },{rootMargin:'-15% 0px -55% 0px'});
 for(const section of document.querySelectorAll('section[id]'))observer.observe(section);
+
+const consumption=one('#consume30');
+if(consumption){
+ const lines=consumption.querySelector('[data-materials]');
+ const more=consumption.querySelector('[data-more]');
+ function syncMaterials(){
+  const rows=[...lines.children];
+  const selected=rows.map(row=>row.querySelector('select').value);
+  rows.forEach((row,i)=>{
+   row.querySelector('[data-drop]').disabled=rows.length===1;
+   for(const field of row.querySelectorAll('[name]'))
+    field.name=field.name.replace(/^materials\[\d+\]/,'materials['+i+']');
+   const item=row.querySelector('select');
+   item.setCustomValidity(item.value && selected.indexOf(item.value)!==i?'الصنف مكرر. اجمع الكمية في سطر واحد.':'');
+  });
+  more.disabled=rows.length>=20;
+ }
+ more.onclick=()=>{
+  const row=lines.firstElementChild.cloneNode(true);
+  for(const field of row.querySelectorAll('[name]'))field.value='';
+  lines.append(row);syncMaterials();row.querySelector('select').focus();
+ };
+ lines.onclick=e=>{
+  if(e.target.matches('[data-drop]')&&lines.children.length>1){
+   e.target.closest('.material30').remove();syncMaterials();dirty.add(consumption);
+  }
+ };
+ lines.onchange=syncMaterials;
+ consumption.addEventListener('submit',event=>{
+  const summary=[...lines.children].map(row=>row.querySelector('select').selectedOptions[0].text.split(' · ')[0]+' × '+row.querySelector('input').value);
+  if(!event.defaultPrevented&&!confirm('تأكيد صرف واحد لهذا التحليل؟\n'+consumption.elements.target.selectedOptions[0].text+'\n'+summary.join('\n'))){
+   event.preventDefault();dirty.add(consumption);
+  }
+ });
+ syncMaterials();
+}

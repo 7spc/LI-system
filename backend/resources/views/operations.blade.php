@@ -17,7 +17,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <div><small>لوحة المدير / نسخة محلية</small><h1>المخزن والمالية</h1><p>بالدينار العراقي · توقيت بغداد</p></div>
 <form method="get" action="{{ $url }}"><label>شهر التقرير<input type="month" name="stock" value="{{ $month }}" min="2000-01" max="{{ $current }}" required></label><button>عرض</button></form>
 </section>
-<nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
+<nav><a href="#finance">المالية</a><a href="#alerts">التنبيهات · {{ count($warnings) }}</a><a href="#consumption">استهلاك التحاليل</a><a href="#stock">المخزون</a><a href="#suppliers">المجهّزون</a><a href="#buy">المشتريات</a><a href="#lots">الدفعات</a><a href="#expenses">المصاريف</a><a href="#history">الحركات</a></nav>
 <div class="dash26"><a href="#lots">دفعات المخزن</a><a href="#suppliers">المستحقات · {{ $money($due) }}</a><button type="button" aria-pressed="false" data-en="Compact view">عرض مضغوط</button></div>
 <section id="finance">
 <div class="heading"><h2>ملخص الشهر · <bdi>{{ $month }}</bdi></h2><button type="button" id="print">طباعة التقرير</button></div>
@@ -51,6 +51,38 @@ $due=array_sum(array_column($suppliers,'due'));
 @empty
 <p>لا توجد تنبيهات نقص أو انتهاء خلال 30 يوماً.</p>
 @endforelse
+</section>
+<section id="consumption">
+<div class="heading"><h2>استهلاك التحاليل</h2><b>{{ $month }}</b></div>
+<p>الكلفة حسب شهر الصرف. اختر شهر الزيارة للبحث عن الطلب. تُسجّل الحركة الجديدة اليوم.</p>
+<div class="metrics">
+@foreach($usageByAssay as $assay=>$entry)
+<div><small>{{ $assay }} · {{ count($entry['orders']) }} طلب</small><strong>{{ $money($entry['cost']) }} د.ع</strong></div>
+@endforeach
+<div><small>صرف عام غير مرتبط بتحليل</small><strong>{{ $money($usage-array_sum(array_column($usageByAssay,'cost'))) }} د.ع</strong></div>
+</div>
+@if($targets && $items)
+<p>أدخل كل المواد مرة واحدة لكل تحليل في الطلب. لا تكرّر المواد المصروفة يدوياً. يبدأ الخصم من أقرب دفعة صالحة للانتهاء ثم الدفعات بلا تاريخ.</p>
+<form method="post" action="{{ $home }}" id="consume30">@csrf
+<input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="kind" value="consume">
+<label>التحليل ورقم الطلب<select name="target" required><option value="">اختر الطلب</option>
+@foreach($targets as $key=>$title)
+<option value="{{ $key }}">{{ $title }}</option>
+@endforeach
+</select></label>
+<div data-materials><div class="material30">
+<label>الصنف والرصيد المتاح<select name="materials[0][item]" required><option value="">اختر المادة</option>
+@foreach($items as $iid=>$material)
+<option value="{{ $iid }}" @disabled(!$material['available'])>{{ $material['name'] }} · {{ $material['available'] }} {{ $material['unit'] }}</option>
+@endforeach
+</select></label>
+<label>الكمية<input type="number" name="materials[0][qty]" min="1" max="100000" required></label>
+<button type="button" data-drop>حذف</button></div></div>
+<button type="button" data-more>＋ مادة أخرى</button><button type="submit">تأكيد الصرف للطلب</button>
+</form>
+@else
+<p>{{ !$items?'عرّف الأصناف أولاً.':'لا توجد تحاليل متبقية للصرف ضمن طلبات هذا الشهر.' }}</p>
+@endif
 </section>
 <section id="stock"><h2>دليل الأصناف</h2>
 <form method="post" action="{{ $home }}">@csrf

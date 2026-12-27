@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\Audit;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ final class HandlesOperations
         $home=$url.'?stock=now';
         $table=fn($name)=>$db->table('laboratory_workspace.'.$name)->where('organization_id',$org);
         $stock=$table('operations');
+        $linked=$usageByAssay=[];
         $suppliers=$items=$lots=$bills=$history=$costs=[];
         $categories=['rent'=>'إيجار','salary'=>'رواتب','utilities'=>'خدمات','maintenance'=>'صيانة','other'=>'أخرى'];
         $verbs=['item'=>'تعريف صنف','supplier'=>'إضافة مجهّز','buy'=>'شراء','issue'=>'صرف','loss'=>'تالف','pay'=>'تسديد','expense'=>'مصروف'];
@@ -71,6 +73,14 @@ final class HandlesOperations
                 $lots[$key]['remaining']-=$data['qty'];
                 $value=$lots[$key]['cost']*$data['qty'];
                 $detail=$items[$lots[$key]['item']]['name'].' × '.$data['qty'].' · '.$lots[$key]['batch'].' · '.$data['note'];
+                if ($kind==='issue' && isset($data['intake'],$data['assay'])) {
+                    $code=$data['assay'];
+                    $linked[$data['intake']][$code]=true;
+                    if ($inside) {
+                        $usageByAssay[$code]['orders'][$data['intake']]=true;
+                        $usageByAssay[$code]['cost']=($usageByAssay[$code]['cost']??0)+$value;
+                    }
+                }
                 if ($inside) {
                     if ($kind==='loss') $loss+=$value;
                     else $usage+=$value;
@@ -84,10 +94,12 @@ final class HandlesOperations
             $f=$request->post();
             unset($f['_token']);
             $kind=$f['kind']??'';
-            abort_unless(is_string($kind) && isset($verbs[$kind]),422);
+            abort_unless(is_string($kind) && (isset($verbs[$kind]) || $kind==='consume'),422);
             $money='required|integer|min:1|max:10000000000000';
             $qty='required|integer|min:1|max:100000';
             $rules=['kind'=>'required|string','token'=>'required|ulid']+match($kind) {
+                'consume'=>['target'=>'required|string|max:51','materials'=>'required|array|max:20',
+                    'materials.*'=>'array:item,qty','materials.*.item'=>'required|ulid|distinct:strict','materials.*.qty'=>$qty],
                 'supplier'=>['name'=>'required|string|max:80','phone'=>'nullable|string|max:24'],
                 'item'=>['name'=>'required|string|max:80','unit'=>'required|string|max:25','threshold'=>'required|integer|min:0|max:1000000'],
                 'buy'=>['supplier'=>'required|ulid','invoice'=>'required|string|max:60','paid'=>'required|integer|min:0|max:10000000000000',
@@ -103,6 +115,30 @@ final class HandlesOperations
             $token=$f['token'];
             unset($f['token'],$f['kind']);
             if ((clone $stock)->where('token',$token)->exists()) return $fail('هذه الحركة مسجلة سابقاً.');
+            if ($kind==='consume') {
+                [$visit,$code]=array_pad(explode(':',$f['target'],2),2,'');
+                abort_unless(Str::isUlid($visit) && $code!=='',422);
+                $order=$table('intakes')->where('id',$visit)->first();
+                abort_unless($order && in_array($code,array_column(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR),'code'),true),422);
+                if (isset($linked[$visit][$code])) return $fail('سُجل استهلاك هذا التحليل للطلب سابقاً.');
+                $required=[];
+                foreach ($f['materials'] as $line) {
+                    abort_unless(isset($items[$line['item']]),422);
+                    $required[$line['item']]=(int)$line['qty'];
+                }
+                $plan=\App\Domain\Lis\StockAllocation::plan($lots,$required,$today);
+                if (!$plan) return $fail('الرصيد الصالح غير كافٍ لجميع المواد. لم يُخصم أي صنف.');
+                $total=0;
+                foreach ($plan as $index=>$move) {
+                    $movement=$index===0?$token:(string)Str::ulid();
+                    $total+=$lots[$move['lot']]['cost']*$move['qty'];
+                    $move+=['intake'=>$visit,'assay'=>$code,'group'=>$token,'note'=>$code.' · '.$visit];
+                    $stock->insert(['organization_id'=>$org,'actor'=>$actor,'token'=>$movement,'kind'=>'issue',
+                        'payload'=>Crypt::encryptString(json_encode($move,JSON_THROW_ON_ERROR))]);
+                }
+                Audit::record('laboratory.operations.issue',$actor,$org,$token);
+                return redirect($home.'#consumption',303)->with('saved24','تم صرف مواد '.$code.' · '.number_format($total).' د.ع');
+            }
             if ($kind==='supplier'||$kind==='item') {
                 foreach(($kind==='supplier'?$suppliers:$items) as $existing)
                     if (mb_strtolower($existing['name'])===mb_strtolower($f['name'])) return $fail('الاسم موجود مسبقاً.');
@@ -147,13 +183,20 @@ final class HandlesOperations
         foreach($items as $item) if ($item['available']<=$item['threshold'])
             $warnings[]=[$item['name'],'مخزون منخفض',$item['available'].' '.$item['unit']];
         $period=fn($query)=>$query->where('created_at','>=',$start)->where('created_at','<',$end);
+        $targets=[];
+        foreach ($period($table('intakes'))->orderByDesc('created_at')->get(['id','lines']) as $order) {
+            foreach (json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
+                if (!isset($linked[$order->id][$line['code']]))
+                    $targets[$order->id.':'.$line['code']]=$line['code'].' · '.$line['title'].' · '.$order->id;
+            }
+        }
         $sales=$period($table('intakes'))->sum($db->raw('gross - discount'));
         $receipts=$period($table('intake_events')->where('kind','payment'))->sum('amount');
         $debts=$table('intakes')->sum($db->raw('gross - discount'))-$table('intake_events')->where('kind','payment')->sum('amount');
         $profit=$sales-$usage-$loss-$expenses;
         $net=$receipts-$paid-$expenses;
         Audit::record('laboratory.operations.view',$actor,$org);
-        return response()->view('operations',compact('name','url','home','today','month','categories','history','items','suppliers','bills','lots',
-            'costs','purchases','paid','usage','loss','expenses','profit','net','sales','receipts','debts','inventory','expired','warnings'));
+        return response()->view('operations',compact('targets','usageByAssay','name','url','home','today','month','categories','history','items','suppliers','bills','lots',
+            'costs','purchases','paid','usage','loss','expenses','profit','net','sales','receipts','debts','inventory','expired','warnings'))->header('Cache-Control','private, no-store');
     }
 }
