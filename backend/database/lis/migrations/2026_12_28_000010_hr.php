@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (!app()->environment('testing') || DB::connection()->getDatabaseName() !== 'li_browser_pilot_test') {
+            throw new RuntimeException('Local LIS database required.');
+        }
+        DB::unprepared(<<<'SQL'
+DO $$ BEGIN
+ IF current_database()<>'li_browser_pilot_test' OR current_user<>'fixture_admin' THEN RAISE EXCEPTION 'Local only'; END IF;
+END $$;
+ALTER TABLE laboratory_workspace.demo_roles DROP CONSTRAINT demo_roles_duty_check,
+ ADD CONSTRAINT demo_roles_duty_check CHECK(duty IN ('none','desk','labels','reviewer','quality','archive','hr') OR duty ~ '^result:[A-Za-z0-9]{1,26}$');
+CREATE TABLE laboratory_workspace.hr_events (
+ organization_id char(26) NOT NULL REFERENCES public.organizations(id),
+ token char(26) NOT NULL, actor char(26) NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('profile','shift','cancel','in','out','leave','payroll','approve','reject','void')),
+ payload text NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(organization_id,token)
+);
+CREATE INDEX hr_time ON laboratory_workspace.hr_events(organization_id,created_at,token);
+ALTER TABLE laboratory_workspace.hr_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE laboratory_workspace.hr_events FORCE ROW LEVEL SECURITY;
+CREATE POLICY hr_scope ON laboratory_workspace.hr_events FOR ALL TO li_app
+ USING (organization_id::text=current_setting('li.organization_id',true))
+ WITH CHECK (organization_id::text=current_setting('li.organization_id',true));
+REVOKE ALL ON laboratory_workspace.hr_events FROM PUBLIC,li_app;
+GRANT SELECT,INSERT(organization_id,token,actor,kind,payload) ON laboratory_workspace.hr_events TO li_app;
+SQL);
+    }
+
+    public function down(): void
+    {
+        throw new RuntimeException('Forward only. Restore the matched pre-upgrade database and application backup.');
+    }
+};

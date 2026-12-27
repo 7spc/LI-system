@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class LisDemoController
 {
     public function __construct(
+        private readonly HumanResources $hr,
         private readonly DocumentDesk $documents,
         private readonly QualityDesk $quality,
         private readonly ReceptionCommands $commands,
@@ -35,7 +36,7 @@ final class LisDemoController
         $write = $request->isMethod('post');
         $training= $request->query()===['training'=>'1'];
         $docs=$request->query()===['docs'=>'1'];
-        abort_if((!$docs && !$training && $request->query()!==['qc'=>'1'] && $request->query() && $request->query()!==['work'=>'1'] && array_keys($request->query())!==['stock']) || ((!$docs || !$write) && $request->allFiles()) || $request->isJson(),422);
+        abort_if((!$docs && $request->query()!==['hr'=>'1'] && !$training && $request->query()!==['qc'=>'1'] && $request->query() && $request->query()!==['work'=>'1'] && array_keys($request->query())!==['stock']) || ((!$docs || !$write) && $request->allFiles()) || $request->isJson(),422);
         $url = route('laboratory.lis-demo',['organization'=>$organization]);
         return $access->run($actor,$organization,'organization.read',
             function (Connection $db, $term) use ($actor,$request,$session,$organization,$write,$url,$training): Response {
@@ -51,6 +52,11 @@ final class LisDemoController
                     return $this->finance->operations($db,$organization,$actor->id,$request,$url);
                 }
                 [$roles,$duty,$desk,$labels,$technician,$people]=WorkspaceAccess::resolve($db,$organization,$actor,$manager);
+                if ($request->query()===['hr'=>'1'] || (!$manager && $duty==='hr')) {
+                    abort_unless($manager || $duty==='hr',403);
+                    abort_unless($request->query()===['hr'=>'1'] || (!$write && !$request->query()),403);
+                    return $this->hr->handle($db,$organization,$actor->id,$manager,$request,$url);
+                }
                 if ($request->query()===['docs'=>'1'] || (!$manager && $duty==='archive')) {
                     abort_unless($manager || $duty==='archive',403);
                     abort_unless($request->query()===['docs'=>'1'] || (!$write && !$request->query()),403);

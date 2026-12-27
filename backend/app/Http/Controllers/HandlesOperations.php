@@ -204,6 +204,11 @@ final class HandlesOperations
             }
             $stock->insert(['organization_id'=>$org,'actor'=>$actor,'token'=>$token,'kind'=>$kind,
                 'payload'=>Crypt::encryptString(json_encode($f,JSON_THROW_ON_ERROR))]);
+            if ($kind==='reverse' && isset($undo[$f['source']][1]['payroll'])) {
+                $table('hr_events')->insert(['organization_id'=>$org,'actor'=>$actor,'token'=>$token,'kind'=>'void',
+                    'payload'=>Crypt::encryptString(json_encode(['ref'=>$undo[$f['source']][1]['payroll'],'note'=>$f['reason']],JSON_THROW_ON_ERROR))]);
+                Audit::record('laboratory.hr.void',$actor,$org,$token);
+            }
             Audit::record('laboratory.operations.'.$kind,$actor,$org,$token);
             return redirect($home,303)->with('saved24','تم تسجيل الحركة · '.$verbs[$kind]);
         }
