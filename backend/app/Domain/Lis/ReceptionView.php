@@ -30,8 +30,14 @@ final class ReceptionView
             $row->paid=$log->sum('amount');
             $row->due=$row->gross-$row->discount-$row->paid;
             $row->samples=$log->whereNotNull('code')->groupBy('code');
-            $row->pending=!$log->contains('kind','receive') || $row->samples->contains(fn($set)=>!$set->contains('kind','receive') && !$set->contains('kind','reject'));
             $row->items=json_decode($row->lines,true,16,JSON_THROW_ON_ERROR);
+            $missing=array_column($row->items,'code');
+            foreach ($row->samples as $set) {
+                $issued=$set->firstWhere('kind','issue');
+                if (!$issued || !$set->contains('kind','receive')) continue;
+                $missing=$issued->specimen===null ? [] : array_diff($missing,json_decode($issued->specimen,true,8,JSON_THROW_ON_ERROR)['assays']);
+            }
+            $row->pending=(bool)$missing || !$log->contains('kind','receive') || $row->samples->contains(fn($set)=>!$set->contains('kind','receive') && !$set->contains('kind','reject'));
         }
         $flow=$flow->sortBy(fn($r)=>$r->pending?0:1);
         $past=$patient?$flow->where('patient',$patient['id'])->sortByDesc('created_at'):collect();

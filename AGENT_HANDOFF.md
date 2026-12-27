@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V28.7 · [Manual specimen allocation](docs/architecture/SPECIMENS_V28_7.md) · Local only · NOT RUN
+
 ## V28.6 · Sample and report checks
 
 [Result lifecycle](docs/architecture/RESULTS_V28_6.md). Local only. NOT RUN.

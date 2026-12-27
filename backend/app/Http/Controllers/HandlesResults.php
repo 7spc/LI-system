@@ -100,7 +100,7 @@ final class HandlesResults
                     return $back('تغيّر إصدار النتيجة أو أُرسلت للمراجعة. لم تُستبدل النسخة المحفوظة.');
                 abort_if($table('issued_reports')->where('intake',$id)->exists(),409);
                 $scan=$form['scan'];
-                if (!ReceivedSamples::codes($table('intake_events'),$id)->containsStrict($scan) ||
+                if (!ReceivedSamples::codes($table('intake_events'),$id,$code)->containsStrict($scan) ||
                     ($last && $last->sample!==$scan)) return $back('العينة غير مستلمة أو لا تطابق الطلب أو المسودة.');
                 $payload=Crypt::encryptString(json_encode(['rows'=>array_values($form['rows']),'note'=>$form['note']??''],JSON_THROW_ON_ERROR));
                 $versions->insert($base+$key+['section'=>$sid,'sample'=>$scan,'revision'=>$rev+1,'stage'=>$op,'payload'=>$payload]);
@@ -122,7 +122,7 @@ final class HandlesResults
                 $last=$history->first();
                 $sid=$last->section??$map[$code]??null;
                 if (!$sections->has($sid)) continue;
-                $samples=$received->get($order->id,collect())->pluck('code');
+                $samples=ReceivedSamples::matching($received->get($order->id,collect()),$code);
                 $state=$last->stage??($samples->isEmpty()?'waiting':'ready');
                 if (!$manager && $reviewer && !in_array($state,['review','approved'],true)) continue;
                 $data=$last?json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR):['rows'=>[['label'=>$code,'value'=>'']],'note'=>''];

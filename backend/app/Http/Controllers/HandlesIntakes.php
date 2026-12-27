@@ -25,7 +25,10 @@ final class HandlesIntakes
                 'discount'=>'required|integer|min:0|max:1200000000','amount'=>'required|integer|min:0|max:1200000000'];
         } elseif ($op==='payment') {
             $rules+=['amount'=>'required|integer|min:1|max:1200000000','balance'=>'required|integer|min:1'];
-        } elseif ($op!=='issue') {
+        } elseif ($op==='issue') {
+            $rules+=['specimen'=>['required','string',\Illuminate\Validation\Rule::in(\App\Domain\Lis\ReceivedSamples::TYPES)],
+                'assays'=>'required|array|min:1|max:12','assays.*'=>'required|string|distinct:strict'];
+        } else {
             $rules['code']='required|digits:14';
             if ($op!=='reprint') $rules['scan']='required|string|digits:14';
         }
@@ -69,6 +72,9 @@ final class HandlesIntakes
                 $events->insert($event+['kind'=>$op,'amount'=>$form['amount']]);
             } else {
                 if ($op==='issue') {
+                    $codes=array_column(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR),'code');
+                    if (array_diff($form['assays'],$codes)) return $warn('اختر تحاليل من نفس الطلب.');
+                    $event['specimen']=json_encode(['type'=>$form['specimen'],'assays'=>array_values($form['assays'])],JSON_THROW_ON_ERROR);
                     do { $code=(string)random_int(10000000000000,99999999999999); }
                     while ((clone $events)->where('code',$code)->exists());
                 } else {

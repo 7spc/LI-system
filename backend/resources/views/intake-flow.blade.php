@@ -43,15 +43,28 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 @if($labels)
 <form method="post" action="{{ $url }}">@csrf
 <input type="hidden" name="intake" value="{{ $v->id }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+<fieldset><legend>تخصيص العينة</legend>
+<label>نوع العينة حسب إجراء المختبر<select name="specimen" required><option value="">اختر النوع</option>
+@foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
+<option>{{ $type }}</option>
+@endforeach
+</select></label>
+<p>حدّد التحاليل التي تخصّ هذا الباركود فقط</p>
+@foreach($v->items as $line)
+<label><input type="checkbox" name="assays[]" value="{{ $line['code'] }}"> {{ $line['code'] }} · {{ $line['title'] }}</label>
+@endforeach
+</fieldset>
 <button name="intake_action" value="issue">＋ عينة جديدة وباركود</button></form>
 @endif
 @foreach($v->samples as $code=>$movements)
 @php($state21=$movements->last(fn($m)=>$m->kind!=='reprint')->kind)
+@php($scope=json_decode($movements->firstWhere('kind','issue')?->specimen ?? 'null',true))
 <section class="sample21">
+<strong>{{ $scope ? $scope['type'].' · '.implode(' / ',$scope['assays']) : 'ملصق سابق · يشمل الطلب' }}</strong>
 <bdi>{{ $code }}</bdi> · {{ $verbs[$state21] }}
 @if($labels && $state21!=='reject')
 @if(session('print21')===(string)$code)
-<div class="sticker" data-barcode="{{ $code }}"><strong>محلي · {{ $short }}</strong><bdi>{{ $code }}</bdi></div>
+<div class="sticker" data-barcode="{{ $code }}"><strong>{{ $scope['type'] ?? 'سابق' }} · {{ $short }}</strong><bdi>{{ $code }}</bdi></div>
 <button type="button" data-paper="label">طباعة الملصق</button>
 @endif
 <form method="post" action="{{ $url }}" class="filter21">@csrf

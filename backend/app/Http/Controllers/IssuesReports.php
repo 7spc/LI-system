@@ -63,7 +63,7 @@ final class IssuesReports
             if ($approved) {
                 $lines=json_decode($order->lines,true,16,JSON_THROW_ON_ERROR);
                 if (!in_array($v->assay,array_column($lines,'code'),true)
-                    || !ReceivedSamples::codes($table('intake_events'),$id)->containsStrict($v->sample))
+                    || !ReceivedSamples::codes($table('intake_events'),$id,$v->assay)->containsStrict($v->sample))
                     return $error('تعذّر الاعتماد. راجع التحليل وباركود العينة المستلمة لهذا الطلب.');
             }
             $table('result_versions')->insert($base+['intake'=>$id,'assay'=>$v->assay,'revision'=>$v->revision+1,
@@ -74,12 +74,12 @@ final class IssuesReports
         }
         if (!$issued) {
             abort_unless($op==='issue',409);
-            $samples=ReceivedSamples::codes($table('intake_events'),$id);
+            $samples=ReceivedSamples::byIntake($table('intake_events')->where('intake',$id))->get($id,collect());
             $tests=[];
             foreach(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
                 $v=$versions->get($line['code']);
                 if (!$v || $v->stage!=='approved') return $error('يجب اعتماد جميع تحاليل الطلب أولاً.');
-                if (!$samples->containsStrict($v->sample) || !$sections->has($v->section))
+                if (!ReceivedSamples::matching($samples,$line['code'])->containsStrict($v->sample) || !$sections->has($v->section))
                     return $error('تعذّر إصدار التقرير. راجع العينة والقسم لكل تحليل.');
                 $tests[]=['title'=>$line['title'],'code'=>$line['code'],'department'=>$sections->get($v->section)->title,
                     'rows'=>$unpack($v->payload)['rows'],'sample'=>$v->sample,'by'=>$v->actor,'time'=>$v->created_at,'revision'=>$v->revision];
