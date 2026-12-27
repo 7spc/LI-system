@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V29 · [Compound assay templates](docs/architecture/PANELS_V29.md) · Local only · NOT RUN
+
 ## V28.9 · [Laboratory catalogue](docs/architecture/CATALOGUE_V28_9.md) · Local only · NOT RUN
 
 ## V28.8 · [Specimen settings](docs/architecture/SPECIMENS_V28_8.md) · Local only · NOT RUN

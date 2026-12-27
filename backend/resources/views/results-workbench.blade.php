@@ -63,7 +63,11 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <label>امسح باركود العينة المخصصة لهذا التحليل<input class="scan" dir="ltr" name="scan" required pattern="[0-9]{14}" inputmode="numeric" maxlength="14" data-valid="{{ $job->last->sample??$job->samples->implode(' ') }}"></label>
 <output aria-live="polite"></output>
 @endif
-@if(!empty($job->config['bands']))
+@php($compound=!empty($job->data['panel']))
+@if($compound)
+<input type="hidden" name="compound" value="1">
+<p>تحليل مركّب · {{ count($job->data['panel']) }} مؤشرات · أدخل قيمة كل مؤشر حسب الترتيب</p>
+@elseif(empty($job->config['panel']) && !empty($job->config['bands']))
 <fieldset><legend>دليل المختبر الحالي · راجع الفئة قبل إدخال المجال</legend>
 @foreach($job->config['bands'] as $band)
 <p>{{ ['all'=>'الجميع','m'=>'ذكر','f'=>'أنثى'][$band['sex']] }} · {{ $band['min'] }} إلى {{ $band['max'] }} سنة · <bdi>{{ $band['value'] }} {{ $job->config['unit'] }}</bdi></p>
@@ -74,13 +78,13 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @foreach($job->data['rows'] as $i=>$row)
 <div class="fields">
 @foreach(['label'=>['المؤشر',70],'value'=>['القيمة',160],'unit'=>['الوحدة',40],'range'=>['المجال المرجعي',100]] as $field=>$meta)
-<label>{{ $meta[0] }}<input dir="auto" maxlength="{{ $meta[1] }}" name="rows[{{ $i }}][{{ $field }}]" value="{{ $row[$field]??'' }}" @required($loop->index<2)></label>
+<label>{{ $meta[0] }}<input dir="auto" maxlength="{{ $meta[1] }}" name="rows[{{ $i }}][{{ $field }}]" @readonly($compound && $field!=='value') value="{{ $row[$field]??'' }}" @required($loop->index<2)></label>
 @endforeach
-@if(!$locked)<button type="button" class="remove" aria-label="حذف السطر">×</button>@endif
+@if(!$locked && !$compound)<button type="button" class="remove" aria-label="حذف السطر">×</button>@endif
 </div>
 @endforeach
 </div>
-@if(!$locked)<button type="button" class="add">＋ إضافة مؤشر</button>@endif
+@if(!$locked && !$compound)<button type="button" class="add">＋ إضافة مؤشر</button>@endif
 <label>ملاحظات داخلية<textarea name="note" maxlength="500">{{ $job->data['note'] }}</textarea></label>
 @if(!$locked)
 <div class="actions"><button name="op" value="draft">حفظ مسودة</button><button class="primary" name="op" value="review">إرسال للمراجعة ←</button></div>

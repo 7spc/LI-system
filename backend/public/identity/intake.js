@@ -81,3 +81,35 @@ for (const scope of document.querySelectorAll('[data-scope28]')) {
  scope.addEventListener('change',refresh);
  refresh();
 }
+
+for (const editor of document.querySelectorAll('.panel29')) {
+ const list=editor.querySelector('[data-components]');
+ const add=editor.querySelector('[data-append]');
+ function refreshPanel(){
+  const count=list.children.length;
+  [...list.children].forEach((row,i)=>{
+   row.querySelector('[data-up]').disabled=i===0;
+   row.querySelector('[data-down]').disabled=i===count-1;
+   for(const field of row.querySelectorAll('input'))
+    field.name=field.name.replace(/^panel\[\d+\]/,'panel['+i+']');
+  });
+  add.disabled=count>=32;
+  editor.querySelector('output').textContent=count?'المؤشرات '+count+' / 32':'تحليل بدون قالب';
+ }
+ add.onclick=()=>{
+  if(list.children.length>=32)return;
+  list.append(editor.querySelector('template').content.cloneNode(true));
+  refreshPanel();
+  list.lastElementChild.querySelector('input').focus();
+ };
+ list.onclick=e=>{
+  const row=e.target.closest('.part29');
+  if(!row)return;
+  if(e.target.matches('[data-delete]'))row.remove();
+  else if(e.target.matches('[data-up]')&&row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);
+  else if(e.target.matches('[data-down]')&&row.nextElementSibling)list.insertBefore(row.nextElementSibling,row);
+  else return;
+  refreshPanel();
+ };
+ refreshPanel();
+}

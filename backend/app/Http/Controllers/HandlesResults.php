@@ -73,7 +73,7 @@ final class HandlesResults
             if ($op==='section') $rules+=['title'=>'required|string|max:64','enabled'=>'required|in:0,1'];
             else $rules['assay']='required|string|max:24';
             if (in_array($op,['draft','review'],true)) {
-                $rules+=['intake'=>'required|ulid','scan'=>'required|string|digits:14','note'=>'nullable|string|max:500',
+                $rules+=['compound'=>'sometimes|in:1','intake'=>'required|ulid','scan'=>'required|string|digits:14','note'=>'nullable|string|max:500',
                     'rows'=>'required|array|min:1|max:32','rows.*'=>'array:label,value,unit,range',
                     'rows.*.label'=>'required|string|max:70','rows.*.value'=>'required|string|max:160',
                     'rows.*.unit'=>'nullable|string|max:40','rows.*.range'=>'nullable|string|max:100'];
@@ -109,7 +109,22 @@ final class HandlesResults
                 $scan=$form['scan'];
                 if (!ReceivedSamples::codes($table('intake_events'),$id,$code)->containsStrict($scan) ||
                     ($last && $last->sample!==$scan)) return $back('العينة غير مستلمة أو لا تطابق الطلب أو المسودة.');
-                $payload=Crypt::encryptString(json_encode(['rows'=>array_values($form['rows']),'note'=>$form['note']??''],JSON_THROW_ON_ERROR));
+                $panel=$last
+                    ? (json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR)['panel']??[])
+                    : ($settings[$code]['panel']??[]);
+                $rows=array_values($form['rows']);
+                if (isset($form['compound']) !== (bool)$panel)
+                    return $back('تغيّر قالب التحليل. حدّث الصفحة قبل إدخال النتيجة.');
+                if ($panel) {
+                    $changed='تغيّرت مؤشرات التحليل. حدّث الصفحة وراجع القيم قبل الحفظ.';
+                    if (count($panel)!==count($rows)) return $back($changed);
+                    foreach ($panel as $index=>$component) {
+                        foreach (['label','unit','range'] as $field) {
+                            if (($component[$field]??'')!==($rows[$index][$field]??'')) return $back($changed);
+                        }
+                    }
+                }
+                $payload=Crypt::encryptString(json_encode(['panel'=>$panel,'rows'=>$rows,'note'=>$form['note']??''],JSON_THROW_ON_ERROR));
                 $versions->insert($base+$key+['section'=>$sid,'sample'=>$scan,'revision'=>$rev+1,'stage'=>$op,'payload'=>$payload]);
             }
             Audit::record('laboratory.results.'.$op,$actor,$org,$id??null);
@@ -134,6 +149,10 @@ final class HandlesResults
                 if (!$manager && $reviewer && !in_array($state,['review','approved'],true)) continue;
                 $config=$settings[$code]??[];
                 $data=$last?json_decode(Crypt::decryptString($last->payload),true,16,JSON_THROW_ON_ERROR):['rows'=>[['label'=>$code,'value'=>'','unit'=>$config['unit']??'']],'note'=>''];
+                if (!$last && !empty($config['panel'])) {
+                    $data['panel']=$config['panel'];
+                    $data['rows']=array_map(fn($component)=>$component+['value'=>''],$config['panel']);
+                }
                 $jobs->put($key,(object)compact('config','order','title','code','sid','history','last','samples','state','data'));
             }
         }

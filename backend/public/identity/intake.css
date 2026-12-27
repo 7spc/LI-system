@@ -58,3 +58,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 .bands29>div{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:8px;margin:6px 0}
 .bands29 input,.bands29 select{min-width:0;width:100%}
 @media(max-width:640px){.bands29>div{grid-template-columns:1fr 1fr;padding:8px;background:#eef8f6;border-radius:12px}}
+
+.panel29{min-width:0;flex:1 1 100%;grid-column:1/-1;border:1px solid #bfdedb;border-radius:18px;padding:16px}
+.panel29 legend,.panel29 output{font-weight:700;color:#12685c;padding:0 10px}
+.part29{display:grid;grid-template-columns:2fr 1fr 2fr auto auto auto;gap:8px;align-items:end;padding:12px;background:#eef7f6;border-radius:14px;margin-bottom:10px}
+.part29 label,.part29 input{min-width:0;width:100%}
+.part29 button[data-delete]{background:#91334a;color:white}
+.part29 button:disabled{opacity:.42}
+@media(max-width:760px){.part29{grid-template-columns:repeat(3,1fr)}.part29 label{grid-column:1/-1}}

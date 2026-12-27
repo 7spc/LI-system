@@ -33,7 +33,7 @@ for(const form of list('form')){
  const scan=form.querySelector('.scan');
  if(!scan)continue;
  const output=form.querySelector('output');
- scan.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();form.querySelector('.fields input').focus();}};
+ scan.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();form.querySelector('.fields input:not([readonly])').focus();}};
  scan.oninput=()=>{
  scan.value=normalize(scan.value);
  const matches=scan.dataset.valid.split(' ').includes(scan.value);
@@ -42,6 +42,7 @@ for(const form of list('form')){
  output.classList.toggle('ok',matches);
  };
  const rows=form.querySelector('.rows'), add=form.querySelector('.add');
+ if(!add)continue;
  function renumber(){
  [...rows.children].forEach((row,i)=>{
  row.querySelector('.remove').disabled=rows.children.length===1;

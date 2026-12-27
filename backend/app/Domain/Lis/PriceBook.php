@@ -17,6 +17,12 @@ final class PriceBook
         $items=Catalogue::items($defs);
         $new=($form['item']??null)==='0';
         $rules = [
+            'panel_editor'=>'required|in:29',
+            'panel'=>'sometimes|array|max:32',
+            'panel.*'=>'required|array:label,unit,range',
+            'panel.*.label'=>'required|string|max:70|distinct:ignore_case',
+            'panel.*.unit'=>'nullable|string|max:40',
+            'panel.*.range'=>'nullable|string|max:100',
             'unit'=>'nullable|string|max:40',
             'bands'=>'required|array|size:8',
             'bands.*'=>'array:sex,min,max,value',
@@ -35,7 +41,9 @@ final class PriceBook
         if ($new) $rules+=['code'=>['required','string','regex:/^[A-Za-z][A-Za-z0-9_-]{0,23}$/D'],
             'title'=>'required|string|max:100','section'=>'required|string|max:26'];
         if (empty($form['types'])) return redirect($url.'#catalog',303)->with('lis_warning','اختر نوع عينة واحداً على الأقل قبل الحفظ.');
-        abort_if(array_diff_key($form,$rules) || Validator::make($form,$rules)->fails(),422);
+        abort_if(array_diff_key($form,$rules),422);
+        if (Validator::make($form,$rules)->fails())
+            return redirect($url.'#catalog',303)->with('lis_warning','راجع بيانات التحليل وأسماء المؤشرات. لا تكرر الاسم أو تتركه فارغاً.');
         $item = (int)$form['item'];
         $warn=fn($msg)=>redirect($url.'#catalog',303)->with('lis_warning',$msg);
         if ($new) {
@@ -48,6 +56,7 @@ final class PriceBook
             abort_unless(isset($items[$item]),422);
             $def=$defs[$item]??[];
         }
+        $def['panel']=array_values($form['panel']??[]);
         $def['unit']=$form['unit']??'';
         $def['bands']=[];
         foreach ($form['bands']??[] as $band) {
@@ -61,6 +70,8 @@ final class PriceBook
                     && $prior['min']<=$band['max'] && $band['min']<=$prior['max']) return $warn('توجد فئات عمرية متداخلة.');
             $def['bands'][]=$band;
         }
+        if ($def['panel'] && ($def['bands'] || $def['unit']!==''))
+            return $warn('للتحليل المركب، اترك وحدة التحليل والفئات العامة فارغة واضبط كل مؤشر على حدة.');
         $rev = (int)$form['revision'];
         if ((int)(clone $prices)->where('item',$item)->max('revision') !== $rev ||
             !$prices->insertOrIgnore(['organization_id'=>$organization,'item'=>$item,

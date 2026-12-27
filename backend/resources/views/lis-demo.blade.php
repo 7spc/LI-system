@@ -75,6 +75,19 @@
 <label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,($specimens[$item[0]]['types'] ?? []),true))>{{ $type }}</label>
 @endforeach
 </fieldset>
+<fieldset class="panel29">
+<legend>مؤشرات التحليل المركّب · اختياري</legend>
+<input type="hidden" name="panel_editor" value="29">
+<p>رتّب المؤشرات حسب ظهورها في التقرير. لكل مؤشر وحدة ومجال ثابت اختياري. اترك الوحدة والفئات العامة فارغة عند استخدام المؤشرات.</p>
+<div data-components>
+@foreach(($defs[$id]['panel']??[]) as $n=>$part)
+@include('component-row',['pos'=>$n,'part29'=>$part])
+@endforeach
+</div>
+<template>@include('component-row',['pos'=>0,'part29'=>[]])</template>
+<button type="button" data-append>＋ إضافة مؤشر</button>
+<output aria-live="polite"></output>
+</fieldset>
 <fieldset class="bands29"><legend>المجالات المرجعية حسب العمر والجنس</legend>
 <p>العمر بالسنوات المكتملة والحدّان مشمولان. اترك الصف فارغاً إذا لم يُعتمد مجال.</p>
 @for($n=0;$n<8;$n++)
