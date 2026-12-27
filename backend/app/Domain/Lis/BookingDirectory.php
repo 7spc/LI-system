@@ -12,6 +12,12 @@ final class BookingDirectory
         return collect($db->select('SELECT * FROM laboratory_workspace.directory25(?::date) ORDER BY priority,title',[$month.'-01'],false))->keyBy('org');
     }
 
+    public static function canCheckIn($booking,$now): bool
+    {
+        return $booking->state==='confirmed'
+            && \Illuminate\Support\Carbon::parse($booking->starts)->tz('Asia/Baghdad')->toDateString()===$now->toDateString();
+    }
+
     public static function available($lab, $at): bool
     {
         return $lab && $lab->used < $lab->quota && $at->isFuture()

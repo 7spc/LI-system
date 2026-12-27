@@ -81,8 +81,7 @@ final class LaboratoryTeam
                 $data = ['manager' => $manager, 'asOf' => time()];
                 if ($db->getDatabaseName()==='li_browser_pilot_test') {
                     $id=$this->reader->eligible($db,$org)->where('m.user_id',$actor->id)->where('m.status','active')->value('m.id');
-                    $role=$id ? $db->table('laboratory_workspace.demo_roles')->where('organization_id',$org)
-                        ->where('member',$id)->orderByDesc('revision')->value('duty') : null;
+                    $role=\App\Domain\Lis\WorkspaceAccess::duty($db,$org,$id);
                     $data['employee']=$id!==null;
                     $data['lis']=\App\Domain\Lis\WorkspaceAccess::allowed($manager,$role);
                 }

@@ -23,7 +23,7 @@ final class TaskHub
         $team=$roster->get(['m.id','m.user_id','u.email'])->keyBy('id');
         abort_unless($manager || $team->count()===1,403);
         $member=$team->firstWhere('user_id',$actor)?->id;
-        $duty=$member?($table('demo_roles')->where('member',$member)->orderByDesc('revision')->value('duty')??'none'):'none';
+        $duty=\App\Domain\Lis\WorkspaceAccess::duty($db,$org,$member);
         $events=$table('task_events');
         if (!$manager) $events->where('member',$member);
         $tasks=[];
@@ -91,7 +91,7 @@ final class TaskHub
         }
         $alerts=HubAlerts::read($table,$manager,$member,$duty,$url,$now);
         $total=$open+array_sum(array_column($alerts,1));
-        $stamp=hash('sha256',json_encode([$alerts,array_column($tasks,'rev')],JSON_THROW_ON_ERROR));
+        $stamp=hash('sha256',json_encode([$today,$duty,$manager,$alerts,array_map(fn($task)=>$task['rev'],$tasks),$late],JSON_THROW_ON_ERROR));
         $headers=['Cache-Control'=>'private, no-store','Vary'=>'Accept'];
         if ($request->header('Accept')==='application/vnd.li.hub+json') return response()->json(compact('total','stamp'),200,$headers);
         uasort($tasks,fn($a,$b)=>[!$a['active'],!$a['late'],$a['priority']!=='urgent',$a['due']]<=>[!$b['active'],!$b['late'],$b['priority']!=='urgent',$b['due']]);

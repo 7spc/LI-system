@@ -20,15 +20,15 @@
 </svg><strong>{{ $total }}</strong><small data-ui39>إجمالي المتابعة</small></div></section>
 <div class="cards">
 @foreach(['alerts'=>['تنبيهات الأقسام',$total-$open],'open'=>['مهام مفتوحة',$open],'late'=>['تجاوزت الموعد',$late],'review'=>['بانتظار الاعتماد',$review]] as $filter=>$card)
-<button data-filter="{{ $filter }}" aria-pressed="false">{{ $card[0] }}<strong>{{ $card[1] }}</strong></button>
+<button data-ui39 data-filter="{{ $filter }}" aria-pressed="false">{{ $card[0] }}<strong>{{ $card[1] }}</strong></button>
 @endforeach
 </div>
 <div class="columns"><aside id="alerts"><h2 data-ui39>صندوق التنبيهات</h2>
 @forelse($alerts as [$label,$count,$link])
-<a class="notice" href="{{ $link }}"><b>{{ $count }}</b><span>{{ $label }}</span>↗</a>
+<a class="notice" href="{{ $link }}"><b>{{ $count }}</b><span data-ui39>{{ $label }}</span>↗</a>
 @empty<p data-ui39>لا توجد تنبيهات حالياً.</p>@endforelse
 <small data-ui39>تتغيّر الأعداد عند معالجة السجلات الأصلية وتحديث المركز.</small></aside>
-<section id="tasks"><h2>{{ $manager?'مهام الفريق':'مهامي' }}</h2>
+<section id="tasks"><h2 data-ui39>{{ $manager?'مهام الفريق':'مهامي' }}</h2>
 @if($manager)
 <details id="assign"><summary data-ui39>إسناد مهمة جديدة</summary>
 @if($team->count())
@@ -49,18 +49,18 @@
 <option data-ui39 value="all">كل المهام</option><option data-ui39 value="open">المفتوحة</option><option data-ui39 value="late">المتأخرة</option><option data-ui39 value="urgent">العاجلة المفتوحة</option><option data-ui39 value="review">بانتظار الاعتماد</option><option data-ui39 value="done">المكتملة والملغاة</option></select></div>
 @foreach($tasks as $id=>$task)
 <details id="t{{ $id }}" class="task" data-tags="{{ $task['active']?'open':'done' }} {{ $task['late']?'late':'' }} {{ $task['state']==='submit'?'review':'' }} {{ $task['active'] && $task['priority']==='urgent'?'urgent':'' }}">
-<summary><span class="tag">{{ $states[$task['state']] }}</span>
-<b>{{ $task['title'] }}</b><small>{{ $task['priority']==='urgent'?'عاجلة · ':'' }}{{ $task['late']?'متأخرة · ':'' }}{{ $task['due'] }}</small></summary>
+<summary><span data-ui39 class="tag">{{ $states[$task['state']] }}</span>
+<b>{{ $task['title'] }}</b><small>@if($task['priority']==='urgent')<bdi data-ui39>عاجلة</bdi> · @endif @if($task['late'])<bdi data-ui39>متأخرة</bdi> · @endif {{ $task['due'] }}</small></summary>
 @if($manager)<p data-ui39>المكلّف · <bdi>{{ $team->get($task['member'])?->email??'عضوية غير نشطة' }}</bdi></p>@endif
 @foreach($task['log'] as [$at,$verb,$note,$user])
-<article><b>{{ $verb }}</b> <small>{{ $at }} · {{ $user }}</small><p>{{ $note }}</p></article>
+<article><b data-ui39>{{ $verb }}</b> <small>{{ $at }} · {{ $user }}</small><p>{{ $note }}</p></article>
 @endforeach
 @php($ops=$allowed($task))
 @if($ops)
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="task" value="{{ $id }}"><input type="hidden" name="rev" value="{{ $task['rev'] }}">
 <label data-ui39 class="full">تفاصيل الإنجاز أو سبب القرار<textarea name="note" maxlength="400" @required(!in_array('begin',$ops,true))></textarea></label>
-@foreach($ops as $op)<button name="op" value="{{ $op }}" class="{{ $op==='cancel'?'danger':'' }}">{{ $verbs[$op] }}</button>@endforeach
+@foreach($ops as $op)<button data-ui39 name="op" value="{{ $op }}" class="{{ $op==='cancel'?'danger':'' }}">{{ $verbs[$op] }}</button>@endforeach
 </form>
 @endif
 </details>

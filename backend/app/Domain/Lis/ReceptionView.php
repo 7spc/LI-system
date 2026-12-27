@@ -22,15 +22,20 @@ final class ReceptionView
         $cash=$desk?(clone $events)->where('kind','payment')->where('created_at','>=',$today)->orderByDesc('created_at')->get():collect();
         $daily=(clone $intakes)->where('created_at','>=',$today);
         $summary=['orders'=>$daily->count(),'gross'=>$desk?$daily->sum('gross'):0,'discount'=>$desk?$daily->sum('discount'):0];
+        if (!$desk) $intakes->select('id','actor','urgent','created_at','lines');
         $flow=$intakes->orderByDesc('urgent')->orderByDesc('created_at')->get();
         if (!$desk) $events->where('kind','<>','payment');
         $ledger=$events->orderBy('created_at')->get()->groupBy('intake');
         foreach ($flow as $row) {
             $log=$ledger->get($row->id,collect());
-            $row->paid=$log->sum('amount');
-            $row->due=$row->gross-$row->discount-$row->paid;
+            $row->paid=$desk?$log->sum('amount'):0;
+            $row->due=$desk?$row->gross-$row->discount-$row->paid:0;
             $row->samples=$log->whereNotNull('code')->groupBy('code');
             $row->items=json_decode($row->lines,true,16,JSON_THROW_ON_ERROR);
+            if (!$desk) {
+                $row->items=array_map(fn($item)=>array_intersect_key($item,['code'=>true,'title'=>true]),$row->items);
+                unset($row->lines);
+            }
             $missing=array_column($row->items,'code');
             foreach ($row->samples as $set) {
                 $issued=$set->firstWhere('kind','issue');

@@ -47,7 +47,11 @@ final class LisDemoController
                 abort_unless($session->get('web_login_epoch')===WebLoginRealm::currentEpoch()
                     && WebLoginRealm::allows($actor,WebLoginRealm::ORGANIZATION)
                     ,403);
-                if ($write) $db->selectOne('SELECT pg_advisory_xact_lock(hashtext(?))', ['demo:'.$organization],false);
+                // Read capabilities and module data under the same organisation lock as role changes.
+                $lock=$write && $request->query()!==['shell'=>'1']
+                    ? 'SELECT pg_advisory_xact_lock(hashtext(?))'
+                    : 'SELECT pg_advisory_xact_lock_shared(hashtext(?))';
+                $db->selectOne($lock,['demo:'.$organization],false);
                 if ($request->query()===['employee'=>'1'])
                     return $this->hr->handle($db,$organization,$actor->id,false,$request,$url,true);
                 $manager=LaboratoryTeamPolicy::manager($db,$actor,$organization,new OrganizationPermissionGate($db));

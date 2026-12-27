@@ -58,7 +58,8 @@ final class Link {
             int status=c.getResponseCode();
             if(portal)jar.put(endpoint.toURI(),c.getHeaderFields());
             if(status==303&&portal&&fields!=null){c.disconnect();return load();}
-            if(status==419&&portal)return load();
+            // Never replay a write or present an expired submission as successful.
+            if(status==419&&portal)throw new SecurityException();
             if(status==403)throw new SecurityException();
             if(status!=200)throw new IOException();
             try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){

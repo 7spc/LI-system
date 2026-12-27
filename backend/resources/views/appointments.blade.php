@@ -29,7 +29,7 @@
 <form method="post" action="{{ $url }}" class="filter21">@csrf
 <input type="hidden" name="at" value="{{ Illuminate\Support\Carbon::parse($opening->starts)->tz('Asia/Baghdad')->format('Y-m-d H:i') }}">
 <bdi>{{ $date($opening->starts) }}</bdi>
-<button name="booking_action" value="{{ $opening->closed?'reopen':'close' }}">{{ $opening->closed?'إعادة فتح':'إغلاق' }}</button></form>
+<button data-ui39 name="booking_action" value="{{ $opening->closed?'reopen':'close' }}">{{ $opening->closed?'إعادة فتح':'إغلاق' }}</button></form>
 @endforeach
 </details>
 @endif
@@ -37,19 +37,21 @@
 <p data-ui39>لا توجد باقة مفعّلة مرتبطة بطلب تسجيل إلكتروني لهذا المختبر.</p>
 @endif
 @forelse($appointments as $b)
-<details class="visit25 past21"><summary><bdi>{{ $date($b->starts) }}</bdi> · {{ $b->info['profile']['full_name'] }} · {{ ['pending'=>'جديد','confirmed'=>'مؤكد','declined'=>'مرفوض','arrived'=>'حضر','cancelled'=>'ملغي'][$b->state] }}</summary>
+<details class="visit25 past21"><summary><bdi>{{ $date($b->starts) }}</bdi> · {{ $b->info['profile']['full_name'] }} · <bdi data-ui39>{{ ['pending'=>'جديد','confirmed'=>'مؤكد','declined'=>'مرفوض','arrived'=>'حضر','cancelled'=>'ملغي'][$b->state] }}</bdi></summary>
 <p>{{ implode(' · ',array_column($b->info['tests'],'code')) }} · {{ number_format(array_sum(array_column($b->info['tests'],'price'))) }} د.ع</p>
-@if($b->intake)<a href="#v{{ $b->intake }}">فتح الطلب والحساب</a>@endif
+@if($b->intake)<a data-ui39 href="#v{{ $b->intake }}">فتح الطلب والحساب</a>@endif
 @if(in_array($b->state,['pending','confirmed'],true))
 <p data-ui39>الهاتف <bdi>{{ $b->info['profile']['mobile'] }}</bdi> · الميلاد <bdi>{{ $b->info['profile']['birth'] }}</bdi></p>
 <form method="post" action="{{ $url }}" autocomplete="off">@csrf
 <input type="hidden" name="booking" value="{{ $b->id }}">
-@if($b->state==='pending')
+@if($b->state==='pending' && \Illuminate\Support\Carbon::parse($b->starts)->isFuture())
 <button data-ui39 name="booking_action" value="confirm">تأكيد الموعد</button>
-@else
+@elseif(\App\Domain\Lis\BookingDirectory::canCheckIn($b,now('Asia/Baghdad')))
 <label data-ui39>رمز الحضور من تطبيق المريض<input name="pin" inputmode="numeric" pattern="[0-9]{8}" required></label>
-<label class="choice21"><input type="checkbox" name="verified" value="yes" required>تحققت من الهوية وموافقة المراجع على ربط ملفه ومعالجة الطلب وإيصال تقريره وفق السياسة.</label>
+<label data-ui39 class="choice21"><input type="checkbox" name="verified" value="yes" required>تحققت من الهوية وموافقة المراجع على ربط ملفه ومعالجة الطلب وإيصال تقريره وفق السياسة.</label>
 <button data-ui39 name="booking_action" value="arrive">تسجيل الحضور وفتح الطلب</button>
+@else
+<p data-ui39>{{ $b->state==='pending'?'انتهى وقت تأكيد الموعد.':'يُسجّل الحضور يوم الموعد بعد التأكيد.' }}</p>
 @endif
 <button data-ui39 class="reject21" formnovalidate name="booking_action" value="decline">رفض وتحرير الموعد</button>
 </form>

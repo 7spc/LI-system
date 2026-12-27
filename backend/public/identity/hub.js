@@ -12,6 +12,7 @@ function applyFilters(){
  byId('empty').hidden=count>0;
  for(const card of filters)card.setAttribute('aria-pressed',String(card.dataset.filter===mode.value));
 }
+window.addEventListener('language39',applyFilters);
 search.oninput=applyFilters;
 mode.onchange=applyFilters;
 for(const card of filters)card.onclick=()=>{
@@ -23,7 +24,7 @@ if(byId('create'))byId('create').onclick=()=>byId('assign').open=true;
 const target=byId(location.hash.slice(1));
 if(target?.matches('details'))target.open=true;
 document.addEventListener('submit',event=>{
- if(['cancel','close'].includes(event.submitter?.value)&&!confirm(event.submitter.textContent+'؟'))event.preventDefault();
+ if(['cancel','close'].includes(event.submitter?.value)&&!confirm(event.submitter.textContent+(document.documentElement.lang==='en'?'?':'؟')))event.preventDefault();
 });
 const refresh=byId('refresh');
 let checking=false;
@@ -34,6 +35,8 @@ setInterval(async()=>{
   const res=await fetch(refresh.href,{headers:{Accept:'application/vnd.li.hub+json'},cache:'no-store'});
   if(!res.ok){refresh.textContent=(document.documentElement.lang==='en'?'Check session ↻':'تحقق من الجلسة ↻');return;}
   const data=await res.json();
+  const badge=document.querySelector('.bell38 sup');
+  if(badge)badge.textContent=data.total||'';
   refresh.textContent=data.stamp!==refresh.dataset.stamp?(document.documentElement.lang==='en'?'Updates · Total ':'تحديثات جديدة · الإجمالي ')+data.total+' ↻':(document.documentElement.lang==='en'?'Refresh centre ↻':'تحديث المركز ↻');
  }catch{refresh.textContent=(document.documentElement.lang==='en'?'Refresh failed · Retry':'تعذّر التحديث · حاول مجدداً');}
  finally{checking=false;}

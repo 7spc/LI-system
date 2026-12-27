@@ -46,7 +46,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <fieldset data-scope28><legend data-ui39>تخصيص العينة</legend>
 <label data-ui39>نوع العينة حسب إجراء المختبر<select name="specimen" required><option data-ui39 value="">اختر النوع</option>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
-<option>{{ $type }}</option>
+<option data-ui39 value="{{ $type }}">{{ $type }}</option>
 @endforeach
 </select></label>
 <p data-ui39>حدّد التحاليل التي تخصّ هذا الباركود فقط</p>
@@ -90,9 +90,9 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 <p id="none21" @if($flow->count()) hidden @endif>ماكو طلبات مطابقة حالياً.</p>
 </section>
 @if($desk)
-<section id="cash" class="panel"><small>الصندوق · {{ now('Asia/Baghdad')->toDateString() }}</small><h2 data-ui39>تقرير اليوم بالدينار العراقي</h2>
+<section id="cash" class="panel"><small><span data-ui39>الصندوق</span> · {{ now('Asia/Baghdad')->toDateString() }}</small><h2 data-ui39>تقرير اليوم بالدينار العراقي</h2>
 <div class="grid21">@foreach(['إجمالي الطلبات'=>$summary['gross'],'الخصومات'=>$summary['discount'],'صافي الفواتير'=>$summary['gross']-$summary['discount'],'المقبوض اليوم'=>$cash->sum('amount'),'كل الديون القائمة'=>$flow->sum('due')] as $title=>$number)
-<div class="metric21">{{ $title }}<strong>{{ number_format($number) }}</strong></div>
+<div class="metric21"><span data-ui39>{{ $title }}</span><strong>{{ number_format($number) }}</strong></div>
 @endforeach</div>
 <p data-ui39>المقبوض يشمل تسديدات الطلبات القديمة اليوم.</p>
 @foreach($cash as $entry)

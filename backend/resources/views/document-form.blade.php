@@ -12,7 +12,7 @@
 @if(in_array($action,['create','revise'],true))
 <label data-ui39>عنوان الوثيقة<input name="title" required maxlength="120" value="{{ $doc['title']??'' }}"></label>
 <label data-ui39>التصنيف<select name="category" required><option data-ui39 value="">اختر التصنيف</option>
-@foreach($categories as $category)<option @selected(($doc['category']??'')===$category)>{{ $category }}</option>@endforeach
+@foreach($categories as $category)<option data-ui39 value="{{ $category }}" @selected(($doc['category']??'')===$category)>{{ $category }}</option>@endforeach
 </select></label>
 <label data-ui39>تاريخ الانتهاء · اختياري<input type="date" name="expiry" value="{{ $doc['expiry']??'' }}"></label>
 @endif
@@ -20,5 +20,5 @@
 <label data-ui39 class="drop">اختيار ملف أو إسقاطه هنا<input type="file" required name="file" accept=".pdf,.jpg,.jpeg,.png"><small data-ui39>PDF · PNG · JPEG / ١٫٥ ميغابايت كحد أقصى</small></label>
 @endif
 <label>{{ $action==='attach'?'عنوان المرفق':'وصف الحركة أو سببها' }}<input name="note" required maxlength="300"></label>
-<button>{{ $verbs[$action] }}</button>
+<button data-ui39>{{ $verbs[$action] }}</button>
 </form>

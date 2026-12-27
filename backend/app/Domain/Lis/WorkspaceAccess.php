@@ -10,6 +10,30 @@ use Illuminate\Validation\Rule;
 
 final class WorkspaceAccess
 {
+    public static function departments(): array
+    {
+        $groups=$map=[];
+        foreach(Catalogue::ITEMS as $i=>[$code,$title,$group]) {
+            $groups[$group]??='D'.$i;
+            $map[$code]=$groups[$group];
+        }
+        return [$groups,$map];
+    }
+
+    public static function duty($db,string $org,?string $member): string
+    {
+        if (!$member) return 'none';
+        $role=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$org)
+            ->where('member',$member)->orderByDesc('revision')->value('duty')??'none';
+        if (!str_starts_with($role,'result:')) return $role;
+        $section=substr($role,7);
+        $enabled=$db->table('laboratory_workspace.sections')->where('organization_id',$org)
+            ->where('section',$section)->orderByDesc('revision')->value('enabled');
+        // Built-in departments have no row until the first edit.
+        if ($enabled===null) $enabled=in_array($section,self::departments()[0],true);
+        return $enabled?$role:'none';
+    }
+
     public static function allowed(bool $manager, ?string $duty): bool
     {
         return $manager || in_array($duty,['desk','labels','reviewer','quality','archive','hr'],true)
@@ -28,7 +52,7 @@ final class WorkspaceAccess
         $roles=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
             ->orderByDesc('revision')->get()->unique('member')->keyBy('member');
         $member=(clone $staff)->where('m.user_id',$actor->id)->value('m.id');
-        $duty=$roles->get($member ?? '')->duty ?? 'none';
+        $duty=self::duty($db,$organization,$member);
         $desk=$manager || $duty==='desk';
         $labels=$manager || $duty==='labels';
         $technician=$duty==='reviewer' || str_starts_with($duty,'result:');

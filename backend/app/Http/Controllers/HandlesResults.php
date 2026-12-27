@@ -13,19 +13,9 @@ final class HandlesResults
 {
     public function __construct(private readonly IssuesReports $reports) {}
 
-    private function defaults22(): array
-    {
-        $groups=$map=[];
-        foreach(\App\Domain\Lis\Catalogue::ITEMS as $i=>[$code,$title,$group]) {
-            $groups[$group]??='D'.$i;
-            $map[$code]=$groups[$group];
-        }
-        return [$groups,$map];
-    }
-
     public function sections($db,$org)
     {
-        [$groups]=$this->defaults22();
+        [$groups]=\App\Domain\Lis\WorkspaceAccess::departments();
         $sections=collect();
         foreach($groups as $title=>$id) $sections->put($id,(object)['title'=>$title,'enabled'=>true,'revision'=>0]);
         foreach($db->table('laboratory_workspace.sections')->where('organization_id',$org)->orderBy('revision')->get() as $row)
@@ -37,7 +27,7 @@ final class HandlesResults
     {
         $home=$url.'?work=1';
         $table=fn($key)=>$db->table('laboratory_workspace.'.$key)->where('organization_id',$org);
-        [, $map]=$this->defaults22();
+        [, $map]=\App\Domain\Lis\WorkspaceAccess::departments();
         $defs=\App\Domain\Lis\Catalogue::definitions($table('demo_prices'));
         $catalog=\App\Domain\Lis\Catalogue::items($defs);
         $settings=[];

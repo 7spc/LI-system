@@ -81,6 +81,11 @@
                 translate(el);
             }
             for(const [el,attr,ar] of attrs) el.setAttribute(attr,text(ar));
+            for(const item of document.querySelectorAll('option[data-section41]')){
+                const disabled=item.dataset.active41==='0';
+                item.textContent=(en()?'Results · ':'إدخال النتائج · ')+item.dataset.section41+
+                    (disabled?(en()?' (disabled)':' (متوقف)'):'');
+            }
             for(const field of document.querySelectorAll('[data-print40]')) field.value=root.lang;
             if(!lab) window.liPlans39();
             window.dispatchEvent(new Event('language39'));

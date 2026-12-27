@@ -149,6 +149,7 @@ public final class MainActivity extends Activity {
         if(ValueAnimator.areAnimatorsEnabled()){pulse.setPivotX(0);pulse.setScaleX(0);pulse.animate().scaleX(1).setDuration(680).start();}
     }
     void reset(int index){
+        if(index!=0)stopGps();
         page=index;body.removeAllViews();scroll.scrollTo(0,0);nav.removeAllViews();
         if(data.has("profile")){
             String[] tabs={tr("المختبرات","Labs"),tr("مواعيدي","Visits"),tr("صحتي","Health")};
@@ -189,7 +190,7 @@ public final class MainActivity extends Activity {
         pairing();
     }
     void pairing(){
-        redraw=this::pairing;
+        busy=false;redraw=this::pairing;
         link.clear();notice.setOnClickListener(null);stopGps();here=null;reset(-1);hero(tr("أهلاً بيك","Welcome"),tr("اربط هاتفك بالنسخة المحلية عبر USB","Connect your phone to the local workspace via USB"));
         LinearLayout c=box(body,WHITE);
         text(c,tr("شغّل PAIR-ANDROID.cmd على الحاسبة وأدخل الرمز المؤقت. الربط مخصص للمريض فقط.","Run PAIR-ANDROID.cmd on your computer and enter the temporary code. Pairing is for patient access only."),15,GRAY);
@@ -208,7 +209,7 @@ public final class MainActivity extends Activity {
                 dialog.getDatePicker().setMaxDate(System.currentTimeMillis());dialog.show();
             });
         }
-        EditText phone=field(c,tr("الموبايل العراقي · 07","Iraqi mobile · 07"),InputType.TYPE_CLASS_PHONE,11);
+        EditText phone=field(c,tr("الموبايل العراقي · 07","Iraqi mobile · 07"),InputType.TYPE_CLASS_PHONE,18);
         EditText password=field(c,tr("كلمة المرور · 10 أحرف على الأقل","Password · At least 10 characters"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,64);
         CheckBox agree=signup?check(c,tr("أوافق على حفظ الاسم والميلاد والهاتف محلياً ومشاركتها عند الحجز مع المختبر المختار. لا يوجد تحقق SMS ولا ربط تلقائي بملفات قديمة.","I agree to local storage of my name, date of birth and phone, and sharing them with the selected lab when booking. No SMS verification or automatic linking to earlier records.")):null;
         button(c,signup?tr("إنشاء حساب","Create account"):tr("دخول","Sign in"),()->{
@@ -221,22 +222,24 @@ public final class MainActivity extends Activity {
     Map<String,String> form(String action){Map<String,String> f=new HashMap<>();f.put("action",action);return f;}
     void send(Map<String,String> f,int to){request(()->link.submit(f),to);}
     void request(Callable<JSONObject> call,int to){
+        final long session=epoch.get();
         if(busy)return;busy=true;notice.setText(tr("جارٍ الاتصال…","Connecting…"));
         io.execute(()->{
             try{
                 JSONObject reply=call.call();
                 ui.post(()->{
-                    if(isDestroyed())return;
+                    if(isDestroyed()||epoch.get()!=session)return;
                     busy=false;notice.setText(tr("نسخة محلية  •  بيانات وهمية فقط","Local preview  •  Fictional data only"));
                     if(reply.has("report")){report(reply.optJSONObject("report"));return;}
                     data=reply;
                     if(!str(reply,"message").isEmpty())toast(serverMessage(str(reply,"message")));
-                    if(!data.has("profile")){stopWatch();here=null;auth(false);}
+                    if(!data.has("profile")){stopWatch();here=null;notice.setOnClickListener(null);auth(false);}
                     else{show(to);watch();syncPush();}
                 });
             }catch(Exception ex){
                 ui.post(()->{
-                    busy=false;if(isDestroyed())return;
+                    if(isDestroyed()||epoch.get()!=session)return;
+                    busy=false;
                     notice.setText(tr("تعذّر الاتصال · تحقق من الربط","Connection failed · Check pairing"));
                     if(ex instanceof SecurityException){stopWatch();link.clear();data=new JSONObject();here=null;pairing();}
                     toast(tr("تحقق من الاتصال أو صلاحية الرمز والطلب","Check the connection, code and request"));
@@ -425,7 +428,7 @@ public final class MainActivity extends Activity {
             notice.setText(tr("جارٍ تحديد الموقع…","Finding your location…"));
             locator=new LocationListener(){
                 public void onLocationChanged(Location l){
-                    if(locator!=this)return;
+                    if(locator!=this || !data.has("profile") || page!=0)return;
                     stopGps();here=l;notice.setText(tr("موقع تقريبي · لا يُرفع للخادم","Approximate location · Not uploaded"));if(page==0)labs();
                 }
                 public void onStatusChanged(String p,int s,Bundle e){}
@@ -442,9 +445,9 @@ public final class MainActivity extends Activity {
     }
     void syncPush(){
         if(!data.has("profile") || !getSystemService(NotificationManager.class).areNotificationsEnabled())return;
+        final long run=epoch.get();
         Cloud.token(token->{
-            long run=epoch.get();
-            if(!watching || isDestroyed())return;
+            if(epoch.get()!=run || !watching || isDestroyed())return;
             io.execute(()->{
                 if(epoch.get()!=run)return;
                 try{link.register(token);}catch(Exception ignored){}
@@ -459,7 +462,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] perms,int[] results){
         super.onRequestPermissionsResult(code,perms,results);
-        if(code==5){
+        if(code==5 && data.has("profile") && page==0){
             if(granted(Manifest.permission.ACCESS_FINE_LOCATION)||granted(Manifest.permission.ACCESS_COARSE_LOCATION))locate();
             else toast(tr("تقدر تبحث يدوياً بدون موقع","You can search manually without location"));
         }
@@ -501,8 +504,8 @@ public final class MainActivity extends Activity {
     @Override protected void onStop(){hiddenSince=SystemClock.elapsedRealtime();stopGps();super.onStop();}
     @Override protected void onStart(){
         super.onStart();
-        if(hiddenSince>0 && SystemClock.elapsedRealtime()-hiddenSince>120000 && data.has("profile")){
-            stopWatch();data=new JSONObject();link.clear();recreate();
+        if(hiddenSince>0 && SystemClock.elapsedRealtime()-hiddenSince>120000 && (data.has("profile")||busy)){
+            stopWatch();data=new JSONObject();here=null;redraw=null;body.removeAllViews();nav.removeAllViews();link.clear();recreate();
         }
         hiddenSince=0;
     }

@@ -34,7 +34,7 @@
 <label data-ui39>الاسم الكامل<input name="name" autocomplete="name" required minlength="3" maxlength="100"></label>
 <label data-ui39>تاريخ الميلاد<input type="date" name="birth" max="{{ now('Asia/Baghdad')->toDateString() }}" required></label>
 @endif
-<label data-ui39>رقم الموبايل العراقي<input name="phone" type="tel" autocomplete="tel" maxlength="11" dir="ltr" placeholder="07XXXXXXXXX" required></label>
+<label data-ui39>رقم الموبايل العراقي<input name="phone" type="tel" autocomplete="tel" maxlength="18" dir="ltr" placeholder="07XXXXXXXXX" required></label>
 <label data-ui39>كلمة المرور<input type="password" name="password" minlength="10" maxlength="64" placeholder="10 أحرف على الأقل" autocomplete="{{ $mode==='signup'?'new-password':'current-password' }}" required></label>
 @if($mode==='signup')
 <details><summary data-ui39>شروط الاستخدام والخصوصية</summary>

@@ -73,7 +73,7 @@
 <label data-ui39>الحالة<select name="enabled"><option data-ui39 value="1">متاح</option><option value="0" @selected($last && !$last->enabled)>متوقف</option></select></label>
 <fieldset class="types28"><legend data-ui39>أنواع العينات المسموحة · اختر واحداً أو أكثر</legend>
 @foreach(\App\Domain\Lis\ReceivedSamples::TYPES as $type)
-<label><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,($specimens[$item[0]]['types'] ?? []),true))>{{ $type }}</label>
+<label data-ui39><input type="checkbox" name="types[]" value="{{ $type }}" @checked(in_array($type,($specimens[$item[0]]['types'] ?? []),true))>{{ $type }}</label>
 @endforeach
 </fieldset>
 <fieldset class="panel29">

@@ -28,7 +28,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 @if(session('saved22'))<p class="success" data-event40 data-ui39 role="status">{{ session('saved22') }}</p>@endif
 <div class="metrics">
 @foreach($states as $key=>$title)
-<button data-filter="{{ $key }}" aria-pressed="false"><span>{{ $title }}</span><strong>{{ $jobs->where('state',$key)->count() }}</strong></button>
+<button data-filter="{{ $key }}" aria-pressed="false"><span data-ui39>{{ $title }}</span><strong>{{ $jobs->where('state',$key)->count() }}</strong></button>
 @endforeach
 </div>
 <section class="panel" id="jobs">
@@ -47,7 +47,7 @@ $when=fn($t)=>Illuminate\Support\Carbon::parse($t)->tz('Asia/Baghdad')->format('
 <summary><bdi>{{ $job->code }}</bdi><span>{{ $job->title }}<small>{{ $department->title }}</small></span>
 <span><bdi>{{ substr($job->order->id,-10) }}</bdi><small>{{ $when($job->order->created_at) }}</small></span>
 @if($job->order->urgent)<em data-ui39>عاجل</em>@endif
-<strong>{{ $department->enabled?$states[$job->state]:'القسم متوقف' }}</strong></summary>
+<strong data-ui39>{{ $department->enabled?$states[$job->state]:'القسم متوقف' }}</strong></summary>
 <div class="sheet">
 @if($job->samples->isEmpty())
 <p data-ui39>يظهر نموذج الإدخال بعد تسجيل الاستلام في طلب العينة.</p>

@@ -186,7 +186,7 @@ $due=array_sum(array_column($suppliers,'due'));
 <section id="expenses"><h2 data-ui39>المصاريف التشغيلية</h2>
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="kind" value="expense">
-<label data-ui39>التصنيف<select name="category">@foreach($categories as $key=>$title)<option value="{{ $key }}">{{ $title }}</option>@endforeach</select></label>
+<label data-ui39>التصنيف<select name="category">@foreach($categories as $key=>$title)<option data-ui39 value="{{ $key }}">{{ $title }}</option>@endforeach</select></label>
 <label data-ui39>الوصف<input name="note" maxlength="150" required></label><label data-ui39>المبلغ المدفوع<input type="number" name="amount" min="1" required></label><button data-ui39>حفظ المصروف</button></form>
 <h3>المصاريف حسب التصنيف · {{ $month }}</h3>
 @foreach($costs as $category=>$amount)<div class="line">{{ $category }}<b>{{ $money($amount) }}</b></div>@endforeach

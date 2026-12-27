@@ -58,7 +58,7 @@ final class HandlesBookings
             Audit::record('laboratory.calendar.publish',$actor,$org);
             return $done("تم نشر $count موعد جديد.");
         }
-        abort_unless(is_string($f['booking']??null) && in_array($op,['confirm','decline','arrive'],true),422);
+        abort_unless(is_string($f['booking']??null) && !Validator::make($f,['booking'=>'required|ulid'])->fails() && in_array($op,['confirm','decline','arrive'],true),422);
         $query=$db->table('laboratory_workspace.bookings')->where('organization_id',$org)->where('id',$f['booking']);
         $b=$query->lockForUpdate()->first();
         if (!$b || !in_array($b->state,['pending','confirmed'],true)) return $back('تغيّرت حالة الحجز.');
@@ -66,7 +66,7 @@ final class HandlesBookings
         $state=$op==='confirm'?'confirmed':'declined';
         $intake=null;
         if ($op==='arrive') {
-            if ($b->state!=='confirmed' || Carbon::parse($b->starts)->tz('Asia/Baghdad')->toDateString()!==$now->toDateString())
+            if (!\App\Domain\Lis\BookingDirectory::canCheckIn($b,$now))
                 return $back('يُسجّل الحضور يوم الموعد بعد التأكيد.');
             $data=json_decode(Crypt::decryptString($b->payload),true,12,JSON_THROW_ON_ERROR);
             $limit='checkin25:'.$b->id;

@@ -17,7 +17,7 @@ final class WorkspaceShell
         $staff=app(LaboratoryTeamReader::class)->eligible($db,$org)->where('m.status','active');
         $member=(clone $staff)->where('m.user_id',$actor)->value('m.id');
         abort_unless($manager || $member,403);
-        $duty=$member?($table('demo_roles')->where('member',$member)->orderByDesc('revision')->value('duty')??'none'):'none';
+        $duty=\App\Domain\Lis\WorkspaceAccess::duty($db,$org,$member);
         $workspace=route('laboratory.workspace',['organization'=>$org]);
         $links=[['home','الرئيسية',$workspace,'Overview'],['bell','الإشعارات والمهام',$url.'?hub=1','Task centre']];
         $add=function($icon,$title,$path,$en)use(&$links,$url){$links[]=[$icon,$title,$url.$path,$en];};
@@ -46,6 +46,7 @@ final class WorkspaceShell
         if ($lab) $add('leaf','مساحة التدريب','?training=1','Training');
         $headers=['Cache-Control'=>'private, no-store'];
         if ($request->isMethod('post')) {
+            abort_if(array_diff(array_keys($request->post()),['q','_token']),422);
             $term=$request->post('q');
             abort_unless(is_string($term) && mb_strlen(trim($term))>=2 && mb_strlen($term)<=80,422);
             $matches=[];
@@ -69,8 +70,10 @@ final class WorkspaceShell
             }
             $tasks=$table('task_events')->where('kind','assign');
             if (!$manager) $tasks->where('member',$member);
-            foreach ($tasks->select('task','payload')->cursor() as $row)
+            foreach ($tasks->select('task','payload')->orderByDesc('created_at')->cursor() as $row) {
+                if (count($matches)>=24) break;
                 $push('مهمة',json_decode(Crypt::decryptString($row->payload),true,8,JSON_THROW_ON_ERROR)['title'],'?hub=1#t'.$row->task);
+            }
             if ($manager) {
                 foreach (Catalogue::items(Catalogue::definitions($table('demo_prices'))) as $id=>$test)
                     $push('تحليل',$test[0].' · '.$test[1],'#test38-'.$id);

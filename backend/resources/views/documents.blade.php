@@ -23,7 +23,7 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 <path d="M77 110H115" stroke="#0c5b61" stroke-width="7" stroke-linecap="round"/></svg></section>
 <div class="stats">
 @foreach($labels as $key=>$label)
-<button type="button" data-state="{{ $key }}" aria-pressed="false"><strong>{{ $counts[$key] }}</strong>{{ $label }}</button>
+<button data-ui39 type="button" data-state="{{ $key }}" aria-pressed="false"><strong>{{ $counts[$key] }}</strong>{{ $label }}</button>
 @endforeach
 </div>
 @if($counts['expired']+$counts['soon']>0)
@@ -34,13 +34,13 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 </details>
 <section class="library"><div class="tools"><input type="search" id="find" placeholder="ابحث بالعنوان أو المرجع أو وصف المرفق" aria-label="بحث">
 <select id="category" aria-label="التصنيف"><option data-ui39 value="">كل التصنيفات</option>
-@foreach($categories as $category)<option>{{ $category }}</option>@endforeach
+@foreach($categories as $category)<option data-ui39 value="{{ $category }}">{{ $category }}</option>@endforeach
 </select><button data-ui39 id="reset">عرض الكل</button><output aria-live="polite">{{ count($docs) }} وثيقة</output></div>
 @foreach($docs as $id=>$doc)
 <details class="record" id="d{{ $id }}" data-kind="{{ $doc['category'] }}" data-status="{{ $doc['state'] }}">
 <summary><span class="file">{{ strtoupper($doc['history'][$doc['current']]['ext']) }}</span>
 <span class="title"><b>{{ $doc['title'] }}</b><small>{{ $doc['category'] }} · إصدار {{ $doc['version'] }} · {{ $doc['scope']==='private'?'خاص بالمدير':'مشترك' }}</small></span>
-<span class="badge">{{ $labels[$doc['state']] }}</span><bdi>{{ $doc['expiry']??'بلا تاريخ' }}</bdi></summary>
+<span data-ui39 class="badge">{{ $labels[$doc['state']] }}</span><bdi>{{ $doc['expiry']??'بلا تاريخ' }}</bdi></summary>
 <p data-ui39>مرجع الوثيقة <bdi>{{ $id }}</bdi></p>
 @if(!$doc['archived'])
 @foreach(['revise','attach'] as $action)

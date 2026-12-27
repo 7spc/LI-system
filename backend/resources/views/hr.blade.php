@@ -106,7 +106,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 @if(!$times && !$present)<p data-ui39>لا توجد سجلات دوام.</p>@endif</section>
 <section id="requests"><h2 data-ui39>الإجازات والرواتب</h2><p data-ui39>تأكيد صرف الراتب يسجّل مصروفاً بتاريخ اليوم. لا ينفّذ تحويلاً مالياً.</p>
 @forelse(array_reverse($requests,true) as $ref=>$r)
-<details><summary>{{ $personName($r['member']) }} · {{ $r['kind']==='leave'?'إجازة':('راتب '.$r['month']) }} · <em>{{ $states[$r['state']] }}</em></summary>
+<details><summary>{{ $personName($r['member']) }} · {{ $r['kind']==='leave'?'إجازة':('راتب '.$r['month']) }} · <em data-ui39>{{ $states[$r['state']] }}</em></summary>
 @if($r['kind']==='leave')<p>من {{ $r['start'] }} إلى {{ $r['end'] }}</p>
 @else<p>الأساسي {{ number_format($r['base']) }} · مكافآت {{ number_format($r['bonus']) }} · استقطاعات {{ number_format($r['deduct']) }} · الصافي {{ number_format($r['net']) }} د.ع</p>@endif
 <p>{{ $r['note'] }} · <bdi>{{ $ref }}</bdi></p>

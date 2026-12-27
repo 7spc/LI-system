@@ -53,12 +53,14 @@ final class PatientPortal
             $items=\App\Domain\Lis\Catalogue::ITEMS;
             $progress=collect($db->select('SELECT * FROM laboratory_workspace.progress25()',[],false))->keyBy('booking');
             if ($post) {
+                abort_if(array_diff(array_keys($form),['_token','action','booking']),422);
                 abort_unless($op==='report' && !Validator::make($form,['booking'=>'required|ulid'])->fails(),422);
                 $visit=(clone $mine)->where('id',$form['booking'])->where('state','arrived')->first();
                 $blob=$progress->get($form['booking'])?->report;
                 abort_unless($visit && $blob,403);
                 $report=$decode($blob);
-                abort_unless($visit->intake && ($report['intake']??null)===$visit->intake,403);
+                abort_unless($visit->intake && ($report['intake']??null)===$visit->intake
+                    && is_string($report['serial']??null) && !empty($report['tests']),403);
                 if ($native) return response()->json(['report'=>$report]);
                 return response()->view('lab-report',['report'=>$report,'pdf'=>false,'patientView'=>true,'home'=>'/patient']);
             }

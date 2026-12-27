@@ -14,13 +14,13 @@ final class HandlesPatientForm
         $rules=['patient_action'=>'required|in:register,find',
             'birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.now('Asia/Baghdad')->toDateString(),
             'mobile'=>['required','string','regex:/^07[0-9]{9}$/D']];
-        $rules+=['full_name'=>['required','string','min:3','max:120',"regex:/^[\\p{L}\\p{M} .’'-]+$/u"]];
+        // Historical app profiles may contain characters rejected by new registrations.
+        $rules['full_name']=$create ? \App\Domain\Lis\Registry::nameRules(120) : ['required','string','min:3','max:120'];
         if ($create) {
             $rules+=['consent_by'=>'required|in:self,guardian','notice'=>'required|in:2026-12-26.23','accepted'=>'required|accepted'];
         }
         if (is_string($form['mobile']??null)) {
-            $phone=strtr($form['mobile'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
-            $form['mobile']=preg_replace('/^(?:[+]964|00964)7/','07',preg_replace('/[ -]/','',$phone));
+            $form['mobile']=\App\Domain\Lis\Registry::phone($form['mobile']);
         }
         if (array_diff_key($form,$rules) || Validator::make($form,$rules)->fails())
             return $back('راجع الاسم وتاريخ الميلاد ورقم الهاتف والموافقة المطلوبة للتسجيل.');

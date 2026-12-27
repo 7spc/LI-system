@@ -3,13 +3,13 @@ const get=id=>document.getElementById(id);
 const cards=[...document.querySelectorAll('[data-state]')];
 const records=[...document.querySelectorAll('.record')];
 const norm=s=>s.trim().toLowerCase().replace(/[أإآ]/g,'ا');
-const texts=records.map(r=>norm(r.textContent));
+
 let state='';
 function filter(){
  const term=norm(get('find').value),cat=get('category').value;
  let n=0;
  records.forEach((row,i)=>{
-  row.hidden=!!((cat&&cat!==row.dataset.kind)||(state&&state!==row.dataset.status)||!texts[i].includes(term));
+  row.hidden=!!((cat&&cat!==row.dataset.kind)||(state&&state!==row.dataset.status)||(term&&!norm(row.textContent).includes(term)));
   if(!row.hidden)n++;
  });
  cards.forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.state===state)));

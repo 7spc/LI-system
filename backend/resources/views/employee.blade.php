@@ -55,7 +55,7 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 <button data-ui39 name="kind" value="leave">تقديم طلب إجازة</button></form>
 @endif
 @foreach(array_reverse($leaves) as $r)
-<article><em>{{ $states[$r['state']] }}</em><p>{{ $r['start'] }} — {{ $r['end'] }}</p><small>{{ $r['note'] }}</small></article>
+<article><em data-ui39>{{ $states[$r['state']] }}</em><p>{{ $r['start'] }} — {{ $r['end'] }}</p><small>{{ $r['note'] }}</small></article>
 @endforeach</section>
 <section id="pay"><h2 data-ui39>كشوف الرواتب</h2>
 @forelse(array_reverse($payroll,true) as $ref=>$pay)

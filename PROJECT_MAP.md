@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V41 · [Cross-module review](docs/architecture/AUDIT_V41.md) · Local only · NOT RUN
+
 ## V40 · [LI Care and report localisation](docs/architecture/CARE_V40.md) · Local only · NOT RUN
 
 ## V39 · [Web design and English navigation](docs/architecture/DESIGN_V39.md) · Local only · NOT RUN

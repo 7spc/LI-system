@@ -28,8 +28,8 @@ final class PatientAccess
         $create=$op==='signup';
         $rules=['action'=>'required|in:signup,login','phone'=>['required','string','regex:/^07[0-9]{9}$/D'],
             'password'=>'required|string|min:10|max:64'];
-        if ($create) $rules+=['name'=>'required|string|min:3|max:100','birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.$now->toDateString(),'agree'=>'accepted'];
-        if (is_string($form['phone']??null)) $form['phone']=strtr($form['phone'],array_combine(mb_str_split('٠١٢٣٤٥٦٧٨٩'),range(0,9)));
+        if ($create) $rules+=['name'=>Registry::nameRules(100),'birth'=>'required|date_format:Y-m-d|after:1899-12-31|before_or_equal:'.$now->toDateString(),'agree'=>'accepted'];
+        if (is_string($form['phone']??null)) $form['phone']=Registry::phone($form['phone']);
         if (Validator::make($form,$rules)->fails() || strlen($form['password'])>72) return $back('تحقق من الاسم والميلاد ورقم الهاتف وكلمة المرور والموافقة.');
         $key=hash_hmac('sha256','portal25|'.$form['phone'],app('encrypter')->getKey());
         $db->selectOne("SELECT set_config('li.login_key',?,true)",[$key],false);
