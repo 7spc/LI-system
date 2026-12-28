@@ -27,12 +27,21 @@ def build_gateway(address, port, gate, mobile_seed=None):
             super().setup()
             self.connection.settimeout(15)
 
+        def send_response(self, code, message=None):
+            if code >= 400:
+                key = str(code) if str(code) in self.server.errors else 'other'
+                with mobile.lock:
+                    self.server.errors[key] += 1
+            super().send_response(code, message)
+
         def stop(self, status):
             self.send_response(status)
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Content-Type', 'text/plain; charset=utf-8')
             self.end_headers()
-            self.wfile.write('افتح OPEN-INBOX.cmd أولاً، ثم افتح المشروع بنفس المتصفح.'.encode())
+            english = self.headers.get('Accept-Language','').lower().startswith('en')
+            message = ('Open OPEN-INBOX.cmd first in the same browser.' if english else 'افتح OPEN-INBOX.cmd أولاً، ثم افتح المشروع بنفس المتصفح.') if status==403 else ('Request failed.' if english else 'تعذّر تنفيذ الطلب.')
+            self.wfile.write(message.encode())
 
         def mobile_reply(self, data):
             raw = json.dumps(data).encode()
@@ -109,4 +118,8 @@ def build_gateway(address, port, gate, mobile_seed=None):
                 upstream.close()
 
         do_GET = do_POST = forward
-    return ThreadingHTTPServer(address, LocalApp)
+    server = ThreadingHTTPServer(address, LocalApp)
+    server.mobile = mobile
+    server.errors = {str(i):0 for i in (400,401,403,404,409,419,422,429,500,502,503)}
+    server.errors['other'] = 0
+    return server

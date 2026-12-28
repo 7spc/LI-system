@@ -73,5 +73,5 @@ class Mobile:
             item = self.devices.get(token)
             if not item:
                 return -1
-            self.lock.wait_for(lambda: str(item['version']) != last, timeout=22)
-            return item['version']
+            self.lock.wait_for(lambda: token not in self.devices or str(item['version']) != last, timeout=22)
+            return item['version'] if self.valid(token) else -1

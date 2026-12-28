@@ -251,6 +251,7 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
     inbox_thread = None
     gateway = None
     gateway_thread = None
+    control = None
     state_created = False
     try:
         if existing:
@@ -282,6 +283,9 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
         cmd('psql', '-XAtq', '-h', '127.0.0.1', '-p', pg_port, '-U', 'li_app',
             '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', str(ROOT / 'scripts/database/lis_runtime_boundary.sql'),
             env=dict(SHELL_ENV, PGPASSWORD=runtime_pw))
+        if (home/'restored43').is_file():
+            cmd(*pg_cli, '-d', DB, env=penv, text='DELETE FROM public.sessions;', capture=True)
+            (home/'restored43').unlink()
         if check_intake and existing:
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:
@@ -326,6 +330,10 @@ if ($data["message"] !== "Test local support") exit(2);
         inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, app, home/'inbox.json'))
         inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
         inbox_thread.start()
+        if docker and not verify and not check_intake:
+            import control43
+            control = control43.start(gateway, inbox_server, server, (*pg_cli,'-d',DB), penv,
+                                      dict(SHELL_ENV, PGPASSWORD=runtime_pw), home)
         mode600(p, json.dumps({'fixture':fixture, 'operator_token':key,'mobile_seed':mobile_seed}))
         state_created = True
         if not check_intake:
@@ -344,6 +352,9 @@ if ($data["message"] !== "Test local support") exit(2);
         else:
             server.wait()
     finally:
+        if control is not None:
+            control.shutdown()
+            control.server_close()
         if gateway is not None:
             if gateway_thread is not None and gateway_thread.is_alive():
                 gateway.shutdown()

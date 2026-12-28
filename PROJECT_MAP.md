@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V43 · [Local operations](docs/architecture/CONTROL_V43.md) · Local only · NOT RUN
+
 ## V42 · [Integration review](docs/architecture/INTEGRATION_V42.md) · Local only · NOT RUN
 
 ## V41 · [Cross-module review](docs/architecture/AUDIT_V41.md) · Local only · NOT RUN
