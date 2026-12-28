@@ -20,7 +20,7 @@ def uid():
     return ''.join('0123456789ABCDEFGHJKMNPQRSTVWXYZ'[(n >> i) & 31] for i in range(125,-1,-5))
 
 
-def start(gateway, inbox, php, cli, env, runtime, home):
+def commands(gateway, inbox, php, cli, env, runtime, home):
     mobile = gateway.mobile
 
     def query(sql):
@@ -62,7 +62,7 @@ def start(gateway, inbox, php, cli, env, runtime, home):
                          WHERE event ~ '^[a-zA-Z0-9_.-]+$' ORDER BY created_at DESC,id DESC LIMIT 15""")
         guard = list(cli)
         guard[guard.index('fixture_admin')] = 'li_app'
-        boundary = subprocess.run([*guard,'-f','/app/scripts/database/lis_runtime_boundary.sql'],
+        boundary = subprocess.run([*guard,'-f',str(Path(__file__).resolve().parents[1]/'scripts/database/lis_runtime_boundary.sql')],
                                   env=runtime, capture_output=True, timeout=6).returncode==0
         return json.dumps(dict(database=True,php=php.poll() is None,gateway=alive(8090),
                                inbox=alive(8091), isolation=boundary,freeMB=shutil.disk_usage(home).free//1048576,
@@ -70,6 +70,12 @@ def start(gateway, inbox, php, cli, env, runtime, home):
 
     def tag(key):
         return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+    return action
+
+
+def start(*args):
+    action = commands(*args)
 
     class Handler(socketserver.StreamRequestHandler):
         def handle(self):

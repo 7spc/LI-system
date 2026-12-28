@@ -121,7 +121,7 @@ final class PatientPortal
                 }
                 $row=$health->first();
                 return response()->json(['csrf'=>csrf_token(),'message'=>$session->get('message25',''),
-                    'profile'=>$profile,'health'=>$row?$decode($row->payload):(object)[],'revision'=>$row->revision??0,
+                    'profile'=>$profile,'health'=>$row?(object)$decode($row->payload):(object)[],'revision'=>$row->revision??0,
                     'labs'=>$cards,'visits'=>$appointments]);
             }
             return response()->view('patient-home',compact('labs','prices','items','slots','profile','visits','progress'));

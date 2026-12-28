@@ -64,7 +64,12 @@ class PhaseOne(unittest.TestCase):
             clone(source,backup)
             with self.assertRaises(RuntimeError):
                 clone(source,backup)
-            clone(backup,restored)
+            clone(backup,restored,restore=True)
+            self.assertTrue((restored/'live/restored43').exists())
+            durable.store(backup/'live/inbox.json',{'messages':[]})
+            with self.assertRaisesRegex(RuntimeError,'integrity mismatch'):
+                clone(backup,Path(folder)/'bad',restore=True)
+            self.assertFalse((Path(folder)/'bad/live').exists())
             self.assertEqual(durable.read(restored/'live/inbox.json'),{'messages':['test']})
             self.assertEqual((source/'live/pg/PG_VERSION').read_text(),'17')
 

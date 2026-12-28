@@ -107,6 +107,10 @@ def build_gateway(address, port, gate, mobile_seed=None):
                     mobile.response(device,res.getheader('X-LI-Channel'),res.getheader('X-LI-Changed'))
                 self.send_response(res.status)
                 for k, v in res.getheaders():
+                    if k.lower() == 'x-li-term-end' and v.isascii() and v.isdecimal() and len(v) <= 12:
+                        self.send_header(k, v)
+                    if k.lower() == 'x-li-term-soon' and v in ('0', '1'):
+                        self.send_header(k, v)
                     if k.lower() not in HOP and not k.lower().startswith('x-li-'):
                         self.send_header(k, v)
                 self.send_header('Content-Length', str(len(data)))

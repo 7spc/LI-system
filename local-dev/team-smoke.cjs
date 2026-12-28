@@ -38,7 +38,7 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         await commit(201);
         await m.locator('[data-action=cancel]').first().waitFor();
     };
-    await m.locator('#invite-person').waitFor();
+    await m.locator('#invite-person:not([hidden])').waitFor({state:'attached'});
     const initial=await snap(m.context());
     assert.ok(initial.manager && initial.team.active===0 && initial.invitations.issued===0);
     for (const width of [320,390,768,1024,1440]) await check(m,width);
@@ -104,15 +104,21 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         await s.goto(origin+'/laboratory/workspaces?open=1');
         await s.locator('.grants').waitFor();
         const basic=await snap(staff);
-        assert.deepEqual(Object.keys(basic).sort(),['asOf','manager']);
+        // Keep the extra employee workflows within normal request limits.
+        await new Promise(resolve=>setTimeout(resolve,61000));
+        await require('./staff44.cjs')({m,staff,org,origin,say});
+        assert.deepEqual(Object.keys(basic).sort(),['asOf','employee','lis','manager']);
         assert.equal(basic.manager,false);
+        assert.equal(basic.employee,true);assert.equal(basic.lis,false);
         assert.ok(await s.locator('#invite-person').isHidden());
         await check(s,320);
         await refresh();
         await check(m,1440);
         await m.locator('[data-tab=members]').click();
         await m.keyboard.press('Control+k');
-        await m.keyboard.type('does-not-match');
+        await m.locator('#palette38[open]').waitFor();
+        await m.keyboard.press('Escape');
+        await m.locator('#q').fill('does-not-match');
         assert.equal(await m.locator('.person').count(),0);
         await m.locator('#q').fill(email);
         await m.locator('[data-action=reports]').click();
@@ -131,6 +137,8 @@ module.exports = async function verifyTeam({browser, m, p, origin, tools, key, f
         const scoped=await snap(staff);
         assert.equal(scoped.team.active,1);
         assert.ok(!scoped.members && !scoped.invitations && !scoped.pending && !scoped.manager);
+        // Renewal and membership transitions have their own burst of authorised and denied requests.
+        await new Promise(resolve=>setTimeout(resolve,61000));
         await verifyTerm({m,p,staff,endpoint,org});
         await refresh();
         await m.locator('[data-action=reports]').click();

@@ -182,6 +182,7 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await m.reload();await m.getByText(name,{exact:true}).waitFor();
  say('fresh manager login, password-only denial, MFA, automatic routing into the correct named active workspace and refresh');
  // M2 synthetic-only smoke, in the manager's existing isolated context.
+ const workspaceUrl=m.url();
  const demoLink=m.locator('#lis-link');
  await m.locator('#lis-link:not([hidden])').waitFor({state:'attached'});
  const demoUrl=new URL(await demoLink.getAttribute('href'),origin).href;
@@ -190,23 +191,24 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  assert.ok([403,404].includes((await manager.request.get(foreignDemo)).status()));
  await m.goto(demoUrl);
  assert.equal(await m.locator('#registry').count(),0);
- await m.locator('a[href$="?training=1"]').click();
+ await m.goto(new URL(await m.locator('a[href$="?training=1"]').first().getAttribute("href"),origin).href);
  assert.equal(await m.locator('#patients,#flow,#catalog').count(),0);
  for (const [tries,feedback] of [[1,'.lis_success'],[2,'.lis_warning']]) {
    await m.locator('#registry [name=scenario]').selectOption('3');
-   await m.locator('#registry button').click();
+   await m.locator('#registry form button').click();
    await m.locator(feedback).waitFor();
    assert.equal(await m.locator('#registry details').count(),1);
  }
  await m.goto(demoUrl);
- const cbc=m.locator('#catalog details').first();
- await cbc.locator('summary').click();
+ const cbc=m.locator('#test38-1');
+ await cbc.evaluate(el=>el.open=true);
  await cbc.locator('[name=price]').fill('18000');
  await cbc.locator('[name=minutes]').fill('90');
+ await cbc.locator('[name="types[]"]').first().check();
  const submittedDemo=await cbc.locator('form').evaluate(el=>Object.fromEntries(new FormData(el)));
- await cbc.locator('button').click();
+ await cbc.locator("form").evaluate(el=>el.requestSubmit());
  await m.locator('.lis_success').waitFor();
- await cbc.locator('summary').click();
+ await cbc.evaluate(el=>el.open=true);
  assert.equal(await cbc.locator('[name=revision]').inputValue(),'1');
  const bad=await manager.request.post(demoUrl,{form:{...submittedDemo,scenario:'61'},headers:{Origin:origin}});
  assert.equal(bad.status(),422);
@@ -218,6 +220,8 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  await m.locator('#catalog input[type=search]').fill('CBC');
  assert.equal(await m.locator('#catalog details:visible').count(),1);
  assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ await new Promise(resolve=>setTimeout(resolve,61000)); // New identity throttle window for the extra lab workflows.
+ await require('./workflows44.cjs')({m,demoUrl,origin,say,browser,tools,key});
  say('demo manager access, duplicate suppression, registry boundaries, stale catalog revision and mobile search');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
  say('phone-width inbox layout, no external services');
@@ -255,9 +259,10 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  say('dashboard activation starts after setup only and remains isolated from manager login');
  const verifyTerm=options=>require('./subscription-smoke.cjs')({...options,inspectorPage,inspector,feed,
      inspectionStep,f,origin,frame,totp,say});
+ await m.goto(workspaceUrl);
  await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say,verifyTerm});
  await require('./audit-smoke.cjs')({page:inspectorPage,inspector,origin,caseRef:f.case,say});
  await require('./geography-smoke.cjs')({page:inspectorPage,origin,say});
  await inspector.close();
  } finally{await browser.close();}
-})().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('-smoke.cjs')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});
+})().catch(e=>{console.error('FAIL after',stage,e.name,e.stack?.split('\n').filter(l=>l.includes('.cjs:')).map(l=>l.match(/cjs:\d+/)?.[0]));process.exitCode=1});

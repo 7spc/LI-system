@@ -51,7 +51,7 @@ final class HumanResources
                 case 'seen': $seen[$data['ref']]=true; break;
                 case 'profile':
                     $profiles[$member]=array_merge($data,['rev'=>$id]);
-                    $detail=$data['name'].' · '.$data['job'].' · '.$data['contract'].' · '.$data['start'].' / '.($data['end']??'مفتوح').' · '.number_format($data['base']);
+                    $detail=$data['name'].' · '.$data['job'].' · '.$data['contract'].' · '.$data['start'].' / '.($data['end']??'مفتوح').' · '.number_format((int)$data['base']);
                     break;
                 case 'shift':
                     $shifts[$id]=$data;
@@ -66,7 +66,7 @@ final class HumanResources
                     break;
                 case 'leave': case 'payroll':
                     $requests[$id]=$data+['employee'=>$profiles[$member]['name'],'job'=>$profiles[$member]['job'],'state'=>'pending','by'=>$event->actor];
-                    $detail=($kind==='leave'?$data['start'].' — '.$data['end']:$data['month'].' · '.number_format($data['net'])).' · '.$detail;
+                    $detail=($kind==='leave'?$data['start'].' — '.$data['end']:$data['month'].' · '.number_format((int)$data['net'])).' · '.$detail;
                     break;
                 default:
                     $requests[$data['ref']]['state']=$kind;
@@ -114,6 +114,7 @@ final class HumanResources
                 'in'=>[], 'out'=>['ref'=>$uid], default=>['note'=>$note]
             };
             if (array_diff_key($f,$rules)||Validator::make($f,$rules)->fails()) return $fail('راجع التواريخ والحقول والمبالغ.');
+            foreach (['base','bonus','deduct'] as $moneyField) if (isset($f[$moneyField])) $f[$moneyField]=(int)$f[$moneyField];
             $token=$f['token'];
             unset($f['token']);
             if ((clone $events)->where('token',$token)->exists()) return $fail('الحركة مسجّلة مسبقاً.');

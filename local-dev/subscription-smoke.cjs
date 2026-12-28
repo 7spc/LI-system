@@ -33,6 +33,7 @@ module.exports=async function verify({m,p,staff,endpoint,org,inspectorPage:page,
     const activation=await read();
     await move('soon');
     assert.equal((await read()).state,'soon');
+    assert.equal(Number((await manager.request.get(endpoint)).headers()['x-li-term-end']), (await read()).ends);
     assert.equal((await manager.request.get(endpoint)).headers()['x-li-term-soon'],'1');
     assert.equal((await staff.request.get(endpoint)).status(),200);
     await move('end');

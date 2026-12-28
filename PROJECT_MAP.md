@@ -1,5 +1,7 @@
 # LI-system — Living Project Map
 
+## V44.1 · [Local execution record](docs/architecture/LOCAL_V44_1.md) · Synthetic data only · Partial coverage
+
 ## V44 · [Requirements and acceptance register](docs/architecture/AUDIT_V44.md) · Local only · NOT RUN
 
 ## V43 · [Local operations](docs/architecture/CONTROL_V43.md) · Local only · NOT RUN

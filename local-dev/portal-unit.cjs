@@ -13,7 +13,7 @@ const ui = {'#apply':{querySelectorAll:q=>q==='fieldset'?steps:q==='input,select
     addEventListener:(name,fn)=>handlers[name]=fn},'#next':item(),'#back':item(),'#summary':item(),'#counter':item()};
 for (const id of ['plan-revision','plan-staff','plan-flags','plan-price','term','plan-title','plan-capacity','plan-daily','plan-period']) ui['#'+id]=item();
 Object.defineProperty(ui,'input[name=tier]:checked',{get:()=>fields.find(f=>f.checked)});
-vm.runInNewContext(script('apply'),{document:{querySelector:q=>ui[q],createElement:item}});
+vm.runInNewContext(script('apply'),{window:{liText39:s=>s,liPlans39(){},addEventListener(){}},document:{documentElement:{lang:'ar'},querySelector:q=>ui[q],createElement:item}});
 const forward=ui['#next'].onclick;
 steps[0].elements=[{reportValidity:()=>false}];
 forward();
@@ -52,7 +52,7 @@ const status = {scrollIntoView(){}};
 ui['#send-status'] = status;
 const submit = {};
 ui['#apply'].querySelector = () => submit;
-const sandbox = {document:{querySelector:q=>ui[q],createElement:item},FormData:class {},AbortSignal,
+const sandbox = {window:{liText39:s=>s,liPlans39(){},addEventListener(){}},document:{documentElement:{lang:'ar'},querySelector:q=>ui[q],createElement:item},FormData:class {},AbortSignal,
     fetch:async()=>({status:422})};
 vm.runInNewContext(script('apply'),sandbox);
 (async()=>{

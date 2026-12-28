@@ -44,7 +44,7 @@ final class QualityDesk
                 $note=($devices[$device]['active']?'تشغيل':'إيقاف').' · '.$note;
             } elseif ($kind==='check') {
                 $checks[$id]=$data+['date'=>$date];
-                if ($data['decision']==='flag') $cases[$id]=$data+['state'=>'open','rev'=>$id,'date'=>$date];
+                if ($data['decision']==='flag') $cases[$id]=['state'=>'open','rev'=>$id,'date'=>$date]+$data;
                 $note=$data['assay'].' · '.$data['lot'].' · '.$data['reading'].' · '.($data['decision']==='flag'?'متابعة':'مقبول').' · '.$note;
             } else {
                 $case=$data['case'];

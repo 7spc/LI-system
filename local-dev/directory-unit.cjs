@@ -11,7 +11,7 @@ function control(){
 }
 const nodes=Object.fromEntries(['governorate','district','subdistrict','location','show-point'].map(k=>['#'+k,control()]));
 const form=control();
-const ctx={document:{querySelector:q=>nodes[q]},Option:class {constructor(label,value){this.value=value;}},form,queueMicrotask};
+const ctx={window:{liText39:s=>s},document:{querySelector:q=>nodes[q]},Option:class {constructor(label,value){this.value=value;}},form,queueMicrotask};
 vm.runInNewContext(source.slice(source.indexOf('function bindDirectory'),source.indexOf('const directory =')),ctx);
 ctx.bindDirectory({dataset:{tree:JSON.stringify(tree)}});
 const g=nodes['#governorate'],d=nodes['#district'],a=nodes['#subdistrict'];

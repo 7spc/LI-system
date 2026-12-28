@@ -34,7 +34,7 @@ STATE_BASENAME = 'li-local-owner-' + str(os.getuid())
 
 def cmd(*args, env=SHELL_ENV, text=None, capture=False):
     return subprocess.run(args, cwd=BACKEND, env=env, input=text, text=True,
-                          stdout=subprocess.PIPE if capture else None, check=True, timeout=150).stdout
+                          stdout=subprocess.PIPE if capture else None, check=True, timeout=420 if args[0]=="node" else 150).stdout
 
 
 def mode600(path, data):
@@ -203,7 +203,11 @@ def serve(docker, verify=False, check_intake=False):
                 p.unlink(missing_ok=True)
             run_instance(home, existing, docker, verify, check_intake, p, folder)
         if check_intake:
-            with durable.locked(root) as (home, existing):
+            from snapshot import clone
+            clone(root, folder/'backup')
+            clone(folder/'backup', folder/'restored', restore=True)
+            print('PASS 17 cold PG17 copy, checksum and restore into new storage',flush=True)
+            with durable.locked(folder/'restored') as (home, existing):
                 if not existing:
                     raise RuntimeError('Missing restart data')
                 run_instance(home, True, docker, False, True, p, folder)
@@ -287,6 +291,9 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
             cmd(*pg_cli, '-d', DB, env=penv, text='DELETE FROM public.sessions;', capture=True)
             (home/'restored43').unlink()
         if check_intake and existing:
+            count=cmd(*pg_cli,'-d',DB,env=penv,text='SELECT count(*) FROM public.sessions;',capture=True)
+            if count.strip()!='0':
+                raise RuntimeError('Restored sessions must be empty')
             state = durable.read(home/'inbox.json')
             if len(state['messages']) != 2 or len(state['tickets']) != 1:
                 raise RuntimeError('Restart failed to restore the test inbox.')
@@ -330,10 +337,14 @@ if ($data["message"] !== "Test local support") exit(2);
         inbox_server = build_server((host, 8091), key, gate, *operator_callbacks(fixture, owner, app, home/'inbox.json'))
         inbox_thread = Thread(target=inbox_server.serve_forever, daemon=True)
         inbox_thread.start()
-        if docker and not verify and not check_intake:
+        if (docker and not verify) or check_intake:
             import control43
-            control = control43.start(gateway, inbox_server, server, (*pg_cli,'-d',DB), penv,
+            params=(gateway, inbox_server, server, (*pg_cli,'-d',DB), penv,
                                       dict(SHELL_ENV, PGPASSWORD=runtime_pw), home)
+            if check_intake:
+                probe=control43.commands(*params)
+            else:
+                control=control43.start(*params)
         mode600(p, json.dumps({'fixture':fixture, 'operator_token':key,'mobile_seed':mobile_seed}))
         state_created = True
         if not check_intake:
@@ -342,6 +353,20 @@ if ($data["message"] !== "Test local support") exit(2);
         if check_intake:
             from verify_intake import run_checks
             run_checks(key)
+            cmd(*pg_cli, "-d", DB, "-f", str(FIXTURE/"isolation44.sql"),env=penv)
+            print("PASS two-lab QC and task visibility and QC write isolation",flush=True)
+            import native44
+            native44.check(mobile_seed)
+            state=json.loads(probe('status'))
+            if probe('ping')!='ok' or not state['isolation'] or not state['sessions'] or len(state['devices'])!=1:
+                raise RuntimeError('Missing operator state')
+            handle=state['sessions'].split('|')[0]
+            if probe('session '+handle)!='1' or probe('device all')!='1':
+                raise RuntimeError('Revocation failed')
+            after=json.loads(probe('status'))
+            if after['devices'] or handle in after['sessions'] or 'local.revoke.device.all' not in after['audit']:
+                raise RuntimeError('Stale operator state')
+            print('PASS 17 health, runtime isolation guard, session and Android revocation, audit',flush=True)
         elif verify:
             test_env = dict(SHELL_ENV, PLAYWRIGHT_PATH=str(BACKEND / 'tests/browser/node_modules/playwright'))
             for name in ('TMPDIR', 'PLAYWRIGHT_BROWSERS_PATH', 'LAB_CHROMIUM_PATH'):

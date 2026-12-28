@@ -82,7 +82,7 @@ final class HandlesOperations
                 $due=$value-$data['paid'];
                 $bills[$id]=$data+['due'=>$due,'total'=>$value,'date'=>$date->toDateString()];
                 $suppliers[$data['supplier']]['due']+=$due;
-                $detail=$suppliers[$data['supplier']]['name'].' · '.$data['invoice'].' · دفع '.number_format($data['paid']);
+                $detail=$suppliers[$data['supplier']]['name'].' · '.$data['invoice'].' · دفع '.number_format((int)$data['paid']);
                 if ($inside) { $purchases+=$value; $paid+=$data['paid']; }
             } elseif ($kind==='pay') {
                 $value=(int)$data['amount'];
@@ -145,6 +145,7 @@ final class HandlesOperations
                 default=>['lot'=>'required|string|max:32','qty'=>$qty,'note'=>'required|string|max:150','expected'=>'required|integer|min:1']
             };
             if (array_diff_key($f,$rules)||Validator::make($f,$rules)->fails()) return $fail('راجع البيانات والكميات والتواريخ. لم تُحفظ الحركة.');
+            if (isset($f['paid'])) $f['paid']=(int)$f['paid'];
             $token=$f['token'];
             unset($f['token'],$f['kind']);
             if ((clone $stock)->where('token',$token)->exists()) return $fail('هذه الحركة مسجلة سابقاً.');
