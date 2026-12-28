@@ -49,6 +49,8 @@ module.exports=async({m,demoUrl,origin,say,browser,tools,key})=>{
   const labels=await move('issue',{specimen:'دم كامل','assays[0]':'CBC'});
   const code=labels.match(/name="code" value="(\d{14})"/)?.[1];
   assert.ok(code);
+  assert.ok((await move('receive',{code,scan:'00000000000000'})).includes('الرمز غير مطابق'));
+  assert.ok((await move('reprint',{code})).includes(code));
   await move('receive',{code,scan:code});
   const result={intake,assay:'CBC',section:'D1',scan:code,'rows[0][label]':'Synthetic','rows[0][value]':'fixture44'};
   assert.ok((await write('?work=1',{...result,op:'draft',revision:'0'})).includes('fixture44'));
@@ -58,8 +60,10 @@ module.exports=async({m,demoUrl,origin,say,browser,tools,key})=>{
  await check('10–11 patient signup, booking, cancellation and field boundary',async()=>{
   const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
   await write('',{booking_action:'publish',date,hour:'10:00',count:'1',step:'30'});
-  const ctx=await browser.newContext();
-  try {
+  const contexts=[];
+  const account=async phone=>{
+   const ctx=await browser.newContext();
+   contexts.push(ctx);
    const gate=await ctx.request.post(tools+'/api/account',{headers:{origin:tools,'X-LI-Local-Owner':key}});
    assert.equal(gate.status(),200);
    const page=await ctx.newPage();
@@ -69,15 +73,33 @@ module.exports=async({m,demoUrl,origin,say,browser,tools,key})=>{
     if(r.status()===303)await page.reload();
     return r.status();
    };
-   assert.equal(await send({action:'signup',phone:'07700000124',name:'Patient Fixture',birth:'2000-01-01',password:'Demo!'+uid(),agree:'1'}),303);
+   assert.equal(await send({action:'signup',phone,name:'Patient Fixture',birth:'2000-01-01',password:'Demo!'+uid(),agree:'1'}),303);
    const token=await page.locator('.reserve [name=token]').first().inputValue({timeout:3000});
+   return {send,page,token};
+  };
+  try {
    const org=demoUrl.split('/').at(-2);
-   assert.equal(await send({action:'book',org,token,time:date+' 10:00','tests[1]':'1',consent:'1'}),303);
-   assert.equal(await page.locator('[name=booking]').first().inputValue({timeout:3000}),token);
-   assert.equal(await send({action:'cancel',booking:token,other:'1'}),422);
-   assert.equal(await send({action:'cancel',booking:token}),303);
-   assert.equal(await page.locator('[name=booking]').count(),0);
-  } finally {await ctx.close()}
+   const accounts=[await account('07700000124'),await account('07700000125')];
+   const reserve=({send,token})=>send({action:'book',org,token,time:date+' 10:00','tests[1]':'1',consent:'1'});
+   assert.deepEqual(await Promise.all(accounts.map(reserve)),[303,303]);
+   const counts=await Promise.all(accounts.map(a=>a.page.locator('[name=booking]').count()));
+   assert.equal(counts.filter(Boolean).length,1);
+   const winner=accounts[counts.findIndex(Boolean)],other=accounts[counts.indexOf(0)];
+   const booking=winner.token;
+   assert.equal(await winner.page.locator('[name=booking]').first().inputValue(),booking);
+   assert.equal(await other.send({action:'cancel',booking}),404);
+   assert.equal(await other.send({action:'report',booking}),403);
+   assert.equal(await winner.send({action:'cancel',booking,other:'1'}),422);
+   assert.equal(await winner.send({action:'cancel',booking}),303);
+   assert.equal(await winner.page.locator('[name=booking]').count(),0);
+   await other.page.reload();
+   other.token=await other.page.locator('.reserve [name=token]').first().inputValue({timeout:3000});
+   assert.equal(await reserve(other),303);
+   assert.equal(await other.page.locator('[name=booking]').first().inputValue(),other.token);
+   assert.equal(await other.send({action:'cancel',booking:other.token}),303);
+   say('10–11 two accounts, one slot, private booking and reuse after cancellation');
+  } finally {await Promise.all(contexts.map(ctx=>ctx.close()))}
+
  });
  await check('14 private attachment round trip',async()=>{
   const token=uid(),url=demoUrl+'?docs=1';
@@ -89,4 +111,6 @@ module.exports=async({m,demoUrl,origin,say,browser,tools,key})=>{
   assert.ok(buffer.equals(await r.body()));
  });
  if(failures.length)process.exitCode=1;
+ // Begin the team suite in a fresh identity rate window.
+ await new Promise(resolve=>setTimeout(resolve,61000));
 };

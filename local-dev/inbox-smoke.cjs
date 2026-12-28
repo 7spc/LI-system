@@ -259,8 +259,25 @@ const say=x=>{console.log('PASS '+x);stage=x;};
  say('dashboard activation starts after setup only and remains isolated from manager login');
  const verifyTerm=options=>require('./subscription-smoke.cjs')({...options,inspectorPage,inspector,feed,
      inspectionStep,f,origin,frame,totp,say});
- await m.goto(workspaceUrl);
- await require('./team-smoke.cjs')({browser,m,p,origin,tools,key,frame,totp,say,verifyTerm});
+ // The rate windows can outlast the manager's five-minute write grant.
+ // Authenticate again in an independent browser without changing the grant.
+ const fresh=await browser.newContext({viewport:{width:390,height:844}});
+ await fresh.route('**/*',route=>[origin,tools].includes(new URL(route.request().url()).origin)?route.continue():route.abort());
+ const gate=await fresh.request.post(tools+'/api/account',{headers:{origin:tools,'X-LI-Local-Owner':key}});
+ assert.equal(gate.status(),200);
+ const teamPage=await fresh.newPage();
+ teamPage.setDefaultTimeout(15000);
+ await teamPage.goto(origin+'/identity?lab=1');
+ await teamPage.locator('#login-email').fill(address);
+ await teamPage.locator('#login-password').fill(pass);
+ await teamPage.locator('#login button').click();
+ await teamPage.locator('#challenge-code').waitFor();
+ await teamPage.locator('#challenge-code').fill(totp(secret,frame()));
+ await teamPage.locator('#challenge button').click();
+ await teamPage.waitForURL(workspaceUrl);
+ await teamPage.getByText(name,{exact:true}).waitFor();
+ say('fresh manager MFA session for team and subscription checks');
+ await require('./team-smoke.cjs')({browser,m:teamPage,p,origin,tools,key,frame,totp,say,verifyTerm});
  await require('./audit-smoke.cjs')({page:inspectorPage,inspector,origin,caseRef:f.case,say});
  await require('./geography-smoke.cjs')({page:inspectorPage,origin,say});
  await inspector.close();

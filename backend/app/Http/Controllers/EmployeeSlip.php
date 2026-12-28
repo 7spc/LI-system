@@ -13,7 +13,7 @@ final class EmployeeSlip
         $context=compact('name','pay','ref','home','english');
         $headers=['Cache-Control'=>'private, no-store','X-Content-Type-Options'=>'nosniff'];
         try {
-            $renderer=new Process(['/usr/bin/weasyprint','-','-']);
+            $renderer=new Process([(app()->environment('testing') ? (getenv('LI_TEST_RENDERER') ?: '/usr/bin/weasyprint') : '/usr/bin/weasyprint'),'-','-']);
             $renderer->setInput(view('employee-slip',['pdf'=>true]+$context)->render())->setTimeout(15)->run();
             $bytes=$renderer->getOutput();
             if ($renderer->isSuccessful() && strlen($bytes)<=4194304 && str_starts_with($bytes,'%PDF-'))

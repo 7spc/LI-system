@@ -34,7 +34,7 @@ STATE_BASENAME = 'li-local-owner-' + str(os.getuid())
 
 def cmd(*args, env=SHELL_ENV, text=None, capture=False):
     return subprocess.run(args, cwd=BACKEND, env=env, input=text, text=True,
-                          stdout=subprocess.PIPE if capture else None, check=True, timeout=420 if args[0]=="node" else 150).stdout
+                          stdout=subprocess.PIPE if capture else None, check=True, timeout=540 if args[0]=="node" else 150).stdout
 
 
 def mode600(path, data):
@@ -250,6 +250,11 @@ def run_instance(home, existing, docker, verify, check_intake, p, folder):
                **{'LABORATORY_' + x:'true' for x in FLAGS})
     owner = dict(env, DB_USERNAME='fixture_admin', DB_PASSWORD=pw)
     app = dict(env, DB_USERNAME='li_app', DB_PASSWORD=runtime_pw)
+    if verify and os.environ.get("LI_TEST_RENDERER"):
+        app["LI_TEST_RENDERER"] = os.environ["LI_TEST_RENDERER"]
+    parallel = verify and not docker and os.name == "posix"
+    if parallel:
+        app["PHP_CLI_SERVER_WORKERS"] = "3"
     server = None
     inbox_server = None
     inbox_thread = None
@@ -316,7 +321,7 @@ if ($data["message"] !== "Test local support") exit(2);
             listener.bind(('127.0.0.1', 0))
             port = listener.getsockname()[1]
         server = subprocess.Popen(('php', '-S', '127.0.0.1:' + str(port), '-t', 'public', 'tests/Support/router.php'),
-                                  cwd=BACKEND, env=app)
+                                  cwd=BACKEND, env=app, start_new_session=parallel)
         with contextlib.suppress(OSError):
             for _ in range(100):
                 if server.poll() is not None:
@@ -392,7 +397,10 @@ if ($data["message"] !== "Test local support") exit(2);
                 inbox_thread.join(timeout=5)
             inbox_server.server_close()
         if server is not None and server.poll() is None:
-            server.terminate()
+            if parallel:
+                os.killpg(server.pid, signal.SIGTERM)
+            else:
+                server.terminate()
             try:
                 server.wait(timeout=8)
             except subprocess.TimeoutExpired:

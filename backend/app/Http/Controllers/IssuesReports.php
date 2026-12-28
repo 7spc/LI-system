@@ -106,7 +106,7 @@ final class IssuesReports
         if (!$pdf) return response()->view('lab-report',$args);
         $html=view('lab-report',$args)->render();
         try {
-            $process=new Process(['/usr/bin/weasyprint','-','-']);
+            $process=new Process([(app()->environment('testing') ? (getenv('LI_TEST_RENDERER') ?: '/usr/bin/weasyprint') : '/usr/bin/weasyprint'),'-','-']);
             $process->setInput($html)->setTimeout(15)->run();
             if ($process->isSuccessful() && strlen($process->getOutput())<=4194304 && str_starts_with($process->getOutput(),'%PDF-'))
                 return response($process->getOutput(),200,['Content-Type'=>'application/pdf',

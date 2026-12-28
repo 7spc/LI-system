@@ -19,6 +19,9 @@ module.exports=async({m,staff,org,origin,say})=>{
  };
  await get(staff,'?stock=now',403);
  await get(staff,'?hr=1',403);
+ await get(staff,'?docs=1',403);
+ await get(staff,'?qc=1',403);
+ await post('',{member,duty:'reviewer',revision:'0'},403,staff);
  await get(staff,'',403);
  say('04–05 personal access without duty, finance and HR denied');
  const rev=uid(),ref=uid(),expense=uid();
@@ -29,8 +32,16 @@ module.exports=async({m,staff,org,origin,say})=>{
  await post('?hr=1',{kind:'payroll',member,token:ref,rev,month:'2026-01',bonus:'100',deduct:'50',note:'Synthetic only'});
  await post('?hr=1',{kind:'approve',token:expense,ref,note:'Demo confirmed'});
  assert.ok((await get(staff,'?employee=1')).includes('250,050'));
+ const slip=await staff.request.post(url+'?employee=1',{headers,form:{_token:sc,kind:'pdf',ref},maxRedirects:0});
+ assert.equal(slip.status(),200);
+ assert.match(slip.headers()['cache-control'],/no-store/);
+ if(slip.headers()['content-type'].startsWith('application/pdf')){
+  assert.equal((await slip.body()).subarray(0,5).toString(),'%PDF-');
+  say('15 server payslip PDF');
+ }else assert.ok((await slip.text()).includes('250,050'));
  await post('?stock=now',{kind:'reverse',source:expense,token:uid(),reason:'Demo reversal'});
  assert.ok((await get(staff,'?employee=1')).includes('تم عكس الصرف'));
+ await post('?employee=1',{kind:'pdf',ref},403,staff);
  say('15 payroll approval and reversal');
  say('15 contract visible to employee, member override denied');
  const task=uid();
@@ -74,6 +85,7 @@ module.exports=async({m,staff,org,origin,say})=>{
  }
  await post('',{member,duty:'none',revision:'1'});
  await get(staff,'?work=1',403);
+ await post('?work=1',{op:'issue',intake},403,staff);
  await get(staff,'?employee=1');
  say('09 independent approval, repeat report, revocation and retained personal portal');
 };

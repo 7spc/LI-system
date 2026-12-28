@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V44.2 · [Combined verification](docs/architecture/LOCAL_V44_2.md) · Local coverage and outstanding acceptance cases
+
 ## V44.1 · [Local execution record](docs/architecture/LOCAL_V44_1.md) · Synthetic data only · Partial coverage
 
 ## V44 · [Requirements and acceptance register](docs/architecture/AUDIT_V44.md) · Local only · NOT RUN

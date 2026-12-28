@@ -114,8 +114,12 @@ def build_gateway(address, port, gate, mobile_seed=None):
                     if k.lower() not in HOP and not k.lower().startswith('x-li-'):
                         self.send_header(k, v)
                 self.send_header('Content-Length', str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.end_headers()
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    # Navigation can cancel a response. Never send a second status.
+                    self.close_connection = True
             except (OSError, HTTPException):
                 self.stop(502)
             finally:
