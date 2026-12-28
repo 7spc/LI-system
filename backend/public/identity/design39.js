@@ -28,6 +28,8 @@
     setLanguage(preference()==='en'?'en':'ar');
     const text=window.liText39=value=>{
         const k=value.trim();
+        const published=en() && /^تم نشر ([0-9]+) موعد جديد\.$/.exec(k);
+        if(published) return value.replace(k,"New appointments published · "+published[1]);
         return en() && Object.hasOwn(words,k)?value.replace(k,words[k]):value;
     };
     window.liPlans39=()=>{
@@ -43,7 +45,7 @@
             if(n.nodeType!==Node.TEXT_NODE) continue;
             const source=original.get(n)??n.data;
             const prefix=el.hasAttribute('data-event40') && ['تم الحفظ · ','تم التسجيل · ','تم تسجيل الحركة · ','حُفظت الحركة للطلب ','تم حفظ إصدار جديد لتحليل ','تم صرف مواد '].find(part=>source.startsWith(part));
-            if(!prefix && !Object.hasOwn(words,source.trim())) continue;
+            if(!prefix && !Object.hasOwn(words,source.trim()) && !(el.hasAttribute("data-event40") && /^تم نشر [0-9]+ موعد جديد\.$/.test(source.trim()))) continue;
             original.set(n,source);
             const target=prefix && en()
                 ? words[prefix]+(prefix.endsWith('· ')?text(source.slice(prefix.length)):source.slice(prefix.length))

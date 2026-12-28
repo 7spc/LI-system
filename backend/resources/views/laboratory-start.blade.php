@@ -66,7 +66,7 @@
 @if(!empty($portal['coupon']) && $portal['until'] >= now('Asia/Baghdad')->toDateString())
 <p>رمز التسجيل <bdi>{{ $portal['coupon'] }}</bdi> لخصم إضافي {{ $portal['percent'] }}٪ حتى {{ $portal['until'] }}</p>
 @endif
-<p data-en="The booking allowance renews each month, including on annual plans. Walk-ins are excluded. App bookings are in development.">حصة حجوزات التطبيق تتجدد شهرياً حتى مع الاشتراك السنوي، ولا تشمل المراجعين حضورياً. الحجز عبر التطبيق قيد التطوير.</p>
+<p data-en="The booking allowance renews each month, including on annual plans. Walk-ins are excluded. Use the local patient app for trial bookings only.">حصة حجوزات التطبيق تتجدد شهرياً حتى مع الاشتراك السنوي، ولا تشمل المراجعين حضورياً. الحجز عبر التطبيق متاح للتجربة المحلية فقط.</p>
 @if ($intake)
 <div class="plans">
 @foreach (\App\Domain\Registration\PlanCatalog::all() as $key=>$pkg)

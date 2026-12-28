@@ -80,7 +80,7 @@ final class IssuesReports
             foreach(json_decode($order->lines,true,16,JSON_THROW_ON_ERROR) as $line) {
                 $v=$versions->get($line['code']);
                 if (!$v || $v->stage!=='approved') return $error('يجب اعتماد جميع تحاليل الطلب أولاً.');
-                if (!ReceivedSamples::matching($samples,$line['code'])->containsStrict($v->sample) || !$sections->has($v->section))
+                if (!ReceivedSamples::matching($samples,$line['code'])->containsStrict($v->sample) || !$sections->get($v->section)?->enabled)
                     return $error('تعذّر إصدار التقرير. راجع العينة والقسم لكل تحليل.');
                 $tests[]=['title'=>$line['title'],'code'=>$line['code'],'department'=>$sections->get($v->section)->title,
                     'rows'=>$unpack($v->payload)['rows'],'sample'=>$v->sample,'by'=>$v->actor,'time'=>$v->created_at,'revision'=>$v->revision];

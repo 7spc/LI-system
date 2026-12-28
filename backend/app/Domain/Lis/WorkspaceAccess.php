@@ -49,8 +49,8 @@ final class WorkspaceAccess
     public static function resolve($db,$organization,$actor,$manager): array
     {
         $staff=app(\App\Domain\Iam\LaboratoryTeamReader::class)->eligible($db,$organization)->where('m.status','active');
-        $roles=$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
-            ->orderByDesc('revision')->get()->unique('member')->keyBy('member');
+        $roles=$manager?$db->table('laboratory_workspace.demo_roles')->where('organization_id',$organization)
+            ->orderByDesc('revision')->get()->unique('member')->keyBy('member'):collect();
         $member=(clone $staff)->where('m.user_id',$actor->id)->value('m.id');
         $duty=self::duty($db,$organization,$member);
         $desk=$manager || $duty==='desk';

@@ -49,5 +49,5 @@
 <div class="scroll"><table><thead><tr><th data-ui39>آخر 10 رموز للحساب</th>@foreach($columns as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
 <tbody>@forelse($staff as $id=>$metrics)
 <tr><td><bdi>{{ substr($id,-10) }}</bdi></td>@foreach($columns as $key=>$label)<td>{{ $metrics[$key]??0 }}</td>@endforeach</tr>
-@empty<tr><td colspan="6">لا توجد حركات خلال الفترة</td></tr>@endforelse</tbody></table></div></article>
-<footer>LI SYSTEM · تطوير محلي · بيانات تجريبية فقط</footer></main></body></html>
+@empty<tr><td colspan="6" data-ui39>لا توجد حركات خلال الفترة</td></tr>@endforelse</tbody></table></div></article>
+<footer data-ui39>LI SYSTEM · تطوير محلي · بيانات تجريبية فقط</footer></main></body></html>

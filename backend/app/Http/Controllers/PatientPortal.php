@@ -23,6 +23,19 @@ final class PatientPortal
         $form=$request->post();
         $op=$form['action']??'';
         $back=fn($msg)=>redirect('/patient',303)->with('message25',$msg);
+        if ($post) {
+            $fields=match($op) {
+                'login'=>['phone','password'],
+                'signup'=>['phone','password','name','birth','agree'],
+                'book'=>['org','token','time','tests','consent'],
+                'cancel','report'=>['booking'],
+                'saveHealth'=>['revision','allergies','medications','conditions','contact'],
+                'clearHealth'=>['revision'],
+                'logout'=>[],
+                default=>abort(422),
+            };
+            abort_if(array_diff(array_keys($form),['_token','action',...$fields]),422);
+        }
         if ($post && $op==='logout') {
             $session->forget(['app25','app26_device']);
             $session->regenerate(true);
@@ -61,7 +74,12 @@ final class PatientPortal
                 $report=$decode($blob);
                 abort_unless($visit->intake && ($report['intake']??null)===$visit->intake
                     && is_string($report['serial']??null) && !empty($report['tests']),403);
-                if ($native) return response()->json(['report'=>$report]);
+                if ($native) {
+                    $card=array_intersect_key($report,array_flip(['lab','patient','serial']));
+                    $card['tests']=array_map(static fn($test)=>array_intersect_key($test,
+                        array_flip(['department','title','code','rows'])),array_values($report['tests']));
+                    return response()->json(['report'=>$card]);
+                }
                 return response()->view('lab-report',['report'=>$report,'pdf'=>false,'patientView'=>true,'home'=>'/patient']);
             }
             $visits=$mine->orderByDesc('starts')->get();

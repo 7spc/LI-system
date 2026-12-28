@@ -24,7 +24,8 @@ if(one('#discover')){
   const update=()=>{
    const picked=[...form.querySelectorAll('[data-price]:checked')];
    form.querySelector('output').textContent=picked.length+(document.documentElement.lang==='en'?' tests · ':' تحاليل · ')+picked.reduce((n,c)=>n+Number(c.dataset.price),0).toLocaleString('en-US')+' '+window.liText39('د.ع');
-   form.querySelector('button').disabled=!picked.length;
+   for(const option of form.querySelectorAll('[data-price]')) option.disabled=!option.checked && picked.length>=12;
+   form.querySelector('button').disabled=!picked.length || picked.length>12;
   };
   window.addEventListener('language39',update);
   form.oninput=update;update();

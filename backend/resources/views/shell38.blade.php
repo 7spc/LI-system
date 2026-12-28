@@ -23,7 +23,7 @@ $team38=route('laboratory.workspace',['organization'=>$org38]);
 @endif
 <dialog id="palette38" data-base="{{ $base38 }}" data-team="{{ $team38 }}" data-dashboard="{{ $dashboard38?'yes':'no' }}" aria-label="البحث في المختبر">
 <div class="line38"><svg><use href="#i-search"/></svg><input type="search" id="input38" autocomplete="off" maxlength="80" placeholder="ابحث عن قسم أو سجل…" aria-label="بحث"><button type="button" id="exit38" aria-label="إغلاق">×</button></div>
-<p id="help38" role="note">اكتب حرفين ثم اضغط Enter للبحث في السجلات المتاحة لك.</p>
+<p id="help38" role="note" data-ui39>اكتب حرفين ثم اضغط Enter للبحث في السجلات المتاحة لك.</p>
 <div id="hits38" aria-live="polite"></div>
-<button type="button" id="go38">البحث في السجلات ↵</button>
+<button type="button" id="go38" data-ui39>البحث في السجلات ↵</button>
 </dialog>

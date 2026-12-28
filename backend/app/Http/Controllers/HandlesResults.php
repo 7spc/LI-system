@@ -156,10 +156,13 @@ final class HandlesResults
             $issued=$table('issued_reports')->pluck('serial','intake');
             foreach ($jobs->groupBy('order.id') as $id=>$group) {
                 $order=$group->first()->order;
+                if (!$issued->has($id) && $group->contains(fn($job)=>!$sections->get($job->sid)?->enabled)) continue;
                 if ($group->where('state','approved')->count()===count(json_decode($order->lines,true)))
                     $reports->put($id,$issued->get($id)??'');
             }
         }
+        // Render only the order header. Other assays and their prices stay server-side.
+        foreach ($jobs as $job) unset($job->order->lines);
         return response()->view('results-workbench',compact('name','home','url','manager','sections','jobs','map','routes','catalog','brand','style','reports','reviewer','actor'))
             ->header('Cache-Control','private, no-store');
     }

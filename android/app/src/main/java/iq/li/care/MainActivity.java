@@ -296,12 +296,16 @@ public final class MainActivity extends Activity {
         Spinner slot=new Spinner(this);List<String> times=new ArrayList<>();JSONArray a=lab.optJSONArray("slots");
         for(int i=0;i<a.length();i++)times.add(a.optString(i));
         slot.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,times));put(c,slot);
+        text(c,tr("اختر من تحليل واحد إلى 12 تحليلاً لكل حجز.","Select 1 to 12 tests per booking."),14,GRAY);
         JSONArray tests=lab.optJSONArray("tests");List<CheckBox> selected=new ArrayList<>();
         for(int i=0;i<tests.length();i++){
             JSONObject t=at(tests,i);selected.add(check(c,str(t,"code")+" · "+str(t,"title")+"\n"+money(t.optLong("price"))));
         }
         TextView total=text(c,tr("المجموع 0 د.ع","Total 0 IQD"),18,GREEN);
         for(CheckBox box:selected)box.setOnCheckedChangeListener((v,on)->{
+            int count=0;
+            for(CheckBox option:selected)if(option.isChecked())count++;
+            for(CheckBox option:selected)option.setEnabled(option.isChecked()||count<12);
             long sum=0;for(int i=0;i<selected.size();i++)if(selected.get(i).isChecked())sum+=at(tests,i).optLong("price");
             total.setText(tr("المجموع ","Total ")+money(sum));
         });
@@ -312,7 +316,7 @@ public final class MainActivity extends Activity {
             for(int i=0;i<selected.size();i++)if(selected.get(i).isChecked()){
                 JSONObject t=at(tests,i);f.put("tests["+t.optInt("item")+"]",str(t,"revision"));
             }
-            if(f.size()<2||!agree.isChecked()){toast(tr("اختر التحاليل وراجع الموافقة","Select tests and review consent"));return;}
+            if(f.size()<2||f.size()>13||!agree.isChecked()){toast(tr("اختر التحاليل وراجع الموافقة","Select tests and review consent"));return;}
             f.put("org",str(lab,"id"));f.put("token",str(lab,"token"));f.put("time",slot.getSelectedItem().toString());f.put("consent","1");send(f,1);
         });
     }

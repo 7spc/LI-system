@@ -56,7 +56,7 @@
 <details data-search="{{ $alias($entry->scenario) }} DEMO-{{ sprintf('%03d',$entry->scenario) }}">
 <summary><strong>{{ $alias($entry->scenario) }}</strong><bdi class="code">DEMO-{{ sprintf('%03d',$entry->scenario) }}</bdi></summary>
 <p>@if($entry->scenario<=60) العمر الافتراضي {{ 18+($entry->scenario*13)%58 }} سنة · {{ $entry->scenario%2?'أنثى':'ذكر' }} · @endif عدد الطلبات {{ $visits->get($entry->scenario,collect())->count() }}</p>
-<button type="button" data-visit="{{ $entry->scenario }}">زيارة جديدة</button>
+<button type="button" data-ui39 data-visit="{{ $entry->scenario }}">زيارة جديدة</button>
 @foreach($visits->get($entry->scenario,collect()) as $previous)
 <p><a href="#queue" data-open="{{ $previous->ticket }}">{{ $date($previous->created_at) }} · {{ $states[$previous->state] }} · {{ number_format($previous->total) }} د.ع</a></p>
 @endforeach

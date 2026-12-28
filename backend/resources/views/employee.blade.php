@@ -27,7 +27,7 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 @endif
 </div><div class="clock"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" stroke-dasharray="2 6.587" stroke-width="5"/><circle cx="90" cy="90" r="72" stroke-dasharray="89 363" stroke-width="3"/></svg>
 <time dir="ltr" id="clock">{{ substr($moment,11) }}</time><small data-ui39>توقيت بغداد</small></div></div>
-<nav><a href="{{ route('laboratory.lis-demo',['organization'=>$org]) }}?hub=1">مركز المهام</a><a data-ui39 href="#attendance">دوامي</a><a data-ui39 href="#shifts">مناوباتي</a><a data-ui39 href="#requests">إجازاتي</a><a data-ui39 href="#pay">رواتبي</a><a data-ui39 href="#messages">الإشعارات <b>{{ $unread }}</b></a></nav>
+<nav><a data-ui39 href="{{ route('laboratory.lis-demo',['organization'=>$org]) }}?hub=1">مركز المهام</a><a data-ui39 href="#attendance">دوامي</a><a data-ui39 href="#shifts">مناوباتي</a><a data-ui39 href="#requests">إجازاتي</a><a data-ui39 href="#pay">رواتبي</a><a data-ui39 href="#messages">الإشعارات <b>{{ $unread }}</b></a></nav>
 <div class="cards">
 <a data-ui39 href="#attendance">حالة الدوام<strong>{{ $open?'حاضر':'خارج الدوام' }}</strong><small>{{ $open?'منذ '.$open[0]->format('Y-m-d H:i'):'حسب سجل المختبر' }}</small></a>
 <a data-ui39 href="#shifts">أقرب مناوبة<strong>{{ $next?str_replace('T',' ',$next['start']):'لا توجد' }}</strong><small>{{ count($upcoming) }} جارية أو قادمة</small></a>
@@ -78,4 +78,4 @@ $states=['pending'=>'قيد المراجعة','approve'=>'موافق عليه','
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="ref" value="{{ $ref }}"><button data-ui39 name="kind" value="seen">تحديد كمقروء</button></form>
 @else<small data-ui39>مقروء</small>@endif</article>
 @empty<p data-ui39>لا توجد إشعارات بعد.</p>@endforelse</section>
-<footer>LI SYSTEM · نسخة محلية للبيانات التجريبية فقط</footer></main></body></html>
+<footer data-ui39>LI SYSTEM · نسخة محلية للبيانات التجريبية فقط</footer></main></body></html>

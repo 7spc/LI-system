@@ -21,7 +21,7 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 <circle cx="95" cy="95" r="86" stroke="#97ffdf" stroke-dasharray="2 8" fill="none" class="orbit"/>
 <circle cx="95" cy="95" r="70" stroke="#ffffff20" fill="none" stroke-width="11"/>
 <circle cx="95" cy="95" r="70" stroke="#92f2d6" fill="none" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $ratio }} 100" transform="rotate(-90 95 95)" class="ring"/>
-<text x="95" y="96" text-anchor="middle" font-size="31" fill="white">{{ $ratio }}٪</text><text x="95" y="119" text-anchor="middle" font-size="12" fill="white">حضور مفتوح</text></svg></section>
+<text x="95" y="96" text-anchor="middle" font-size="31" fill="white">{{ $ratio }}٪</text><text x="95" y="119" text-anchor="middle" font-size="12" fill="white" data-ui39>حضور مفتوح</text></svg></section>
 <nav><a data-ui39 href="#people">الفريق</a><a data-ui39 href="#schedule">المناوبات</a><a data-ui39 href="#attendance">الدوام</a><a data-ui39 href="#requests">الإجازات والرواتب</a><a data-ui39 href="#log">السجل</a></nav>
 <div class="cards">
 @foreach(['أعضاء نشطون'=>$team->count(),'حضور مفتوح'=>count($present),'مناوبات اليوم'=>count(array_filter($shifts,fn($s)=>substr($s['start'],0,10)===$today)),'رواتب '.$month.' · د.ع'=>number_format($paid)] as $label=>$value)
@@ -122,4 +122,4 @@ uasort($shifts,fn($a,$b)=>$a['start']<=>$b['start']);
 @foreach(array_reverse($history) as [$at,$id,$verb,$detail,$user,$ref])
 <div class="line"><small>{{ $at }}</small><b>{{ $personName($id) }} · {{ $verb }}</b><span>{{ $detail }}</span><small>الحساب {{ $user }} · {{ $ref }}</small></div>
 @endforeach</section>
-<footer>LI SYSTEM · نسخة محلية للبيانات التجريبية فقط</footer></main></body></html>
+<footer data-ui39>LI SYSTEM · نسخة محلية للبيانات التجريبية فقط</footer></main></body></html>

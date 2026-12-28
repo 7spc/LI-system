@@ -15,8 +15,8 @@ android {
         applicationId 'iq.li.care.local'
         minSdk 26
         targetSdk 35
-        versionCode 41
-        versionName '0.41-local'
+        versionCode 44
+        versionName '0.44-local'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

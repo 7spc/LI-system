@@ -1,10 +1,10 @@
 @if($labels)
 <section id="samples" class="panel">
-<small>تتبّع تجريبي / Code 39</small>
-<h2>العينات والملصقات</h2>
-<p>ملصق تجريبي واحد لكل طلب. امسح الرمز داخل بطاقة الطلب لتأكيد التطابق. لا تستخدم الملصق على عينات حقيقية.</p>
-<label class="search" hidden>البحث برقم الطلب أو الباركود<input type="search" dir="ltr" placeholder="Scan / Search"></label>
-<p class="none empty" hidden>لا توجد طلبات مطابقة.</p>
+<small data-ui39>تتبّع تجريبي / Code 39</small>
+<h2 data-ui39>العينات والملصقات</h2>
+<p data-ui39>ملصق تجريبي واحد لكل طلب. امسح الرمز داخل بطاقة الطلب لتأكيد التطابق. لا تستخدم الملصق على عينات حقيقية.</p>
+<label class="search" hidden data-ui39>البحث برقم الطلب أو الباركود<input type="search" dir="ltr" placeholder="Scan / Search"></label>
+<p class="none empty" hidden data-ui39>لا توجد طلبات مطابقة.</p>
 @php($titles=['issue'=>'صدر الملصق','receive'=>'تم الاستلام','reject'=>'مرفوضة','reprint'=>'إعادة طباعة'])
 @foreach($orders as $o)
 @php($events=$logs->get($o->ticket,collect()))
@@ -25,14 +25,14 @@
 <input type="hidden" name="label" value="{{ $o->ticket }}">
 <input type="hidden" name="revision" value="{{ $events->count() }}">
 @if(!$code)
-<button name="operation" value="issue">إصدار باركود</button>
+<button name="operation" value="issue" data-ui39>إصدار باركود</button>
 @else
 @if($current->action==='issue')
-<label>مسح الرمز المطابق<input name="scan" dir="ltr" required autocomplete="off" inputmode="numeric" pattern="[0-9]{14}" maxlength="14"></label>
-<button name="operation" value="receive">تأكيد الاستلام</button>
-<button class="cancel" name="operation" value="reject">رفض العينة</button>
+<label data-ui39>مسح الرمز المطابق<input name="scan" dir="ltr" required autocomplete="off" inputmode="numeric" pattern="[0-9]{14}" maxlength="14"></label>
+<button name="operation" value="receive" data-ui39>تأكيد الاستلام</button>
+<button class="cancel" name="operation" value="reject" data-ui39>رفض العينة</button>
 @endif
-<button name="operation" value="reprint" formnovalidate>تسجيل إعادة الطباعة</button>
+<button name="operation" value="reprint" formnovalidate data-ui39>تسجيل إعادة الطباعة</button>
 @if($printable)<button type="button" class="labelprint">طباعة الملصق</button>@endif
 @endif
 </form>

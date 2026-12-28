@@ -66,4 +66,4 @@
 </details>
 @endforeach
 <p data-ui39 id="empty" @if($tasks) hidden @endif>لا توجد مهام مطابقة.</p></section></div>
-<footer>LI SYSTEM · مساحة محلية للبيانات التجريبية</footer></main></body></html>
+<footer data-ui39>LI SYSTEM · مساحة محلية للبيانات التجريبية</footer></main></body></html>

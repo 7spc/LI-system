@@ -129,6 +129,7 @@ final class LisDemoController
                 }
                 $view=ReceptionView::read($db,$organization,$manager,$desk,$appointments,$intakes,$events,$today,$patient)
                     + PriceBook::read($db,$prices);
+                if (!$desk) unset($view['history'],$view['open'],$view['items'],$view['defs']);
                 $date=fn($value)=>\Illuminate\Support\Carbon::parse($value)->tz('Asia/Baghdad')->format('Y/m/d H:i');
                 Audit::record('laboratory.workspace.viewed',$actor->id,$organization);
                 return response()->view('lis-demo',$view+compact('organization','url','name','manager','desk','labels','people','roles','date','patient','stamp','sections'))

@@ -87,7 +87,7 @@ data-find="{{ $desk?$v->patient:'' }} {{ $v->id }} {{ implode(' ',array_column($
 </details>
 </div></details>
 @endforeach
-<p id="none21" @if($flow->count()) hidden @endif>ماكو طلبات مطابقة حالياً.</p>
+<p id="none21" data-ui39 @if($flow->count()) hidden @endif>ماكو طلبات مطابقة حالياً.</p>
 </section>
 @if($desk)
 <section id="cash" class="panel"><small><span data-ui39>الصندوق</span> · {{ now('Asia/Baghdad')->toDateString() }}</small><h2 data-ui39>تقرير اليوم بالدينار العراقي</h2>

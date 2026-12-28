@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V44 · [Requirements and acceptance register](docs/architecture/AUDIT_V44.md) · Local only · NOT RUN
+
 ## V43 · [Local operations](docs/architecture/CONTROL_V43.md) · Local only · NOT RUN
 
 ## V42 · [Integration review](docs/architecture/INTEGRATION_V42.md) · Local only · NOT RUN

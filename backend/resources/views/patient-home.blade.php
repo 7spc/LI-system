@@ -62,6 +62,7 @@
 @if($menu->count() && !empty($slots[$org]))
 <form method="post" action="/patient" class="reserve">@csrf
 <input type="hidden" name="org" value="{{ $org }}"><input type="hidden" name="token" value="{{ Illuminate\Support\Str::ulid() }}">
+<small data-ui39>اختر من تحليل واحد إلى 12 تحليلاً لكل حجز.</small>
 <label data-ui39>الموعد المتاح<select name="time" required><option data-ui39 value="">اختَر اليوم والوقت</option>
 @foreach($slots[$org] as $at)<option value="{{ $at }}">{{ $at }}</option>@endforeach
 </select></label>

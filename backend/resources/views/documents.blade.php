@@ -68,5 +68,5 @@ $labels=['active'=>'سارية أو بلا تاريخ','soon'=>'تنتهي خل�
 </details>
 @endforeach
 <p data-ui39 id="empty" @if($docs) hidden @endif>لا توجد وثائق مطابقة. غيّر التصفية أو أضف وثيقة.</p></section>
-<footer>تطوير محلي · ملفات إدارية تجريبية موثوقة فقط · لا يوجد فحص للبرمجيات الضارة</footer>
+<footer data-ui39>تطوير محلي · ملفات إدارية تجريبية موثوقة فقط · لا يوجد فحص للبرمجيات الضارة</footer>
 </main></body></html>

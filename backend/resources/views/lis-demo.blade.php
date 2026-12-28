@@ -121,5 +121,5 @@
 <p data-ui39 class="empty none" hidden>ماكو تحليل مطابق. جرّب تغيير البحث أو الحالة.</p>
 </section>
 @endif
-<footer>LI System · نسخة محلية. لا توجد نتائج طبية أو فواتير فعلية.</footer>
+<footer data-ui39>LI System · نسخة محلية. لا توجد نتائج طبية أو فواتير فعلية.</footer>
 </main></body></html>
