@@ -95,6 +95,7 @@ $due=array_sum(array_column($suppliers,'due'));
 </div>
 @if($targets && $items)
 <p data-ui39>أدخل كل المواد مرة واحدة لكل تحليل في الطلب. لا تكرّر المواد المصروفة يدوياً. يبدأ الخصم من أقرب دفعة صالحة للانتهاء ثم الدفعات بلا تاريخ.</p>
+<p data-ui39>إذا توجد وصفة، طابق جميع موادها وكمياتها قبل الصرف.</p>
 <form method="post" action="{{ $home }}" id="consume30">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="kind" value="consume">
 <label data-ui39>التحليل ورقم الطلب<select name="target" required><option data-ui39 value="">اختر الطلب</option>
@@ -183,7 +184,7 @@ $due=array_sum(array_column($suppliers,'due'));
 @endif
 @endforeach
 </section>
-<section id="expenses"><h2 data-ui39>المصاريف التشغيلية</h2>
+<section id="expenses"><p data-ui39>اعتماد الراتب يسجّل المصروف تلقائياً. لا تسجّله مرة ثانية.</p><h2 data-ui39>المصاريف التشغيلية</h2>
 <form method="post" action="{{ $home }}">@csrf
 <input type="hidden" name="token" value="{{ $token() }}"><input type="hidden" name="kind" value="expense">
 <label data-ui39>التصنيف<select name="category">@foreach($categories as $key=>$title)<option data-ui39 value="{{ $key }}">{{ $title }}</option>@endforeach</select></label>

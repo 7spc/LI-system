@@ -1,5 +1,7 @@
 # LI-System — agent handoff and continuation index
 
+## V42 · [Integration review](docs/architecture/INTEGRATION_V42.md) · Local only · NOT RUN
+
 ## V41 · [Cross-module review](docs/architecture/AUDIT_V41.md) · Local only · NOT RUN
 
 ## V40 · [LI Care and report localisation](docs/architecture/CARE_V40.md) · Local only · NOT RUN

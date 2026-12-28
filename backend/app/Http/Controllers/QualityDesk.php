@@ -62,6 +62,10 @@ final class QualityDesk
             $op=$f['kind']??'';
             abort_unless(is_string($op) && isset($verbs[$op]),422);
             if (in_array($op,['device','status','close','return'],true)) abort_unless($manager,403);
+            if ($op==='check') {
+                if (!is_string($f['device']??null) || array_key_exists('rev',$f)) abort(422);
+                [$f['device'],$f['rev']]=array_pad(explode(':',$f['device'],2),2,null);
+            }
             $uid='required|ulid';
             $due='required|date_format:Y-m-d|after_or_equal:'.$today;
             $note='required|string|min:3|max:500';
@@ -69,7 +73,7 @@ final class QualityDesk
                 'device'=>['name'=>'required|string|max:80','serial'=>'required|string|max:60','due'=>$due],
                 'status'=>['device'=>$uid,'rev'=>$uid,'active'=>'required|in:0,1','note'=>$note],
                 'calibrate'=>['device'=>$uid,'rev'=>$uid,'due'=>$due,'note'=>$note],
-                'check'=>['device'=>$uid,'assay'=>['required','string',Rule::in(array_column($catalog,0))],
+                'check'=>['device'=>$uid,'rev'=>$uid,'assay'=>['required','string',Rule::in(array_column($catalog,0))],
                     'lot'=>'required|string|max:60','reading'=>'required|string|max:120','decision'=>'required|string|in:ok,flag',
                     'note'=>'nullable|string|max:500'],
                 default=>['case'=>$uid,'rev'=>$uid,'note'=>$note]
@@ -82,7 +86,7 @@ final class QualityDesk
                     if (mb_strtolower($row['serial'])===mb_strtolower($f['serial'])) return $fail('الرقم التسلسلي مسجّل سابقاً.');
             } elseif (isset($f['device'])) {
                 $row=$devices[$f['device']]??null;
-                if (!$row || ($op==='check'?!$row['active']:$row['rev']!==$f['rev'])) return $fail('راجع حالة الجهاز وحدّث الصفحة.');
+                if (!$row || $row['rev']!==$f['rev'] || ($op==='check' && !$row['active'])) return $fail('راجع حالة الجهاز وحدّث الصفحة.');
             } else {
                 $row=$cases[$f['case']]??null;
                 if (!$row || $row['rev']!==$f['rev'] || $row['state']!==($op==='action'?'open':'review'))

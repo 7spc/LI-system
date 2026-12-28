@@ -134,8 +134,11 @@ final class HumanResources
             if ($op==='in' && isset($present[$member])) return $fail('هناك حضور مفتوح.');
             if ($op==='out' && ($present[$member][1]??null)!==$f['ref']) return $fail('تغيّر سجل الحضور.');
             if (in_array($op,['shift','leave','in'],true)) {
+                // A shift ending exactly at midnight excludes the next day.
                 $from=substr($f['start']??$today,0,10);
                 $until=substr($f['end']??$today,0,10);
+                if ($op==='shift' && str_ends_with($f['end'],'T00:00'))
+                    $until=\Illuminate\Support\Carbon::parse($until,'Asia/Baghdad')->subDay()->toDateString();
                 if ($from<$profile['start'] || $until>($profile['end']??'9999-12-31')) return $fail('التاريخ خارج العقد.');
                 foreach ($requests as $r)
                     if ($r['member']===$member && $r['kind']==='leave' && ($r['state']==='approve'||($op==='leave' && $r['state']==='pending'))
@@ -157,6 +160,8 @@ final class HumanResources
                 abort_if($person->user_id===$actor,403);
                 if ($pending['kind']==='payroll') {
                     if ($pending['rev']!==$profile['rev']) return $fail('تغيّر العقد. ارفض الطلب وأعد إعداد الراتب.');
+                    if ($db->table('laboratory_workspace.operations')->where('organization_id',$org)->where('token',$token)->exists())
+                        return $fail('معرّف الحركة مستخدم. حدّث الصفحة.');
                     $expense=['amount'=>$pending['net'],'category'=>'salary','note'=>'راتب '.$pending['month'].' · '.substr($member,-10),'payroll'=>$f['ref']];
                     $db->table('laboratory_workspace.operations')->insert(['organization_id'=>$org,'actor'=>$actor,'token'=>$token,'kind'=>'expense',
                         'payload'=>Crypt::encryptString(json_encode($expense,JSON_THROW_ON_ERROR))]);

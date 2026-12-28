@@ -159,6 +159,9 @@ final class HandlesOperations
                     abort_unless(isset($items[$line['item']]),422);
                     $required[$line['item']]=(int)$line['qty'];
                 }
+                $recipe=$recipes[$code]['required']??[];
+                if ($recipe && ($required!=$recipe))
+                    return $fail('الكميات لا تطابق وصفة التحليل الحالية. راجع الوصفة قبل الصرف.');
                 $plan=\App\Domain\Lis\StockAllocation::plan($lots,$required,$today);
                 if (!$plan) return $fail('الرصيد الصالح غير كافٍ لجميع المواد. لم يُخصم أي صنف.');
                 $total=0;
@@ -178,6 +181,8 @@ final class HandlesOperations
                 if (array_diff_key($f['required'],$items)) return $fail('الصنف غير معروف.');
                 $f['required']=array_filter(array_map('intval',$f['required']));
             } elseif ($kind==='reverse') {
+                if (isset($undo[$f['source']][1]['payroll']) && $table('hr_events')->where('token',$token)->exists())
+                    return $fail('معرّف الحركة مستخدم. حدّث الصفحة.');
                 if (!isset($undo[$f['source']])) return $fail('لا يمكن عكس هذه الحركة مرة أخرى.');
             } elseif ($kind==='supplier'||$kind==='item') {
                 foreach(($kind==='supplier'?$suppliers:$items) as $existing)

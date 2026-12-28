@@ -35,7 +35,7 @@ $waiting=count(array_filter($pending,fn($item)=>$item['state']==='review'));
 <input type="hidden" name="kind" value="check"><input type="hidden" name="token" value="{{ $token() }}">
 <label data-ui39>الجهاز<select name="device" required><option data-ui39 value="">اختر الجهاز</option>
 @foreach($active as $key=>$row)
-<option value="{{ $key }}">{{ $row['name'] }} · {{ $row['serial'] }} · موعد المعايرة {{ $row['due'] }}</option>
+<option value="{{ $key }}:{{ $row['rev'] }}">{{ $row['name'] }} · {{ $row['serial'] }} · موعد المعايرة {{ $row['due'] }}</option>
 @endforeach
 </select></label>
 <label data-ui39>التحليل<select name="assay" required><option data-ui39 value="">اختر التحليل</option>
